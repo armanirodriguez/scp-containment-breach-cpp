@@ -1628,4 +1628,106 @@ key 63 tap
 frames 5
 wait 1000
 log N6 saved again
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 168 534
+frames 3
+mouse 1 click
+frames 10
+mousemove 442 302
+frames 3
+mouse 1 click
+frames 10
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes10
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes10
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport lockroom2
+key 28 tap
+frames 3
+text tele 145.4 0.3 41.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 640 719
+wait 250
+mousemove 640 495
+wait 250
+wait 1000
+log O1 the lockroom2 floor
+shot fixes_world_16_o1_lockroom2.png
+key 63 tap
+frames 5
+wait 1000
+log O2 saved
+mousemove 640 1
+wait 250
 quit

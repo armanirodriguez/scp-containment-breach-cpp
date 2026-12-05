@@ -211,4 +211,20 @@ s.con('debughud on')
 s.add('wait 500').log('N5 the cup after loading').shot('n5_cup')
 s.key(63).add('wait 1000').log('N6 saved again')
 
+# The Map Creator's Example map (the first in the list): its lockroom2 at (144, 40), angle 270. Each of the six
+# passes of the room's decal loop places a blood pool and two blood drops, and was meant to give the drops a size of
+# 0.1-0.6; the drops were never assigned, so they stayed at full size (1.0) and the pool was resized instead. The
+# player stands away from SCP-096 (at the centre), looks down at the floor and quick-saves (the decal sizes are in
+# the save).
+s.pause().click(659, 529).add('wait 900').click(659, 356).add('wait 2000')   # Quit, Quit (without saving)
+s.click(252, 225).click(168, 534, 10).click(442, 302, 10)   # NEW GAME, Load map, Example.cbmap2
+s.typebox(287, 285, 'fixes10')
+s.click(463, 534, 2)
+s.loaded('IN_GAME fixes10')
+s.con('debughud on', 'godmode on', 'notarget on', 'teleport lockroom2', 'tele 145.4 0.3 41.4')
+s.look(down=89)
+s.add('wait 1000').log('O1 the lockroom2 floor').shot('o1_lockroom2')
+s.key(63).add('wait 1000').log('O2 saved')
+s.look(down=-89)
+
 s.save()
