@@ -178,8 +178,9 @@ s.add('key 15 tap', 'wait 500')
 # and walks up to it (x 25.3). Before, the return used the outbound formula and turned him 180 degrees the wrong way
 # (to -117.1), and he walked into the back wall (x 27.0).
 s.pause().click(659, 529).add('wait 900').click(659, 356).add('wait 2000')   # Quit, Quit (without saving)
+# SCP-106 is disabled: if it is within 4 m when the game is paused, STOP HIDING closes the pause menu below.
 s.new_game(name='fixes8')
-s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2tunnel', 'tele 25.6 0.3 82.9')
+s.con('debughud on', 'godmode on', 'notarget on', 'disable106', 'teleport room2tunnel', 'tele 25.6 0.3 82.9')
 s.look(right=115.5, down=20)                          # the cabin button
 s.add('wait 1000').log('M1 in the elevator, facing its button')
 s.add('mouse 1 click', 'wait 12000').log('M2 down at the tunnel')

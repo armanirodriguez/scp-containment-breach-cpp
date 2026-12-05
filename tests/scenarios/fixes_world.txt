@@ -1420,6 +1420,9 @@ frames 3
 text notarget on
 key 28 tap
 frames 3
+text disable106
+key 28 tap
+frames 3
 text teleport room2tunnel
 key 28 tap
 frames 3
