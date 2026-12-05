@@ -1171,7 +1171,7 @@ void UpdateNPCs() {
 							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
 
 							if (n->State <= double(Rand(-3500, -3000))) {
-								if (!(EntityInView(n->obj, Camera) & int(dist > 5.0f))) {
+								if (!EntityInView(n->obj, Camera) && dist > 5.0f) {
 									n->State = float(Rand(22000, 27000));
 									PositionEntity(n->Collider, 0.0f, 500.0f, 0.0f);
 								}
@@ -1667,7 +1667,7 @@ void UpdateNPCs() {
 												StopStream_Strict(n->SoundChn);
 												n->SoundChn = 0;
 												n->Sound = 0;
-												n->State = 2.0f;
+												n->State = 1.0f; // State 1 plays the 677-736 reaction (after the stand-up) before crying
 											}
 										}
 									}
@@ -1713,12 +1713,12 @@ void UpdateNPCs() {
 							for (i = 0; i <= 3; i++) {
 								if (PlayerRoom->Adjacent[i] != nullptr) {
 									for (j = 0; j <= 3; j++) {
-										if (PlayerRoom->Adjacent[i]->Adjacent[j] != nullptr) {
+										if (PlayerRoom->Adjacent[i]->Adjacent[j] != nullptr && PlayerRoom->Adjacent[i]->Adjacent[j] != PlayerRoom) {
 											TeleportEntity(n->Collider, PlayerRoom->Adjacent[i]->Adjacent[j]->x, 0.5f, PlayerRoom->Adjacent[i]->Adjacent[j]->z, n->CollRadius, 1);
 											break;
 										}
 									}
-									break;
+									if (j <= 3) break; // placed two rooms away; otherwise try the next neighbour
 								}
 							}
 							n->Idle = 0.0f;
@@ -2985,6 +2985,7 @@ void UpdateNPCs() {
 									if (Rand(200) == 1) MoveEntity(n->Collider, 0.0f, 0.0f, 0.5f);
 									RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
 								} else {
+									bool found = false;
 									for (i = 0; i <= 4; i++) {
 										if (n->Path[0]->connected[i] != nullptr) {
 											if (EntityDistance(Collider, n->Path[0]->connected[i]->obj) > dist) {
@@ -2998,12 +2999,13 @@ void UpdateNPCs() {
 												}
 
 												n->Path[0] = n->Path[0]->connected[i];
+												found = true;
 												break;
 											}
 										}
 									}
 
-									if (n->Path[0] == nullptr) n->State2 = 0.0f;
+									if (!found) n->State2 = 0.0f; // dead end -> 513-1 disappears (Path[0] is never Null here)
 								}
 							}
 						}
@@ -3057,7 +3059,7 @@ void UpdateNPCs() {
 							angle = EntityYaw(Collider) + Rnd(-90.0f, 90.0f);
 
 							dist = Rnd(1.5f, 2.0f);
-							PositionEntity(n->Collider, EntityX(Collider) + Sin(angle) * dist, EntityY(Collider) + 0.2f, EntityZ(Collider) + Cos(angle) * dist);
+							PositionEntity(n->Collider, EntityX(Collider) - Sin(angle) * dist, EntityY(Collider) + 0.2f, EntityZ(Collider) + Cos(angle) * dist); // forward is (-Sin(yaw), Cos(yaw))
 							n->Idle = 0.0f;
 							n->State = float(Rand(20, 60));
 
@@ -3196,7 +3198,7 @@ void UpdateNPCs() {
 											MoveEntity(pvt, 0.0f, 8.87f * (0.21f / 9.0f), 8.87f * (1.7f / 9.0f)); // 2.3
 											PointEntity(pvt, target);
 
-											if (WrapAngle(EntityYaw(pvt) - EntityYaw(n->Collider)) < 10.0f) {
+											if (WrapAngle(EntityYaw(pvt) - EntityYaw(n->Collider)) < 10.0f) { // BUG?: one-sided: fires only when the target is 0-10 degrees to one side (a +-10 cone would also need > 350). Kept: fixing it makes the Apache at the gates much deadlier.
 												PlaySound2(Gunshot2SFX, Camera, n->Collider, 20.0f);
 
 												if (PlayerRoom->RoomTemplate->Name == "exit1") {
@@ -3436,6 +3438,8 @@ void UpdateNPCs() {
 									if (fr->grid[z2 * gridsize + x2] == 0) {
 										// spawn the monster between the empty cell and the cell the player is in
 										TFormPoint((float(x2) + x) / 2.0f * 12.0f, 0.0f, (float(z2) + z) / 2.0f * 12.0f, fr->Forest_Pivot, 0);
+										// placed before the test, so that it checks the candidate spot, not the parked collider
+										PositionEntity(n->Collider, TFormedX(), EntityY(fr->Forest_Pivot, 1) + 2.3f, TFormedZ());
 
 										// in view -> nope, keep searching for a more suitable cell
 										if (EntityInView(n->Collider, Camera)) {
@@ -3443,8 +3447,6 @@ void UpdateNPCs() {
 											DebugLog("spawned monster in view -> hide");
 										} else { // not in view -> all good
 											DebugLog("spawned monster successfully");
-
-											PositionEntity(n->Collider, TFormedX(), EntityY(fr->Forest_Pivot, 1) + 2.3f, TFormedZ());
 
 											x2 = gridsize;
 											break;
@@ -3665,7 +3667,7 @@ void UpdateNPCs() {
 						}
 
 						// 535, 568
-						if ((prevFrame < 533.0f && n->Frame >= 533.0f) || (prevFrame > 568.0f && n->Frame < 2.0f)) {
+						if ((prevFrame < 533.0f && n->Frame >= 533.0f) || n->Frame < prevFrame) { // or the walk loop wrapped to 494
 							PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 15.0f, 0.6f);
 						}
 
@@ -3777,6 +3779,7 @@ void UpdateNPCs() {
 						}
 
 						n->LastSeen = 0;
+						n->SeenTimer = 0.0f;
 
 						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
 
@@ -3824,15 +3827,19 @@ void UpdateNPCs() {
 						}
 
 					} else if (bbEq(n->State, 3.0f)) {
-						if (EntityVisible(Collider, n->Collider)) {
+						// The 70-tick countdown runs in the float SeenTimer: the int LastSeen (kept for saves) stalled
+						// when FPSfactor < 0.5, above 140 FPS.
+						const bool seenNow = EntityVisible(Collider, n->Collider) != 0;
+						if (seenNow) {
 							if (n->Sound2 == 0) n->Sound2 = LoadSound_Strict("SFX\\General\\Slash1.ogg");
 
 							n->EnemyX = EntityX(Collider);
 							n->EnemyZ = EntityZ(Collider);
 							n->LastSeen = 10 * 7;
+							n->SeenTimer = 70.0f;
 						}
 
-						if (n->LastSeen > 0 && !NoTarget) {
+						if (n->SeenTimer > 0.0f && !NoTarget) {
 							prevFrame = n->Frame;
 
 							if (n->Frame >= 18.0f && n->Frame < 68.0f) {
@@ -3867,7 +3874,7 @@ void UpdateNPCs() {
 									if (!GodMode) n->State = 5.0f;
 								}
 							} else {
-								if (n->LastSeen == 10 * 7) {
+								if (seenNow) {
 									n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
 
 									AnimateNPC(n, 449.0f, 464.0f, 6.0f * n->CurrSpeed); // run
@@ -3894,7 +3901,8 @@ void UpdateNPCs() {
 
 							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
 
-							n->LastSeen = bbInt(float(n->LastSeen) - FPSfactor);
+							n->SeenTimer -= FPSfactor;
+							n->LastSeen = bbInt(n->SeenTimer);
 						} else {
 							n->State = 2.0f;
 						}
@@ -3990,6 +3998,7 @@ void UpdateNPCs() {
 					} else if (dist < 8.0f) {
 						n->LastDist = Rnd(1.0f, 2.5f);
 						n->State = 1.0f;
+						n->State2 = 0.0f; // State 0 keeps a MilliSecs2 deadline here; States 2 and 3 count ticks in it
 					}
 				} else if (bbEq(n->State, 1.0f)) { // staring at the player
 
@@ -4126,6 +4135,8 @@ void UpdateNPCs() {
 					} else {
 						n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
 					}
+				} else if (n->SoundChn != 0 && !ChannelPlaying(n->SoundChn)) {
+					n->SoundChn = 0; // the rolling sound has ended: let the next roll play it again
 				}
 
 				// If n\SoundChn2<>0 Then
@@ -4295,10 +4306,11 @@ void UpdateNPCs() {
 								BlinkEffect = Max(BlinkEffect, 1.5f);
 								BlinkEffectTimer = 1000.0f;
 
+								const float prevStaminaEffect = StaminaEffect; // the message announces the onset of the drain
 								StaminaEffect = 2.0f;
 								StaminaEffectTimer = 1000.0f;
 
-								if (MsgTimer <= 0.0f && StaminaEffect < 1.5f) {
+								if (MsgTimer <= 0.0f && prevStaminaEffect < 1.5f) {
 									switch (Rand(4)) {
 										case 1: {
 											Msg = "You feel exhausted.";
@@ -5051,7 +5063,7 @@ void UpdateNPCs() {
 									n->State3 += FPSfactor;
 								} else {
 									DebugLog("SCP-008-1 IDLE");
-									n->State3 = 25200.0f;
+									n->Idle = 25200.0f; // 70*(6*60): idle for 6 minutes (3 on aggressive), counted down in State 4
 									n->State = 4.0f;
 								}
 							}
@@ -5098,22 +5110,26 @@ void UpdateNPCs() {
 						} else {
 							if (PlayerInReachableRoom()) { // Player is in a room where SCP-008-1 can teleport to
 								if (Rand(50 - 20 * SelectedDifficulty->aggressiveNPCs) == 1) {
-									ShowEntity(n->Collider);
-									ShowEntity(n->obj);
+									// The waypoint is measured from the player: the collider is parked at (0, 500, 0) in State 4. A failed
+									// search stays idle and tries again.
 									for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
 										if ((w->door == nullptr && w->room->dist < HideDistance) & (Rand(3) == 1)) {
-											if (EntityDistance(w->room->obj, n->Collider) < EntityDistance(Collider, n->Collider)) {
-												x = bbAbs(EntityX(n->Collider) - EntityX(w->obj, 1));
+											if (bbAbs(EntityY(w->obj, 1) - EntityY(Collider)) < 4.0f) { // on the player's floor
+												x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
 												if (x < 12.0f && x > 4.0f) {
-													z = bbAbs(EntityZ(n->Collider) - EntityZ(w->obj, 1));
+													z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
 													if (z < 12.0f && z > 4.0f) {
 														if (w->room->dist > 4.0f) {
 															DebugLog("MOVING 008-1 TO " + w->room->RoomTemplate->Name);
+															ShowEntity(n->Collider);
+															ShowEntity(n->obj);
 															PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.25f, EntityZ(w->obj, 1));
 															ResetEntity(n->Collider);
 															n->PathStatus = 0;
 															n->PathTimer = 0.0f;
 															n->PathLocation = 0;
+															n->State = 2.0f;
+															n->State3 = 0.0f;
 															break;
 														}
 													}
@@ -5121,8 +5137,6 @@ void UpdateNPCs() {
 											}
 										}
 									}
-									n->State = 2.0f;
-									n->State3 = 0.0f;
 								}
 							}
 						}
@@ -5497,7 +5511,8 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 	if (n->BlinkTimer <= -5.0f) {
 		// only play the "blinking" sound clip if searching/containing 173
 		if (bbEq(n->State, 2.0f)) {
-			if (OtherNPCSeesMeNPC(Curr173, n)) {
+			// facing 173 within 6 units (OtherNPCSeesMeNPC would reject n itself: it is blinking right now)
+			if (EntityDistance(n->Collider, Curr173->Collider) < 6.0f && bbAbs(DeltaYaw(n->Collider, Curr173->Collider)) < 60.0f) {
 				PlayMTFSound(LoadTempSound("SFX\\Character\\MTF\\173\\BLINKING.ogg"), n);
 			}
 		}
@@ -5532,6 +5547,18 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 						n->PathStatus = FindPath(n, EntityX(n->MTFLeader->Collider, 1), EntityY(n->MTFLeader->Collider, 1) + 0.1f, EntityZ(n->MTFLeader->Collider, 1)); // whatever you say boss
 					} else { // i am the leader
 						if (bbNe(Curr173->Idle, 2.0f)) {
+							if (bbEq(Curr173->Idle, 3.0f)) { // 173 recontained: close its chamber once nobody is near it
+								for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+									if (r->RoomTemplate->Name == "start") {
+										float cx = EntityX(r->obj, 1) + 4736.0f * RoomScale, cz = EntityZ(r->obj, 1) + 1692.0f * RoomScale;
+										// the door has no buttons: never shut the player in
+										if (r->RoomDoors[1]->open == 1 && Distance(cx, cz, EntityX(n->Collider), EntityZ(n->Collider)) > 4.0f && Distance(cx, cz, EntityX(Collider), EntityZ(Collider)) > 4.0f) {
+											UseDoor(r->RoomDoors[1], 0);
+										}
+										break;
+									}
+								}
+							}
 							for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
 								if (((bbAbs(r->x - EntityX(n->Collider, 1)) > 12.0f) | (bbAbs(r->z - EntityZ(n->Collider, 1)) > 12.0f)) & int(Rand(1, bbInt(Max(float(4 - bbInt(bbAbs(r->z - EntityZ(n->Collider, 1) / 8.0f))), 2.0f))) == 1)) {
 									x = r->x;
@@ -5559,10 +5586,6 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 										if (Distance(EntityX(pvt), EntityZ(pvt), EntityX(n->Collider), EntityZ(n->Collider)) < 3.5f) {
 											foundChamber = 1;
 											DebugLog(bbStr(Distance(EntityX(pvt), EntityZ(pvt), EntityX(n->Collider), EntityZ(n->Collider))));
-										}
-
-										if (bbEq(Curr173->Idle, 3.0f) & (Distance(EntityX(pvt), EntityZ(pvt), EntityX(n->Collider), EntityZ(n->Collider)) > 4.0f)) {
-											if (r->RoomDoors[1]->open == 1) UseDoor(r->RoomDoors[1], 0);
 										}
 
 										FreeEntity(pvt);
@@ -6024,7 +6047,11 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 						AnimateNPC(n, 488.0f, 522.0f, n->CurrSpeed * 26.0f);
 					}
 				} else {
-					n->LastSeen = bbInt(float(n->LastSeen) - FPSfactor);
+					// The countdown runs in the float SeenTimer and LastSeen (saved, and set elsewhere) is its rounded value:
+					// bbInt(LastSeen - FPSfactor) stood still when FPSfactor < 0.5, above 140 FPS.
+					if (bbInt(n->SeenTimer) != n->LastSeen) n->SeenTimer = float(n->LastSeen);
+					n->SeenTimer -= FPSfactor;
+					n->LastSeen = bbInt(n->SeenTimer);
 
 					// n\Reload = 200-(100*SelectedDifficulty\aggressiveNPCs)
 					if (n->Reload <= 7.0f) {
@@ -6133,7 +6160,7 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 						}
 					}
 
-					if (n->MTFLeader == nullptr && n->LastSeen < 70 * 30 && float(n->LastSeen) + FPSfactor >= 2100.0f) {
+					if (n->MTFLeader == nullptr && n->SeenTimer < 70 * 30 && n->SeenTimer + FPSfactor >= 2100.0f) {
 						if (Rand(2) == 1) {
 							PlayMTFSound(LoadTempSound("SFX\\Character\\MTF\\Searching" + bbStr(Rand(1, 6)) + ".ogg"), n);
 						}
@@ -6960,7 +6987,7 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 										FreeSound_Strict(n->Sound);
 										n->Sound = 0;
 									}
-									if (n->NPCtype == NPCtypeZombie) {
+									if (n->Target->NPCtype == NPCtypeZombie) {
 										n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Player0492_2.ogg");
 										PlayMTFSound(n->Sound, n);
 									} else {
@@ -7745,7 +7772,7 @@ void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed)
 	float centerframe = 0.0f;
 
 	if (n != nullptr) {
-		centerframe = (endframe - startframe) / 2.0f;
+		centerframe = startframe + (endframe - startframe) / 2.0f;
 		if (n->Frame >= centerframe) {
 			AnimateNPC(n, startframe, endframe, speed, 0);
 		} else {

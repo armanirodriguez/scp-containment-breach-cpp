@@ -6795,26 +6795,26 @@ void DrawMenu() {
 					y = bbInt(float(y) + 10.0f * MenuScale);
 
 					AAText(x, bbInt(float(y) + 20.0f * MenuScale), "Move Forward");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_UP), 210.0f))), 5);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_UP), 255.0f))), 5);
 					AAText(x, bbInt(float(y) + 40.0f * MenuScale), "Strafe Left");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_LEFT), 210.0f))), 3);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_LEFT), 255.0f))), 3);
 					AAText(x, bbInt(float(y) + 60.0f * MenuScale), "Move Backward");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_DOWN), 210.0f))), 6);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_DOWN), 255.0f))), 6);
 					AAText(x, bbInt(float(y) + 80.0f * MenuScale), "Strafe Right");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_RIGHT), 210.0f))), 4);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_RIGHT), 255.0f))), 4);
 
 					AAText(x, bbInt(float(y) + 100.0f * MenuScale), "Manual Blink");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_BLINK), 210.0f))), 7);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_BLINK), 255.0f))), 7);
 					AAText(x, bbInt(float(y) + 120.0f * MenuScale), "Sprint");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 120.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SPRINT), 210.0f))), 8);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 120.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SPRINT), 255.0f))), 8);
 					AAText(x, bbInt(float(y) + 140.0f * MenuScale), "Open/Close Inventory");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 140.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_INV), 210.0f))), 9);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 140.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_INV), 255.0f))), 9);
 					AAText(x, bbInt(float(y) + 160.0f * MenuScale), "Crouch");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 160.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CROUCH), 210.0f))), 10);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 160.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CROUCH), 255.0f))), 10);
 					AAText(x, bbInt(float(y) + 180.0f * MenuScale), "Quick Save");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 180.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SAVE), 210.0f))), 11);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 180.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SAVE), 255.0f))), 11);
 					AAText(x, bbInt(float(y) + 200.0f * MenuScale), "Open/Close Console");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 200.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CONSOLE), 210.0f))), 12);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 200.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CONSOLE), 255.0f))), 12);
 
 					if (MouseOn(x, y, bbInt(300.0f * MenuScale), bbInt(220.0f * MenuScale))) {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "controls");
@@ -10588,23 +10588,38 @@ int GetINISectionLocation(const std::string &file, std::string section) {
 	section = Lower(section);
 
 	int n = 0;
+	int prefixLine = 0;
 	while (!Eof(f)) {
 		std::string strtemp = ReadLine(f);
 		n++;
 		if (Left(strtemp, 1) == "[") {
 			strtemp = Lower(strtemp);
-			Temp = Instr(strtemp, section);
-			if (Temp > 0) {
-				if ((Mid(strtemp, Temp - 1, 1) == "[") | (Mid(strtemp, Temp - 1, 1) == "|")) {
+			// A section [A|B|C] with a name equal to the input wins. The original took the first section where the
+			// input starts a name ("me" gave [Iron|Steel|Metal...]) and skipped a section where the input first
+			// appears inside another name ("106" in "SCP-106|106"). That rule stays as the fallback: the SCP-294
+			// keypad cuts long names to 15 characters.
+			size_t close = strtemp.find(']');
+			std::string names = strtemp.substr(1, close == std::string::npos ? std::string::npos : close - 1);
+			for (size_t start = 0;;) {
+				size_t bar = names.find('|', start);
+				if (Trim(names.substr(start, bar == std::string::npos ? std::string::npos : bar - start)) == section) {
 					CloseFile(f);
 					return n;
+				}
+				if (bar == std::string::npos) break;
+				start = bar + 1;
+			}
+			Temp = Instr(strtemp, section);
+			if (Temp > 0 && prefixLine == 0) {
+				if ((Mid(strtemp, Temp - 1, 1) == "[") | (Mid(strtemp, Temp - 1, 1) == "|")) {
+					prefixLine = n;
 				}
 			}
 		}
 	}
 
 	CloseFile(f);
-	return 0;
+	return prefixLine;
 }
 
 int PutINIValue(const std::string &file, std::string INI_sSection, std::string INI_sKey, std::string INI_sValue) {
@@ -11183,10 +11198,6 @@ int IsItemGoodFor1162(bbRef<ItemTemplates> itt) {
 	} else if (itt->tempname == "radio" || itt->tempname == "18vradio") {
 		return 1;
 	} else if (itt->tempname == "clipboard" || itt->tempname == "eyedrops" || itt->tempname == "nvgoggles") {
-		return 1;
-	} else if (itt->tempname == "drawing") {
-		if (itt->img != 0) FreeImage(itt->img);
-		itt->img = LoadImage_Strict("GFX\\items\\1048\\1048_" + bbStr(Rand(1, 20)) + ".jpg"); // Gives a random drawing.
 		return 1;
 	} else {
 		if (itt->tempname != "paper") {

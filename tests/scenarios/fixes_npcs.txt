@@ -1,0 +1,577 @@
+# fixes_npcs: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixnpc
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixnpc
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 6000
+key 61 tap
+frames 3
+text tele 89.5 0.3 128
+key 28 tap
+frames 3
+text spawn 966 1
+key 28 tap
+frames 3
+text tele 88 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log 966 echo
+shot fixes_npcs_01_966_echo.png
+wait 1500
+mousemove 140 360
+wait 250
+mousemove 557 360
+wait 250
+key 61 tap
+frames 3
+text tele 91.5 0.3 128
+key 28 tap
+frames 3
+text spawn 106 -3600
+key 28 tap
+frames 3
+text tele 88.5 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log 106 in view
+shot fixes_npcs_02_106.png
+wait 1500
+key 61 tap
+frames 3
+text disable106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 57 360
+wait 250
+key 61 tap
+frames 3
+text tele 120 0.3 110.5
+key 28 tap
+frames 3
+text spawn 096
+key 28 tap
+frames 3
+text tele 120 0.3 113.5
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 6500
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+wait 1000
+log 096 triggered
+shot fixes_npcs_03_096.png
+wait 2500
+log 096 crying
+key 61 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 1140 360
+wait 250
+key 61 tap
+frames 3
+text tele 40 0.3 128
+key 28 tap
+frames 3
+text spawn 372
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 372 blinks
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+log 372 after ten blinks
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+key 61 tap
+frames 3
+text teleport start
+key 28 tap
+frames 3
+text seteventstate 2000 1 11
+key 28 tap
+frames 3
+text tele 90.5 0.3 128
+key 28 tap
+frames 3
+text spawn 173
+key 28 tap
+frames 3
+text tele 87.5 0.3 128
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 85 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf and 173
+wait 16000
+log 173 contained
+wait 2000
+key 61 tap
+frames 3
+text tele 42.5 0.3 128
+key 28 tap
+frames 3
+text spawn 049-2
+key 28 tap
+frames 3
+text tele 40 0.3 128
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 38.5 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf and 049-2
+wait 8000
+log 049-2 down
+key 61 tap
+frames 3
+text tele 41 0.3 128
+key 28 tap
+frames 3
+text spawn 066
+key 28 tap
+frames 3
+text teleport room2elevator
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text tele 37 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 066 rolls
+wait 7000
+log 066 fled
+key 61 tap
+frames 3
+text spawn 008 4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 008-1 returns
+wait 8000
+log 008-1 hunting
+key 61 tap
+frames 3
+text teleport start
+key 28 tap
+frames 3
+text tele 85.5 1.8 143.2
+key 28 tap
+frames 3
+text disable173
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 173 recontained
+wait 10000
+log chamber door
+key 61 tap
+frames 3
+text tele 42.67 0.3 127.37
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 066 rolls again
+wait 6000
+log 066 fled again
+key 61 tap
+frames 3
+text tele 40 0.3 128
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 37 0.3 128
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf sees the player
+wait 2000
+key 61 tap
+frames 3
+text teleport start
+key 28 tap
+frames 3
+text tele 85.5 1.8 143.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log player hidden
+wait 8000
+key 61 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf searching
+key 61 tap
+frames 3
+text teleport room1162
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text spawnitem gas mask
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log gas mask on
+key 61 tap
+frames 3
+text tele 117.5 0.3 124.3
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 click
+wait 1000
+log 1162 took the mask
+shot fixes_npcs_04_1162.png
+key 61 tap
+frames 3
+text tele 120 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text spawnitem gas mask
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log new gas mask
+shot fixes_npcs_05_new_mask.png
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+key 61 tap
+frames 3
+text teleport room2cafeteria
+key 28 tap
+frames 3
+text seteventstate 1 2 0
+key 28 tap
+frames 3
+text tele 105.7 -1.0 41.25
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 click
+wait 500
+mousemove 575 503
+frames 3
+mouse 1 click
+frames 5
+mousemove 433 430
+frames 3
+mouse 1 click
+frames 5
+mousemove 681 466
+frames 3
+mouse 1 click
+frames 5
+log 294 dispenses me
+wait 9000
+mouse 2 click
+wait 500
+mousemove 640 527
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 360
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 535 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log cup of me drunk
+shot fixes_npcs_06_294.png
+key 61 tap
+frames 3
+text spawnitem drawing
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 500
+log drawing opened
+shot fixes_npcs_07_drawing.png
+mouse 2 click
+wait 500
+quit

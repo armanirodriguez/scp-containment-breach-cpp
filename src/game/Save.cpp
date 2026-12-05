@@ -673,6 +673,7 @@ void LoadGame(std::string file) {
 		n->Idle = float(ReadByte(f));
 		n->LastDist = ReadFloat(f);
 		n->LastSeen = ReadInt(f);
+		n->SeenTimer = float(n->LastSeen); // SCP-939's countdown
 
 		n->CurrSpeed = float(ReadInt(f));
 		n->Angle = ReadFloat(f);
@@ -1562,6 +1563,7 @@ void LoadGameQuick(std::string file) {
 		n->Idle = float(ReadByte(f));
 		n->LastDist = ReadFloat(f);
 		n->LastSeen = ReadInt(f);
+		n->SeenTimer = float(n->LastSeen); // SCP-939's countdown
 
 		n->CurrSpeed = float(ReadInt(f));
 		n->Angle = ReadFloat(f);

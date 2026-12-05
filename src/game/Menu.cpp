@@ -10,6 +10,9 @@ std::string RandomSeed;
 
 bbArray<int> MenuBlinkTimer;
 bbArray<int> MenuBlinkDuration;
+// Countdown to the next grey menu string. MenuBlinkTimer(1) did this as an int, and the rounded
+// MenuBlinkTimer(1) - FPSfactor never moved above 140 FPS (FPSfactor below 0.5), so the strings never showed.
+float MenuStrTimer;
 
 std::string MenuStr; int MenuStrX, MenuStrY;
 
@@ -65,13 +68,13 @@ void UpdateMainMenu() {
 
 	AASetFont(Font1);
 
-	MenuBlinkTimer(1) = bbInt(float(MenuBlinkTimer(1)) - FPSfactor);
-	if (MenuBlinkTimer(1) < MenuBlinkDuration(1)) {
+	MenuStrTimer -= FPSfactor;
+	if (MenuStrTimer < float(MenuBlinkDuration(1))) {
 		Color(50, 50, 50);
 		int tmp = Rand(-5, 5);
 		AAText(MenuStrX + Rand(-5, 5), MenuStrY + tmp, MenuStr, 1);
-		if (MenuBlinkTimer(1) < 0) {
-			MenuBlinkTimer(1) = Rand(700, 800);
+		if (MenuStrTimer < 0.0f) {
+			MenuStrTimer = float(Rand(700, 800));
 			MenuBlinkDuration(1) = Rand(10, 35);
 			MenuStrX = bbInt(float(Rand(700, 1000)) * MenuScale);
 			MenuStrY = bbInt(float(Rand(100, 600)) * MenuScale);
@@ -931,26 +934,26 @@ void UpdateMainMenu() {
 					y = bbInt(float(y) + 10.0f * MenuScale);
 
 					AAText(bbInt(float(x) + 20.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), "Move Forward");
-					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_UP), 210.0f))), 5);
+					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_UP), 255.0f))), 5);
 					AAText(bbInt(float(x) + 20.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), "Strafe Left");
-					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_LEFT), 210.0f))), 3);
+					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_LEFT), 255.0f))), 3);
 					AAText(bbInt(float(x) + 20.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), "Move Backward");
-					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_DOWN), 210.0f))), 6);
+					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_DOWN), 255.0f))), 6);
 					AAText(bbInt(float(x) + 20.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), "Strafe Right");
-					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_RIGHT), 210.0f))), 4);
+					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_RIGHT), 255.0f))), 4);
 					AAText(bbInt(float(x) + 20.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), "Quick Save");
-					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SAVE), 210.0f))), 11);
+					InputBox(bbInt(float(x) + 160.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SAVE), 255.0f))), 11);
 
 					AAText(bbInt(float(x) + 280.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), "Manual Blink");
-					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_BLINK), 210.0f))), 7);
+					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_BLINK), 255.0f))), 7);
 					AAText(bbInt(float(x) + 280.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), "Sprint");
-					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SPRINT), 210.0f))), 8);
+					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SPRINT), 255.0f))), 8);
 					AAText(bbInt(float(x) + 280.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), "Open/Close Inventory");
-					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_INV), 210.0f))), 9);
+					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_INV), 255.0f))), 9);
 					AAText(bbInt(float(x) + 280.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), "Crouch");
-					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CROUCH), 210.0f))), 10);
+					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CROUCH), 255.0f))), 10);
 					AAText(bbInt(float(x) + 280.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), "Open/Close Console");
-					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CONSOLE), 210.0f))), 12);
+					InputBox(bbInt(float(x) + 470.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CONSOLE), 255.0f))), 12);
 
 					if (MouseOn(bbInt(float(x) + 20.0f * MenuScale), y, bbInt(float(width) - 40.0f * MenuScale), bbInt(120.0f * MenuScale))) {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "controls");
@@ -2806,7 +2809,7 @@ void bbInclude_Menu() {
 	MenuBlinkTimer.dim(2);
 	MenuBlinkDuration.dim(2);
 	MenuBlinkTimer(0) = 1;
-	MenuBlinkTimer(1) = 1;
+	MenuStrTimer = 1.0f;
 	IntroEnabled = GetINIInt(OptionFile, "options", "intro enabled");
 	SavePath = "Saves\\";
 	SaveGames.dim(SaveGameAmount + 1);

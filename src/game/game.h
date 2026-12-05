@@ -781,6 +781,7 @@ struct NPCs : bbObj {
 	float IdleTimer = 0.0f;
 	int SoundChn_IsStream = 0, SoundChn2_IsStream = 0;
 	float FallingPickDistance = 0.0f;
+	float SeenTimer = 0.0f; // SCP-939 and MTF units: ticks left of their last-seen countdown (saved as LastSeen)
 };
 
 // ---- Main.bb
@@ -1518,6 +1519,7 @@ bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, 
 void InitItemTemplates();
 bbRef<Items> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r = 0, int g = 0, int b = 0, float a = 1.0f, int invSlots = 0);
 void RemoveItem(bbRef<Items> i);
+void UnwearMissingItems();
 void UpdateItems();
 void PickItem(bbRef<Items> item);
 void DropItem(bbRef<Items> item, int playdropsound = 1);
