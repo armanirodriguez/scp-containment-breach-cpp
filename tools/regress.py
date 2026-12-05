@@ -4,7 +4,7 @@
   python tools/regress.py record [scenario ...]   run the scenarios, keep the results as the golden set
   python tools/regress.py check  [scenario ...]   run them again and compare with the golden set
   python tools/regress.py selftest                checks the trace comparison itself, without running the game
-  options: --exe <file> (default build/bin/scpcb.exe), -j <n> scenarios at once (default 2)
+  options: --exe <file> (default build/bin/scpcb.exe), -j <n> scenarios at once (default 4)
 
 A scenario is tests/scenarios/<name>.txt (a BB_AUTOMATION script) with <name>.ini (its options.ini). Each runs in
 a fresh directory build/regress/<golden|check>/<name>/ with BB_DETERMINISTIC=1, BB_TRACE and BB_TRACE_TEXT=1
@@ -87,9 +87,19 @@ def run(name, exe, rundir, shots=()):
     return {'name': name, 'exit': code, 'seconds': seconds, 'frames': frames, 'errors': errors}
 
 
+def golden_seconds(name):
+    try:
+        with open(os.path.join(GOLDEN, name, 'seconds.txt')) as f:
+            return float(f.read())
+    except (OSError, ValueError):
+        return 0.0   # no golden yet
+
+
 def run_all(names, exe, base, jobs):
+    # The slowest first, going by the golden runs: started last, the longest scenario would run on alone.
+    order = sorted(names, key=golden_seconds, reverse=True)
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        futures = {pool.submit(run, n, exe, os.path.join(base, n)): n for n in names}
+        futures = {pool.submit(run, n, exe, os.path.join(base, n)): n for n in order}
         for f in concurrent.futures.as_completed(futures):
             r = f.result()
             print(f"  {r['name']}: {r['frames']} frames ({r['frames'] / FPS:.0f} s of game time) in "
@@ -303,6 +313,9 @@ def record(names, exe, jobs):
     results = list(run_all(names, exe, GOLDEN, jobs))
     for n in names:   # the exe that made the golden, for the screenshots of a later divergence
         shutil.copy(exe, os.path.join(GOLDEN, n, 'scpcb.exe'))
+    for r in results:   # how long each took: run_all starts the slowest first
+        with open(os.path.join(GOLDEN, r['name'], 'seconds.txt'), 'w') as f:
+            f.write(f"{r['seconds']:.0f}\n")
     bad = [r['name'] for r in results if r['exit'] != 0 or r['errors'] or not r['frames']]
     print(f'recorded into {GOLDEN}' + (f'; check the runs of {" ".join(bad)}' if bad else ''))
     return bad, len(results)
@@ -376,7 +389,7 @@ def main():
     ap.add_argument('command', choices=('record', 'check', 'selftest'))
     ap.add_argument('scenarios', nargs='*')
     ap.add_argument('--exe', default=os.path.join(REPO, 'build', 'bin', 'scpcb.exe'))
-    ap.add_argument('-j', type=int, default=2, help='scenarios run at once (default 2)')
+    ap.add_argument('-j', type=int, default=4, help='scenarios run at once (default 4)')
     a = ap.parse_args()
     if a.command == 'selftest':
         selftest()
