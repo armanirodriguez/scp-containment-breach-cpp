@@ -159,4 +159,81 @@ wait 900
 wait 500
 log A1 goggles taken off
 shot fixes_main_01_a1_fog.png
+key 61 tap
+frames 3
+text spawnitem scp1025
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 300
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mouse 2 click
+wait 300
+log A2 SCP-1025 read 0
+wait 900
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mouse 2 click
+wait 300
+log A2 SCP-1025 read 1
+wait 900
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mouse 2 click
+wait 300
+log A2 SCP-1025 read 2
+key 61 tap
+frames 3
+text tele 91.5 0.3 128.0
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 1057 360
+wait 250
+log A2 sprinting west
+key 42 down
+key 17 down
+wait 5300
+key 17 up
+key 42 up
+log A2 exhausted at the door
+key 31 down
+wait 3500
+key 31 up
+wait 500
+log A2 walked back east
+shot fixes_main_02_a2_asthma.png
 quit

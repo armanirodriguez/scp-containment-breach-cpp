@@ -26,4 +26,14 @@ pick('nvgoggles', 'supernv')
 s.inventory(('use', 2)).inventory(('use', 3)).log('A1 second goggles put on over the first')
 s.inventory(('use', 3)).add('wait 500').log('A1 goggles taken off').shot('a1_fog')
 
+# main-a-2: SCP-1025's asthma page, then sprint until exhausted and walk on: the player must be slowed while the
+# stamina is negative (the smoothing value went negative and sped the player up, with a lurch near -0.67).
+pick('scp1025')
+for k in range(3):                                    # each reading rolls a page: appendicitis, again, asthma
+    s.inventory(('use', 4)).add('mouse 2 click', 'wait 300').log(f'A2 SCP-1025 read {k}')
+s.con('tele 91.5 0.3 128.0')                          # room2, between two closed doors at x 84 and 92
+s.look(right=75).log('A2 sprinting west')             # facing west
+s.hold([42, 17], 5300, 0).log('A2 exhausted at the door')
+s.hold(31, 3500).log('A2 walked back east').shot('a2_asthma')
+
 s.save()

@@ -3800,7 +3800,7 @@ void MouseLook() {
 								if (!ChannelPlaying(CoughCHN)) CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)));
 							}
 						}
-						CurrSpeed = CurveValue(0.0f, CurrSpeed, 10.0f + Stamina * 15.0f);
+						CurrSpeed = CurveValue(0.0f, CurrSpeed, 10.0f + Max(Stamina, 0.0f) * 15.0f); // exhausted (negative stamina): the strongest slowdown
 					}
 					break;
 				}
