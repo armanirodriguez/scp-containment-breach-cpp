@@ -6722,7 +6722,7 @@ void DrawMenu() {
 
 					y = bbInt(float(y) + 30.0f * MenuScale);
 
-					PrevSFXVolume = SlideBar(bbInt(float(x) + 250.0f * MenuScale), bbInt(float(y) - 4.0f * MenuScale), bbInt(100.0f * MenuScale), SFXVolume * 100.0f) / 100.0f;
+					PrevSFXVolume = SlideBar(bbInt(float(x) + 250.0f * MenuScale), bbInt(float(y) - 4.0f * MenuScale), bbInt(100.0f * MenuScale), PrevSFXVolume * 100.0f) / 100.0f;
 					if (!DeafPlayer) SFXVolume = PrevSFXVolume;
 					Color(255, 255, 255);
 					AAText(x, y, "Sound volume:");

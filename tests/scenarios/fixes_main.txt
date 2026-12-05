@@ -654,6 +654,37 @@ frames 5
 wait 300
 key 61 tap
 frames 3
+text spawn 066 2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 6000
+log B2 SCP-066 rolled
+key 1 tap
+wait 500
+mousemove 659 476
+frames 3
+mouse 1 click
+frames 10
+mousemove 632 247
+frames 3
+mouse 1 click
+frames 10
+mousemove 330 400
+frames 10
+log B2 audio options while deaf
+shot fixes_main_12_b2_audio.png
+mousemove 675 531
+frames 3
+mouse 1 click
+frames 10
+mousemove 659 317
+frames 3
+mouse 1 click
+frames 5
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -673,5 +704,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_12_a10_end.png
+shot fixes_main_13_a10_end.png
 quit

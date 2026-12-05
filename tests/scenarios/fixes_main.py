@@ -120,6 +120,13 @@ s.add('wait 1000').log('B1 paused next to SCP-173').shot('b1_stop_hiding')  # wi
 s.click(659, 317)                                     # Resume (with the fix the menu has closed: a click in game)
 s.con('disable173').add('wait 300')
 
+# main-b-2: deafened by SCP-066's Beethoven, the pause menu's Audio tab must show and keep the real sound volume
+# (its slider read the muted volume, so just opening the tab saved "sound volume = 0" for good).
+s.con('spawn 066 2').add('wait 6000').log('B2 SCP-066 rolled')   # this roll is Beethoven: deaf for 45 s
+s.pause().click(659, 476, 10).click(632, 247, 10)    # Options, AUDIO
+s.add('mousemove 330 400', 'frames 10').log('B2 audio options while deaf').shot('b2_audio')
+s.click(675, 531, 10).click(659, 317)                # Back (saves options.ini), Resume
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.
