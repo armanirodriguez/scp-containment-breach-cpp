@@ -3669,7 +3669,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->dist[i] = dist;
 													break;
@@ -3692,7 +3692,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -3715,7 +3715,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -3912,7 +3912,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->dist[i] = dist;
 													break;
@@ -3935,7 +3935,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -3958,7 +3958,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->dist[i] = dist;
 													break;

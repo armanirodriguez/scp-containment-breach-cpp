@@ -1934,7 +1934,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 						for (i = 0; i <= 3; i++) {
 							if (r->grid->waypoints[x + (y - 1) * gridsz]->connected[i] == r->grid->waypoints[x + y * gridsz]) {
 								break;
-							} else if (r->grid->waypoints[x + y * gridsz]->connected[i] == nullptr) {
+							} else if (r->grid->waypoints[x + (y - 1) * gridsz]->connected[i] == nullptr) {
 								r->grid->waypoints[x + (y - 1) * gridsz]->connected[i] = r->grid->waypoints[x + y * gridsz];
 								r->grid->waypoints[x + (y - 1) * gridsz]->dist[i] = float(dist);
 								break;
@@ -1957,7 +1957,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 						for (i = 0; i <= 3; i++) {
 							if (r->grid->waypoints[x - 1 + y * gridsz]->connected[i] == r->grid->waypoints[x + y * gridsz]) {
 								break;
-							} else if (r->grid->waypoints[x + y * gridsz]->connected[i] == nullptr) {
+							} else if (r->grid->waypoints[x - 1 + y * gridsz]->connected[i] == nullptr) {
 								r->grid->waypoints[x - 1 + y * gridsz]->connected[i] = r->grid->waypoints[x + y * gridsz];
 								r->grid->waypoints[x - 1 + y * gridsz]->dist[i] = float(dist);
 								break;
@@ -1980,7 +1980,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 						for (i = 0; i <= 3; i++) {
 							if (r->grid->waypoints[x + 1 + y * gridsz]->connected[i] == r->grid->waypoints[x + y * gridsz]) {
 								break;
-							} else if (r->grid->waypoints[x + y * gridsz]->connected[i] == nullptr) {
+							} else if (r->grid->waypoints[x + 1 + y * gridsz]->connected[i] == nullptr) {
 								r->grid->waypoints[x + 1 + y * gridsz]->connected[i] = r->grid->waypoints[x + y * gridsz];
 								r->grid->waypoints[x + 1 + y * gridsz]->dist[i] = float(dist);
 								break;
