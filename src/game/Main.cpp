@@ -11595,6 +11595,8 @@ int CanUseItem(int canUseWithHazmat, int canUseWithGasMask, int canUseWithEyewea
 		return 0;
 	} else if (int(canUseWithEyewear == 0) & WearingNightVision) {
 		Msg = "You can't use that item while wearing headgear.";
+		MsgTimer = 350.0f;
+		return 0;
 	}
 
 	return 1;

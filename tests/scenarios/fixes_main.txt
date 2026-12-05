@@ -236,4 +236,63 @@ key 31 up
 wait 500
 log A2 walked back east
 shot fixes_main_02_a2_asthma.png
+key 61 tap
+frames 3
+text spawnitem finenvgoggles
+key 28 tap
+frames 3
+text spawnitem eyedrops
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 300
+wait 900
+mouse 1 click
+wait 300
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 535 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log A3 goggles on
+wait 900
+key 15 tap
+frames 5
+mousemove 430 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 300
+log A3 eyedrops used with the goggles on
+shot fixes_main_03_a3_eyedrops.png
+mouse 2 click
+wait 300
+wait 900
+key 15 tap
+frames 5
+mousemove 535 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log A3 goggles off
 quit
