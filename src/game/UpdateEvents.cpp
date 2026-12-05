@@ -1421,7 +1421,7 @@ void UpdateEvents() {
 
 				} else {
 					if (KillTimer < 0.0f) {
-						if (bbEq(e->room->NPC[3]->State, 1.0f)) {
+						if (bbEq(e->room->NPC[3]->State, 11.0f)) {
 							LoadEventSound(e, "SFX\\Room\\Intro\\Guard\\Ulgrin\\EscortTerminated.ogg");
 							PlaySound_Strict(e->Sound);
 						}
