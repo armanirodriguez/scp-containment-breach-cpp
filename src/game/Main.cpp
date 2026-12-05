@@ -2006,7 +2006,9 @@ void UpdateDoors() {
 						}
 					}
 
-					if (d->angle == 0 || d->angle == 180) {
+					// d->angle is the angle given to CreateDoor, before the room was turned: use the frame's world yaw
+					float doorYaw = WrapAngle(EntityYaw(d->frameobj, 1));
+					if (std::fmod(doorYaw + 45.0f, 180.0f) < 90.0f) { // the door spans x (yaw about 0 or 180): push along z
 						if (bbAbs(EntityZ(d->frameobj, 1) - EntityZ(Collider)) < 0.15f) {
 							if (bbAbs(EntityX(d->frameobj, 1) - EntityX(Collider)) < 0.7f * float(d->dir * 2 + 1)) {
 								z = CurveValue(EntityZ(d->frameobj, 1) + 0.15f * bbSgn(EntityZ(Collider) - EntityZ(d->frameobj, 1)), EntityZ(Collider), 5.0f);

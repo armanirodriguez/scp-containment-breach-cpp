@@ -435,4 +435,28 @@ wait 900
 wait 300
 log A7 drank chim
 shot fixes_main_06_a7_chim.png
+key 61 tap
+frames 3
+text tele 95.04 0.3 126.6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1200
+mouse 1 click
+wait 2000
+log A8 door opened
+shot fixes_main_07_a8_open.png
+mouse 1 click
+frames 2
+key 61 tap
+frames 3
+text tele 94.55 0.3 126.3
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log A8 door closed
+shot fixes_main_08_a8_closed.png
 quit

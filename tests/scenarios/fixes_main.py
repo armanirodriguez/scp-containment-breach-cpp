@@ -79,4 +79,13 @@ drink294('pain', 7)                                   # the empty cup takes its 
 # "dispensersound" (read as "dispensesound") must play dispense3.ogg in the segment above.
 drink294('chim', 8, 'A7')
 
+# main-a-8: a closing door pushes a player standing in its doorway out along its normal; for doors inside rooms
+# turned 90 or 270 degrees it used the wrong axis. room2testroom2 (96, 128) is turned 90: its inner door (local
+# angle 0) is at (94.5, 126.0) and spans z, with a button at (94.6, 126.6).
+s.con('tele 95.04 0.3 126.6').add('wait 1200')       # facing west, at the button
+s.add('mouse 1 click', 'wait 2000').log('A8 door opened').shot('a8_open')
+s.add('mouse 1 click', 'frames 2')
+s.con('tele 94.55 0.3 126.3')                         # in the doorway, 0.05 from its plane, while it closes
+s.add('wait 2000').log('A8 door closed').shot('a8_closed')
+
 s.save()
