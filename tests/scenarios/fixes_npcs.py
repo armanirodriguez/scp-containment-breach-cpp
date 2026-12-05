@@ -47,4 +47,12 @@ s.add('wait 2000')
 s.con('tele 42.5 0.3 128', 'spawn 049-2', 'tele 40 0.3 128', 'spawn mtf', 'tele 38.5 0.3 128').log('mtf and 049-2')
 s.add('wait 8000').log('049-2 down')
 
+# SCP-066 rolls at the player: at the end of the roll it plays a sound and one of its effects (Beethoven and
+# deafness, darkness, doors, a decal), then flees. Spawned with the player at once more than 20 units away (it
+# idles there and keeps a MilliSecs timestamp in State2), then the player comes back 3 units in front of it: the
+# first roll of an encounter now has its sound and effect too.
+s.con('tele 41 0.3 128', 'spawn 066', 'teleport room2elevator').add('wait 500')
+s.con('tele 37 0.3 128').log('066 rolls')
+s.add('wait 7000').log('066 fled')
+
 s.save()

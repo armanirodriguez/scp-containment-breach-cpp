@@ -3998,6 +3998,7 @@ void UpdateNPCs() {
 					} else if (dist < 8.0f) {
 						n->LastDist = Rnd(1.0f, 2.5f);
 						n->State = 1.0f;
+						n->State2 = 0.0f; // State 0 keeps a MilliSecs2 deadline here; States 2 and 3 count ticks in it
 					}
 				} else if (bbEq(n->State, 1.0f)) { // staring at the player
 

@@ -273,4 +273,28 @@ frames 5
 log mtf and 049-2
 wait 8000
 log 049-2 down
+key 61 tap
+frames 3
+text tele 41 0.3 128
+key 28 tap
+frames 3
+text spawn 066
+key 28 tap
+frames 3
+text teleport room2elevator
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text tele 37 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 066 rolls
+wait 7000
+log 066 fled
 quit
