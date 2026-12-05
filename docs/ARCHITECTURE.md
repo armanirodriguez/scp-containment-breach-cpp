@@ -2,7 +2,7 @@
 
 This document describes how the game code is organised and the design it is moving to. It is for contributors and modders. The rules for writing code are in [CONVENTIONS.md](CONVENTIONS.md).
 
-> **Status.** The refactor runs as numbered steps, M01 to M51, named in the commit messages. Section 16 shows which steps each part of the design waits for. The bugs found while planning were fixed before the structural steps began (CHANGELOG.md). Each section below says what exists today and what the target is. A step that changes a section updates that section's status line in the same commit. If this document and the code disagree, the code is right and this document is out of date.
+> **Status.** The refactor runs as numbered steps, M01 to M51, named in the commit messages and listed in [MIGRATION.md](MIGRATION.md). Section 16 shows which steps each part of the design waits for. The bugs found while planning were fixed before the structural steps began (CHANGELOG.md). Each section below says what exists today and what the target is. A step that changes a section updates that section's status line in the same commit. If this document and the code disagree, the code is right and this document is out of date.
 
 ## 1. Where the code starts from
 
@@ -74,7 +74,7 @@ src/content/             the base game's content, registered like a mod
 tests/                   engine tests (tests/*.cpp), game unit tests (tests/game/), oracle scenarios (tests/scenarios/),
                          fixtures and the example mod (tests/data/mods/example)
 tools/                   genapi.py, regress.py, lint.py, vcenv.cmd; refactor/tokdiff.py, extract.py, rewrite_uses.py
-docs/                    ARCHITECTURE.md, CONVENTIONS.md
+docs/                    ARCHITECTURE.md, CONVENTIONS.md, MIGRATION.md
 ```
 
 Namespaces:

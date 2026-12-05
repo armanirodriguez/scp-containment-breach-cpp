@@ -1,0 +1,743 @@
+# Migration plan
+
+The refactor described in [ARCHITECTURE.md](ARCHITECTURE.md) runs as the numbered steps below. Each step is one or a few commits whose messages start with the step number, and each must pass the standard gate of [CONVENTIONS.md](CONVENTIONS.md) section 9.1: build, ctest and `python tools/regress.py check`.
+
+- **Changes** says what the step does, **Keeps** why the game stays the same, and **Accept** what must hold before it is committed.
+- File and line references are from the time of planning (before the bug fixes of CHANGELOG.md); find the code by name.
+- A step updates its own status line here, and the status line of the ARCHITECTURE.md section it changes, in the same commit.
+
+## M01 Add the architecture and conventions docs and the format config
+
+*Size: S (documents only). Risk: Low. Depends on: none.*
+
+**Status:** done (762a989).
+
+**Changes.** Add docs/ARCHITECTURE.md and docs/CONVENTIONS.md (the texts from this plan), .clang-format at the repository root (the file from this plan), and engine/.clang-format with `DisableFormat: true` and `SortIncludes: Never`. Do not apply formatting yet. No code changes.
+
+**Keeps.** No code is touched.
+
+**Accept.** Build and ctest are green. `clang-format --dry-run src/game/Items.cpp` runs with the config and reports no errors. On a scratch copy of the game sources the config reformats only whitespace (proven in planning: about 450 lines change).
+
+## M02 Gate: world dump and seed sweep in the oracle
+
+*Size: M (about 200 lines of game code plus the scenario). Risk: Low. If two runs differ, the nondeterminism must be fixed in the oracle or the engine first. Depends on: M01.*
+
+**Status:** pending.
+
+**Changes.** Game: when BB_DUMPWORLD is set, append to worlddump.txt in the working directory after map generation (the end of InitNewGame, after InitEvents), after LoadGame and LoadGameQuick, and after LoadMap. Dump:
+- each room: template name, x, z, angle, zone
+- the MapTemp grid
+- each event: name, room index, EventState/2/3, EventStr
+- each item: name, tempname, position
+- each NPC: NPCtype, position, State
+Write floats as round-trip std::format text. The dump code reads only live objects and calls no Rand and no entity functions. tools/regress.py: set BB_DUMPWORLD=1 for every scenario and add worlddump.txt to written_files(). tests/scenarios/make.py: new scenario `seeds` that starts new games for about 10 fixed seeds on each of the 3 difficulties through the menu (the new_game helper), returning to the menu in between. Keep its runtime to a few minutes. Record twice from clean directories, then run check.
+
+**Keeps.** The dump runs only when the environment variable is set, and it only reads state.
+
+**Accept.** Two `regress.py record` runs give identical traces and dumps, and `check` passes. The dumps differ between seeds (sanity check). Build and ctest are green.
+
+## M03 Fix: the SCP-966 exhaustion messages never show
+
+*Size: S. Risk: Low. Depends on: M02.*
+
+**Status:** done in the bug-fix pass (e373d0e); the demonstration is in the `fixes_npcs` scenario.
+
+**Changes.** Commit 1: scenario `scp966`. Start a new game, teleport to a quiet room, run `spawn 966` close to the player with no goggles, and wait about 20 s. Record it with the current build. Commit 2, the fix: in the SCP-966 update (NPCs.cpp:4294-4321), StaminaEffect is set to 2.0f on the line right before `if (MsgTimer <= 0.0f && StaminaEffect < 1.5f)`, so the four messages can never fire (upstream NPCs.bb:4182-4185 has the same bug). Capture `const bool wasRested = StaminaEffect < 1.5f;` before the assignment and test `MsgTimer <= 0.0f && wasRested`. Add a CHANGELOG entry under Unreleased/Fixed. Re-record the goldens after check.
+
+**Keeps.** Changes behaviour on purpose. A message now shows on first exposure, and again after the effect wears off. Rand(4) is consumed when it fires, so in 966 scenarios the random stream diverges from that frame on.
+
+**Accept.** `check` differs only in scp966, starting at the first exposure frame. The trace text of that frame contains one of the four messages. Every other scenario passes. Goldens are then re-recorded.
+
+## M04 Fix: SaveGame writes the first MTF room into all seven slots
+
+*Size: S. Risk: Low. Depends on: M02.*
+
+**Status:** not fixed. Nothing but saving and loading reads the MTF room slots, so the slip is harmless; it is marked `// BUG:` in SaveGame (4a16e06).
+
+**Changes.** Commit 1: a scenario that saves while MTFrooms are set. Find a reachable way, for example spawning or triggering the MTF, or teleporting into the zone where UpdateMTF assigns the rooms. If none is reachable within reason, say so in the commit and verify with the decoded save fields of a constructed case. Commit 2, the fix: Save.cpp:207-215 tests and writes MTFrooms[0] for every i (upstream Save.bb:202-203 has the same bug); use MTFrooms[i]. Add a CHANGELOG entry. Re-record the goldens.
+
+**Keeps.** Changes behaviour on purpose: the seven room names in saves. The loader already reads one name per slot (Save.cpp:743), so old saves still load.
+
+**Accept.** Only saves written while MTF rooms are set differ, and they now show per-slot names (regress.py decodes the save fields). Loading such a save restores the rooms per slot. Everything else passes.
+
+## M05 Build the game as an OBJECT library; add game_tests and the lint
+
+*Size: M (about 400 lines). Risk: Low. Depends on: M02.*
+
+**Status:** pending.
+
+**Changes.** CMakeLists.txt:
+- scpcb_game: an OBJECT library from src/game (recursive glob, later also src/content) minus bbentry.cpp.
+- scpcb: bbentry.cpp plus those objects.
+- game_tests: built from tests/game/*.cpp, the objects and bbengine, with a CHECK harness of about 30 lines that prints `game_tests: PASS`, which matches the existing PASS_REGULAR_EXPRESSION.
+- /fp:precise pinned in bbconfig.
+tools/lint.py, registered as a ctest, with three checks:
+1. Mutable namespace-scope variables in src/ must not exceed the count in tools/lint_baseline.txt.
+2. No statement with two or more unsequenced Rand/Rnd calls beyond a baseline list. The list is keyed by a hash of the statement text, not line numbers, so moves do not break it.
+3. clang-format clean in src/ and tests/game/. Switched off until M06.
+
+**Keeps.** The exe links exactly the same objects. /fp:precise is MSVC's default.
+
+**Accept.** Standard gate. The lint passes on today's code, and game_tests runs a trivial check.
+
+## M06 tokdiff and the formatting baseline
+
+*Size: M (about 400 lines of tool; mechanical churn). Risk: Low. Depends on: M05.*
+
+**Status:** pending.
+
+**Changes.** tools/refactor/tokdiff.py: a C++ tokenizer that handles strings, character literals, raw strings, comments and preprocessor lines. Modes:
+- `same`: identical token streams, with comments optionally ignored.
+- `moves`: the same multiset of top-level declarations across two trees.
+- `rename MAP`: identical modulo identifier renames.
+- a `rename` command that rewrites identifier tokens by a map, outside strings and comments.
+Then three commits:
+1. clang-format over src/game.
+2. Delete the translator markers (`// [Block]`, `// [End Block]`, the IDEal editor trailers); list the exact patterns in the message.
+3. .git-blame-ignore-revs with the two hashes.
+Switch on the lint's format check.
+
+**Keeps.** Only whitespace and translator comments change, proven with `tokdiff same` (comments ignored for the marker commit).
+
+**Accept.** tokdiff reports identical; standard gate.
+
+## M07 Split game.h into domain headers
+
+*Size: M (about 1.8k lines moved). Risk: Low. Depends on: M06.*
+
+**Status:** pending.
+
+**Changes.** Move the types, externs and prototypes from game.h into src/game/{core,app,player,world,npc,item,event,audio,ui,save}/*.h. Group them by the module that defines them and keep their relative order. core/blitz.h takes the includes (bblang.h, bbapi.h, userlibs.h) and the warning pragmas. game.h becomes an umbrella header that includes everything. No .cpp file changes.
+
+**Keeps.** Only declarations move, and every translation unit sees the same declarations.
+
+**Accept.** `tokdiff moves`: the multiset of declarations is identical and no .cpp file is touched. Standard gate.
+
+## M08 Make bbMain's file statics and the global i local
+
+*Size: S. Risk: Low. Depends on: M07.*
+
+**Status:** pending.
+
+**Changes.** The file statics just above bbMain (samefound, n, WaitingTime, prevmousedown1, e, RN, darkA, W, V, temp, Main.cpp:11839-11848) become locals of bbMain with zero initialisers. The global `i` becomes a local in bbMain and in each bbInclude_* function that uses it. Proof: delete each definition and build. Only those functions may fail to compile. For `i`, also check that bbMain never reads it after a bbInclude_* call without assigning it first. Lower the lint baseline.
+
+**Keeps.** bbMain contains the main loop and runs for the whole program, so lifetime and initial values are unchanged. Only visibility changes.
+
+**Accept.** Only the expected functions fail when the definitions are deleted. Standard gate.
+
+## M09 Move Main.cpp, part 1 (moves only)
+
+*Size: L (about 5k lines moved). Risk: Low. Depends on: M08.*
+
+**Status:** pending.
+
+**Changes.** Move whole functions, unchanged, into new files:
+- core/math.cpp: CurveValue, WrapAngle, Piece and the other helpers
+- core/ini.cpp: GetINI*, PutINI*
+- audio/sound.cpp: absorbs StrictLoads.cpp, PlaySound2 through UpdateStreamSounds
+- audio/music.cpp
+- world/door.cpp: the door and button logic
+- world/decal.cpp
+- event/event_system.cpp: CreateEvent, InitEvents, RemoveEvent, QuickLoadEvents
+- app/render.cpp: RenderWorld2, ScaleRender, InitFastResize, Graphics3DExt, blur, gamma
+- ui/console.cpp: UpdateConsole
+File statics move with their only user. The game's CMake glob becomes recursive.
+
+**Keeps.** Pure moves. Game globals have no initialisers (checked: none are defined with one), so moving definitions between translation units cannot change initialisation order.
+
+**Accept.** `tokdiff moves` identical; standard gate.
+
+## M10 Move Main.cpp, part 2 (moves only)
+
+*Size: L (about 7k lines moved). Risk: Low. Depends on: M09.*
+
+**Status:** pending.
+
+**Changes.** Move whole functions, unchanged:
+- player/movement.cpp: MovePlayer, MouseLook, Kill
+- player/status.cpp: UpdateInfect, Use427 and the related helpers
+- player/death.cpp: death and ending screens
+- item/scp914.cpp: Use914
+- item/scp294.cpp: Use294, plus Update294 from Items.cpp
+- app/startup.cpp: LoadEntities, InitNewGame, InitLoadGame
+- app/session.cpp: NullGame
+- ui/hud.cpp: DrawGUI
+- ui/pause_menu.cpp: DrawMenu
+- app/errors.cpp: CatchErrors
+- app/main.cpp: bbMain, bbData, MilliSecs2 and main() from bbentry.cpp
+Main.cpp is gone after this.
+
+**Keeps.** Pure moves.
+
+**Accept.** `tokdiff moves` identical; standard gate.
+
+## M11 Move MapSystem.cpp (moves only)
+
+*Size: L (about 9k lines moved). Risk: Low. Depends on: M10 (it can run in parallel with M09-M10 in a separate worktree; the only conflicts are CMake and the umbrella header).*
+
+**Status:** pending.
+
+**Changes.** Split into:
+- world/room_mesh.cpp: LoadMaterials through LoadRMesh, the texture cache
+- world/forest.cpp
+- world/room.cpp: room templates, CreateRoom, UpdateRooms, extents
+- world/fill_room.cpp: FillRoom alone
+- world/waypoint.cpp: InitWayPoints, FindPath
+- world/screens.cpp and world/security_cam.cpp
+- world/elevator.cpp: plus Update096ElevatorEvent
+- world/map_gen.cpp: CreateMap, SetRoom, GetZone
+- world/lights.cpp
+- world/chunks1499.cpp
+- the checkpoint monitors
+
+**Keeps.** Pure moves.
+
+**Accept.** `tokdiff moves` identical; standard gate.
+
+## M12 Move NPCs, Menu, Save, Items and the small modules (moves only)
+
+*Size: L (about 15k lines moved, in 2 commits if needed). Risk: Low. Depends on: M11.*
+
+**Status:** pending.
+
+**Changes.** Move into:
+- npc/npc_system.cpp: CreateNPC, UpdateNPCs, RemoveNPC
+- npc/mtf.cpp: UpdateMTFUnit and its helpers
+- npc/ai.cpp: TeleportCloser through ChangeNPCTextureID
+- ui/widgets.cpp, ui/main_menu.cpp, ui/launcher.cpp, ui/loading_screen.cpp
+- save/save_game.cpp, save/load_game.cpp, save/save_list.cpp, save/map_file.cpp (LoadMap)
+- item/item_system.cpp, item/item_templates.cpp
+- world/particles.cpp, world/devil_particles.cpp, world/skybox.cpp
+- ui/aatext.cpp, ui/achievements.cpp
+- audio/: the FMOD stand-ins
+- event/update_events.cpp: UpdateEvents, UpdateDimension1499 and UpdateEndings, until extraction
+Only game.h remains at the top of src/game.
+
+**Keeps.** Pure moves.
+
+**Accept.** `tokdiff moves` identical; standard gate.
+
+## M13 Rename the Blitz type names
+
+*Size: M (about 3k lines touched). Risk: Low. Depends on: M12.*
+
+**Status:** pending.
+
+**Changes.** Run `tokdiff rename` with a map covering all 82 structs: plural Blitz names become singular PascalCase (NPCs to Npc, Rooms to Room, RoomTemplates to RoomTemplate, Items to Item, ItemTemplates to ItemTemplate, Doors to Door, Events to Event, WayPoints to WayPoint, SecurityCams to SecurityCam, Screens to Screen, Decals to Decal, Particles to Particle, Emitters to Emitter, and so on). Also rename the field Room::RoomTemplate to roomTemplate, only where it follows -> or `.`, because it would clash with the new type name. Only identifier tokens are renamed; strings such as the NPCs.ini path stay. First check the map against existing identifiers (functions or variables already named Item, Room, Event, Door, Screen ...).
+
+**Keeps.** Identifier renames only.
+
+**Accept.** `tokdiff rename` reports identical; standard gate.
+
+## M14 Introduce struct Game with legacy alias references
+
+*Size: L (about 1.5k lines). Risk: Low. Depends on: M13.*
+
+**Status:** pending.
+
+**Changes.** app/game.h: the sub-structs Options, Clock, Input, Player, Hud, World, Assets, Sfx, Music, ConsoleState, MenuState and SaveState. They hold every global with the same type and a camelCase member name. Each global goes to the sub-struct of its main user, following the cross-file usage table, and each member's comment names its old global. Also `extern Game gGame;` and `game()`, defined in app/game.cpp. File statics that are game state (CheckFPS, ElapsedLoops, FPS, ElapsedTime, ErrorFileInd ...) move in as well. app/legacy_globals.h, included by game.h, adds one line per global: `inline T &OldName = gGame.sub.member;`. Delete the old definitions and externs. Lower the lint baseline to the remaining caches.
+
+**Keeps.** Same types, dimensions and zero values. The references are constant-initialised, and name lookup and shadowing are unchanged. No use site is edited.
+
+**Accept.** `tokdiff same` over all function bodies: only declarations changed. Standard gate.
+
+## M15 Registries, extract.py, coverage, and console commands as the pilot
+
+*Size: L (about 1.5k lines moved plus about 600 lines of tool). Risk: Medium: the first use of extract.py. Depends on: M14.*
+
+**Status:** pending.
+
+**Changes.** Add:
+- core/blitz.h: Ref, each, make, destroy, get.
+- core/registry.h: Registry, OrderedRules.
+- core/coverage.h: when BB_COVERAGE=<file> is set, counts per (kind, key), dumped at exit. Each hit is guarded by `if (coverage::on())`, so nothing is evaluated otherwise.
+- Registries in Game, and content/register_base.cpp.
+- tools/refactor/extract.py: moves chain branches into handler functions in a target file. It verifies that keys are unique and that conditions are pure key comparisons, applies the substitutions of ARCHITECTURE.md 7.3, binds every dispatcher local the body mentions to a scratch struct, and writes a report proving token identity modulo the substitutions.
+- regress.py `coverage`: merges the coverage files of all scenarios and lists the keys no scenario hit.
+- Coverage hits at the head of every not-yet-extracted chain (events with the in-room flag, NPC kinds, room fills, item use, 914, console), so later steps can measure before they extract.
+Pilot extraction: the `sel ==` chain of UpdateConsole becomes content/console/commands.cpp, with one function per command, registered with its names and aliases. ConsoleScratch holds UpdateConsole's locals. The unknown-command branch stays as the fallback in ui/console.cpp. First commit: extend the console scenario (extras) so it runs every command and help page, recorded with the pre-step build. game_tests:
+- Registry: order, duplicates, replace, alias, freeze.
+- OrderedRules: first match, prepend.
+- each: creation order, deleting during iteration, objects created during iteration are visited, deleted equals Null.
+
+**Keeps.** Command names are unique (the tool checks), so the lookup picks the branch the chain picked. Bodies are identical modulo the substitutions. Scratch members bound by reference have the same storage and lifetime as the old locals. Coverage hits evaluate nothing unless enabled.
+
+**Accept.** extract.py report clean. Coverage shows every command run. game_tests pass. Standard gate.
+
+## M16 Achievement registry
+
+*Size: M (about 400 lines). Risk: Low. Depends on: M15.*
+
+**Status:** pending.
+
+**Changes.** The Achv* constants (game.h:55 on) become enum class Achv with the same values. Add an AchievementDef registry loaded from achievementstrings.ini in index order. GiveAchievement takes Achv; call sites are fixed as the compiler reports them. The arrays Achievements, AchievementStrings, AchievementDescs and AchvIMG move into the registry and the player state. MAXACHIEVEMENTS stays 37 (kBaseAchievementCount) for every base use: the keycard odds in Use914, the end screen, the menu pages and the save bytes.
+
+**Keeps.** Same indexes, the same ini reads and image loads in the same order, and the same 37 save bytes.
+
+**Accept.** Standard gate, with saves byte-identical.
+
+## M17 NPC types: create, speed change, console spawn, MTF names
+
+*Size: M (about 1.5k lines). Risk: Low-medium. Depends on: M16.*
+
+**Status:** pending.
+
+**Changes.** Add the NpcType registry, indexed by key and by save byte. The NPCtype constants become enum class NpcKind : std::uint8_t with the same values, with explicit casts at the save/load byte and at switch sites. Using extract.py in switch mode:
+- the CreateNPC cases become create hooks in content/npcs/<kind>.cpp;
+- the NPCSpeedChange cases become speedChange hooks;
+- the name table of Console_SpawnNPC becomes consoleNames, plus a consoleSpawned hook for per-kind tweaks such as Curr173 and Curr096;
+- the realType switch in UpdateMTFUnit becomes mtfName.
+CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC spawn tour so it spawns every console-spawnable kind.
+
+**Keeps.** Each save byte equals the old constant. Bodies are verbatim, so entity creation order and INI reads are unchanged.
+
+**Accept.** extract.py report clean. Coverage shows every kind created. Standard gate.
+
+## M18 NPC update handlers, part 1
+
+*Size: L (about 2.1k lines). Risk: Medium; contained by the token proof and the oracle. Depends on: M17.*
+
+**Status:** pending.
+
+**Changes.** The UpdateNPCs cases for 173, 106, 096, 049, 049-2 and Guard (about 2.1k lines) become update hooks in their content/npcs files. NpcScratch is declared in UpdateNPCs where the locals were (NPCs.cpp:649-666). The dispatcher keeps InFacility, the gravity tail, the per-NPC CatchErrors and the MTF camera tail. Before extracting, use coverage to find kinds that no scenario updates near the player, and add spawn scenarios for them.
+
+**Keeps.** A case-level break becomes a return; breaks of nested switches are untouched. There is no return or goto inside the loop (checked). The handler receives the loop variable itself as Ref<Npc>&.
+
+**Accept.** extract.py report clean; coverage summary in the message; standard gate, including seeds.
+
+## M19 NPC update handlers, part 2
+
+*Size: L (about 2.6k lines). Risk: Medium. Depends on: M18.*
+
+**Status:** pending.
+
+**Changes.** The remaining UpdateNPCs cases (about 2.6k lines) become update hooks: MTF, Class-D and clerk, 513-1, 372, Apache, tentacle, 860-2, 939, 066, 966, 1048-A, 1499-1 and 008. Same technique as M18. Add scenarios first for the forest, 939 and 1499 kinds where they can be reached.
+
+**Keeps.** As M18.
+
+**Accept.** As M18.
+
+## M20 Move the MTF unit logic into content
+
+*Size: M (about 1.8k lines moved). Risk: Low. Depends on: M19.*
+
+**Status:** pending.
+
+**Changes.** Move UpdateMTFUnit, TeleportMTFGroup, PlayMTFSound and UpdateMTF into content/npcs/mtf_unit.cpp. Moves only: the realType names already come from NpcType::mtfName (M17).
+
+**Keeps.** Pure moves.
+
+**Accept.** `tokdiff moves` identical. An MTF scenario exists (added here if missing). Standard gate.
+
+## M21 Event dispatcher and the small events
+
+*Size: L (about 2.3k lines). Risk: Medium. Depends on: M16.*
+
+**Status:** pending.
+
+**Changes.** Add EventType, EventFlow {Next, StopAll} and EventScratch. UpdateEvents becomes the dispatcher of ARCHITECTURE.md 7.5. While batches are pending, a temporary legacy_update_event() holding the remaining chain runs for names with no registry entry. Extract the blocks under about 100 lines (about 48 blocks, about 1.8k lines) into content/events/events_lcz.cpp, events_hcz.cpp and events_ez.cpp. Branches with several names (coffin and coffin106) register once and add an alias. First commit: scenarios (teleport, seteventstate) for the batch's events that coverage shows never running with the player in the room, where they can be reached, recorded with the pre-step build.
+
+**Keeps.** Event names are unique (the tool checks), so the lookup picks the branch the chain picked. The loop and the per-event CatchErrors are unchanged. StopAll does what `goto bb_exit1` did: it skips this event's CatchErrors and runs the explosion tail. The legacy chain covers every name not yet moved.
+
+**Accept.** extract.py report clean. The commit message lists the events exercised in their room and those proven by token identity only. Standard gate.
+
+## M22 Events: the mid-size blocks
+
+*Size: L (about 3.3k lines). Risk: Medium. Depends on: M21.*
+
+**Status:** pending.
+
+**Changes.** The about 18 blocks of 100-300 lines (about 3.3k lines) move to content/events. Blocks over about 300 lines get their own <name>.cpp. Two commits if needed. Add scenarios first, as in M21.
+
+**Keeps.** As M21.
+
+**Accept.** As M21.
+
+## M23 Events: 173, alarm, room2tunnel
+
+*Size: L (about 2.2k lines). Risk: Medium. Depends on: M22.*
+
+**Status:** pending.
+
+**Changes.** Extract the event blocks 173 (about 1.1k lines), alarm and room2tunnel (about 830 lines) into their own files. The `goto bb_exit1` sites in these blocks become StopAll.
+
+**Keeps.** As M21.
+
+**Accept.** As M21. The intro scenario covers 173 and alarm.
+
+## M24 Events: the remaining blocks; remove the chain
+
+*Size: L (about 1.75k lines extracted plus about 1.4k moved). Risk: Medium. Depends on: M23.*
+
+**Status:** pending.
+
+**Changes.** Extract pocketdimension, room035, room2servers and room2sl (about 1.75k lines). Delete legacy_update_event(), whose last remaining sites are among the 5 `goto bb_exit1` and the three unreachable `return;` (dropped). Move UpdateDimension1499 and UpdateEndings to content/events/dimension1499.cpp and endings.cpp (moves only); they are still called from the same points of the frame. Add pocket dimension and gate scenarios first, where they can be reached.
+
+**Keeps.** As M21; moves for 1499 and the endings.
+
+**Accept.** extract.py and tokdiff reports clean; standard gate.
+
+## M25 Event lifecycle hooks and spawn rules
+
+*Size: M (about 1k lines). Risk: Low-medium. Depends on: M24.*
+
+**Status:** pending.
+
+**Changes.** - The per-name blocks of QuickLoadEvents become EventType::quickLoad. The dispatcher keeps the quick-load cursor, the percentage logic and CatchErrors.
+- The per-name blocks in LoadGame and LoadGameQuick become afterLoad, but only where both loaders' blocks are token-identical for a name. Otherwise they stay in place.
+- The per-name presets in InitNewGame become onNewGame.
+- InitEvents moves verbatim to content/events/spawn_rules.cpp as baseSpawnRules(), followed by an empty point where mod rules will run.
+First commit: a quick-load scenario (load from the pause menu) in rooms that have quick-load code, where they can be reached.
+
+**Keeps.** Each of these loops walks the events in list order and matches at most one name per event, so dispatching per event is equivalent. InitEvents is unchanged code, so its Rand order is kept.
+
+**Accept.** extract.py report clean; standard gate, including the load scenarios and seeds.
+
+## M26 Room fill hooks, part 1
+
+*Size: L (about 2k lines). Risk: Medium-low. Depends on: M15 (independent of the NPC and event steps).*
+
+**Status:** pending.
+
+**Changes.** Add RoomType and FillScratch, declared where FillRoom's locals were (MapSystem.cpp:2087-2104). The first half of the FillRoom chain (75 blocks in total) becomes fill hooks in content/rooms/rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp and rooms_special.cpp. A legacy chain covers the rest. world/fill_room.cpp keeps the prologue, the shared tail (lights, screens, waypoints, trigger boxes, emitters) and CatchErrors.
+
+**Keeps.** Room names are unique keys, and a branch break becomes a return. Each body is verbatim, so Rand order and entity creation order are kept, and so is the map for every seed.
+
+**Accept.** extract.py report clean. Coverage shows every room type of the batch filled, by the seeds scenario or a Map Creator map. Standard gate, including seeds.
+
+## M27 Room fill hooks, part 2; remove the chain
+
+*Size: L (about 2k lines). Risk: Medium-low. Depends on: M26.*
+
+**Status:** pending.
+
+**Changes.** Extract the rest of FillRoom and delete the legacy chain. Where a room's fill and its event share object slots, add named constants in content/rooms/<room>.h, but only where the code is touched anyway.
+
+**Keeps.** As M26.
+
+**Accept.** As M26.
+
+## M28 Item templates from Data/items.ini
+
+*Size: M (about 700 lines plus the data file). Risk: Medium-low. Depends on: M15.*
+
+**Status:** pending.
+
+**Changes.** A one-off script generates Data/items.ini from InitItemTemplates: 133 CreateItemTemplate calls plus the assignments that follow them, such as it->sound. Each template becomes one section `[<name>|<tempname>]`, in the original order. item/item_templates.cpp reads the file, parses floats with std::from_chars into float, and calls CreateItemTemplate in file order with identical arguments, followed by the unchanged post-processing code. game_tests: a golden table of the original argument lists, created before InitItemTemplates is deleted, compared field by field, with floats compared through std::bit_cast.
+
+**Keeps.** The same call sequence with the same values keeps the asset load order, the CreateItem lookup (the last matching template wins, Items.cpp:421-434), the SCP-1162 pool and the order of found flags in saves.
+
+**Accept.** The golden test passes. Standard gate; the play scenario spawns every template.
+
+## M29 Item use registry
+
+*Size: L (about 1.5k lines). Risk: Medium. Depends on: M28.*
+
+**Status:** pending.
+
+**Changes.** Add the ItemKind registry keyed by tempname. The selected-item chain of DrawGUI (Main.cpp:4902-6387 before the moves) becomes use hooks in content/items/use_*.cpp: wearables, medical, documents, radio, navigator and SCP items. A branch that lists several tempnames registers under each; the tool checks that every tempname appears in exactly one branch. The final else stays in the dispatcher. The early returns (SCP-1123, SCP-1499) become UseResult::EndHud. HudScratch holds DrawGUI's locals. First commit: a scenario that selects and uses every usable kind (spawnitem).
+
+**Keeps.** Called from the same point of DrawGUI, with verbatim bodies, so Rand and draw order are unchanged.
+
+**Accept.** extract.py report clean; coverage shows every kind used; standard gate.
+
+## M30 Item combining, worn markers, pick/drop/remove hooks
+
+*Size: L (about 1.2k lines). Risk: Medium. Depends on: M29.*
+
+**Status:** pending.
+
+**Changes.** - Drag-to-combine in the inventory (around Main.cpp:4715-4900) becomes OrderedRules<CombineRule> in content/items/combine.cpp. The outer conditions are copied verbatim, in chain order, as predicates; the nested target checks stay inside apply.
+- The worn-frame chain (around Main.cpp:4575-4611) becomes ItemKind::isWorn.
+- The tempname cases of PickItem, DropItem and RemoveItem become onPick, onDrop and onRemove.
+First commit: a combine-matrix scenario (each battery or document onto each device, wallet and clipboard) and picking up and dropping wearables.
+
+**Keeps.** First match in chain order; verbatim bodies called from the same points.
+
+**Accept.** extract.py report clean; standard gate.
+
+## M31 SCP-914 recipe registry
+
+*Size: M (about 900 lines). Risk: Medium-low. Depends on: M28.*
+
+**Status:** pending.
+
+**Changes.** Use914 becomes content/items/recipes914.cpp. The name branches go into refineByName; a branch with several names registers under each. The tempname branches inside the else (cup, paper) go into refineByKind. The final else becomes the default in item/scp914.cpp. Each body gets `return it2;` appended; Use914 has no early returns. The prologue (RefinedItems++) and the epilogue stay. First commit: a 914-matrix scenario that puts every template through all 5 settings, split by setting if it runs too long.
+
+**Keeps.** The lookup order equals the chain order, and the bodies are verbatim.
+
+**Accept.** extract.py report clean; coverage shows every recipe key hit; standard gate.
+
+## M32 Make provably private scratch locals real locals
+
+*Size: L in total (about 2k lines), M per commit. Risk: Low-medium. Depends on: M15, M20, M25, M27, M30, M31.*
+
+**Status:** pending.
+
+**Changes.** extract.py gets an analysis mode for the per-variable textual rule of ARCHITECTURE.md 7.3. Run it on each dispatcher: events, NPCs, room fills, item use, combine, 914 and console, one commit per dispatcher. A private local becomes a handler local with the same initial value. Every remaining scratch member gets a comment naming who reads the value it carries. A scratch parameter that ends up empty is removed from the hook type. A carry-over that looks unintended gets `// BUG?:` and goes on the list for the bug track.
+
+**Keeps.** A local becomes private only when no read can see a value written by another branch or a previous iteration. The rule is textual and conservative, and it also covers class-type locals.
+
+**Accept.** The analysis report goes in each commit message. Standard gate per commit.
+
+## M33 Save structure
+
+*Size: L (about 2.5k lines). Risk: Medium. Depends on: M25, M30.*
+
+**Status:** pending.
+
+**Changes.** - save/save_io.h: SaveWriter and SaveReader, encoding exactly like WriteInt, WriteFloat, WriteByte and WriteString.
+- SaveGame splits into section functions (player, difficulty, map, NPCs, MTF, rooms, doors, decals, events, items, inventory, templates, misc), called in today's order with the markers 113, 632, 954, 1845 and 994.
+- LoadGame and LoadGameQuick: regions that tokdiff proves token-identical become shared reader functions; differing regions stay in each loader.
+- game_tests for the encoders.
+- A scenario that saves, loads and saves again.
+
+**Keeps.** The same writes, in the same order, with the same encodings.
+
+**Accept.** Saves are byte-identical in every scenario, and the round-trip scenario gives identical bytes. Standard gate.
+
+## M34 Options
+
+*Size: M (about 800 lines). Risk: Low. Depends on: M14.*
+
+**Status:** pending.
+
+**Changes.** Options::load takes over the options.ini reads at startup, with the same keys, defaults and order. Options::save takes over SaveOptionsINI, with the same key order. Later re-reads, such as brightness and fog in LoadEntities and the map size during map generation, stay at their own moments and read through Options helpers. Key binds move into Options.
+
+**Keeps.** The same GetINI calls, in the same order, at the same moments. The INI cache is the only state involved.
+
+**Accept.** options.ini as written by the game is byte-identical (regress compares it). Standard gate.
+
+## M35 App and the frame stages
+
+*Size: M (about 1.2k lines). Risk: Low. Depends on: M34, M25.*
+
+**Status:** pending.
+
+**Changes.** bbMain becomes App::init (the remaining top-level statements, in the same order) plus a loop calling App::frame. The frame is split into named stage functions in today's order (ARCHITECTURE.md 9). The blink, sanity and status block of the main loop moves to player/status.cpp, called at the same point. NullGame is renamed resetSession (a literal rename) in app/session.cpp. InitNewGame and InitLoadGame become startNewGame and startLoadedGame.
+
+**Keeps.** Extract-method only: the same calls in the same order.
+
+**Accept.** tokdiff: the concatenated stage bodies equal the old loop body, apart from the call lines. Standard gate.
+
+## M36 Mod manager, load order and the engine order setter
+
+*Size: M (about 600 lines). Risk: Low-medium. Depends on: M35.*
+
+**Status:** pending.
+
+**Changes.** mod/mod_manager.cpp:
+- scans mods/<id>/ and reads mod.ini ([mod] name, version, requires);
+- reads mods/load_order.txt: priority order, first wins; `-id` disables; unlisted mods follow the listed ones alphabetically; without the file, everything is alphabetical, as today;
+- checks requirements: a missing or disabled requirement disables the mod, with a log and console message;
+- adds the `mods` console command.
+Engine, engine/api/bbpath.cpp: `void bbSetModOrder(const std::vector<std::string> &)`. Once it has been called, bbResolvePath uses that list instead of scanning mods/ on every call. Until then the behaviour is today's: audio_test.cpp:417, canvas_test.cpp:268, engine_smoke.cpp:101-397 and link_check.cpp:346 create mods/ while running and need the per-call scan. Directories starting with a dot are skipped. App::init calls the setter first thing, before options.ini is read.
+
+**Keeps.** With no mods directory, the list is empty and lookups are as today. With mods but no load_order.txt, the order is alphabetical and the first match wins, as today.
+
+**Accept.** game_tests (temporary directories) cover order, disabling and requirements. The engine tests are unchanged and pass. Standard gate, without mods.
+
+## M37 Merged data files and the save sidecar
+
+*Size: L (about 1.2k lines). Risk: Medium. Depends on: M36, M33.*
+
+**Status:** pending.
+
+**Changes.** mod/data_merge.cpp: for every Data/*.ini that an enabled mod ships, write a merged copy to mods/.merged/Data/<file>:
+- the base text is kept line for line;
+- mods are applied lowest priority first: an existing section has only the given keys replaced in place, `remove = 1` drops the section, new sections are appended;
+- section and key matching mirrors GetINIString (case, whitespace, comments), and tests check it;
+- the overlay order puts .merged first.
+save/sidecar.cpp: Saves/<name>/mods.ini is written only when mods are active. It holds the mod list with versions, the NPC kind byte map (mod kinds get bytes 128-254 in registration order), mod achievements, and per-mod key/values through Hooks::onSave and onLoad. A save whose mods are not all active is refused, with a message listing them. A vanilla save loads with mods.
+
+**Keeps.** Without mods nothing runs: no merged directory, no sidecar, and base saves are byte-identical.
+
+**Accept.** game_tests: the merge rules (patch, remove, append, priority), GetINIString results on merged files, and a sidecar round trip. Standard gate.
+
+## M38 Data-driven rooms and events for mods
+
+*Size: M (about 700 lines). Risk: Medium-low. Depends on: M37, M25, M27.*
+
+**Status:** pending.
+
+**Changes.** - rooms.ini data fill entries for any room: `item<n> = name|tempname|x|y|z`, `door<n> = x|y|z|angle|...`, `npc<n> = kind|x|y|z`. Coordinates are in room units, transformed by the room's position and angle. They run after the code fill and before the shared tail.
+- Data/events.ini spawn rules: a section with `spawn = <room>`, plus `id` and `prob` as CreateEvent takes them, creates the event after baseSpawnRules().
+- The `help mods` console page.
+Fixtures go in tests/data/mods.
+
+**Keeps.** The base data files contain none of these keys, so the game without mods is unchanged.
+
+**Accept.** game_tests per feature; standard gate, without mods.
+
+## M39 Data-driven NPC types, 914 recipes and achievements for mods
+
+*Size: M (about 800 lines). Risk: Medium-low. Depends on: M38, M31, M17, M16.*
+
+**Status:** pending.
+
+**Changes.** - NPCs.ini `base = <kind>` creates a mod NPC type that reuses the base kind's create and update hooks, with `texture`, `scale`, `speed` and `consoleNames` overrides. Mesh replacement is left to source mods, because the AI uses mesh-specific animation frames.
+- Data/scp914.ini recipes: `[<item name>]` or `[kind:<tempname>]`, with rough, coarse, `1:1`, fine and `very fine` set to keep, remove, `decal <id> [size]`, `item <name>|<tempname>` or `npc <kind>`. A data recipe replaces the base entry for its key.
+- Mod achievements: `[<modid>_<name>]` sections, `GiveAchievement(std::string_view)`, storage in the sidecar, and extra menu pages after the base ones.
+
+**Keeps.** Without mods the game is unchanged. Everything that counts base achievements still uses 37.
+
+**Accept.** game_tests per feature; standard gate, without mods.
+
+## M40 Source mods, ModApi and the example mod
+
+*Size: L (about 1k lines). Risk: Low-medium. Depends on: M39.*
+
+**Status:** pending.
+
+**Changes.** - CMake options SCPCB_SOURCE_MODS (default OFF) and SCPCB_MODS_DIR: compile <dir>/*/src/*.cpp into the game and generate mods_register.cpp with a table of {id, &register_<id>}. ModManager calls the enabled mods lowest priority first, after registerBase and before freeze.
+- src/game/mod/mod_api.h: the one header a mod includes (Game, Registries, Ref and each, the log, the sidecar, the eng facade once it exists).
+- tests/data/mods/example: a data item, a room with data fill entries and a code event, a console command, a 914 data recipe, an achievement and a `base =` NPC type.
+- Target scpcb_example: the game with the example compiled in.
+- regress.py: per-scenario exe and mods to copy into the run directory, and an `example_mod` scenario.
+- Rewrite the README's modding section.
+
+**Keeps.** With the option off the exe is unchanged, and vanilla scenarios are unaffected.
+
+**Accept.** The example scenario is recorded and passes check. Standard gate for vanilla.
+
+## M41 Range-for over object lists
+
+*Size: L (about 2k lines over several commits). Risk: Low-medium. Depends on: M32.*
+
+**Status:** pending.
+
+**Changes.** A tool converts `for (x = bbFirst<T>(); x != nullptr; x = bbAfter(x))` into `for (Ref<T> x : each<T>())`, but only where the body never assigns x and x is not read after the loop before being assigned again. Temporarily enabling C4101/C4189 confirms that the outer declaration became unused. Handlers that receive the loop variable keep working, because none assigns it. One commit per directory group.
+
+**Keeps.** The traversal and deletion semantics are the same (the iterator holds a Ref, and ++ is bbAfter). Loop conditions are evaluated in the same order.
+
+**Accept.** Standard gate per commit.
+
+## M42 Typed engine handles: facade and fields
+
+*Size: L (about 1.5k lines). Risk: Low-medium. Depends on: M35.*
+
+**Status:** pending.
+
+**Changes.** tools/genapi.py, together with tools/handle_kinds.txt (parameter name to handle kind; the result kind of the Create*, Load*, Copy* and *Pick functions), generates src/game/eng/api.h: wrappers with the Blitz names in namespace eng that take typed handles and forward `.id`; overloads are found by argument-dependent lookup. Add eng/handles.h, and eng/scoped.h with ScopedPivot and similar, only for block-local create/free. Retype the handle fields of Door, Room, RoomTemplate, Item, ItemTemplate, Npc, Event, Assets and Sfx, and the game's Strict loaders. The compiler lists the creating calls that need `eng::`. StrictLoads handles become audio::SoundId.
+
+**Keeps.** The same ints are passed to the same calls in the same order, and nothing is freed at a different moment.
+
+**Accept.** Re-running genapi gives no diff. Standard gate.
+
+## M43 Typed handles at call sites; remove the int conversion
+
+*Size: L (5-7 commits of 1-3k lines). Risk: Low-medium. Depends on: M42.*
+
+**Status:** pending.
+
+**Changes.** One commit per directory: world; npc with content/npcs; event with content/events; item with content/items; ui; audio; app, player and save. Locals and parameters get typed handles. The last commit removes the implicit operator int and fixes what is left. Handles stored in floats or used in arithmetic get explicit, reviewed treatment.
+
+**Keeps.** The wrappers forward the same values. RAII is used only where the free happens at the same point as before.
+
+**Accept.** Standard gate per commit.
+
+## M44 rewrite_uses.py; remove the Clock and Input aliases
+
+*Size: M (about 300 lines of tool plus mechanical rewrites). Risk: Low. Depends on: M43.*
+
+**Status:** pending.
+
+**Changes.** tools/refactor/rewrite_uses.py:
+1. marks the named declarations [[deprecated]];
+2. builds with /diagnostics:column and collects the C4996 positions, de-duplicated across translation units;
+3. rewrites the identifier at each position to `g.<sub>.<member>`, inserting `Game &g = game();` at the top of the enclosing function when it has none;
+4. reports for manual handling the cases it cannot rewrite: a local named g, namespace-scope lambdas, default arguments;
+5. deletes the aliases.
+First check on a sample that MSVC reports one C4996 per use with columns. If it does not, fall back to deleting the alias and looping over error positions (C1003 stops a translation unit after 100 errors). Apply it to the Clock and Input aliases.
+
+**Keeps.** Only uses that the compiler attributes to the alias are rewritten. Locals that shadow a global are never touched.
+
+**Accept.** Standard gate.
+
+## M45 Remove the Hud, Console, Menu and Save state aliases
+
+*Size: L (about 3k lines). Risk: Low. Depends on: M44.*
+
+**Status:** pending.
+
+**Changes.** Run rewrite_uses.py on the Hud, ConsoleState, MenuState and SaveState aliases.
+
+**Keeps.** As M44.
+
+**Accept.** Standard gate.
+
+## M46 Remove the Player aliases
+
+*Size: L (about 4k lines). Risk: Low. Depends on: M45.*
+
+**Status:** pending.
+
+**Changes.** Run rewrite_uses.py on the Player aliases: Collider, Head, Camera, the stats, Wearing*, inventory and SelectedItem.
+
+**Keeps.** As M44.
+
+**Accept.** Standard gate.
+
+## M47 Remove the World aliases
+
+*Size: L (about 4k lines). Risk: Low. Depends on: M46.*
+
+**Status:** pending.
+
+**Changes.** Run rewrite_uses.py on the World aliases: PlayerRoom, RoomScale (about 2.4k uses), the map grids, Curr*, MTF, 1499 and lights.
+
+**Keeps.** As M44.
+
+**Accept.** Standard gate.
+
+## M48 Remove the Assets, Sfx, Music and Options aliases; delete legacy_globals.h
+
+*Size: L (about 3k lines). Risk: Low. Depends on: M47.*
+
+**Status:** pending.
+
+**Changes.** Run rewrite_uses.py on the remaining aliases and delete app/legacy_globals.h. The lint baseline drops to the caches only. Mark the ModApi as stable in ARCHITECTURE.md.
+
+**Keeps.** As M44.
+
+**Accept.** Standard gate. The lint shows no mutable globals except the listed caches.
+
+## M49 Naming pass and enums
+
+*Size: L (several commits of 2-4k lines). Risk: Low. Depends on: M48.*
+
+**Status:** pending.
+
+**Changes.** Per module, one commit each:
+- functions become camelCase;
+- members of the legacy structs get conventional names (State becomes state, and so on);
+- magic ints become enum class with their legacy values: HIT_* (CollisionType), room shapes, zones, difficulty factors, and the Wearing* levels where comparisons stay readable.
+Use rewrite_uses.py (driven by [[deprecated]]) or `tokdiff rename` for unique names. Record every rename in tools/refactor/renames.txt.
+
+**Keeps.** Renames only. Enum values equal the old numbers wherever they are saved or compared.
+
+**Accept.** Standard gate per commit.
+
+## M50 Warnings and the umbrella header
+
+*Size: L (several commits). Risk: Low. Depends on: M49.*
+
+**Status:** pending.
+
+**Changes.** Directory by directory: drop game.h's blanket warning pragma and re-enable C4456-C4459, C4101, C4189, C4702 and C4127. Fix what they report, reviewing each fix on its own: removing a dead store must not remove a call with side effects. Use /W4 for core, eng, mod and app. Each .cpp includes only the headers it needs, and game.h is deleted. Add a clang-tidy profile (bugprone-*, readability-identifier-naming) only if clang-tidy works on this MSVC setup.
+
+**Keeps.** Each fix is checked by the compiler and reviewed.
+
+**Accept.** The build is warning-free at the chosen levels. Standard gate.
+
+## M51 Documentation refresh
+
+*Size: S. Risk: Low. Depends on: M50.*
+
+**Status:** pending.
+
+**Changes.** Update the README's project layout, modding and tests sections. Turn ARCHITECTURE.md's status lines into 'exists'. Fold the lessons learned into CONVENTIONS.md.
+
+**Keeps.** Documentation only.
+
+**Accept.** Build and ctest green.
