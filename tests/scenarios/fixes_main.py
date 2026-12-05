@@ -99,6 +99,11 @@ s.add('mousemove 430 308', 'frames 3', 'mouse 1 down', 'frames 3', 'mousemove 64
 s.inventory(('drop', 9)).look(down=50).add('wait 1000').log('A13 wallet dropped').shot('a13_wallet')
 s.look(down=-50).key(63).add('wait 1000')             # the save holds the wallet's animation frame
 
+# main-a-14: the console's camerafog and setblinkeffect took as many characters of the first value as the second
+# had ("camerafog 20 5" set near to 2, "setblinkeffect 0.25 5" set the effect to 0).
+s.con('camerafog 20 5', 'setblinkeffect 0.25 5').add('wait 1000').log('A14 fog and blink effect set')
+s.con('camerafog 0.5 6')
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

@@ -575,6 +575,25 @@ frames 5
 wait 1000
 key 61 tap
 frames 3
+text camerafog 20 5
+key 28 tap
+frames 3
+text setblinkeffect 0.25 5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log A14 fog and blink effect set
+key 61 tap
+frames 3
+text camerafog 0.5 6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3

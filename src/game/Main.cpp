@@ -1021,8 +1021,8 @@ void UpdateConsole() {
 			} else if (sel == "camerafog") {
 				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
-				CameraFogNear = bbFloat(Left(args, Len(args) - Instr(args, " ")));
-				CameraFogFar = bbFloat(Right(args, Len(args) - Instr(args, " ")));
+				CameraFogNear = bbFloat(Piece(args, 1));
+				CameraFogFar = bbFloat(Piece(args, 2));
 				CreateConsoleMsg("Near set to: " + bbStr(CameraFogNear) + ", far set to: " + bbStr(CameraFogFar));
 				// [End Block]
 			} else if (sel == "gamma") {
@@ -1317,8 +1317,8 @@ void UpdateConsole() {
 			} else if (sel == "setblinkeffect") {
 				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
-				BlinkEffect = bbFloat(Left(args, Len(args) - Instr(args, " ")));
-				BlinkEffectTimer = bbFloat(Right(args, Len(args) - Instr(args, " ")));
+				BlinkEffect = bbFloat(Piece(args, 1));
+				BlinkEffectTimer = bbFloat(Piece(args, 2));
 				CreateConsoleMsg("Set BlinkEffect to: " + bbStr(BlinkEffect) + "and BlinkEffect timer: " + bbStr(BlinkEffectTimer));
 				// [End Block]
 			} else if (sel == "jorge") {
