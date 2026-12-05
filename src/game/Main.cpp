@@ -1028,7 +1028,7 @@ void UpdateConsole() {
 			} else if (sel == "gamma") {
 				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
-				ScreenGamma = float(bbInt(StrTemp));
+				ScreenGamma = bbFloat(StrTemp);
 				CreateConsoleMsg("Gamma set to " + bbStr(ScreenGamma));
 				// [End Block]
 			} else if (sel == "spawn") {

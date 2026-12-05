@@ -104,6 +104,10 @@ s.look(down=-50).key(63).add('wait 1000')             # the save holds the walle
 s.con('camerafog 20 5', 'setblinkeffect 0.25 5').add('wait 1000').log('A14 fog and blink effect set')
 s.con('camerafog 0.5 6')
 
+# main-a-15: the console's gamma truncated its value ("gamma 1.5" set 1).
+s.con('gamma 1.5').add('wait 500').log('A15 gamma 1.5').shot('a15_gamma')
+s.con('gamma 1.0')
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

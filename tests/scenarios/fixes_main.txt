@@ -594,6 +594,23 @@ key 61 tap
 frames 5
 key 61 tap
 frames 3
+text gamma 1.5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+log A15 gamma 1.5
+shot fixes_main_10_a15_gamma.png
+key 61 tap
+frames 3
+text gamma 1.0
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -613,5 +630,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_10_a10_end.png
+shot fixes_main_11_a10_end.png
 quit
