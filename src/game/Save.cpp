@@ -206,6 +206,7 @@ void SaveGame(std::string file) {
 
 	WriteFloat(f, MTFtimer);
 	for (i = 0; i <= 6; i++) {
+		// BUG: writes MTFrooms[0] into all seven slots (also in v1.3.11); harmless, as only save/load reads them
 		if (MTFrooms[0] != nullptr) {
 			WriteString(f, MTFrooms[0]->RoomTemplate->Name);
 		} else {
