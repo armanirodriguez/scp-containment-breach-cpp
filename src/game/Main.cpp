@@ -11255,7 +11255,6 @@ void UpdateDeafPlayer() {
 
 std::string CheckTriggers() {
 	int i = 0;
-	float sx = 0.0f, sy = 0.0f, sz = 0.0f;
 	int inside = -1;
 
 	if (PlayerRoom->TriggerboxAmount == 0) {
@@ -11263,9 +11262,6 @@ std::string CheckTriggers() {
 	} else {
 		for (i = 0; i <= PlayerRoom->TriggerboxAmount - 1; i++) {
 			EntityAlpha(PlayerRoom->Triggerbox[i], 1.0f);
-			sx = EntityScaleX(PlayerRoom->Triggerbox[i], 1);
-			sy = Max(EntityScaleY(PlayerRoom->Triggerbox[i], 1), 0.001f);
-			sz = EntityScaleZ(PlayerRoom->Triggerbox[i], 1);
 			GetMeshExtents(PlayerRoom->Triggerbox[i]);
 			if (DebugHUD) {
 				EntityColor(PlayerRoom->Triggerbox[i], 255.0f, 255.0f, 0.0f);
@@ -11274,9 +11270,11 @@ std::string CheckTriggers() {
 				EntityColor(PlayerRoom->Triggerbox[i], 255.0f, 255.0f, 255.0f);
 				EntityAlpha(PlayerRoom->Triggerbox[i], 0.0f);
 			}
-			if ((EntityX(Collider) > sx * Mesh_MinX + PlayerRoom->x) & (EntityX(Collider) < sx * Mesh_MaxX + PlayerRoom->x)) {
-				if ((EntityY(Collider) > sy * Mesh_MinY + PlayerRoom->y) & (EntityY(Collider) < sy * Mesh_MaxY + PlayerRoom->y)) {
-					if ((EntityZ(Collider) > sz * Mesh_MinZ + PlayerRoom->z) & (EntityZ(Collider) < sz * Mesh_MaxZ + PlayerRoom->z)) {
+			// test the player in the box's own space, so that the room's turn and scale apply to the box
+			TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, PlayerRoom->Triggerbox[i]);
+			if ((TFormedX() > Mesh_MinX) & (TFormedX() < Mesh_MaxX)) {
+				if ((TFormedY() > Mesh_MinY) & (TFormedY() < Mesh_MaxY)) {
+					if ((TFormedZ() > Mesh_MinZ) & (TFormedZ() < Mesh_MaxZ)) {
 						inside = i;
 						break;
 					}
