@@ -9,13 +9,16 @@
 A scenario is tests/scenarios/<name>.txt (a BB_AUTOMATION script) with <name>.ini (its options.ini). Each runs in
 a fresh directory build/regress/<golden|check>/<name>/ with BB_DETERMINISTIC=1, BB_TRACE and BB_TRACE_TEXT=1
 (engine/gx/gxtrace.h): one line per presented frame with hashes of its pixels, its sound and its 2D text, followed
-by the text itself. Compared are the traces, frame by frame, and every file the game wrote (Saves/, options.ini).
+by the text itself. BB_DUMPWORLD=1 makes the game append the world it generated or loaded to worlddump.txt
+(src/game/WorldDump.cpp). Compared are the traces, frame by frame, and every file the game wrote (Saves/,
+options.ini, worlddump.txt).
 
 On a difference, check reports per scenario the first divergent frame, which hashes differ, the game time, the
 script "log" markers before and after it, the text of that frame from both runs, the first frame whose text differs,
 and re-runs the golden's exe (a copy is kept with each golden) and the current one to save that frame from both as
 PNG.
-Saves are compared byte for byte; a difference is shown as the first differing fields of both decoded saves.
+Saves are compared byte for byte; a difference is shown as the first differing fields of both decoded saves, and
+one in options.ini or worlddump.txt as its first differing lines.
 
 The last line of the output is "REGRESS: PASS n/n" or "REGRESS: FAIL k/n <names>"; the exit code is 0 / 1.
 Pixel hashes depend on the GPU and driver, so goldens are recorded on the machine that checks them.
@@ -57,7 +60,7 @@ def run(name, exe, rundir, shots=()):
     shutil.copy(os.path.join(SCENARIOS, name + '.ini'), os.path.join(rundir, 'options.ini'))
     trace = os.path.join(rundir, 'trace.txt')
     env = dict(os.environ, BB_BASEDIR=REPO, BB_AUTOMATION=os.path.join(SCENARIOS, name + '.txt'),
-               BB_DETERMINISTIC='1', BB_TRACE=trace, BB_TRACE_TEXT='1')
+               BB_DETERMINISTIC='1', BB_TRACE=trace, BB_TRACE_TEXT='1', BB_DUMPWORLD='1')
     env.pop('BB_AUDIO_CAPTURE', None)
     env.pop('BB_TRACE_SHOTS', None)
     if shots:
@@ -266,6 +269,8 @@ def save_fields(data):
 
 def written_files(rundir):
     files = ['options.ini']
+    if os.path.exists(os.path.join(rundir, 'worlddump.txt')):   # only a run that starts or loads a game has one
+        files.append('worlddump.txt')
     for root, _, names in os.walk(os.path.join(rundir, 'Saves')):
         files += [os.path.relpath(os.path.join(root, n), rundir) for n in names]
     return set(files)
