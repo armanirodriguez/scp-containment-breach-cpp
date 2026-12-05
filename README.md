@@ -119,6 +119,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 | `engine/gx/` | platform layer on raylib: OpenGL 3.3 renderer, 2D canvases and fonts, audio mixer, input, window, files |
 | `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
 | `engine/lang/bblang.h` | language support for the translated code: Blitz conversions and rounding, Type objects and lists, arrays, `Data` |
+| `docs/` | `ARCHITECTURE.md`: how the code is organised and the design it is moving to, including the modding model; `CONVENTIONS.md`: rules for contributors |
 | `tests/` | engine tests; `tests/scenarios/` holds the game scenarios of the regression checks |
 | `GFX/`, `SFX/`, `Data/`, `Loadingscreens/`, `Map Creator/Maps/` | game assets and data |
 

@@ -1,0 +1,37 @@
+# Formatting for src/ and tests/game/. engine/ has its own .clang-format with DisableFormat: true.
+# ColumnLimit 0: clang-format never re-wraps a line, so the translated code reformats with a tiny diff
+# (measured: about 450 changed lines over src/game, whitespace only).
+BasedOnStyle: LLVM
+Standard: c++20
+UseTab: ForIndentation
+IndentWidth: 4
+TabWidth: 4
+ContinuationIndentWidth: 4
+ColumnLimit: 0
+BreakBeforeBraces: Attach
+IndentCaseLabels: true
+AccessModifierOffset: -4
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortBlocksOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortLambdasOnASingleLine: All
+AlignAfterOpenBracket: DontAlign
+AlignOperands: DontAlign
+AlignTrailingComments: false
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+PointerAlignment: Right
+ReferenceAlignment: Right
+SpaceBeforeParens: ControlStatements
+BreakStringLiterals: false
+SortIncludes: Never
+IncludeBlocks: Preserve
+ReflowComments: false
+NamespaceIndentation: None
+FixNamespaceComments: true
+KeepEmptyLines:
+  AtStartOfBlock: true
+MaxEmptyLinesToKeep: 2
+InsertNewlineAtEOF: true

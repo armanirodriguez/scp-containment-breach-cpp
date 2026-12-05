@@ -1,0 +1,3 @@
+# engine/ is the vendored Blitz3D runtime and keeps its own style: never reformat it.
+DisableFormat: true
+SortIncludes: Never

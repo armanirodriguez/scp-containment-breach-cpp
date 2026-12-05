@@ -1,0 +1,694 @@
+# Architecture
+
+This document describes how the game code is organised and the design it is moving to. It is for contributors and modders. The rules for writing code are in [CONVENTIONS.md](CONVENTIONS.md).
+
+> **Status.** The refactor runs as numbered steps, M01 to M51, named in the commit messages. Section 16 shows which steps each part of the design waits for. The bugs found while planning were fixed before the structural steps began (CHANGELOG.md). Each section below says what exists today and what the target is. A step that changes a section updates that section's status line in the same commit. If this document and the code disagree, the code is right and this document is out of date.
+
+## 1. Where the code starts from
+
+- `src/game` (about 51,000 lines) is a mechanical translation of the Blitz3D sources of SCP - Containment Breach v1.3.11. There is one `.cpp` per original `.bb` module:
+  - Main.cpp, 12.9k lines
+  - UpdateEvents.cpp, 10.6k
+  - MapSystem.cpp, 9.3k
+  - NPCs.cpp, 7.8k
+  - Menu.cpp, 2.8k
+  - Save.cpp, 2.7k
+  - Items.cpp and small modules
+- `game.h` declares everything that is shared: 554 global variables, 82 structs (the Blitz Types), constants and prototypes.
+- Long chains inside huge functions decide what each kind of content does:
+  - `UpdateEvents`: a `do { if (e->EventName == "...") { ...; break; } ... } while (0)` chain over 73 event names.
+  - `FillRoom`: the same pattern over 75 room names.
+  - `CreateNPC` and `UpdateNPCs`: switches on `NPCtype`.
+  - `DrawGUI`: item use, keyed on the item's tempname (Main.cpp:4902-6387).
+  - `Use914`: keyed on the template name (Main.cpp:8889-9531).
+  - `UpdateConsole`: a `sel == "..."` chain.
+- The code is written against `engine/lang/bblang.h` (Blitz language semantics) and calls the engine through `engine/api/bbapi.h`, which is the Blitz3D command set with int handles.
+- Modding is file replacement only: `mods/<name>/<path>` replaces any game file (engine/api/bbpath.cpp).
+
+## 2. Ground rules
+
+1. **The game stays the same.** A refactor commit changes structure, never behaviour.
+   - The proof is the replay oracle (section 14). Every scenario must give identical per-frame picture, sound and text hashes, identical saved files and identical world dumps.
+   - Structural steps are also proven at the token level (tools/refactor/tokdiff.py and extract.py), so the proof does not depend on what the scenarios happen to cover.
+2. **Bugs are fixed on purpose, one per commit.** Each fix comes with a CHANGELOG entry and a scenario that shows it. A refactor commit never contains a fix.
+3. **Observable Blitz semantics are kept:** rounding, float comparisons, evaluation order and the random number sequence, Null access, list order, and the order in which engine entities are created and freed. CONVENTIONS.md lists them.
+4. **The base game is content like any mod.** It registers its NPC types, events, rooms, items, recipes, commands and achievements through the same registries and data files that a mod uses.
+5. **Boring code.** There is no event bus, no scripting layer, no plugin ABI and no framework. Each is added only when a real need shows up.
+
+## 3. Source layout (target)
+
+```
+engine/                  Blitz3D runtime on raylib; the refactor leaves it alone except for the mod-order setter (M36)
+  api/bbapi.h            the Blitz command set with int handles, generated from builtins.txt by tools/genapi.py
+  api/bbpath.cpp         file resolution and the mod overlay
+  lang/bblang.h          Blitz language semantics: bbRef lists, bbInt, bbEq, Dim arrays, Data, string functions
+src/game/                game systems; built as the OBJECT library scpcb_game
+  core/                  blitz.h (Ref, each, make, destroy, get), registry.h, coverage.h, log.h, ini.h/.cpp, math.cpp
+  eng/                   handles.h, api.h (generated typed facade), scoped.h
+  app/                   main.cpp (entry), game.h/.cpp (struct Game), legacy_globals.h (transition only),
+                         app.cpp (startup and frame stages), options.cpp, session.cpp (NullGame), startup.cpp
+                         (LoadEntities, new/loaded game), render.cpp (RenderWorld2, blur, gamma, resize), errors.cpp (CatchErrors)
+  player/                movement.cpp (MovePlayer, MouseLook), status.cpp (blink, stamina, injuries, infection, SCP-427), death.cpp
+  world/                 map_gen.cpp, room.h/.cpp, room_mesh.cpp, fill_room.cpp (dispatcher and shared tail), door.cpp,
+                         waypoint.cpp, screens.cpp, security_cam.cpp, elevator.cpp, forest.cpp, chunks1499.cpp,
+                         decal.cpp, particles.cpp, devil_particles.cpp, skybox.cpp, lights.cpp
+  npc/                   npc.h, npc_system.cpp (CreateNPC and UpdateNPCs dispatchers, gravity tail, RemoveNPC), ai.cpp
+  event/                 event.h, event_system.cpp (CreateEvent, update loop and explosion tail, quick-load dispatcher)
+  item/                  item.h, item_system.cpp, item_templates.cpp (Data/items.ini), inventory.cpp, scp914.cpp, scp294.cpp
+  audio/                 sound.cpp (StrictLoads, PlaySound2, LoopSound2, UpdateSoundOrigin, streams), sfx.cpp
+                         (LoadAllSounds), music.cpp, ambient.cpp
+  ui/                    widgets.cpp, aatext.cpp, hud.cpp (DrawGUI), pause_menu.cpp, main_menu.cpp, launcher.cpp,
+                         loading_screen.cpp, ending.cpp, console.cpp, achievements.cpp
+  save/                  save_io.h, save_game.cpp, load_game.cpp, save_list.cpp, map_file.cpp, sidecar.cpp
+  mod/                   mod_manager.cpp, data_merge.cpp, mod_api.h
+  game.h                 umbrella header that includes all of the above (transition only; removed in M50)
+src/content/             the base game's content, registered like a mod
+  register_base.cpp      one explicit list in a fixed order
+  npcs/<kind>.cpp        create, update and speed hooks per NPC kind; mtf_unit.cpp
+  events/                <name>.cpp for events over about 300 lines; events_lcz.cpp, events_hcz.cpp and events_ez.cpp
+                         for the small ones; spawn_rules.cpp (InitEvents); dimension1499.cpp; endings.cpp
+  rooms/                 rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp, rooms_special.cpp; <room>.h for object slots
+                         that a room and its event share
+  items/                 use_*.cpp, combine.cpp, recipes914.cpp
+  console/commands.cpp
+tests/                   engine tests (tests/*.cpp), game unit tests (tests/game/), oracle scenarios (tests/scenarios/),
+                         fixtures and the example mod (tests/data/mods/example)
+tools/                   genapi.py, regress.py, lint.py, vcenv.cmd; refactor/tokdiff.py, extract.py, rewrite_uses.py
+docs/                    ARCHITECTURE.md, CONVENTIONS.md
+```
+
+Namespaces:
+- Game modules stay in the global namespace. Adding namespaces would touch every call site for little gain.
+- Infrastructure uses `core`, `eng` and `mod`.
+- Base content uses `content`.
+- A source mod uses a namespace named after its id.
+
+*Status: today everything sits flat in src/game. M07 splits game.h. M09-M12 move the code into these directories (moves only). M15-M31 create src/content.*
+
+## 4. Build targets
+
+| Target | What | Status |
+|---|---|---|
+| `bbengine` | static library: the engine | exists |
+| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | M05 |
+| `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists as one exe; split in M05 |
+| `game_tests` | ctest: tests/game/*.cpp linked with scpcb_game. Unit tests need no window; tests that need the engine run inside `bbRun` under BB_AUTOMATION. | M05 |
+| engine tests | one exe per tests/*.cpp, as today | exists |
+| `lint` | ctest running tools/lint.py | M05 |
+| source mods | the `SCPCB_SOURCE_MODS` option compiles mod sources into the exe (section 15.6) | M40 |
+
+## 5. Object model: Blitz types and lists
+
+World objects (rooms, doors, NPCs, items, events, decals, particles and the rest) keep the Blitz object model from bblang.h, because the game depends on its exact semantics:
+- Each type has one list in creation order, and `New` appends to it.
+- Deleting an object while iterating is safe. A deleted object compares equal to Null, and its fields are reset.
+- Reading or writing a field through Null or through a deleted object logs "Field reference: Object does not exist" and works on a blank object. CatchErrors turns logged errors into the on-screen "Blitz3D Error!" message, so the oracle sees this behaviour.
+
+core/blitz.h gives this model modern spellings without changing it:
+
+```cpp
+namespace core {
+template<class T> using Ref = bbRef<T>;            // counted reference; a dead object == Null
+
+template<class T> class Each {                     // for (Ref<Npc> n : each<Npc>())  is  For n.NPCs = Each NPCs
+	struct It {
+		Ref<T> cur;                                // holds a reference, so the body may delete *cur
+		Ref<T> operator*() const { return cur; }
+		It &operator++() { cur = bbAfter(cur); return *this; }
+		bool operator==(std::default_sentinel_t) const { return cur == nullptr; }
+	};
+public:
+	It begin() const { return {bbFirst<T>()}; }
+	std::default_sentinel_t end() const { return {}; }
+};
+template<class T> Each<T> each() { return {}; }
+template<class T> [[nodiscard]] Ref<T> make() { return bbNew<T>(); }
+template<class T> void destroy(Ref<T> r) { bbDelete(std::move(r)); }
+template<class T> T *get(const Ref<T> &r) { return static_cast<T *>(r.live()); }   // for new code: an explicit null check, no log
+}
+```
+
+Rules:
+- A loop becomes a range-for only if its body does not assign the loop variable and the variable is not read after the loop (M41). All other loops keep the `bbFirst`/`bbAfter` form.
+- `operator->` keeps its log-and-blank behaviour. New code that may meet Null uses `core::get()` and checks the result.
+- Hooks receive `Ref<T> &`, never `T &`. A handler that deletes its own object and then keeps using it must still land on the logged blank object.
+- Each type has one destroy function that frees the engine entities it owns (RemoveNPC, RemoveItem, RemoveDoor, RemoveEvent and so on). The struct's comment lists the handles it owns.
+- The lists stay process-global, because there is only ever one world.
+
+*Status: the bblang semantics exist. core/blitz.h arrives in M15; loops are converted in M41.*
+
+## 6. Game state
+
+### 6.1 struct Game
+
+Today there are 554 globals. The target is one aggregate, grouped by owner:
+
+```cpp
+struct Game {
+	Options options;        // options.ini values and key binds; Options::load / Options::save
+	Clock clock;            // CurTime, PrevTime, LoopDelay, FPSfactor, FPSfactor2, PrevFPSFactor, the FPS counter
+	Input input;            // MouseHit1, MouseDown1, MouseUp1, MouseHit2, DoubleClick, LastMouseHit1, GrabbedEntity, Input_ResetTime
+	Player player;          // Collider, Head, Camera, blink/stamina/injury/infection stats, Wearing*, inventory, SelectedItem
+	Hud hud;                // Msg, MsgTimer, DeathMSG, open-state flags (MenuOpen, InvOpen ...), MenuScale, keypad
+	World world;            // PlayerRoom, RoomScale, map grids, Curr173/106/096/5131, MTF and 1499 state, lights, sky, id counters
+	Assets assets;          // meshes, textures, images and fonts loaded by LoadEntities
+	Sfx sfx;                // sound handles loaded by LoadAllSounds
+	Music music;            // NowPlaying, ShouldPlay, music and ambient channels, streams
+	ConsoleState console;
+	MenuState menu;         // main menu, launcher, loading screens, save list
+	SaveState saves;        // current save, save messages, quick-load state
+	Registries reg;         // content registries (section 7); frozen once loading is done
+	ModList mods;           // active mods in priority order (section 15)
+};
+extern Game gGame;          // defined in app/game.cpp
+inline Game &game() { return gGame; }
+```
+
+Each global goes to the sub-struct of the module that uses it most, following the cross-file usage of each global. When M14 lands, each member's comment records its old name.
+
+### 6.2 Access rules
+
+- Registered hooks receive `Game &g` as a parameter.
+- Any other function that needs state takes `Game &g = game();` once, at its top. Leaf functions may take narrower parts instead (`Player &`, `const Clock &`); that is welcome but not required.
+- No new globals. Mutable state at namespace scope is allowed only for caches such as the texture cache and the INI cache, and the lint counts it.
+- No namespace-scope initialiser may read game state.
+
+### 6.3 Moving the globals without a flag day
+
+M14 moves each global's storage into its sub-struct, with the same type and a zero initial value, and keeps the old name as a reference:
+
+```cpp
+// app/legacy_globals.h: transition only; deleted group by group in M44-M48
+inline float &FPSfactor = gGame.clock.fpsFactor;
+inline bbRef<Room> &PlayerRoom = gGame.world.playerRoom;
+```
+
+A reference bound to a member of a static object is constant-initialised. Use sites stay untouched, and name lookup and shadowing do not change.
+
+M44-M48 then delete the aliases one group at a time, using tools/refactor/rewrite_uses.py:
+1. The tool marks an alias `[[deprecated]]`.
+2. It builds with `/diagnostics:column`; every use produces a C4996 warning with its position.
+3. It rewrites exactly those positions to `g.clock.fpsFactor`.
+
+A local that shadows a global is never reported, so it is never touched.
+
+### 6.4 Session lifetime
+
+NullGame resets only some of the state, to specific values. Some values deliberately survive into the next game in the same process, for example HeartBeatRate and PlayerZone. NullGame therefore stays a literal function; M35 renames it `resetSession` and moves it to app/session.cpp. A sub-struct is reset with `x = {}` only where NullGame provably resets every one of its members to zero.
+
+*Status: target. M14 adds Game and the aliases, M35 the session functions, M44-M48 remove the aliases.*
+
+## 7. Content registries
+
+### 7.1 Registry and OrderedRules
+
+```cpp
+namespace core {
+template<class Def> class Registry {        // string key -> Def; iterates in registration order
+public:
+	Def &add(std::string key, Def def);                    // duplicate key: fatal for base content, disables a mod
+	Def &replace(std::string_view key, Def def);           // a mod overrides an entry; position kept; logged
+	void alias(std::string key, std::string_view target);  // a second key for the same entry (coffin and coffin106)
+	[[nodiscard]] const Def *find(std::string_view key) const;
+	auto begin() const; auto end() const;
+	void freeze();                                         // after loading; add or replace after this is a bug
+private:
+	std::deque<Def> defs_;                                 // addresses stay stable
+	std::map<std::string, Def *, std::less<>> byKey_;
+	bool frozen_ = false;
+};
+
+template<class Rule> class OrderedRules {   // the image of an else-if chain whose conditions are not plain keys: first match wins
+public:
+	void append(Rule r);                    // base rules in chain order, or a mod fallback
+	void prepend(Rule r);                   // a mod rule that takes precedence
+	template<class... A> [[nodiscard]] const Rule *first(const A &...args) const;
+};
+}
+```
+
+- Keys compare exactly, as the chains did. Where a chain normalised its input first (the console lower-cases it), the dispatcher does the same.
+- Lookups happen at dispatch time: per event per frame, per room when it is filled, and so on. Objects do not cache definition pointers, so there is no invariant to maintain when names are assigned or loaded. The cost is a few thousand map lookups per second.
+
+### 7.2 Registration and loading order
+
+```cpp
+struct Registries {
+	core::Registry<NpcType> npcTypes;          // key "scp173"; also indexed by the save byte
+	core::Registry<EventType> events;          // key = event name
+	core::Registry<RoomType> rooms;            // key = room template name (rooms.ini section)
+	core::Registry<ItemKind> itemKinds;        // key = item tempname
+	core::OrderedRules<CombineRule> combine;
+	core::Registry<Refine914> refineByName;    // key = item template name
+	core::Registry<Refine914> refineByKind;    // key = tempname; asked when no name matches
+	core::Registry<ConsoleCommand> console;    // key = command name; aliases through alias()
+	core::Registry<AchievementDef> achievements;
+	Hooks hooks;
+};
+struct Hooks {      // called after the base code, at fixed points; empty in the base game
+	std::vector<std::function<void(Game &)>> onNewGame, onGameLoaded, onFrameEnd;
+	std::vector<std::function<void(Game &, Sidecar &)>> onSave, onLoad;
+};
+```
+
+At startup, before the first game file is read:
+1. The mod manager reads the manifests and the load order, gives the engine the overlay order, and merges the Data/*.ini files (section 15).
+2. `content::registerBase(reg)` runs. It is src/content/register_base.cpp: one explicit list in a fixed order. New entries are appended; existing ones are never reordered.
+3. Each enabled source mod's register function runs, lowest priority first.
+4. The registries are frozen.
+
+There is no static self-registration, because the order of static initialisers across translation units is unspecified.
+
+```cpp
+// src/content/npcs/scp173.cpp (the shape of every base registration)
+void content::registerScp173(Registries &reg) {
+	reg.npcTypes.add("scp173", {.legacyId = 1, .consoleNames = {"173", "scp173", "scp-173"},
+	                            .create = createScp173, .update = updateScp173, .speedChange = speedScp173});
+}
+```
+
+*Status: target. Registry arrives in M15; each registry arrives with its content step.*
+
+### 7.3 Dispatchers, extraction and scratch
+
+Each chain becomes a dispatcher. The dispatcher keeps the code shared by all branches (the loop, the prologue, the tail and the CatchErrors calls) and calls the registered hook.
+
+tools/refactor/extract.py moves the branch bodies into src/content verbatim. It checks that every key appears in exactly one branch and that each condition is a pure key comparison. It also proves that each body is token-identical to the original, apart from these listed substitutions:
+- A branch-level `break` becomes `return EventFlow::Next;` (or `return;` in void hooks). A `break` the tool misses fails to compile.
+- `goto bb_exit1` becomes `return EventFlow::StopAll;`.
+- A `return;` that ends DrawGUI from inside an item branch (SCP-1123 and SCP-1499) becomes `return UseResult::EndHud;`.
+- The three unreachable `return;` statements that directly follow a `break;` in UpdateEvents (lines 2357, 2399 and 2496 of the original file) are dropped.
+- A Use914 body gets `return it2;` appended. Use914 has no early returns.
+
+The giant functions declare their locals once per call (UpdateEvents.cpp:5-31, NPCs.cpp:649-666, MapSystem.cpp:2087-2104, DrawGUI, UpdateConsole). In the loops, a value can flow from one object's branch into the next object's.
+
+To keep that exact, each dispatcher declares a scratch struct where the locals were declared, zero-initialised once per call as before, and passes it by reference. An extracted handler binds the names it uses, so the body text stays identical:
+
+```cpp
+EventFlow updateRoom2Sl(Ref<Event> &e, Game &g, EventScratch &s) {
+	int &i = s.i; float &dist = s.dist; Ref<Door> &d = s.d;
+	// ... the original body ...
+	return EventFlow::Next;
+}
+```
+
+M32 then makes a local private wherever that is provably safe. The decision is made per variable, across all branches:
+- **Loop dispatchers (events, NPCs).** A local is private if every branch that mentions it first writes it unconditionally, either by a plain assignment at the branch's top level or in a for-init, and no code outside the branches reads it.
+- **Single-branch dispatchers (FillRoom per room, Use914, item use, console).** A local is also private if the prologue never writes it and the tail never reads it, because the handler then starts from the same zero value.
+
+The rule is textual on purpose. Compiler warnings about uninitialised reads (C4700, C4701, /analyze C6001) cannot see class-type locals such as bbRef, std::string and bbVec, which are always constructed.
+
+Whatever stays in a scratch struct is genuine carry-over. Each such member gets a comment naming who reads it, and any that looks unintended goes to the bug track. Hook types keep a scratch parameter only where base handlers still need one after M32. Mod handlers ignore it.
+
+### 7.4 NPC types
+
+```cpp
+enum class NpcKind : std::uint8_t { Scp173 = 1, Scp106 = 2, Guard = 3, ClassD = 4, Scp372 = 6, /* ... */ Clerk = 22 };  // = save bytes
+struct NpcType {
+	int legacyId = 0;                                       // NPCtype byte in saves: 1..22 base, 128..254 assigned to mod types
+	std::vector<std::string> consoleNames;                  // names the spawn command accepts, in Console_SpawnNPC's order
+	std::string mtfName;                                    // what the MTF radio calls it (UpdateMTFUnit)
+	std::function<void(Ref<Npc> &, Game &)> create;         // the CreateNPC case
+	std::function<void(Ref<Npc> &, Game &, NpcScratch &)> update;   // the UpdateNPCs case; empty = nothing (PdPlane)
+	std::function<void(Ref<Npc> &)> speedChange;            // the NPCSpeedChange case
+	std::function<void(Ref<Npc> &, Game &)> consoleSpawned; // per-kind tweaks after a console spawn
+};
+```
+
+- CreateNPC keeps the shared prologue and epilogue: position, ResetEntity, the id and NPCSpeedChange.
+- UpdateNPCs keeps the loop, `InFacility`, the gravity tail, the per-NPC CatchErrors and the MTF camera tail.
+
+*Status: M17-M20.*
+
+### 7.5 Events
+
+```cpp
+enum class EventFlow { Next, StopAll };  // StopAll = Blitz Exit out of the event loop: skips this event's CatchErrors, still runs the explosion tail
+struct EventType {
+	std::function<EventFlow(Ref<Event> &e, Game &g, EventScratch &s)> update;
+	std::function<void(Ref<Event> &e, Game &g)> quickLoad;   // the QuickLoadEvents case
+	std::function<void(Ref<Event> &e, Game &g)> afterLoad;   // per-name code in LoadGame / LoadGameQuick
+	std::function<void(Ref<Event> &e, Game &g)> onNewGame;   // per-name presets in InitNewGame
+};
+
+void UpdateEvents() {                         // event/event_system.cpp
+	Game &g = game();
+	EventScratch s;                           // the former function locals, zeroed once per call
+	CatchErrors("Uncaught (UpdateEvents)");
+	CurrStepSFX = 0;
+	UpdateRooms();
+	for (Ref<Event> e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		if (const EventType *t = g.reg.events.find(e->EventName); t && t->update)
+			if (t->update(e, g, s) == EventFlow::StopAll) break;
+		CatchErrors(e != nullptr ? Chr(34) + e->EventName + Chr(34) + " event" : "Deleted event");
+	}
+	explosionTail(g);                         // the ExplosionTimer code after the loop
+}
+```
+
+- An event's state stays in EventState, EventState2, EventState3 and EventStr, because those are what the save holds.
+- Placement: InitEvents stays code, as `baseSpawnRules()` in content/events/spawn_rules.cpp, because Rand calls sit between its CreateEvent calls. Mod spawn rules from Data/events.ini run after it (section 15).
+- UpdateDimension1499 and UpdateEndings move to content/events and are still called from the same points of the frame.
+
+*Status: M21-M25.*
+
+### 7.6 Rooms
+
+```cpp
+struct RoomType { std::function<void(Ref<Room> &r, Game &g, FillScratch &s)> fill; };   // one FillRoom branch
+```
+
+FillRoom (world/fill_room.cpp) works in this order:
+1. It looks the room up by template name and runs its fill hook.
+2. It runs the data fill entries from rooms.ini, if a mod added any (section 15).
+3. It runs the shared tail: lights, screens, waypoints, trigger boxes and sound emitters.
+
+When an object slot (`r->Objects[n]`) is shared by a room's fill and its event, the slot gets a named constant in content/rooms/<room>.h the next time either is touched.
+
+*Status: M26-M27.*
+
+### 7.7 Items
+
+**Templates** live in Data/items.ini: one section `[<name>|<tempname>]` per template, in the original order. The keys are name, tempname, model, invimg, img, scale, tex, invimg2, anim, texflags and sound. Order matters, because CreateItem, the SCP-1162 pick and the found flags in saves all walk the templates in list order. Floats are parsed with `std::from_chars` into float, which rounds once, exactly like the C++ literals they replace.
+
+**Behaviour** is keyed by tempname:
+
+```cpp
+enum class UseResult { Next, EndHud };     // EndHud: the branch ended DrawGUI early
+struct ItemKind {
+	std::function<UseResult(Ref<Item> &item, Game &g, HudScratch &s)> use;   // every frame while selected (DrawGUI)
+	std::function<bool(const Ref<Item> &item, const Game &g)> isWorn;       // draws the frame around it in the inventory
+	std::function<void(Ref<Item> &item, Game &g)> onPick, onDrop, onRemove;  // the tempname cases of PickItem, DropItem, RemoveItem
+};
+struct CombineRule {                       // dragging one item onto another; first match wins
+	std::function<bool(const Ref<Item> &held, const Ref<Item> &target)> matches;
+	std::function<UseResult(Ref<Item> &held, Ref<Item> &target, Game &g, HudScratch &s)> apply;
+};
+```
+
+- Item use is a pure equality chain on tempname with a final else, so a keyed lookup selects the same branch. A branch that lists several tempnames registers under each of them.
+- Combining stays as ordered rules, because its conditions are nested and use negative lists.
+- Use hooks keep their drawing and their logic interleaved, because DrawGUI consumes Rand between draw calls.
+
+*Status: M28-M30.*
+
+### 7.8 SCP-914
+
+```cpp
+struct Refine914 {   // returns the refined item (it2), or Null
+	std::function<Ref<Item>(Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s)> refine;
+};
+```
+
+- The lookup goes refineByName, then refineByKind, then the default branch, which leaves the item as it is. That is exactly the chain: the name branches, then the cup and paper tempname branches inside the else, then the final else.
+- The setting stays the original string ("rough", "coarse", "1:1", "fine", "very fine"), because the base bodies compare it.
+- The shared prologue (`RefinedItems++`) and epilogue (the collision type of the result) stay in item/scp914.cpp.
+- Base recipes stay code. Mods add recipes through data or code (section 15).
+
+*Status: M31.*
+
+### 7.9 Console commands
+
+```cpp
+struct ConsoleCommand {
+	std::vector<std::string> help;                                            // lines shown by "help <name>"
+	std::function<void(std::string_view args, Game &g, ConsoleScratch &s)> run;   // base bodies parse the input as before
+};
+```
+
+- Keys are the lower-case command names, and aliases point at the same entry.
+- UpdateConsole keeps the window, scrolling, input and history. The unknown-command branch stays its fallback.
+- Help pages 1-3 stay verbatim. Mod commands are listed by `help mods`.
+
+*Status: M15, plus `help mods` in M38.*
+
+### 7.10 Achievements
+
+```cpp
+enum class Achv : int { Scp008 = 0, Scp012 = 1, Scp035 = 2, /* ... */ };   // the 37 legacy indexes
+struct AchievementDef { std::string key; int index = -1; std::string title, description, image; };
+void GiveAchievement(Achv a);                 // base achievements
+void GiveAchievement(std::string_view key);   // mod achievements, "<modid>_<name>"
+```
+
+- Texts come from Data/achievementstrings.ini, in index order.
+- Base achievements keep their 37 bytes in save.txt. Everything that counts achievements uses the base count of 37 (MAXACHIEVEMENTS today): the keycard odds in Use914, the end screen and the menu pages.
+- Mod achievements are stored in the save sidecar and listed on extra menu pages after the base ones.
+
+*Status: M16 for the base registry, M39 for mod achievements.*
+
+## 8. Engine facade
+
+`engine/api/bbapi.h` is the Blitz3D command set with int handles. `src/game/eng` adds types to those handles without changing a single call:
+
+```cpp
+namespace eng {
+template<class Tag> struct Handle {
+	int id = 0;
+	constexpr Handle() = default;
+	constexpr explicit Handle(int h) : id(h) {}
+	constexpr operator int() const { return id; }               // transition only; removed at the end of M43
+	constexpr explicit operator bool() const { return id != 0; }
+	friend constexpr bool operator==(Handle, Handle) = default;
+};
+struct Entity : Handle<struct EntityTag> { using Handle::Handle; };
+struct Camera : Entity { using Entity::Entity; };
+struct Light : Entity { using Entity::Entity; };
+using Texture = Handle<struct TextureTag>;  using Brush = Handle<struct BrushTag>;  using Surface = Handle<struct SurfaceTag>;
+using Image = Handle<struct ImageTag>;      using Font = Handle<struct FontTag>;    using Sound = Handle<struct SoundTag>;
+using Channel = Handle<struct ChannelTag>;  using Bank = Handle<struct BankTag>;    using File = Handle<struct FileTag>;
+
+// api.h, generated by tools/genapi.py from builtins.txt and tools/handle_kinds.txt:
+// same names and parameter order as bbapi.h; handle parameters and results typed
+inline void PositionEntity(Entity entity, float x, float y, float z, int global = 0) { ::PositionEntity(entity.id, x, y, z, global); }
+inline Entity CreatePivot(Entity parent = {}) { return Entity(::CreatePivot(parent.id)); }
+
+class ScopedPivot;   // create in the constructor, free in the destructor; not copyable
+}
+```
+
+- The wrappers keep the Blitz command names. These are the documented Blitz3D API, which modders know.
+- Argument-dependent lookup picks the typed overload whenever an argument is an `eng` handle, so most call sites do not change at all. The compiler lists the rest: mainly calls that create handles, which need `eng::` in front.
+- Every wrapper is an inline forward. The same calls happen with the same ints in the same order.
+- The handles StrictLoads hands out are Blitz object handles, not engine handles, so they get their own type (`audio::SoundId`).
+- RAII is used only for a create/free pair inside one block with no early exit in between (the `temp = CreatePivot() ... FreeEntity(temp)` pattern). Entities that belong to objects keep explicit destroy functions that free them in today's order. Two reasons:
+  - FreeEntity on a parent frees its children (rooms parent everything to `r->obj`), so a destructor could free an entity a second time.
+  - Creation order decides the render order of transparent surfaces at equal depth, and which object wins a pick tie.
+- Handle ids never repeat once the oracle work's `bbapi::forget()` is in: a freed object's id turns into null, and a new object at the same address gets a new id. Before that change, the handle table in engine/api/bbcall.cpp reused an address's id.
+
+*Status: M42 adds the generated facade and the typed fields, M43 converts the call sites and removes the int conversion.*
+
+## 9. Frame loop and time
+
+`App::frame` keeps today's order (the main loop at the end of Main.cpp) as a sequence of named calls, with no scheduler:
+
+```cpp
+void App::frame(Game &g) {
+	beginFrame(g);      // clock, frame limit, input snapshot
+	updateMusic(g); releaseSounds(g);
+	if (MainMenuOpen) mainMenuFrame(g);   // may start or load a game in the middle of the frame
+	else gameFrame(g);  // streams and ambience; unless paused: camera and fog, MouseLook, MovePlayer, then by area
+	                    // the world update (doors, events, screens, checkpoints, 294, lights), decals, MTF, NPCs,
+	                    // items, particles, 427; then UpdateWorld, RenderWorld2, blur, the status block, HUD,
+	                    // pause menu, console, messages, quick-load bar, achievement popups
+	endFrame(g);        // borderless scaling, gamma, CatchErrors, Flip
+}
+```
+
+Time:
+- The step stays variable. `Clock` computes FPSfactor once per frame with today's arithmetic, including setting it to 0 while a menu, the inventory, the console, a keypad or SCP-294 is open.
+- Each MilliSecs2 call stays exactly where it is.
+- Under BB_DETERMINISTIC the engine's clock is virtual (60 frames per second) and CurrentDate and CurrentTime are fixed, so runs repeat exactly.
+
+*Status: M35.*
+
+## 10. Input
+
+- Input is sampled once per frame into `g.input`.
+- Code consumes a click by zeroing `MouseHit1`, as now.
+- `KeyHit` and `MouseHit` drain counters, so their calls are never moved, duplicated or reordered.
+- Key binds live in `Options`.
+
+## 11. Audio
+
+- The StrictLoads semantics stay: sounds load lazily, unused ones are released automatically, and streams go through the stream table.
+- `Sfx` is a struct of named handles and arrays with the same dimensions as today.
+- The music state machine (NowPlaying and ShouldPlay) and the ambience player move out of the main loop into functions called at the same point.
+- Every call stays immediate. A deferred audio queue would change channel allocation order, so there is none.
+
+## 12. UI
+
+- The UI stays immediate-mode. Widgets (DrawButton, InputBox, sliders) draw and return what was clicked.
+- Each screen is a function plus a state struct: main menu, launcher, pause menu, HUD, console, loading screen, ending and credits.
+- Update and draw stay interleaved:
+  - DrawGUI calls Rand between draw calls.
+  - RenderWorld2 drains the night vision batteries and sets messages.
+- Logic found in UI code moves to the module that owns it, but it is still called from the same point.
+
+## 13. Saving and loading
+
+- save.txt keeps the v1.3.11 format, byte for byte.
+- `SaveWriter` and `SaveReader` (save/save_io.h) are thin wrappers that encode exactly like WriteInt, WriteFloat, WriteByte and WriteString.
+- SaveGame becomes section functions called in today's order, with the same markers: 113, 632, 954, 1845 and 994.
+- LoadGame and LoadGameQuick share, as functions, only the regions that are token-identical. The regions where they differ stay in each loader.
+- Mod data goes to a sidecar file, `Saves/<name>/mods.ini`, which is written only when mods are active (section 15.7). Saves from the original v1.3.11 keep loading.
+
+*Status: M33 (structure), M37 (sidecar).*
+
+## 14. Testing
+
+1. **The replay oracle**, tools/regress.py:
+   - Each scenario in tests/scenarios (generated by make.py) is a BB_AUTOMATION script plus an options.ini.
+   - It runs in a fresh directory under build/regress with BB_DETERMINISTIC=1: a virtual clock, fixed date and time, and mixed sound without a device.
+   - `regress.py check` compares the traces frame by frame (hashes of pixels, sound and 2D text, plus the text itself), then options.ini, everything under Saves/, and worlddump.txt.
+   - Goldens are recorded per machine in build/regress/golden and are not in git, because pixel hashes depend on the GPU and the driver.
+   - There are 5 scenarios today: menus, intro, play, mapgen and extras. Steps add scenarios before they touch code that no scenario reaches.
+2. **The world dump** (M02). With BB_DUMPWORLD set, the game appends the rooms, the MapTemp grid, events, items and NPCs to worlddump.txt after every map generation and every load. The `seeds` scenario generates maps for several seeds and all difficulties, which makes it the fastest detector of a changed random sequence.
+3. **Coverage** (M15). With BB_COVERAGE=<file>, the dispatchers count hits per key:
+   - events while the player is in the event's room;
+   - NPC updates per kind;
+   - room fills;
+   - item uses;
+   - 914 refinements;
+   - console commands.
+
+   `regress.py coverage` lists the keys that no scenario reaches. A step that moves content either adds a scenario that reaches it (with the teleport, spawn, spawnitem and seteventstate commands) or names the unreached keys in its commit message as proven by token identity only.
+4. **Token proofs.** tools/refactor/tokdiff.py proves a commit identical as a token stream, as a multiset of top-level declarations (for moves), or modulo a rename map. extract.py proves extracted handlers identical modulo its listed substitutions. The report goes into the commit message.
+5. **game_tests** (no window):
+   - Registry and OrderedRules
+   - core::each against bblang semantics
+   - the items.ini loader against the original literals, compared bit for bit
+   - save encoders and the save round trip
+   - INI merging, mod order and requirements, the sidecar, the data mod features (fixtures in tests/data/mods)
+6. **lint** (ctest):
+   - the count of mutable namespace-scope variables may only fall;
+   - no new statement with two unsequenced Rand/Rnd calls;
+   - clang-format is clean in src/ and tests/game/.
+7. **The example mod** (M40) has its own scenario and goldens.
+
+## 15. Modding
+
+### 15.1 What a mod is
+
+```
+mods/<id>/
+  mod.ini          [mod] name=..., version=..., requires=<id>,<id>
+  GFX/ SFX/ Map Creator/ Loadingscreens/ ...   files that replace game files (the overlay)
+  Data/*.ini       merged into the game's data files (15.4)
+  src/*.cpp        optional C++ code, compiled into the game (15.6)
+```
+
+The base game uses the same formats and the same registries. A mod never needs to edit core code.
+
+### 15.2 Load order and precedence
+
+- `mods/load_order.txt` lists mod ids in priority order, one per line. **The first listed mod wins**, which is today's rule.
+- A line `-<id>` disables a mod.
+- Mods that are not listed follow the listed ones, in alphabetical order. Without the file, all mods are in alphabetical order, exactly as bbpath.cpp resolves them today.
+- Everything is applied from the lowest priority up, so the mod listed first has the last word. This holds for data merges and for registry overrides from code.
+- `requires` names mods that must be present and enabled. If one is missing, the mod is disabled and the reason goes to the log and the console. A required mod should have lower priority than the mod that requires it, otherwise a warning is logged.
+- The `mods` console command lists the active mods, plus the disabled ones and why.
+
+### 15.3 File overlay
+
+`mods/<id>/<path>` replaces `<path>` for every file the game reads. Once the game has told the engine the order (`bbSetModOrder`, called first thing at startup), the engine stops scanning mods/ on every file open. Programs that never call it, such as the engine tests, keep today's behaviour.
+
+### 15.4 Merged data files
+
+For every Data/*.ini that an enabled mod ships, the mod manager writes a merged copy to `mods/.merged/Data/<file>` at startup. The overlay puts that copy first.
+- The base text is kept line for line.
+- Mods are then applied, lowest priority first:
+  - A section that already exists has only the keys the mod gives replaced, in place.
+  - `remove = 1` deletes the section.
+  - New sections are appended at the end.
+- Every reader of the file sees the merged version, so the game's INI code does not change.
+- Appending keeps base room template ids, and with them base saves, stable.
+- Without mods nothing is written.
+
+This differs from the README's whole-file replacement for Data/*.ini, and it is deliberate: a mod can change one room's commonness or one NPC's speed without copying the whole file.
+
+### 15.5 What a mod can add
+
+| Content | Data only | With code (15.6) |
+|---|---|---|
+| Any asset | replace the file through the overlay | - |
+| Item | a section in Data/items.ini. A new item that reuses an existing tempname gets its behaviour for free: `paper` documents, `key1`-`key6` keycards, `battery`, `misc`. | `ItemKind` (use, isWorn, onPick, onDrop, onRemove); `CombineRule` |
+| NPC | stats in Data/NPCs.ini. `base = <kind>` creates a new type that reuses a base kind's AI, with `texture`, `scale`, `speed` and `consoleNames`. A different mesh needs code, because the AI uses mesh-specific animation frames. | `NpcType` with create, update, speedChange |
+| Room | a rooms.ini section (mesh, shape, zones, commonness, large). Data fill entries: `item<n> = name\|tempname\|x\|y\|z`, `door<n> = x\|y\|z\|angle\|...`, `npc<n> = kind\|x\|y\|z`, in room units, turned with the room. Entries a mod adds to a base room also run, after its code fill. | `RoomType::fill` |
+| Event | a spawn rule in Data/events.ini: a section with `spawn = <room>`, plus `id` and `prob` as CreateEvent takes them. Rules run after the base placement. An event does something only if code (base or mod) is registered under its name. | `EventType` (update, quickLoad, afterLoad, onNewGame) |
+| SCP-914 recipe | Data/scp914.ini: `[<item name>]` or `[kind:<tempname>]` with `rough`, `coarse`, `1:1`, `fine` and `very fine` set to `keep`, `remove`, `decal <id> [size]`, `item <name>\|<tempname>` or `npc <kind>`. A data recipe replaces the base recipe for that key. | `Refine914` |
+| SCP-294 drink, loading screen, material, ambience | the existing ini files, now merged | - |
+| Achievement | a section `[<modid>_<name>]` in achievementstrings.ini (string1, AchvDesc, image) | `GiveAchievement("<modid>_<name>")` grants it |
+| Console command | - | `ConsoleCommand`, listed by `help mods` |
+| Mod state in saves | - | `Hooks::onSave` / `onLoad` with the sidecar |
+
+Mod keys (events, rooms, item tempnames, NPC kinds, achievements) start with the mod id and an underscore. A key that collides with an existing one disables the mod.
+
+### 15.6 Source mods
+
+```cpp
+// mods/mylab/src/mylab.cpp
+#include "mod/mod_api.h"           // the one header a mod includes
+
+namespace mylab {
+EventFlow flicker(Ref<Event> &e, Game &g, EventScratch &) {
+	if (e->room != PlayerRoom) return EventFlow::Next;
+	if (bbEq(e->EventState, 0.0f)) { ShowMessage(g, "The lights flicker."); e->EventState = 1.0f; }
+	return EventFlow::Next;
+}
+}
+
+void register_mylab(ModContext &ctx) {   // ctx.id, ctx.reg
+	ctx.reg.events.add("mylab_flicker", {.update = mylab::flicker});
+}
+```
+
+- With the CMake option `SCPCB_SOURCE_MODS=ON` (and `SCPCB_MODS_DIR`, which defaults to mods/), the build compiles `<dir>/*/src/*.cpp` into the game. It also generates a table of `{id, register_<id>}`, which the mod manager calls after the base registration, lowest priority first.
+- A compiled-in mod that load_order.txt disables is not registered.
+- The API is unstable until the global aliases are gone (M48). Names in examples are today's.
+- DLL plugins are deliberately not supported. A C++ ABI across DLLs (std::string, std::function) ties every mod to one exact compiler version.
+
+### 15.7 Saves with mods
+
+- save.txt keeps the v1.3.11 layout. Mod content takes free values inside it: NPC kinds of mods use bytes 128-254, and mod rooms take template ids after the base ones.
+- `Saves/<name>/mods.ini` records:
+  - the active mods and their versions;
+  - the NPC kind byte map;
+  - mod achievements;
+  - each mod's key/value data.
+
+  It is written only when mods are active.
+- Loading a save whose mods are not all active is refused, with a message that lists them.
+- A save made without mods loads with mods.
+
+### 15.8 Determinism
+
+A map seed reproduces only with the same mods in the same order. Added rooms change the weighted pick in map generation, and added items join the SCP-1162 pool. Base content never consumes random numbers on account of a mod: mod rules and hooks run after the base code.
+
+### 15.9 Trust boundary
+
+Mod files are untrusted input. A parse error, an unknown key or a missing file produces a log and console message, and the entry or the mod is skipped. A broken mod never crashes a game without that mod, and base content goes away only through an explicit `remove = 1`.
+
+### 15.10 Prepared for later, not built
+
+- **Scripting.** Lua 5.4 (MIT) with sol2 (MIT, header-only bindings) is the expected choice. Every hook is already a `std::function`, so a script hook is just another callable. The real work is exposing a curated API, and that should wait until the state work (M48) is done.
+- **Hot reload of data files.**
+- **A mod data map per object,** for when a mod needs NPC or item state beyond State/State2/State3.
+- **A sound alias table,** for when mods need to swap named sounds without replacing files.
+- **Mandatory room placement and base event placement as data.** Both are code today because their Rand calls must keep their order.
+- **Mesh replacement for `base =` NPC types.**
+
+## 16. Status by section
+
+| Section | Today | Steps |
+|---|---|---|
+| 3 Layout | flat src/game | M07-M12, M15-M31 |
+| 4 Build targets | one exe | M05, M40 |
+| 5 Object model helpers | bblang only | M15, M41 |
+| 6 Game state | 554 globals | M14, M35, M44-M48 |
+| 7 Registries and content | chains in giant functions | M15-M32 |
+| 8 Engine facade | int handles | M42-M43 |
+| 9 Frame loop | inside bbMain | M35 |
+| 13 Saving | Save.cpp | M33, M37 |
+| 14 Oracle and world dump | regress.py with 5 scenarios | M02, then per step |
+| 15 Modding | file overlay (alphabetical, first wins) | M36-M40 |

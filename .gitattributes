@@ -3,3 +3,5 @@
 *.cmd text eol=crlf
 # The game rewrites options.ini with CRLF line endings; checking it out the same way keeps an unchanged file clean.
 options.ini text eol=crlf
+# Parallel fix branches each add CHANGELOG entries: merge them by keeping both sides.
+CHANGELOG.md merge=union
