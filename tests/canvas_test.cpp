@@ -165,6 +165,19 @@ static void numericTests(){
 	MaskImage( img_battery,255,0,255 );
 	CHECK( !LoadImage( "GFX\\no such file.png" ) );
 
+	//The particle smoke must keep its alpha (it was re-saved as grey+alpha in 2017, which the old PNG rules flatten
+	//into an invisible texture; the RGBA original is back in GFX).
+	int smoke=LoadTexture( "GFX\\smoke.png",1+2 );
+	CHECK( smoke );
+	LockBuffer( TextureBuffer( smoke ) );
+	int smoke_alpha=0;
+	for( int y=0;y<TextureHeight( smoke );++y ){
+		for( int x=0;x<TextureWidth( smoke );++x ) smoke_alpha=std::max( smoke_alpha,(int)((unsigned)ReadPixelFast( x,y,TextureBuffer( smoke ) )>>24) );
+	}
+	UnlockBuffer( TextureBuffer( smoke ) );
+	FreeTexture( smoke );
+	CHECK( smoke_alpha>=200 );
+
 	img_launcher=LoadImage( "GFX\\menu\\launcher.jpg" );
 	CHECK( img_launcher && ImageWidth( img_launcher )==640 && ImageHeight( img_launcher )==480 );
 	//A jpg comes out as the original's libjpeg decoded it: quick IDCT, chroma repeated instead of smoothed. The
@@ -224,24 +237,25 @@ static void numericTests(){
 	FreeTexture( t );
 
 	//---- a png as the original's reader gave it (expected values computed apart from the engine, in python) ----
-	t=LoadTexture( "GFX\\smoke2.png",1+2 );							//grey+alpha: flattened onto black, alpha lost,
+	//tests/data holds the 2017 re-encodings of five game images: the cases the old reader treated differently.
+	t=LoadTexture( "tests\\data\\smoke2_grey_alpha.png",1+2 );							//grey+alpha: flattened onto black, alpha lost,
 	int sb=TextureBuffer( t );										//so flag 2 makes alpha the brightness
 	CHECK( ReadPixelFast( 64,64,sb )==(int)0xd7d7d7d7 && ReadPixelFast( 90,70,sb )==(int)0x3f3f3f3f && ReadPixelFast( 0,0,sb )==0 );
 	FreeTexture( t );
-	t=LoadTexture( "GFX\\smoke.png",1+2 );							//black with alpha: nothing is left of it
+	t=LoadTexture( "tests\\data\\smoke_grey_alpha.png",1+2 );			//black with alpha: nothing is left of it
 	unsigned most=0;
 	for( int y=0;y<128;++y ) for( int x=0;x<128;++x ) most=std::max( most,(unsigned)ReadPixelFast( x,y,TextureBuffer( t ) ) );
 	CHECK( most==0x04040404 );
 	FreeTexture( t );
-	t=LoadTexture( "GFX\\items\\coin.png",1+2+8 );					//grey+alpha with a white bKGD: flattened onto white
+	t=LoadTexture( "tests\\data\\coin_grey_alpha_bkgd.png",1+2+8 );					//grey+alpha with a white bKGD: flattened onto white
 	sb=TextureBuffer( t );
 	CHECK( ReadPixelFast( 0,0,sb )==(int)0xffffffff && ReadPixelFast( 32,32,sb )==(int)0xb7b7b7b7 && ReadPixelFast( 25,0,sb )==(int)0xe6e6e6e6 );
 	FreeTexture( t );
-	t=LoadTexture( "GFX\\blooddrop1.png",1+2 );						//palette with tRNS: colours flattened onto white, alpha kept
+	t=LoadTexture( "tests\\data\\blooddrop1_palette_trns.png",1+2 );						//palette with tRNS: colours flattened onto white, alpha kept
 	sb=TextureBuffer( t );
 	CHECK( ReadPixelFast( 4,0,sb )==(int)0x00ffffff && ReadPixelFast( 79,9,sb )==(int)0x69b99d9d && ReadPixelFast( 54,21,sb )==(int)0xff561010 );
 	FreeTexture( t );
-	int quick=LoadImage( "GFX\\menu\\QuickLoading.png" );				//grey+alpha as an image: white on black, edges smooth
+	int quick=LoadImage( "tests\\data\\quickloading_grey_alpha.png" );				//grey+alpha as an image: white on black, edges smooth
 	CHECK( ReadPixel( 32,0,ImageBuffer( quick ) )==(int)0xff626262 && ReadPixel( 45,42,ImageBuffer( quick ) )==(int)0xff1d1d1d );
 	FreeImage( quick );
 	int sneak=LoadImage( "GFX\\sneakicon.png" );						//grey with gAMA 0.57596: 5 becomes 11, 156 becomes 173
