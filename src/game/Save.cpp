@@ -2272,12 +2272,9 @@ void LoadMap(std::string file) {
 		forestpieceamount = ReadInt(f);
 		mtpieceamount = ReadInt(f);
 
-		if (forestpieceamount > 0) {
-			I_Zone->HasCustomForest = 1;
-		}
-		if (mtpieceamount > 0) {
-			I_Zone->HasCustomMT = 1;
-		}
+		// a map without forest or tunnel pieces gets the generated ones, also after a custom map that had them
+		I_Zone->HasCustomForest = int(forestpieceamount > 0);
+		I_Zone->HasCustomMT = int(mtpieceamount > 0);
 
 		// Facility rooms
 		for (i = 0; i <= roomamount - 1; i++) {
@@ -2335,7 +2332,7 @@ void LoadMap(std::string file) {
 			}
 		}
 
-		if (ForestRoom != nullptr) {
+		if (ForestRoom != nullptr && forestpieceamount > 0) {
 			fr = bbNew<Forest>();
 		}
 
@@ -2397,7 +2394,7 @@ void LoadMap(std::string file) {
 			}
 		}
 
-		if (MTRoom != nullptr) {
+		if (MTRoom != nullptr && mtpieceamount > 0) {
 			MTRoom->grid = bbNew<Grids>();
 		}
 
