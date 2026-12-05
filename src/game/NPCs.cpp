@@ -3198,7 +3198,7 @@ void UpdateNPCs() {
 											MoveEntity(pvt, 0.0f, 8.87f * (0.21f / 9.0f), 8.87f * (1.7f / 9.0f)); // 2.3
 											PointEntity(pvt, target);
 
-											if (WrapAngle(EntityYaw(pvt) - EntityYaw(n->Collider)) < 10.0f) {
+											if (WrapAngle(EntityYaw(pvt) - EntityYaw(n->Collider)) < 10.0f) { // BUG?: one-sided: fires only when the target is 0-10 degrees to one side (a +-10 cone would also need > 350). Kept: fixing it makes the Apache at the gates much deadlier.
 												PlaySound2(Gunshot2SFX, Camera, n->Collider, 20.0f);
 
 												if (PlayerRoom->RoomTemplate->Name == "exit1") {
