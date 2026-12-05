@@ -3667,7 +3667,7 @@ void UpdateNPCs() {
 						}
 
 						// 535, 568
-						if ((prevFrame < 533.0f && n->Frame >= 533.0f) || (prevFrame > 568.0f && n->Frame < 2.0f)) {
+						if ((prevFrame < 533.0f && n->Frame >= 533.0f) || n->Frame < prevFrame) { // or the walk loop wrapped to 494
 							PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 15.0f, 0.6f);
 						}
 
