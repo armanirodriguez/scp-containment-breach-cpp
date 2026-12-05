@@ -140,4 +140,21 @@ for i in range(12):
 s.inventory(('hover', 0), ('hover', 1), ('hover', 2)).log('J3 inventory').shot('j3_inventory')
 s.add('key 15 tap', 'wait 500')
 
+# SCP-1499's dimension after a quick load (new game, saved, "Load Game" from the pause menu). The player puts on
+# SCP-1499, stands in the church aisle at (10, 8.9) and walks south into the first block of praying SCP-1499-1
+# (z 3.4-7.4). Its invisible blocker (a mesh the room keeps in its lever slot 1) now stops him at its edge; before,
+# loading tipped that mesh 78 degrees as if it were a lever pulled down, so he walked through the crowd.
+s.pause().click(659, 529).add('wait 900').click(659, 356).add('wait 2000')   # Quit, Quit (without saving)
+s.new_game(name='fixes6')
+s.con('godmode on', 'notarget on')
+s.key(63).add('wait 1000').log('K1 saved')
+s.pause().click(659, 370, 2)                          # Load Game
+s.loaded('K2 loaded')
+s.con('debughud on')
+s.pick('scp-1499')
+s.inventory(('use', 2)).add('wait 4000').log('K3 in the SCP-1499 dimension')
+s.con('tele 10 800.5 8.9').add('wait 1000').log('K4 in the church aisle')
+s.look(right=-90)                                     # south
+s.hold(17, 2500).log('K5 walked south into the crowd').shot('k5_crowd')
+
 s.save()

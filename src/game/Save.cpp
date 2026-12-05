@@ -807,6 +807,9 @@ void LoadGame(std::string file) {
 			id = ReadByte(f);
 			if (id == 2) {
 				break;
+			} else if (r->RoomTemplate->Name == "dimension1499") {
+				// Levers[0] is a sound pivot and Levers[1] the blocker over the praying 1499-1 crowds, not levers:
+				// consume the byte, do not tip them
 			} else if (id == 1) {
 				RotateEntity(r->Levers[bbInt(x)], 78.0f, EntityYaw(r->Levers[bbInt(x)]), 0.0f);
 			} else {
@@ -1687,6 +1690,9 @@ void LoadGameQuick(std::string file) {
 			id = ReadByte(f);
 			if (id == 2) {
 				break;
+			} else if (r->RoomTemplate->Name == "dimension1499") {
+				// Levers[0] is a sound pivot and Levers[1] the blocker over the praying 1499-1 crowds, not levers:
+				// consume the byte, do not tip them
 			} else if (id == 1) {
 				RotateEntity(r->Levers[bbInt(x)], 78.0f, EntityYaw(r->Levers[bbInt(x)]), 0.0f);
 			} else {
