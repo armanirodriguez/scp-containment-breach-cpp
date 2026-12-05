@@ -4135,6 +4135,8 @@ void UpdateNPCs() {
 					} else {
 						n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
 					}
+				} else if (n->SoundChn != 0 && !ChannelPlaying(n->SoundChn)) {
+					n->SoundChn = 0; // the rolling sound has ended: let the next roll play it again
 				}
 
 				// If n\SoundChn2<>0 Then

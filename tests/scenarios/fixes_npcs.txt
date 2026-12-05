@@ -323,4 +323,14 @@ frames 5
 log 173 recontained
 wait 10000
 log chamber door
+key 61 tap
+frames 3
+text tele 42.67 0.3 127.37
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 066 rolls again
+wait 6000
+log 066 fled again
 quit

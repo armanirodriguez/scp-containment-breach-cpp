@@ -66,4 +66,9 @@ s.add('wait 8000').log('008-1 hunting')
 s.con('teleport start', 'tele 85.5 1.8 143.2', 'disable173').log('173 recontained')
 s.add('wait 10000').log('chamber door')
 
+# SCP-066's rolling sound plays on every roll, not only on its first roll after the game starts or loads. The 066 of
+# the "066 rolls" segment stares from (43.67, 127.37) since its flee; the player steps up to 1 unit in front of it.
+s.con('tele 42.67 0.3 127.37').log('066 rolls again')
+s.add('wait 6000').log('066 fled again')
+
 s.save()
