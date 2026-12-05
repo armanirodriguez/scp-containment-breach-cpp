@@ -3761,7 +3761,7 @@ void MouseLook() {
 					break;
 				}
 				case 1: { // chicken pox
-					if (Rand(9000) == 1 && Msg == "") {
+					if (Rand(9000) == 1 && MsgTimer <= 0.0f) { // no message on screen (Msg itself is never cleared)
 						Msg = "Your skin is feeling itchy.";
 						MsgTimer = 280.0f;
 					}
