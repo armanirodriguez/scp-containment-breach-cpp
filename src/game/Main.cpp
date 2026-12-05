@@ -10588,23 +10588,38 @@ int GetINISectionLocation(const std::string &file, std::string section) {
 	section = Lower(section);
 
 	int n = 0;
+	int prefixLine = 0;
 	while (!Eof(f)) {
 		std::string strtemp = ReadLine(f);
 		n++;
 		if (Left(strtemp, 1) == "[") {
 			strtemp = Lower(strtemp);
-			Temp = Instr(strtemp, section);
-			if (Temp > 0) {
-				if ((Mid(strtemp, Temp - 1, 1) == "[") | (Mid(strtemp, Temp - 1, 1) == "|")) {
+			// A section [A|B|C] with a name equal to the input wins. The original took the first section where the
+			// input starts a name ("me" gave [Iron|Steel|Metal...]) and skipped a section where the input first
+			// appears inside another name ("106" in "SCP-106|106"). That rule stays as the fallback: the SCP-294
+			// keypad cuts long names to 15 characters.
+			size_t close = strtemp.find(']');
+			std::string names = strtemp.substr(1, close == std::string::npos ? std::string::npos : close - 1);
+			for (size_t start = 0;;) {
+				size_t bar = names.find('|', start);
+				if (Trim(names.substr(start, bar == std::string::npos ? std::string::npos : bar - start)) == section) {
 					CloseFile(f);
 					return n;
+				}
+				if (bar == std::string::npos) break;
+				start = bar + 1;
+			}
+			Temp = Instr(strtemp, section);
+			if (Temp > 0 && prefixLine == 0) {
+				if ((Mid(strtemp, Temp - 1, 1) == "[") | (Mid(strtemp, Temp - 1, 1) == "|")) {
+					prefixLine = n;
 				}
 			}
 		}
 	}
 
 	CloseFile(f);
-	return 0;
+	return prefixLine;
 }
 
 int PutINIValue(const std::string &file, std::string INI_sSection, std::string INI_sKey, std::string INI_sValue) {

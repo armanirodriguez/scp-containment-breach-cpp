@@ -85,4 +85,17 @@ s.inventory(('drop', 0)).inventory(('drop', 1)).inventory(('use', 2)).log('gas m
 s.con('tele 117.5 0.3 124.3').add('wait 1000', 'mouse 1 click', 'wait 1000').log('1162 took the mask').shot('1162')
 s.con('tele 120 0.3 128').pick('gas mask').inventory(('use', 0)).log('new gas mask').shot('new_mask')
 
+# SCP-294 dispenses the drink whose name is typed: "me" now gives its own drink (blood, "It's still warm."), where the
+# lookup took the first name that merely starts with "me" (molten metal, which kills; godmode is on). seteventstate
+# pays the two quarters (EventState 1 skips the SCP-066 the event spawns). The blood drink's dispensing sound
+# (SFX\death2.ogg) has never been shipped, so its panel stays open until a right click. Picking up the cup also
+# clicks the machine again, which asks for quarters.
+s.inventory(('use', 0)).look(right=180)                               # gas mask off (no drinking through it); yaw 90
+s.con('teleport room2cafeteria', 'seteventstate 1 2 0', 'tele 105.7 -1.0 41.25').add('wait 1000', 'mouse 1 click',
+                                                                                     'wait 500')
+s.click(575, 503).click(433, 430).click(681, 466).log('294 dispenses me')   # keypad M, E, dispense
+s.add('wait 9000', 'mouse 2 click', 'wait 500')
+s.look(down=30).add('wait 900', 'mouse 1 click', 'wait 1000').look(down=-30)   # the cup
+s.inventory(('use', 1)).log('cup of me drunk').shot('294')
+
 s.save()

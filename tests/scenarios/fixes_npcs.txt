@@ -478,4 +478,67 @@ mouse 1 click
 wait 900
 log new gas mask
 shot fixes_npcs_05_new_mask.png
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+key 61 tap
+frames 3
+text teleport room2cafeteria
+key 28 tap
+frames 3
+text seteventstate 1 2 0
+key 28 tap
+frames 3
+text tele 105.7 -1.0 41.25
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 click
+wait 500
+mousemove 575 503
+frames 3
+mouse 1 click
+frames 5
+mousemove 433 430
+frames 3
+mouse 1 click
+frames 5
+mousemove 681 466
+frames 3
+mouse 1 click
+frames 5
+log 294 dispenses me
+wait 9000
+mouse 2 click
+wait 500
+mousemove 640 527
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 360
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 535 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log cup of me drunk
+shot fixes_npcs_06_294.png
 quit
