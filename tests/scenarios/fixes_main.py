@@ -52,4 +52,26 @@ s.add('frames 2')                                     # timed so that the cigare
 s.inventory(('use', 7)).add('wait 300').log('A5 cigarette used').shot('a5_cigarette')
 s.add('mouse 2 click', 'wait 300')
 
+# main-a-6: SCP-294's "damage" values are fractional (Pain 1.5); they were read as integers (Pain gave 1).
+s.con('teleport room2cafeteria').add('wait 1000')     # (112, 40), angle 180
+s.con('tele 105.8 0.3 41.25')                         # in front of SCP-294
+s.add('wait 1000')
+
+
+def drink294(name, slot):
+    # two quarters paid by the console, the keypad (294panel.jpg centred: key column c, row r at 361 + 35.5c,
+    # 393 + 36.5r), the cup taken from the tray and drunk from the inventory
+    keys = {ch: (c, r) for r, row in enumerate(('1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM-')) for c, ch in
+            enumerate(row)}
+    s.con('seteventstate keep 2 keep')
+    s.add('mouse 1 click', 'wait 500')
+    for ch in name.upper() + '>':
+        c, r = keys.get(ch, (9, 2))                   # '>' is DISPENSE, row 2 column 9
+        s.click(round(361.75 + 35.5 * c), round(393.25 + 36.5 * r))
+    s.log('A6 dispensing ' + name).add('wait 5000', 'mouse 1 click', 'wait 900')   # the cup, on the tray
+    s.inventory(('use', slot)).add('wait 300').log('A6 drank ' + name).shot('a6_' + name)
+
+
+drink294('pain', 7)
+
 s.save()

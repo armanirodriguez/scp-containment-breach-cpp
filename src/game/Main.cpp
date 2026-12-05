@@ -5350,7 +5350,7 @@ void DrawGUI() {
 					BlurTimer = float(GetINIInt2(iniStr, loc, "blur") * 70); // *temp
 					if (bbEq(VomitTimer, 0.0f)) VomitTimer = float(GetINIInt2(iniStr, loc, "vomit"));
 					CameraShakeTimer = bbFloat(GetINIString2(iniStr, loc, "camerashake"));
-					Injuries = Max(Injuries + float(GetINIInt2(iniStr, loc, "damage")), 0.0f); // *temp
+					Injuries = Max(Injuries + bbFloat(GetINIString2(iniStr, loc, "damage")), 0.0f); // *temp
 					Bloodloss = Max(Bloodloss + float(GetINIInt2(iniStr, loc, "blood loss")), 0.0f); // *temp
 					strtemp = GetINIString2(iniStr, loc, "sound");
 					if (strtemp != "") {
