@@ -7367,7 +7367,7 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 							dir = dir + EntityYaw(room1, 1) - EntityYaw(room2, 1);
 							x = Max(Min(Cos(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 							z = Max(Min(Sin(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
-							RotateEntity(Collider, EntityPitch(Collider, 1), EntityYaw(room2, 1) + angleDist(EntityYaw(Collider, 1), EntityYaw(room1, 1)), EntityRoll(Collider, 1), 1);
+							RotateEntity(Collider, EntityPitch(Collider, 1), EntityYaw(room1, 1) + angleDist(EntityYaw(Collider, 1), EntityYaw(room2, 1)), EntityRoll(Collider, 1), 1);
 						} else {
 							x = Max(Min(EntityX(Collider) - EntityX(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 							z = Max(Min(EntityZ(Collider) - EntityZ(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
@@ -7393,7 +7393,7 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 										dir = dir + EntityYaw(room1, 1) - EntityYaw(room2, 1);
 										x = Max(Min(Cos(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(Sin(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
-										RotateEntity(n->Collider, EntityPitch(n->Collider, 1), EntityYaw(room2, 1) + angleDist(EntityYaw(n->Collider, 1), EntityYaw(room1, 1)), EntityRoll(n->Collider, 1), 1);
+										RotateEntity(n->Collider, EntityPitch(n->Collider, 1), EntityYaw(room1, 1) + angleDist(EntityYaw(n->Collider, 1), EntityYaw(room2, 1)), EntityRoll(n->Collider, 1), 1);
 									} else {
 										x = Max(Min(EntityX(n->Collider) - EntityX(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(EntityZ(n->Collider) - EntityZ(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
@@ -7417,7 +7417,7 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 										dir = dir + EntityYaw(room1, 1) - EntityYaw(room2, 1);
 										x = Max(Min(Cos(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(Sin(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
-										RotateEntity(it->collider, EntityPitch(it->collider, 1), EntityYaw(room2, 1) + angleDist(EntityYaw(it->collider, 1), EntityYaw(room1, 1)), EntityRoll(it->collider, 1), 1);
+										RotateEntity(it->collider, EntityPitch(it->collider, 1), EntityYaw(room1, 1) + angleDist(EntityYaw(it->collider, 1), EntityYaw(room2, 1)), EntityRoll(it->collider, 1), 1);
 									} else {
 										x = Max(Min(EntityX(it->collider) - EntityX(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(EntityZ(it->collider) - EntityZ(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);

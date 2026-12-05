@@ -171,4 +171,21 @@ s.add('mouse 1 click', 'wait 1000').log('L2 clicked the nearest item')
 s.inventory(('hover', 2)).log('L3 the item picked up')
 s.add('key 15 tap', 'wait 500')
 
+# The maintenance tunnel elevator (room2tunnel at (24, 80), angle 0; its first cabin faces 180, the cabin at the
+# tunnel end 270). The player rides down from inside the cabin (the button by the door), turns to the button in the
+# tunnel cabin, rides back up and walks forward. On the way down the facing turns with the cabin (49.4 to 139.4); on
+# the way back it now turns back the same way (152.9 to 62.9), so the player faces the button by the open door again
+# and walks up to it (x 25.3). Before, the return used the outbound formula and turned him 180 degrees the wrong way
+# (to -117.1), and he walked into the back wall (x 27.0).
+s.pause().click(659, 529).add('wait 900').click(659, 356).add('wait 2000')   # Quit, Quit (without saving)
+s.new_game(name='fixes8')
+s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2tunnel', 'tele 25.6 0.3 82.9')
+s.look(right=115.5, down=20)                          # the cabin button
+s.add('wait 1000').log('M1 in the elevator, facing its button')
+s.add('mouse 1 click', 'wait 12000').log('M2 down at the tunnel')
+s.look(right=-13.5)                                   # the tunnel cabin's button
+s.add('wait 500', 'mouse 1 click', 'wait 12000').log('M3 back up')
+s.look(down=-20)
+s.hold(17, 1500).log('M4 walked forward').shot('m4_elevator')
+
 s.save()
