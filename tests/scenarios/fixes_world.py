@@ -107,5 +107,20 @@ s.add('wait 3000').log('H2b 12 s into the battle')
 s.con('seteventstate 5200 keep keep')
 s.add('wait 3000').log('H3 ending B3, MTF units out').shot('h3_b3')
 s.add('wait 8000').log('H4 shot by the MTF').shot('h4_b3')
+# The ending screen shows the death menu in place of THE END here: quitting the earlier games left the achievements
+# page index at -1 (NullGame, as in v1.3.11), and only the pause menu resets it.
+s.add('wait 16000').click(659, 396).add('wait 3000')  # Quit to Menu
+
+# The airlock (room2gw; seed a has one, at (32, 128), angle 270). After the intro's wake-up the player stands at its
+# trigger, looking up at the gas nozzles. The doors shut and gas sprays from 3 s; it now stops at 5.5 s and the doors
+# open at 7 s. Before, the stop test read the event's first state (1 while the airlock runs) instead of its timer, so
+# the gas sprayed until the doors opened.
+s.new_game(seed='a', name='fixes5')
+s.add('wait 9000')
+s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2gw', 'tele 32.0 0.302 126.66')
+s.look(down=-40)
+s.add('wait 500').log('I1 in the airlock, doors shutting')
+s.add('wait 6000').log('I2 6.8 s in').shot('i2_airlock')
+s.add('wait 2000').log('I3 doors open')
 
 s.save()

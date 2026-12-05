@@ -8454,7 +8454,7 @@ void UpdateEvents() {
 									FreeEntity(pvt);
 								}
 
-							} else if (e->EventState2 > 210.0f && e->EventState < 70.0f * 5.5f) {
+							} else if (e->EventState2 > 210.0f && e->EventState2 < 70.0f * 5.5f) {
 								pvt = CreatePivot(e->room->obj);
 								for (i = 0; i <= 1; i++) {
 									if (e->room->RoomTemplate->Name == "room3gw") {
