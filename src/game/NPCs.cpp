@@ -7758,7 +7758,7 @@ void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed)
 	float centerframe = 0.0f;
 
 	if (n != nullptr) {
-		centerframe = (endframe - startframe) / 2.0f;
+		centerframe = startframe + (endframe - startframe) / 2.0f;
 		if (n->Frame >= centerframe) {
 			AnimateNPC(n, startframe, endframe, speed, 0);
 		} else {
