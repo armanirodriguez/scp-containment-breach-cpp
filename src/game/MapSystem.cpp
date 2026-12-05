@@ -2284,14 +2284,14 @@ void FillRoom(bbRef<Rooms> r) {
 				float tmp6 = Rnd(-392.0f, 520.0f);
 				float tmp7 = Rnd(360.0f);
 				float tmp8 = Rnd(-392.0f, 520.0f);
-				CreateDecal(Rand(15, 16), r->x + tmp8 * RoomScale, 3.0f * RoomScale + tmp5, r->z + tmp6 * RoomScale, 90.0f, tmp7, 0.0f);
+				de = CreateDecal(Rand(15, 16), r->x + tmp8 * RoomScale, 3.0f * RoomScale + tmp5, r->z + tmp6 * RoomScale, 90.0f, tmp7, 0.0f);
 				de->Size = Rnd(0.1f, 0.6f);
 				ScaleSprite(de->obj, de->Size, de->Size);
 				float tmp9 = Rnd(0.0f, 0.001f);
 				float tmp10 = Rnd(-0.5f, 0.5f);
 				float tmp11 = Rnd(360.0f);
 				float tmp12 = Rnd(-0.5f, 0.5f);
-				CreateDecal(Rand(15, 16), r->x + tmp12, 3.0f * RoomScale + tmp9, r->z + tmp10, 90.0f, tmp11, 0.0f);
+				de = CreateDecal(Rand(15, 16), r->x + tmp12, 3.0f * RoomScale + tmp9, r->z + tmp10, 90.0f, tmp11, 0.0f);
 				de->Size = Rnd(0.1f, 0.6f);
 				ScaleSprite(de->obj, de->Size, de->Size);
 			}
