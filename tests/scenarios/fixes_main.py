@@ -145,9 +145,9 @@ def run914(tag):
     s.con('seteventstate 830 keep keep').add('wait 1000').log(tag)
 
 
-def booth(x, tag):
+def booth(x, tag, settle=300):
     # a look into a booth from just outside its door
-    s.con(f'tele {x} 0.3 118.6').add('wait 500').look(down=38).add('wait 300').shot(tag).look(down=-38)
+    s.con(f'tele {x} 0.3 118.6').add('wait 500').look(down=38).add(f'wait {settle}').shot(tag).look(down=-38)
 
 
 # main-b-7: a cup refined twice on "very fine" must have its potency doubled twice (state 4); the second pass took
@@ -165,6 +165,16 @@ s.inventory(('drop', 7)).add('wait 500')
 run914('B7 second pass')
 booth(45.16, 'b7_output')
 s.key(63).add('wait 1000').log('B7 saved')
+
+# main-b-8: a refined cup must show its drink's new colour: 1:1 turns a cup of black liquid into one of white
+# liquid. The liquid was tinted with CreateItem's default black before the new colour was set.
+s.con(OUTPUT).add('wait 1500').hold(31, 800).look(down=60)
+s.add('wait 900', 'mouse 1 click', 'wait 1000').look(down=-60)   # the cup of B7, out of the way into slot 7
+s.con(INTAKE, 'spawnitem cup').add('wait 500')
+s.con(PANEL).add('wait 1000')
+knob(-63)                                             # very fine -> 1:1
+run914('B8 1:1 pass')
+booth(44.7, 'b8_output', 700)                         # the booth's middle (a blink at 300)
 
 # (segments of later fixes go here: the ending below ends the game)
 

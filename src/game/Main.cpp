@@ -9480,25 +9480,23 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 				EntityAlpha(d->obj, 0.8f);
 				ScaleSprite(d->obj, d->Size, d->Size);
 			} else if (setting == "1:1") {
-				it2 = CreateItem("cup", "cup", x, y, z);
+				// CreateItem tints the liquid, so the new colour and alpha go in as arguments
+				it2 = CreateItem("cup", "cup", x, y, z, 255 - item->r, 255 - item->g, 255 - item->b, item->a);
 				it2->name = item->name;
-				it2->r = 255 - item->r;
-				it2->g = 255 - item->g;
-				it2->b = 255 - item->b;
 			} else if (setting == "fine") {
-				it2 = CreateItem("cup", "cup", x, y, z);
+				int cr = bbInt(Min(float(item->r) * Rnd(0.9f, 1.1f), 255.0f));
+				int cg = bbInt(Min(float(item->g) * Rnd(0.9f, 1.1f), 255.0f));
+				int cb = bbInt(Min(float(item->b) * Rnd(0.9f, 1.1f), 255.0f));
+				it2 = CreateItem("cup", "cup", x, y, z, cr, cg, cb, item->a);
 				it2->name = item->name;
 				it2->state = item->state + 1.0f;
-				it2->r = bbInt(Min(float(item->r) * Rnd(0.9f, 1.1f), 255.0f));
-				it2->g = bbInt(Min(float(item->g) * Rnd(0.9f, 1.1f), 255.0f));
-				it2->b = bbInt(Min(float(item->b) * Rnd(0.9f, 1.1f), 255.0f));
 			} else if (setting == "very fine") {
-				it2 = CreateItem("cup", "cup", x, y, z);
+				int cr = bbInt(Min(float(item->r) * Rnd(0.5f, 1.5f), 255.0f));
+				int cg = bbInt(Min(float(item->g) * Rnd(0.5f, 1.5f), 255.0f));
+				int cb = bbInt(Min(float(item->b) * Rnd(0.5f, 1.5f), 255.0f));
+				it2 = CreateItem("cup", "cup", x, y, z, cr, cg, cb, item->a);
 				it2->name = item->name;
 				it2->state = Max(item->state * 2.0f, 2.0f);
-				it2->r = bbInt(Min(float(item->r) * Rnd(0.5f, 1.5f), 255.0f));
-				it2->g = bbInt(Min(float(item->g) * Rnd(0.5f, 1.5f), 255.0f));
-				it2->b = bbInt(Min(float(item->b) * Rnd(0.5f, 1.5f), 255.0f));
 				if (Rand(5) == 1) {
 					ExplosionTimer = 135.0f;
 				}

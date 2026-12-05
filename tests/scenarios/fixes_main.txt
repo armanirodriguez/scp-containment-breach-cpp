@@ -815,6 +815,83 @@ wait 1000
 log B7 saved
 key 61 tap
 frames 3
+text tele 45.16 0.3 117.5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+key 61 tap
+frames 3
+text tele 50.78 0.3 117.5
+key 28 tap
+frames 3
+text spawnitem cup
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 down
+frames 2
+mousemove 577 360
+frames 3
+mouse 1 up
+wait 500
+mousemove 640 360
+wait 250
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text seteventstate 830 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log B8 1:1 pass
+key 61 tap
+frames 3
+text tele 44.7 0.3 118.6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+mousemove 640 571
+wait 250
+wait 700
+shot fixes_main_14_b8_output.png
+mousemove 640 149
+wait 250
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -834,5 +911,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_14_a10_end.png
+shot fixes_main_15_a10_end.png
 quit
