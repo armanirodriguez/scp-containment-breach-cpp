@@ -227,4 +227,12 @@ s.add('wait 1000').log('O1 the lockroom2 floor').shot('o1_lockroom2')
 s.key(63).add('wait 1000').log('O2 saved')
 s.look(down=-89)
 
+# The same map's maintenance tunnels (room2tunnel at (88, 88)): the corner piece at (1, 8) in the Map Creator is the
+# tunnel cell at (122, 104). Corner lights were meant to hang at 412 like those of the generated tunnels, but the
+# corridor case also caught corners and put them at 368. The player stands in the next cell, facing the corner, and
+# looks up at its light.
+s.con('teleport room2tunnel', 'tele 122.0 8.3 106.0')
+s.look(down=-18)
+s.add('wait 1500').log('O3 the light of a tunnel corner').shot('o3_corner')
+
 s.save()

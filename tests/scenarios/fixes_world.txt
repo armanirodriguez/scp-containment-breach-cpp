@@ -1730,4 +1730,19 @@ wait 1000
 log O2 saved
 mousemove 640 1
 wait 250
+key 61 tap
+frames 3
+text teleport room2tunnel
+key 28 tap
+frames 3
+text tele 122.0 8.3 106.0
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 640 260
+wait 250
+wait 1500
+log O3 the light of a tunnel corner
+shot fixes_world_17_o3_corner.png
 quit
