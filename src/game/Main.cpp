@@ -4907,6 +4907,7 @@ void DrawGUI() {
 						CameraFogFar = StoredCameraFogFar;
 					} else {
 						Msg = "You put on the goggles.";
+						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
 						StoredCameraFogFar = CameraFogFar;
@@ -4930,6 +4931,7 @@ void DrawGUI() {
 						CameraFogFar = StoredCameraFogFar;
 					} else {
 						Msg = "You put on the goggles.";
+						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
 						StoredCameraFogFar = CameraFogFar;
@@ -4953,6 +4955,7 @@ void DrawGUI() {
 						CameraFogFar = StoredCameraFogFar;
 					} else {
 						Msg = "You put on the goggles.";
+						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
 						StoredCameraFogFar = CameraFogFar;
