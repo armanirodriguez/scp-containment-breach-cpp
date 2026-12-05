@@ -403,6 +403,23 @@ def mapgen():
     s.save()
 
 
+# ---------------------------------------------------------------- seeds
+def seeds():
+    # ten new games on each of the three difficulties, every one with its own seed and left at once through the
+    # pause menu: the world dumps (worlddump.txt) hold what each seed generated. Nothing is saved.
+    s = S('seeds')
+    s.menu()
+    # per difficulty: its tick on the form; Quit in the pause menu, which has no Load Game row with permadeath;
+    # Quit in "QUIT?", which is below Save & Quit where the difficulty lets the game be saved here
+    for name, tick, quit, confirm in (('safe', 398, 529, 356), ('euclid', 419, 529, 299), ('keter', 440, 476, 356)):
+        for n in range(10):
+            s.new_game(seed=f'{name}{n}', extra=[(133, tick)])
+            s.pause().click(659, quit).add('wait 900')
+            s.click(659, confirm).add('wait 2000').log(f'left {name}{n}')
+    s.click(252, 436).add('wait 3000', 'log STILL_RUNNING')
+    s.save()
+
+
 # ---------------------------------------------------------------- extras
 def extras():
     # pause menu pages, achievements, console commands, a custom map, saving and loading through the menus
@@ -446,5 +463,5 @@ def extras():
 
 
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, extras):
+    for make in (menus, intro, play, mapgen, seeds, extras):
         make()
