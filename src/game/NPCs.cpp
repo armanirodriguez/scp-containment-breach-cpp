@@ -4295,10 +4295,11 @@ void UpdateNPCs() {
 								BlinkEffect = Max(BlinkEffect, 1.5f);
 								BlinkEffectTimer = 1000.0f;
 
+								const float prevStaminaEffect = StaminaEffect; // the message announces the onset of the drain
 								StaminaEffect = 2.0f;
 								StaminaEffectTimer = 1000.0f;
 
-								if (MsgTimer <= 0.0f && StaminaEffect < 1.5f) {
+								if (MsgTimer <= 0.0f && prevStaminaEffect < 1.5f) {
 									switch (Rand(4)) {
 										case 1: {
 											Msg = "You feel exhausted.";
