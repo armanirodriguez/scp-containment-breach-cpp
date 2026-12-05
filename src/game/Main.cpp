@@ -6515,6 +6515,12 @@ void DrawMenu() {
 						Msg = "STOP HIDING";
 						MsgTimer = 420.0f;
 						MenuOpen = 0;
+						ResumeSounds(); // as the Resume button does
+						MouseXSpeed();
+						MouseYSpeed();
+						MouseZSpeed();
+						mouse_x_speed_1 = 0.0f;
+						mouse_y_speed_1 = 0.0f;
 						return;
 					}
 				}
