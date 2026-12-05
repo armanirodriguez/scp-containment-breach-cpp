@@ -3780,14 +3780,21 @@ void MouseLook() {
 				}
 				case 3: { // appendicitis
 					// 0.035/sec = 2.1/min
+					float prevState = SCP1025state[i]; // each warning shows once, on the frame its threshold is crossed
 					if (!(I_427->Using & int(I_427->Timer < 25200.0f))) {
 						SCP1025state[i] += FPSfactor * 0.0005f;
 					}
 					if (SCP1025state[i] > 20.0f) {
-						if (SCP1025state[i] - FPSfactor <= 20.0f) Msg = "The pain in your stomach is becoming unbearable.";
+						if (prevState <= 20.0f) {
+							Msg = "The pain in your stomach is becoming unbearable.";
+							MsgTimer = 280.0f;
+						}
 						Stamina -= FPSfactor * 0.3f;
 					} else if (SCP1025state[i] > 10.0f) {
-						if (SCP1025state[i] - FPSfactor <= 10.0f) Msg = "Your stomach is aching.";
+						if (prevState <= 10.0f) {
+							Msg = "Your stomach is aching.";
+							MsgTimer = 280.0f;
+						}
 					}
 					break;
 				}
