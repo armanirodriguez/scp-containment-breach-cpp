@@ -194,6 +194,17 @@ s.add('key 61 tap', 'frames 3', 'text 427state 359.9993', 'key 28 tap', f'frames
 s.add('wait 1000').log('B12 SCP-427 past 6 minutes').shot('b12_427')
 s.con('427state 0').inventory(('use', 8)).add('wait 500')   # back to the start, the locket closed
 
+# main-a-3 follow-up: the super night vision goggles (WearingNightVision 2) must refuse eyedrops like the other
+# goggles; the Blitz And of the test gave 1 & 2 = 0 (as for the hazmat suit 2, gas mask 2 and super SCP-1499). The
+# super goggles of A1 (slot 2) are dead: a battery first. The fineeyedrops refused in A3 are still in slot 5.
+s.con(PANEL).add('wait 1000')
+pick('spawnitem 9v battery')                          # slot 9
+s.inventory(('onto', 9, 2)).add('key 15 tap', 'wait 900').log('A3b battery put into the super goggles')
+s.inventory(('use', 2)).log('A3b super goggles on')
+s.inventory(('use', 5)).add('wait 300').log('A3b eyedrops used with the super goggles on').shot('a3b_eyedrops')
+s.add('mouse 2 click', 'wait 300')
+s.inventory(('use', 2)).log('A3b super goggles off')
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

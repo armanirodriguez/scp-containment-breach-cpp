@@ -11599,15 +11599,15 @@ int CreateQuad() {
 }
 
 int CanUseItem(int canUseWithHazmat, int canUseWithGasMask, int canUseWithEyewear) {
-	if (int(canUseWithHazmat == 0) & WearingHazmat) {
+	if (int(canUseWithHazmat == 0) & int(WearingHazmat != 0)) { // the flags can be 2 or 3
 		Msg = "You can't use that item while wearing a hazmat suit.";
 		MsgTimer = 350.0f;
 		return 0;
-	} else if (int(canUseWithGasMask == 0) & (WearingGasMask | Wearing1499)) {
+	} else if (int(canUseWithGasMask == 0) & int((WearingGasMask | Wearing1499) != 0)) {
 		Msg = "You can't use that item while wearing a gas mask.";
 		MsgTimer = 350.0f;
 		return 0;
-	} else if (int(canUseWithEyewear == 0) & WearingNightVision) {
+	} else if (int(canUseWithEyewear == 0) & int(WearingNightVision != 0)) {
 		Msg = "You can't use that item while wearing headgear.";
 		MsgTimer = 350.0f;
 		return 0;

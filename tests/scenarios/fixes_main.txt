@@ -1009,6 +1009,81 @@ wait 900
 wait 500
 key 61 tap
 frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text spawnitem 9v battery
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 300
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 900
+key 15 tap
+wait 900
+log A3b battery put into the super goggles
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log A3b super goggles on
+wait 900
+key 15 tap
+frames 5
+mousemove 430 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 300
+log A3b eyedrops used with the super goggles on
+shot fixes_main_17_a3b_eyedrops.png
+mouse 2 click
+wait 300
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log A3b super goggles off
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -1028,5 +1103,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_17_a10_end.png
+shot fixes_main_18_a10_end.png
 quit
