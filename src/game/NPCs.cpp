@@ -5061,7 +5061,7 @@ void UpdateNPCs() {
 									n->State3 += FPSfactor;
 								} else {
 									DebugLog("SCP-008-1 IDLE");
-									n->State3 = 25200.0f;
+									n->Idle = 25200.0f; // 70*(6*60): idle for 6 minutes (3 on aggressive), counted down in State 4
 									n->State = 4.0f;
 								}
 							}
