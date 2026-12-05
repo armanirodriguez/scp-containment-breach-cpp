@@ -4482,14 +4482,12 @@ void DrawGUI() {
 
 					isEmpty = 1;
 					if (OtherOpen->itemtemplate->tempname == "wallet") {
-						if (!isEmpty) {
-							for (z = 0; z <= OtherSize - 1; z++) {
-								if (OtherOpen->SecondInv[z] != nullptr) {
-									std::string name = OtherOpen->SecondInv[z]->itemtemplate->tempname;
-									if (name != "25ct" && name != "coin" && name != "key" && name != "scp860" && name != "scp714") {
-										isEmpty = 0;
-										break;
-									}
+						for (z = 0; z <= OtherSize - 1; z++) {
+							if (OtherOpen->SecondInv[z] != nullptr) {
+								std::string name = OtherOpen->SecondInv[z]->itemtemplate->tempname;
+								if (name != "25ct" && name != "coin" && name != "key" && name != "scp860" && name != "scp714") {
+									isEmpty = 0;
+									break;
 								}
 							}
 						}

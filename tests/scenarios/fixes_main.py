@@ -88,6 +88,17 @@ s.add('mouse 1 click', 'frames 2')
 s.con('tele 94.55 0.3 126.3')                         # in the doorway, 0.05 from its plane, while it closes
 s.add('wait 2000').log('A8 door closed').shot('a8_closed')
 
+# main-a-13: taking one card out of a wallet that still holds another, onto the floor, must leave the wallet's
+# model full (frame 3); a dead "if (!isEmpty)" right after "isEmpty = 1" set it to the empty frame 0.
+s.inventory(('drop', 7)).inventory(('drop', 8))     # the two empty cups
+pick('spawnitem wallet', 'spawnitem level 1 key card', 'spawnitem level 2 key card')   # slots 9, 8, 7
+s.inventory(('onto', 7, 9), ('onto', 8, 9)).add('key 15 tap', 'wait 900').log('A13 both cards in the wallet')
+s.inventory(('use', 9))                               # the wallet's own window: its first slot is at (430, 308)
+s.add('mousemove 430 308', 'frames 3', 'mouse 1 down', 'frames 3', 'mousemove 640 620', 'frames 3', 'mouse 1 up',
+      'wait 900').log('A13 one card taken out onto the floor')
+s.inventory(('drop', 9)).look(down=50).add('wait 1000').log('A13 wallet dropped').shot('a13_wallet')
+s.look(down=-50).key(63).add('wait 1000')             # the save holds the wallet's animation frame
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

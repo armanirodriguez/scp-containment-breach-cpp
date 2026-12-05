@@ -459,6 +459,120 @@ frames 5
 wait 2000
 log A8 door closed
 shot fixes_main_08_a8_closed.png
+wait 900
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 745 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+key 61 tap
+frames 3
+text spawnitem wallet
+key 28 tap
+frames 3
+text spawnitem level 1 key card
+key 28 tap
+frames 3
+text spawnitem level 2 key card
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 300
+wait 900
+mouse 1 click
+wait 300
+wait 900
+mouse 1 click
+wait 300
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 850 465
+frames 3
+mouse 1 up
+wait 900
+mousemove 745 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 850 465
+frames 3
+mouse 1 up
+wait 900
+key 15 tap
+wait 900
+log A13 both cards in the wallet
+wait 900
+key 15 tap
+frames 5
+mousemove 850 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mousemove 430 308
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+log A13 one card taken out onto the floor
+wait 900
+key 15 tap
+frames 5
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+mousemove 640 638
+wait 250
+wait 1000
+log A13 wallet dropped
+shot fixes_main_09_a13_wallet.png
+mousemove 640 82
+wait 250
+key 63 tap
+frames 5
+wait 1000
 key 61 tap
 frames 3
 text giveachievement 25
@@ -480,5 +594,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_09_a10_end.png
+shot fixes_main_10_a10_end.png
 quit
