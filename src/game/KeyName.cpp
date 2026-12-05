@@ -10,7 +10,7 @@ int i;
 
 // Top-level statements of KeyName.bb, in program order.
 void bbInclude_KeyName() {
-	KeyName.dim(211);
+	KeyName.dim(255);
 	KeyName(1) = "Esc";
 	for (i = 2; i <= 10; i++) {
 		KeyName(i) = bbStr(i - 1);
@@ -76,4 +76,41 @@ void bbInclude_KeyName() {
 	KeyName(203) = "Left";
 	KeyName(205) = "Right";
 	KeyName(208) = "Down";
+	// The other keys the engine reports (gxruntime.cpp key_map) had no name, so binding one showed an empty box and
+	// hints like "Press  to save.". Pause and Num Lock are swapped against the DIK_ names, as the engine reports them.
+	KeyName(41) = "`";
+	KeyName(53) = "/";
+	KeyName(55) = "Num *";
+	KeyName(69) = "Pause";
+	KeyName(70) = "Scroll Lock";
+	KeyName(71) = "Num 7";
+	KeyName(72) = "Num 8";
+	KeyName(73) = "Num 9";
+	KeyName(74) = "Num -";
+	KeyName(75) = "Num 4";
+	KeyName(76) = "Num 5";
+	KeyName(77) = "Num 6";
+	KeyName(78) = "Num +";
+	KeyName(79) = "Num 1";
+	KeyName(80) = "Num 2";
+	KeyName(81) = "Num 3";
+	KeyName(82) = "Num 0";
+	KeyName(83) = "Num .";
+	KeyName(86) = "<>";
+	KeyName(87) = "F11";
+	KeyName(88) = "F12";
+	KeyName(89) = "Num =";
+	KeyName(156) = "Num Enter";
+	KeyName(181) = "Num /";
+	KeyName(183) = "Print Screen";
+	KeyName(197) = "Num Lock";
+	KeyName(199) = "Home";
+	KeyName(201) = "Page Up";
+	KeyName(207) = "End";
+	KeyName(209) = "Page Down";
+	KeyName(210) = "Insert";
+	KeyName(211) = "Delete";
+	KeyName(219) = "Left Win";
+	KeyName(220) = "Right Win";
+	KeyName(221) = "Menu";
 }

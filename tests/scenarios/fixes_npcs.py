@@ -2,10 +2,12 @@
 # seed path1. Run "python tests/scenarios/fixes_npcs.py", then record or check "fixes_npcs" with tools/regress.py.
 from make import S
 
-s = S('fixes_npcs')
+# Save is bound to F12 (scancode 88): the game's start message now reads "Press F12 to save.", where the key name
+# table had no name for it ("Press  to save.").
+s = S('fixes_npcs', **{'binds.Save key': '88'})
 s.menu()
 s.new_game(name='fixnpc')
-s.con('debughud on', 'godmode on', 'notarget on').add('wait 6000')   # "Press F5 to save." fades out
+s.con('debughud on', 'godmode on', 'notarget on').add('wait 6000')   # "Press F12 to save." fades out
 
 # SCP-966's echo drains stamina: one of its exhaustion messages now shows. 1.5 units away in room2's corridor, so the
 # "breathing right next to you" message (within 1 unit) does not take the message slot first.

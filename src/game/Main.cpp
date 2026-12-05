@@ -6795,26 +6795,26 @@ void DrawMenu() {
 					y = bbInt(float(y) + 10.0f * MenuScale);
 
 					AAText(x, bbInt(float(y) + 20.0f * MenuScale), "Move Forward");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_UP), 210.0f))), 5);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_UP), 255.0f))), 5);
 					AAText(x, bbInt(float(y) + 40.0f * MenuScale), "Strafe Left");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_LEFT), 210.0f))), 3);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 40.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_LEFT), 255.0f))), 3);
 					AAText(x, bbInt(float(y) + 60.0f * MenuScale), "Move Backward");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_DOWN), 210.0f))), 6);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 60.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_DOWN), 255.0f))), 6);
 					AAText(x, bbInt(float(y) + 80.0f * MenuScale), "Strafe Right");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_RIGHT), 210.0f))), 4);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 80.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_RIGHT), 255.0f))), 4);
 
 					AAText(x, bbInt(float(y) + 100.0f * MenuScale), "Manual Blink");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_BLINK), 210.0f))), 7);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 100.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_BLINK), 255.0f))), 7);
 					AAText(x, bbInt(float(y) + 120.0f * MenuScale), "Sprint");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 120.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SPRINT), 210.0f))), 8);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 120.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SPRINT), 255.0f))), 8);
 					AAText(x, bbInt(float(y) + 140.0f * MenuScale), "Open/Close Inventory");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 140.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_INV), 210.0f))), 9);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 140.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_INV), 255.0f))), 9);
 					AAText(x, bbInt(float(y) + 160.0f * MenuScale), "Crouch");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 160.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CROUCH), 210.0f))), 10);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 160.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CROUCH), 255.0f))), 10);
 					AAText(x, bbInt(float(y) + 180.0f * MenuScale), "Quick Save");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 180.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SAVE), 210.0f))), 11);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 180.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_SAVE), 255.0f))), 11);
 					AAText(x, bbInt(float(y) + 200.0f * MenuScale), "Open/Close Console");
-					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 200.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CONSOLE), 210.0f))), 12);
+					InputBox(bbInt(float(x) + 200.0f * MenuScale), bbInt(float(y) + 200.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(20.0f * MenuScale), KeyName(bbInt(Min(float(KEY_CONSOLE), 255.0f))), 12);
 
 					if (MouseOn(x, y, bbInt(300.0f * MenuScale), bbInt(220.0f * MenuScale))) {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "controls");
