@@ -9450,6 +9450,7 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			d->Size = 0.2f;
 			EntityAlpha(d->obj, 0.8f);
 			ScaleSprite(d->obj, d->Size, d->Size);
+			RemoveItem(item);
 		} else if (setting == "1:1") {
 			it2 = CreateItem("Pill", "pill", x, y, z);
 			RemoveItem(item);

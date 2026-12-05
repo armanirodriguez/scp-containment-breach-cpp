@@ -892,6 +892,68 @@ mousemove 640 149
 wait 250
 key 61 tap
 frames 3
+text tele 50.78 0.3 117.5
+key 28 tap
+frames 3
+text spawnitem scp-500-01
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 down
+frames 2
+mousemove 613 360
+frames 3
+mouse 1 up
+wait 500
+mousemove 640 360
+wait 250
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text seteventstate 830 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log B9 coarse pass
+key 61 tap
+frames 3
+text tele 50.44 0.3 118.6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+mousemove 640 571
+wait 250
+wait 300
+shot fixes_main_15_b9_intake.png
+mousemove 640 149
+wait 250
+key 63 tap
+frames 5
+wait 1000
+log B9 saved
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -911,5 +973,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_15_a10_end.png
+shot fixes_main_16_a10_end.png
 quit

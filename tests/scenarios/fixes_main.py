@@ -176,6 +176,15 @@ knob(-63)                                             # very fine -> 1:1
 run914('B8 1:1 pass')
 booth(44.7, 'b8_output', 700)                         # the booth's middle (a blink at 300)
 
+# main-b-9: SCP-500-01 refined on Coarse must be destroyed, leaving a stain in the output booth; it stayed in the
+# intake booth. The save lists the items.
+s.con(INTAKE, 'spawnitem scp-500-01').add('wait 500')
+s.con(PANEL).add('wait 1000')
+knob(-27)                                             # 1:1 -> coarse
+run914('B9 coarse pass')
+booth(50.44, 'b9_intake')
+s.key(63).add('wait 1000').log('B9 saved')
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.
