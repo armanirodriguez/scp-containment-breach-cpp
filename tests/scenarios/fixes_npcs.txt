@@ -121,4 +121,32 @@ wait 1500
 log 966 echo
 shot fixes_npcs_01_966_echo.png
 wait 1500
+mousemove 140 360
+wait 250
+mousemove 557 360
+wait 250
+key 61 tap
+frames 3
+text tele 91.5 0.3 128
+key 28 tap
+frames 3
+text spawn 106 -3600
+key 28 tap
+frames 3
+text tele 88.5 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log 106 in view
+shot fixes_npcs_02_106.png
+wait 1500
+key 61 tap
+frames 3
+text disable106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
 quit

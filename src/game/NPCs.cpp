@@ -1171,7 +1171,7 @@ void UpdateNPCs() {
 							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
 
 							if (n->State <= double(Rand(-3500, -3000))) {
-								if (!(EntityInView(n->obj, Camera) & int(dist > 5.0f))) {
+								if (!EntityInView(n->obj, Camera) && dist > 5.0f) {
 									n->State = float(Rand(22000, 27000));
 									PositionEntity(n->Collider, 0.0f, 500.0f, 0.0f);
 								}

@@ -12,4 +12,10 @@ s.con('debughud on', 'godmode on', 'notarget on').add('wait 6000')   # "Press F5
 s.con('tele 89.5 0.3 128', 'spawn 966 1', 'tele 88 0.3 128').add('wait 1500').log('966 echo').shot('966_echo')
 s.add('wait 1500')
 
+# SCP-106 at the end of a long chase (State -3600, past its Rand(-3500, -3000) give-up point) 3 units in front of the
+# player, in view: it no longer vanishes while it is in view or within 5 units.
+s.look(right=-105)                                                    # yaw 165 -> -90, facing +x along the corridor
+s.con('tele 91.5 0.3 128', 'spawn 106 -3600', 'tele 88.5 0.3 128').add('wait 1500').log('106 in view').shot('106')
+s.add('wait 1500').con('disable106')
+
 s.save()
