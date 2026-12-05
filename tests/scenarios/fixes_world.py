@@ -123,4 +123,21 @@ s.add('wait 500').log('I1 in the airlock, doors shutting')
 s.add('wait 6000').log('I2 6.8 s in').shot('i2_airlock')
 s.add('wait 2000').log('I3 doors open')
 
+# SCP-1162 (room1162 at (16, 104), angle 0), with all five "nostalgia" items already in the facility (spawned here).
+# The player holds one item (the leaflet at first) and uses 1162 a dozen times, picking up what comes out each time.
+# When the drawn slot is empty, 1162 looks for the first item and may roll a nostalgia item on the way; if that item
+# already exists it now gives the normal outcome for the slot (a trade for the held item). Before, the search went on
+# past the item, so a later empty slot could turn the trade into 5 injuries and a free item (and, with an empty
+# inventory, leave a trade pending on an empty slot, which in v1.3.11 stops the game with "Object does not exist").
+s.con('spawnitem lost key', 'spawnitem disciplinary hearing dh-s-4137-17092', 'spawnitem coin', 'spawnitem movie ticket',
+      'spawnitem old badge')
+s.con('teleport room1162', 'tele 19.4 0.302 101.5')
+s.look(right=-85, down=67)                            # facing 1162, in reach
+s.add('wait 1000').log('J1 at SCP-1162')
+for i in range(12):
+    s.add('mouse 1 click', 'wait 700').log(f'J2 use {i + 1}')
+    s.add('mouse 1 click', 'wait 700').log(f'J2 pick up {i + 1}')
+s.inventory(('hover', 0), ('hover', 1), ('hover', 2)).log('J3 inventory').shot('j3_inventory')
+s.add('key 15 tap', 'wait 500')
+
 s.save()

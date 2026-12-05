@@ -876,4 +876,124 @@ log I2 6.8 s in
 shot fixes_world_10_i2_airlock.png
 wait 2000
 log I3 doors open
+key 61 tap
+frames 3
+text spawnitem lost key
+key 28 tap
+frames 3
+text spawnitem disciplinary hearing dh-s-4137-17092
+key 28 tap
+frames 3
+text spawnitem coin
+key 28 tap
+frames 3
+text spawnitem movie ticket
+key 28 tap
+frames 3
+text spawnitem old badge
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room1162
+key 28 tap
+frames 3
+text tele 19.4 0.302 101.5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 168 719
+wait 250
+mousemove 640 373
+wait 250
+wait 1000
+log J1 at SCP-1162
+mouse 1 click
+wait 700
+log J2 use 1
+mouse 1 click
+wait 700
+log J2 pick up 1
+mouse 1 click
+wait 700
+log J2 use 2
+mouse 1 click
+wait 700
+log J2 pick up 2
+mouse 1 click
+wait 700
+log J2 use 3
+mouse 1 click
+wait 700
+log J2 pick up 3
+mouse 1 click
+wait 700
+log J2 use 4
+mouse 1 click
+wait 700
+log J2 pick up 4
+mouse 1 click
+wait 700
+log J2 use 5
+mouse 1 click
+wait 700
+log J2 pick up 5
+mouse 1 click
+wait 700
+log J2 use 6
+mouse 1 click
+wait 700
+log J2 pick up 6
+mouse 1 click
+wait 700
+log J2 use 7
+mouse 1 click
+wait 700
+log J2 pick up 7
+mouse 1 click
+wait 700
+log J2 use 8
+mouse 1 click
+wait 700
+log J2 pick up 8
+mouse 1 click
+wait 700
+log J2 use 9
+mouse 1 click
+wait 700
+log J2 pick up 9
+mouse 1 click
+wait 700
+log J2 use 10
+mouse 1 click
+wait 700
+log J2 pick up 10
+mouse 1 click
+wait 700
+log J2 use 11
+mouse 1 click
+wait 700
+log J2 pick up 11
+mouse 1 click
+wait 700
+log J2 use 12
+mouse 1 click
+wait 700
+log J2 pick up 12
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 10
+mousemove 535 325
+frames 10
+mousemove 640 325
+frames 10
+log J3 inventory
+shot fixes_world_11_j3_inventory.png
+key 15 tap
+wait 500
 quit

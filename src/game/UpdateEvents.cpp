@@ -8226,13 +8226,16 @@ void UpdateEvents() {
 									for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
 										if (it->name == itemName) {
 											itemExists = 1;
-											e->EventState3 = 1.0f;
-											e->EventState = 0.0f;
 											break;
 										}
 									}
 
-									if (!itemExists && !isSlotEmpty) break;
+									if (itemExists) { // nostalgia item already given: the normal outcome for this slot
+										e->EventState = 0.0f;
+										e->EventState3 = isSlotEmpty ? 2.0f : 1.0f;
+									}
+
+									if (!isSlotEmpty) break;
 								} else {
 									if (isSlotEmpty) {
 										e->EventState3 = 2.0f;
