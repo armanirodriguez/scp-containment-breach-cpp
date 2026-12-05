@@ -1152,9 +1152,9 @@ void LoadGame(std::string file) {
 		red = ReadByte(f);
 		green = ReadByte(f);
 		blue = ReadByte(f);
-		a = bbInt(ReadFloat(f));
+		float alpha = ReadFloat(f);
 
-		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, float(a));
+		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, alpha);
 		it->name = Name;
 
 		EntityType(it->collider, HIT_ITEM);
@@ -1903,9 +1903,9 @@ void LoadGameQuick(std::string file) {
 		red = ReadByte(f);
 		green = ReadByte(f);
 		blue = ReadByte(f);
-		a = bbInt(ReadFloat(f));
+		float alpha = ReadFloat(f);
 
-		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, float(a));
+		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, alpha);
 		it->name = Name;
 
 		EntityType(it->collider, HIT_ITEM);
