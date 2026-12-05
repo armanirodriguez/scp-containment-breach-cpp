@@ -970,7 +970,7 @@ void UpdateConsole() {
 						break;
 					}
 				}
-				CreateConsoleMsg("SCP-096 has not spawned.");
+				if (n == nullptr) CreateConsoleMsg("SCP-096 has not spawned."); // the loop ran to its end
 				// [End Block]
 			} else if (sel == "debughud") {
 				// [Block]
@@ -1021,14 +1021,14 @@ void UpdateConsole() {
 			} else if (sel == "camerafog") {
 				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
-				CameraFogNear = bbFloat(Left(args, Len(args) - Instr(args, " ")));
-				CameraFogFar = bbFloat(Right(args, Len(args) - Instr(args, " ")));
+				CameraFogNear = bbFloat(Piece(args, 1));
+				CameraFogFar = bbFloat(Piece(args, 2));
 				CreateConsoleMsg("Near set to: " + bbStr(CameraFogNear) + ", far set to: " + bbStr(CameraFogFar));
 				// [End Block]
 			} else if (sel == "gamma") {
 				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
-				ScreenGamma = float(bbInt(StrTemp));
+				ScreenGamma = bbFloat(StrTemp);
 				CreateConsoleMsg("Gamma set to " + bbStr(ScreenGamma));
 				// [End Block]
 			} else if (sel == "spawn") {
@@ -1317,8 +1317,8 @@ void UpdateConsole() {
 			} else if (sel == "setblinkeffect") {
 				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
-				BlinkEffect = bbFloat(Left(args, Len(args) - Instr(args, " ")));
-				BlinkEffectTimer = bbFloat(Right(args, Len(args) - Instr(args, " ")));
+				BlinkEffect = bbFloat(Piece(args, 1));
+				BlinkEffectTimer = bbFloat(Piece(args, 2));
 				CreateConsoleMsg("Set BlinkEffect to: " + bbStr(BlinkEffect) + "and BlinkEffect timer: " + bbStr(BlinkEffectTimer));
 				// [End Block]
 			} else if (sel == "jorge") {
@@ -2006,7 +2006,9 @@ void UpdateDoors() {
 						}
 					}
 
-					if (d->angle == 0 || d->angle == 180) {
+					// d->angle is the angle given to CreateDoor, before the room was turned: use the frame's world yaw
+					float doorYaw = WrapAngle(EntityYaw(d->frameobj, 1));
+					if (std::fmod(doorYaw + 45.0f, 180.0f) < 90.0f) { // the door spans x (yaw about 0 or 180): push along z
 						if (bbAbs(EntityZ(d->frameobj, 1) - EntityZ(Collider)) < 0.15f) {
 							if (bbAbs(EntityX(d->frameobj, 1) - EntityX(Collider)) < 0.7f * float(d->dir * 2 + 1)) {
 								z = CurveValue(EntityZ(d->frameobj, 1) + 0.15f * bbSgn(EntityZ(Collider) - EntityZ(d->frameobj, 1)), EntityZ(Collider), 5.0f);
@@ -2996,10 +2998,11 @@ void DrawEnding() {
 						}
 					}
 
-					int scpsEncountered = 1;
-					for (i = 0; i <= 24; i++) {
+					int scpsEncountered = 1; // SCP-173
+					for (i = Achv008; i <= Achv1123; i++) {
 						scpsEncountered += Achievements(i);
 					}
+					scpsEncountered += Achievements(Achv1162) + Achievements(Achv1499);
 
 					int achievementsUnlocked = 0;
 					for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
@@ -3759,7 +3762,7 @@ void MouseLook() {
 					break;
 				}
 				case 1: { // chicken pox
-					if (Rand(9000) == 1 && Msg == "") {
+					if (Rand(9000) == 1 && MsgTimer <= 0.0f) { // no message on screen (Msg itself is never cleared)
 						Msg = "Your skin is feeling itchy.";
 						MsgTimer = 280.0f;
 					}
@@ -3780,14 +3783,21 @@ void MouseLook() {
 				}
 				case 3: { // appendicitis
 					// 0.035/sec = 2.1/min
+					float prevState = SCP1025state[i]; // each warning shows once, on the frame its threshold is crossed
 					if (!(I_427->Using & int(I_427->Timer < 25200.0f))) {
 						SCP1025state[i] += FPSfactor * 0.0005f;
 					}
 					if (SCP1025state[i] > 20.0f) {
-						if (SCP1025state[i] - FPSfactor <= 20.0f) Msg = "The pain in your stomach is becoming unbearable.";
+						if (prevState <= 20.0f) {
+							Msg = "The pain in your stomach is becoming unbearable.";
+							MsgTimer = 280.0f;
+						}
 						Stamina -= FPSfactor * 0.3f;
 					} else if (SCP1025state[i] > 10.0f) {
-						if (SCP1025state[i] - FPSfactor <= 10.0f) Msg = "Your stomach is aching.";
+						if (prevState <= 10.0f) {
+							Msg = "Your stomach is aching.";
+							MsgTimer = 280.0f;
+						}
 					}
 					break;
 				}
@@ -3800,7 +3810,7 @@ void MouseLook() {
 								if (!ChannelPlaying(CoughCHN)) CoughCHN = PlaySound_Strict(CoughSFX(Rand(0, 2)));
 							}
 						}
-						CurrSpeed = CurveValue(0.0f, CurrSpeed, 10.0f + Stamina * 15.0f);
+						CurrSpeed = CurveValue(0.0f, CurrSpeed, 10.0f + Max(Stamina, 0.0f) * 15.0f); // exhausted (negative stamina): the strongest slowdown
 					}
 					break;
 				}
@@ -4472,14 +4482,12 @@ void DrawGUI() {
 
 					isEmpty = 1;
 					if (OtherOpen->itemtemplate->tempname == "wallet") {
-						if (!isEmpty) {
-							for (z = 0; z <= OtherSize - 1; z++) {
-								if (OtherOpen->SecondInv[z] != nullptr) {
-									std::string name = OtherOpen->SecondInv[z]->itemtemplate->tempname;
-									if (name != "25ct" && name != "coin" && name != "key" && name != "scp860" && name != "scp714") {
-										isEmpty = 0;
-										break;
-									}
+						for (z = 0; z <= OtherSize - 1; z++) {
+							if (OtherOpen->SecondInv[z] != nullptr) {
+								std::string name = OtherOpen->SecondInv[z]->itemtemplate->tempname;
+								if (name != "25ct" && name != "coin" && name != "key" && name != "scp860" && name != "scp714") {
+									isEmpty = 0;
+									break;
 								}
 							}
 						}
@@ -4907,6 +4915,7 @@ void DrawGUI() {
 						CameraFogFar = StoredCameraFogFar;
 					} else {
 						Msg = "You put on the goggles.";
+						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
 						StoredCameraFogFar = CameraFogFar;
@@ -4930,6 +4939,7 @@ void DrawGUI() {
 						CameraFogFar = StoredCameraFogFar;
 					} else {
 						Msg = "You put on the goggles.";
+						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
 						StoredCameraFogFar = CameraFogFar;
@@ -4953,6 +4963,7 @@ void DrawGUI() {
 						CameraFogFar = StoredCameraFogFar;
 					} else {
 						Msg = "You put on the goggles.";
+						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
 						StoredCameraFogFar = CameraFogFar;
@@ -5340,7 +5351,7 @@ void DrawGUI() {
 					BlurTimer = float(GetINIInt2(iniStr, loc, "blur") * 70); // *temp
 					if (bbEq(VomitTimer, 0.0f)) VomitTimer = float(GetINIInt2(iniStr, loc, "vomit"));
 					CameraShakeTimer = bbFloat(GetINIString2(iniStr, loc, "camerashake"));
-					Injuries = Max(Injuries + float(GetINIInt2(iniStr, loc, "damage")), 0.0f); // *temp
+					Injuries = Max(Injuries + bbFloat(GetINIString2(iniStr, loc, "damage")), 0.0f); // *temp
 					Bloodloss = Max(Bloodloss + float(GetINIInt2(iniStr, loc, "blood loss")), 0.0f); // *temp
 					strtemp = GetINIString2(iniStr, loc, "sound");
 					if (strtemp != "") {
@@ -5775,6 +5786,7 @@ void DrawGUI() {
 				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					if (bbEq(SelectedItem->state, 0.0f)) {
+						SelectedItem->state = 1.0f; // before the switch: cases 3 and 6 delete the item
 						switch (Rand(6)) {
 							case 1: {
 								Msg = Chr(34) + "I don't have anything to light it with. Umm, what about that... Nevermind." + Chr(34);
@@ -5803,7 +5815,6 @@ void DrawGUI() {
 								break;
 							}
 						}
-						SelectedItem->state = 1.0f;
 					} else {
 						Msg = "You are unable to get lit.";
 					}
@@ -6497,13 +6508,19 @@ void DrawMenu() {
 				}
 			} else if (StopHidingTimer < 40.0f) {
 				if (KillTimer >= 0.0f) {
-					StopHidingTimer += FPSfactor;
+					StopHidingTimer += FPSfactor2; // FPSfactor is 0 while the menu is open
 
 					if (StopHidingTimer >= 40.0f) {
 						PlaySound_Strict(HorrorSFX(15));
 						Msg = "STOP HIDING";
 						MsgTimer = 420.0f;
 						MenuOpen = 0;
+						ResumeSounds(); // as the Resume button does
+						MouseXSpeed();
+						MouseYSpeed();
+						MouseZSpeed();
+						mouse_x_speed_1 = 0.0f;
+						mouse_y_speed_1 = 0.0f;
 						return;
 					}
 				}
@@ -6711,7 +6728,7 @@ void DrawMenu() {
 
 					y = bbInt(float(y) + 30.0f * MenuScale);
 
-					PrevSFXVolume = SlideBar(bbInt(float(x) + 250.0f * MenuScale), bbInt(float(y) - 4.0f * MenuScale), bbInt(100.0f * MenuScale), SFXVolume * 100.0f) / 100.0f;
+					PrevSFXVolume = SlideBar(bbInt(float(x) + 250.0f * MenuScale), bbInt(float(y) - 4.0f * MenuScale), bbInt(100.0f * MenuScale), PrevSFXVolume * 100.0f) / 100.0f;
 					if (!DeafPlayer) SFXVolume = PrevSFXVolume;
 					Color(255, 255, 255);
 					AAText(x, y, "Sound volume:");
@@ -7208,6 +7225,8 @@ void DrawMenu() {
 
 		if (Fullscreen) DrawImage(CursorIMG, ScaledMouseX(), ScaledMouseY());
 
+	} else if (StopHidingTimer < 40.0f) {
+		StopHidingTimer = 0.0f; // only a pause that began near 173 or 106 counts
 	}
 
 	AASetFont(Font1);
@@ -8330,6 +8349,7 @@ void NullGame(int playbuttonsfx) {
 	DeleteDevilEmitters();
 
 	NoTarget = 0;
+	StopHidingTimer = 0.0f;
 
 	OptionsMenu = -1;
 	QuitMSG = -1;
@@ -9436,6 +9456,7 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			d->Size = 0.2f;
 			EntityAlpha(d->obj, 0.8f);
 			ScaleSprite(d->obj, d->Size, d->Size);
+			RemoveItem(item);
 		} else if (setting == "1:1") {
 			it2 = CreateItem("Pill", "pill", x, y, z);
 			RemoveItem(item);
@@ -9466,25 +9487,23 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 				EntityAlpha(d->obj, 0.8f);
 				ScaleSprite(d->obj, d->Size, d->Size);
 			} else if (setting == "1:1") {
-				it2 = CreateItem("cup", "cup", x, y, z);
+				// CreateItem tints the liquid, so the new colour and alpha go in as arguments
+				it2 = CreateItem("cup", "cup", x, y, z, 255 - item->r, 255 - item->g, 255 - item->b, item->a);
 				it2->name = item->name;
-				it2->r = 255 - item->r;
-				it2->g = 255 - item->g;
-				it2->b = 255 - item->b;
 			} else if (setting == "fine") {
-				it2 = CreateItem("cup", "cup", x, y, z);
+				int cr = bbInt(Min(float(item->r) * Rnd(0.9f, 1.1f), 255.0f));
+				int cg = bbInt(Min(float(item->g) * Rnd(0.9f, 1.1f), 255.0f));
+				int cb = bbInt(Min(float(item->b) * Rnd(0.9f, 1.1f), 255.0f));
+				it2 = CreateItem("cup", "cup", x, y, z, cr, cg, cb, item->a);
 				it2->name = item->name;
-				it2->state = 1.0f;
-				it2->r = bbInt(Min(float(item->r) * Rnd(0.9f, 1.1f), 255.0f));
-				it2->g = bbInt(Min(float(item->g) * Rnd(0.9f, 1.1f), 255.0f));
-				it2->b = bbInt(Min(float(item->b) * Rnd(0.9f, 1.1f), 255.0f));
+				it2->state = item->state + 1.0f;
 			} else if (setting == "very fine") {
-				it2 = CreateItem("cup", "cup", x, y, z);
+				int cr = bbInt(Min(float(item->r) * Rnd(0.5f, 1.5f), 255.0f));
+				int cg = bbInt(Min(float(item->g) * Rnd(0.5f, 1.5f), 255.0f));
+				int cb = bbInt(Min(float(item->b) * Rnd(0.5f, 1.5f), 255.0f));
+				it2 = CreateItem("cup", "cup", x, y, z, cr, cg, cb, item->a);
 				it2->name = item->name;
-				it2->state = Max(it2->state * 2.0f, 2.0f);
-				it2->r = bbInt(Min(float(item->r) * Rnd(0.5f, 1.5f), 255.0f));
-				it2->g = bbInt(Min(float(item->g) * Rnd(0.5f, 1.5f), 255.0f));
-				it2->b = bbInt(Min(float(item->b) * Rnd(0.5f, 1.5f), 255.0f));
+				it2->state = Max(item->state * 2.0f, 2.0f);
 				if (Rand(5) == 1) {
 					ExplosionTimer = 135.0f;
 				}
@@ -9855,6 +9874,9 @@ void Use427() {
 			} else if (prevI427Timer < 12600.0f && I_427->Timer >= 12600.0f) {
 				Msg = "You feel gentle muscle spasms all over your body.";
 				MsgTimer = 350.0f;
+			} else if (prevI427Timer < 25200.0f && I_427->Timer >= 25200.0f) { // the timer passes 25200 here
+				Msg = "Your muscles are swelling. You feel more powerful than ever.";
+				MsgTimer = 350.0f;
 			}
 		} else {
 			for (i = 0; i <= 1; i++) {
@@ -9866,14 +9888,11 @@ void Use427() {
 			}
 		}
 	} else {
-		if (prevI427Timer - FPSfactor < 25200.0f && I_427->Timer >= 25200.0f) {
-			Msg = "Your muscles are swelling. You feel more powerful than ever.";
-			MsgTimer = 350.0f;
-		} else if (prevI427Timer - FPSfactor < 27300.0f && I_427->Timer >= 27300.0f) {
+		I_427->Timer += FPSfactor;
+		if (prevI427Timer < 27300.0f && I_427->Timer >= 27300.0f) {
 			Msg = "You can't feel your legs. But you don't need legs anymore.";
 			MsgTimer = 350.0f;
 		}
-		I_427->Timer += FPSfactor;
 		if (I_427->Sound[0] == 0) {
 			I_427->Sound[0] = LoadSound_Strict("SFX\\SCP\\427\\Effect.ogg");
 		}
@@ -11253,7 +11272,6 @@ void UpdateDeafPlayer() {
 
 std::string CheckTriggers() {
 	int i = 0;
-	float sx = 0.0f, sy = 0.0f, sz = 0.0f;
 	int inside = -1;
 
 	if (PlayerRoom->TriggerboxAmount == 0) {
@@ -11261,9 +11279,6 @@ std::string CheckTriggers() {
 	} else {
 		for (i = 0; i <= PlayerRoom->TriggerboxAmount - 1; i++) {
 			EntityAlpha(PlayerRoom->Triggerbox[i], 1.0f);
-			sx = EntityScaleX(PlayerRoom->Triggerbox[i], 1);
-			sy = Max(EntityScaleY(PlayerRoom->Triggerbox[i], 1), 0.001f);
-			sz = EntityScaleZ(PlayerRoom->Triggerbox[i], 1);
 			GetMeshExtents(PlayerRoom->Triggerbox[i]);
 			if (DebugHUD) {
 				EntityColor(PlayerRoom->Triggerbox[i], 255.0f, 255.0f, 0.0f);
@@ -11272,9 +11287,11 @@ std::string CheckTriggers() {
 				EntityColor(PlayerRoom->Triggerbox[i], 255.0f, 255.0f, 255.0f);
 				EntityAlpha(PlayerRoom->Triggerbox[i], 0.0f);
 			}
-			if ((EntityX(Collider) > sx * Mesh_MinX + PlayerRoom->x) & (EntityX(Collider) < sx * Mesh_MaxX + PlayerRoom->x)) {
-				if ((EntityY(Collider) > sy * Mesh_MinY + PlayerRoom->y) & (EntityY(Collider) < sy * Mesh_MaxY + PlayerRoom->y)) {
-					if ((EntityZ(Collider) > sz * Mesh_MinZ + PlayerRoom->z) & (EntityZ(Collider) < sz * Mesh_MaxZ + PlayerRoom->z)) {
+			// test the player in the box's own space, so that the room's turn and scale apply to the box
+			TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, PlayerRoom->Triggerbox[i]);
+			if ((TFormedX() > Mesh_MinX) & (TFormedX() < Mesh_MaxX)) {
+				if ((TFormedY() > Mesh_MinY) & (TFormedY() < Mesh_MaxY)) {
+					if ((TFormedZ() > Mesh_MinZ) & (TFormedZ() < Mesh_MaxZ)) {
 						inside = i;
 						break;
 					}
@@ -11593,16 +11610,18 @@ int CreateQuad() {
 }
 
 int CanUseItem(int canUseWithHazmat, int canUseWithGasMask, int canUseWithEyewear) {
-	if (int(canUseWithHazmat == 0) & WearingHazmat) {
+	if (int(canUseWithHazmat == 0) & int(WearingHazmat != 0)) { // the flags can be 2 or 3
 		Msg = "You can't use that item while wearing a hazmat suit.";
 		MsgTimer = 350.0f;
 		return 0;
-	} else if (int(canUseWithGasMask == 0) & (WearingGasMask | Wearing1499)) {
+	} else if (int(canUseWithGasMask == 0) & int((WearingGasMask | Wearing1499) != 0)) {
 		Msg = "You can't use that item while wearing a gas mask.";
 		MsgTimer = 350.0f;
 		return 0;
-	} else if (int(canUseWithEyewear == 0) & WearingNightVision) {
+	} else if (int(canUseWithEyewear == 0) & int(WearingNightVision != 0)) {
 		Msg = "You can't use that item while wearing headgear.";
+		MsgTimer = 350.0f;
+		return 0;
 	}
 
 	return 1;
