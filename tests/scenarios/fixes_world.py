@@ -58,4 +58,11 @@ s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2storage', 'spaw
 s.add('wait 1200', 'frames 3', 'mouse 1 click', 'wait 1000').log('D1 clicked door 1 with an MTF unit near').shot('d1')
 s.key(63).add('wait 1000').log('D2 saved')
 
+# SCP-895's room (its lever starts up, so 079 may broadcast the 895 feed), then SCP-205's chamber. The lever no
+# longer gives room205's big screen the broadcast either, as the timed check never did: its camera stays out of the
+# 079 broadcast code, which draws Rand every frame while the screen is out of sight, so the random stream differs from
+# the arrival in room205 on (SCP-173's next position, the blink timer).
+s.con('teleport coffin').add('wait 1500').log('E1 in the 895 room, lever up')
+s.con('teleport room205').add('wait 3000').log('E2 in room205').shot('e2_room205')
+
 s.save()

@@ -1815,7 +1815,7 @@ void UpdateEvents() {
 
 					if (UpdateLever(e->room->Levers[0])) {
 						for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
-							if (sc->CoffinEffect == 0 && sc->room->RoomTemplate->Name != "room106") sc->CoffinEffect = 2;
+							if (sc->CoffinEffect == 0 && sc->room->RoomTemplate->Name != "room106" && sc->room->RoomTemplate->Name != "room205") sc->CoffinEffect = 2;
 							if (sc->CoffinEffect == 1) EntityBlend(sc->ScrOverlay, 3);
 							if (sc->room == e->room) sc->Screen = 1;
 						}

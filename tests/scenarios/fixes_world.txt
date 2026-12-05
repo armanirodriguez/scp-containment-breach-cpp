@@ -524,4 +524,23 @@ key 63 tap
 frames 5
 wait 1000
 log D2 saved
+key 61 tap
+frames 3
+text teleport coffin
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log E1 in the 895 room, lever up
+key 61 tap
+frames 3
+text teleport room205
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log E2 in room205
+shot fixes_world_05_e2_room205.png
 quit
