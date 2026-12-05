@@ -79,4 +79,16 @@ s.my = 460
 s.add('wait 1000').log('F1 fuel pump on, generator off')
 s.add('wait 3000').log('F2 3 s later').shot('f2_servers')
 
+# SCP-970's corridor again: ten times the event state is set to 1 and the player is put past local x 730, so each
+# loop makes it 2, the step that empties a random inventory slot. The inventory holds the leaflet (slot 0) and
+# Document SCP-173 (slot 1). The slot is now drawn from 0-9 like the step at state 30; before, Rand(10) gave 1-10, so
+# slot 0 could never be emptied and slot 10, outside the inventory, was drawn one time in ten. It is the same single
+# draw, now one lower, so the first draw of 0 or 1 empties a different slot (the hover names show which).
+s.con('teleport room2storage').add('wait 500')
+for _ in range(10):
+    s.con('seteventstate 1 keep keep', 'tele 122.9 0.3 120.4').add('frames 5')
+s.log('G1 ten loops through the corridor')
+s.inventory(('hover', 0), ('hover', 1)).log('G2 inventory slots 0 and 1').shot('g2_inventory')
+s.add('key 15 tap', 'wait 500')
+
 s.save()

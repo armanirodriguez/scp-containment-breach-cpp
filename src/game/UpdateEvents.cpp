@@ -4794,7 +4794,7 @@ void UpdateEvents() {
 						}
 
 						if (bbEq(e->EventState, 2.0f)) {
-							i = Rand(MaxItemAmount);
+							i = Rand(0, MaxItemAmount - 1);
 							if (Inventory(i) != nullptr) RemoveItem(Inventory(i));
 						} else if (bbEq(e->EventState, 5.0f)) {
 							Injuries += 0.3f;

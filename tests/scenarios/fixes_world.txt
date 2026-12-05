@@ -578,4 +578,134 @@ log F1 fuel pump on, generator off
 wait 3000
 log F2 3 s later
 shot fixes_world_06_f2_servers.png
+key 61 tap
+frames 3
+text teleport room2storage
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+log G1 ten loops through the corridor
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 10
+mousemove 535 325
+frames 10
+log G2 inventory slots 0 and 1
+shot fixes_world_07_g2_inventory.png
+key 15 tap
+wait 500
 quit
