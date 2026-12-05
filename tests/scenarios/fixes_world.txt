@@ -263,4 +263,135 @@ log B2 refusing the escort
 wait 34000
 log B3 shot by the squad, about 4.5 s after the death
 shot fixes_world_02_b3_dead.png
+wait 2500
+mousemove 659 396
+frames 3
+mouse 1 click
+frames 5
+wait 3000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes3
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes3
+wait 9000
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text seteventstate keep keep 170
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 307 360
+wait 250
+wait 11000
+key 17 down
+wait 2100
+key 17 up
+wait 500
+mousemove 0 360
+wait 250
+mousemove 447 360
+wait 250
+key 17 down
+wait 3500
+key 17 up
+wait 500
+log C1 west of the cell, escort starting
+wait 2500
+key 42 down
+key 17 down
+wait 5000
+key 17 up
+key 42 up
+log C2 sprinted to the headphone guard
+wait 3000
+log C3 shot
+shot fixes_world_03_c3_shot.png
 quit

@@ -30,5 +30,22 @@ s.hold(17, 2100).log('B1 out of the cell')
 s.look(right=-90)
 s.hold(17, 3500).log('B2 refusing the escort')
 s.add('wait 34000').log('B3 shot by the squad, about 4.5 s after the death').shot('b3_dead')
+s.add('wait 2500').click(659, 396).add('wait 3000')  # the death menu: Quit to Menu
+
+# The intro again (the tick is still set), the escort started; the player waits west of the cell, then sprints west
+# to the headphone guard at (-24.4, 140.3). He now opens fire as soon as the player is within 3.5 of him and both
+# escorts are more than 5 away; before, the second escort's distance was used as a number, so at a rounded 14 he
+# held his fire until it reached 13 (odd), about 1 s later.
+s.new_game(name='fixes3')
+s.add('wait 9000')
+s.con('debughud on', 'seteventstate keep keep 170')
+s.look(right=-60)
+s.add('wait 11000')
+s.hold(17, 2100)
+s.look(right=-90)
+s.hold(17, 3500).log('C1 west of the cell, escort starting')
+s.add('wait 2500')
+s.hold([42, 17], 5000, settle=0).log('C2 sprinted to the headphone guard')
+s.add('wait 3000').log('C3 shot').shot('c3_shot')
 
 s.save()

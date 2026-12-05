@@ -577,7 +577,7 @@ void UpdateEvents() {
 							// e\room\NPC[3]\EnemyZ = EntityZ(Collider)
 
 							if (bbNe(e->room->NPC[5]->State, 11.0f)) {
-								if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & bbInt(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider))) {
+								if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & int(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider) > 5.0f)) {
 									if (EntityDistance(e->room->NPC[5]->Collider, Collider) < 3.5f) {
 										e->room->NPC[5]->State = 11.0f;
 										e->room->NPC[5]->State3 = 1.0f;
@@ -733,7 +733,7 @@ void UpdateEvents() {
 									}
 								}
 								if (bbNe(e->room->NPC[5]->State, 11.0f)) {
-									if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & bbInt(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider))) {
+									if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & int(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider) > 5.0f)) {
 										if (EntityDistance(e->room->NPC[5]->Collider, Collider) < 3.5f) {
 											e->room->NPC[5]->State = 11.0f;
 											e->room->NPC[5]->State3 = 1.0f;
