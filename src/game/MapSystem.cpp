@@ -5035,7 +5035,7 @@ void FillRoom(bbRef<Rooms> r) {
 							break;
 						} else if (sel == int(chance_ < 40)) { // 40% chance for a document
 							tempstr = "Document SCP-";
-							if (int sel2 = Rand(1, 6); sel2 == 1) {
+							if (int sel2 = Rand(1, 7); sel2 == 1) {
 								tempstr += "1123";
 							} else if (sel2 == 2) {
 								tempstr += "1048";
@@ -5047,7 +5047,7 @@ void FillRoom(bbRef<Rooms> r) {
 								tempstr += "079";
 							} else if (sel2 == 6) {
 								tempstr += "096";
-							} else if (sel2 == 6) {
+							} else if (sel2 == 7) {
 								tempstr += "966";
 							}
 							tempstr2 = "paper";
