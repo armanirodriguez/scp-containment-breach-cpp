@@ -5108,22 +5108,26 @@ void UpdateNPCs() {
 						} else {
 							if (PlayerInReachableRoom()) { // Player is in a room where SCP-008-1 can teleport to
 								if (Rand(50 - 20 * SelectedDifficulty->aggressiveNPCs) == 1) {
-									ShowEntity(n->Collider);
-									ShowEntity(n->obj);
+									// The waypoint is measured from the player: the collider is parked at (0, 500, 0) in State 4. A failed
+									// search stays idle and tries again.
 									for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
 										if ((w->door == nullptr && w->room->dist < HideDistance) & (Rand(3) == 1)) {
-											if (EntityDistance(w->room->obj, n->Collider) < EntityDistance(Collider, n->Collider)) {
-												x = bbAbs(EntityX(n->Collider) - EntityX(w->obj, 1));
+											if (bbAbs(EntityY(w->obj, 1) - EntityY(Collider)) < 4.0f) { // on the player's floor
+												x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
 												if (x < 12.0f && x > 4.0f) {
-													z = bbAbs(EntityZ(n->Collider) - EntityZ(w->obj, 1));
+													z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
 													if (z < 12.0f && z > 4.0f) {
 														if (w->room->dist > 4.0f) {
 															DebugLog("MOVING 008-1 TO " + w->room->RoomTemplate->Name);
+															ShowEntity(n->Collider);
+															ShowEntity(n->obj);
 															PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.25f, EntityZ(w->obj, 1));
 															ResetEntity(n->Collider);
 															n->PathStatus = 0;
 															n->PathTimer = 0.0f;
 															n->PathLocation = 0;
+															n->State = 2.0f;
+															n->State3 = 0.0f;
 															break;
 														}
 													}
@@ -5131,8 +5135,6 @@ void UpdateNPCs() {
 											}
 										}
 									}
-									n->State = 2.0f;
-									n->State3 = 0.0f;
 								}
 							}
 						}

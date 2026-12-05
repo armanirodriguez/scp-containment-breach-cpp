@@ -55,4 +55,9 @@ s.con('tele 41 0.3 128', 'spawn 066', 'teleport room2elevator').add('wait 500')
 s.con('tele 37 0.3 128').log('066 rolls')
 s.add('wait 7000').log('066 fled')
 
+# SCP-008-1 at the end of its idle period (spawned in State 4, so Idle is 0) teleports to a waypoint 4-12 units from
+# the player in x and in z and hunts again (stdout: "MOVING 008-1 TO <room>"). It walks towards the player.
+s.con('spawn 008 4').log('008-1 returns')
+s.add('wait 8000').log('008-1 hunting')
+
 s.save()

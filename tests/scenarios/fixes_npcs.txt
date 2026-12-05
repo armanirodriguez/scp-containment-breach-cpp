@@ -297,4 +297,14 @@ frames 5
 log 066 rolls
 wait 7000
 log 066 fled
+key 61 tap
+frames 3
+text spawn 008 4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 008-1 returns
+wait 8000
+log 008-1 hunting
 quit
