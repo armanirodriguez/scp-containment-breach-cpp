@@ -1,0 +1,70 @@
+cmake_minimum_required(VERSION 3.24)
+
+# raylib 5.5 still declares an old minimum CMake version; CMake 4 needs this to accept it.
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+  set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "" FORCE)
+endif()
+
+project(scpcb LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+# ---- raylib 5.5 (window, input, OpenGL 3.3 through rlgl, audio) ----
+# Private build dirs reuse the sources fetched by the shared configure:
+#   cmake -S . -B build/<id> -G Ninja -DFETCHCONTENT_SOURCE_DIR_RAYLIB=<repo>/build/_deps/raylib-src
+include(FetchContent)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(OPENGL_VERSION "3.3" CACHE STRING "" FORCE)
+FetchContent_Declare(raylib
+  GIT_REPOSITORY https://github.com/raysan5/raylib.git
+  GIT_TAG 5.5
+  GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(raylib)
+
+# ---- compile settings for our own code (not applied to raylib) ----
+add_library(bbconfig INTERFACE)
+target_compile_definitions(bbconfig INTERFACE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS NOMINMAX)
+if(MSVC)
+  target_compile_options(bbconfig INTERFACE /utf-8 /W3 /bigobj
+    /wd4244 /wd4267 /wd4305 /wd4018   # int/float/size_t narrowing and sign compares: everywhere in the 2001 engine code
+    /we4302 /we4311 /we4312)          # pointer <-> int truncation is always a 64-bit bug
+endif()
+
+# ---- bbengine: vendored Blitz3D core + gx backend + game-facing API ----
+file(GLOB BBENGINE_SOURCES CONFIGURE_DEPENDS
+  engine/blitz3d/*.cpp engine/blitz3d/*.h
+  engine/bbruntime/*.cpp engine/bbruntime/*.h
+  engine/gx/*.cpp engine/gx/*.h
+  engine/api/*.cpp engine/api/*.h engine/api/glue/*.inc
+  engine/stdutil/*.cpp engine/stdutil/*.h)
+add_library(bbengine STATIC ${BBENGINE_SOURCES})
+target_include_directories(bbengine PUBLIC engine/api)
+target_link_libraries(bbengine PUBLIC bbconfig PRIVATE raylib opengl32 winmm)
+
+# ---- the game: scpcb.exe ----
+# src/game is the game, one file per module of the original; engine/lang/bblang.h is the Blitz language
+# support it is written against. scpcb.rc gives the exe and its window the game's icon.
+file(GLOB GAME_SOURCES CONFIGURE_DEPENDS src/game/*.cpp)
+add_executable(scpcb ${GAME_SOURCES} src/scpcb.rc)
+target_include_directories(scpcb PRIVATE engine/lang src/game)
+target_link_libraries(scpcb PRIVATE bbengine)
+
+# ---- tests: one executable per tests/*.cpp, run from the repo root ----
+# All of them:  ctest --test-dir build --output-on-failure   (one at a time: they share the window and mods/)
+enable_testing()
+file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/*.cpp)
+foreach(src ${TEST_SOURCES})
+  get_filename_component(name ${src} NAME_WE)
+  add_executable(${name} ${src})
+  target_link_libraries(${name} PRIVATE bbengine)
+  add_test(NAME ${name} COMMAND ${name} WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+  # A run that ends early can still exit 0, so the test's last line decides, not the exit code.
+  set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE
+    PASS_REGULAR_EXPRESSION "${name}: (PASS|all checks passed)")
+endforeach()

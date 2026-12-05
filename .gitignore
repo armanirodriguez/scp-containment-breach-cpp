@@ -1,0 +1,13 @@
+# build output (build.bat)
+build/
+# player data written next to the game
+Saves/
+error_log_*.txt
+# installed mods are the player's own (see README: Modding)
+mods/
+# editor and OS files
+.vs/
+.vscode/
+__pycache__/
+Thumbs.db
+.DS_Store

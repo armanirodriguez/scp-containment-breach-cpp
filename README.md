@@ -1,0 +1,159 @@
+# SCP - Containment Breach (C++)
+
+A C++20 port of [SCP - Containment Breach](https://github.com/Regalis11/scpcb) v1.3.11, the horror game based on the works of the [SCP Foundation](https://scp-wiki.wikidot.com/) community.
+
+The original was written in Blitz3D BASIC and ran on DirectX 7 and FMOD. This version is plain C++ on OpenGL 3.3 through [raylib](https://www.raylib.com/), builds with CMake, and needs neither Blitz3D nor any of its DLLs. The aim is the same game, so it can be modernized and modded from here.
+
+- The game code in `src/game` was machine-translated from the original BASIC sources and is now maintained as C++. It keeps the original's file layout, names and comments, so anyone who knows the original code can find their way.
+- The engine under `engine/` is the open-source Blitz3D runtime (scene graph, model loaders, collision, animation), ported to 64-bit C++20. It runs on a new platform layer for graphics, audio, input and windowing.
+- The goal is the shipped game's behaviour, quirks included. The random number generator is the original algorithm, so a map seed should give the same facility as in v1.3.11.
+
+## Status
+
+These were exercised by scripted play and compared with the original code:
+
+- launcher, menus and options
+- new game and map generation
+- movement and collision, doors and key cards
+- items and the inventory
+- saving and loading, dying
+- the complete intro sequence
+- every room of the three zones
+- every NPC type the console can spawn, and all item templates
+- audio, measured on the mixed output
+
+Not yet verified:
+
+- sound by ear, real fullscreen, and real keyboard and mouse
+- most SCP chamber events
+- the pocket dimension, the SCP-860-1 forest and the SCP-1499 dimension
+- both gates and the endings
+
+Please report anything that differs from the original game.
+
+Differences from the original:
+
+- The update checker and the startup videos are gone.
+- A bad engine handle is logged to `error_log_N.txt` and the game carries on, as the shipped runtime did.
+
+## Building
+
+Windows 10 or 11, 64-bit, with:
+
+- Visual Studio 2022 or newer, with the **Desktop development with C++** workload. It provides MSVC, CMake and Ninja.
+- An internet connection the first time: CMake downloads raylib 5.5.
+- A graphics card with OpenGL 3.3.
+
+```bat
+build.bat
+```
+
+This configures and builds into `build\`. The game is `build\bin\scpcb.exe`.
+
+To build by hand from a Developer Command Prompt instead:
+
+```bat
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+```
+
+## Playing
+
+```bat
+run.bat
+```
+
+The game reads its files relative to the working directory, and `run.bat` starts it from the repository folder.
+
+- Settings are in `options.ini`. The launcher at startup sets the resolution, and the in-game options menu sets the rest.
+- Saves go to `Saves\`.
+- Command-line argument `-debug` turns on the original runtime's debug checks.
+
+| Key | Action |
+|---|---|
+| W A S D | Move |
+| Mouse, left click | Look; use buttons, doors and items |
+| Space | Blink |
+| Left Shift | Sprint |
+| Left Ctrl | Crouch |
+| Tab | Inventory (double-click to use, drag out to drop, drag onto another item to combine) |
+| F5 | Save |
+| Esc | Pause |
+| F3 | Console (enable it in the options first) |
+
+## Modding
+
+**Replacing files without touching the game:** put a file under `mods\<ModName>\` at the same relative path as the game file it replaces. For example, `mods\MyMod\GFX\npcs\173texture.png` replaces `GFX\npcs\173texture.png`.
+
+- This works for every file the game reads: textures, models (`.b3d`, `.x`, `.rmesh`), sounds and music, fonts, and the `.ini` files in `Data\`.
+- Mods are checked in alphabetical order of their folder names, and the first one that has the file wins.
+- Folder listings, such as the custom maps under `Map Creator\Maps`, include files that only a mod adds.
+- `mods\` is git-ignored, so installed mods stay local.
+
+**Changing the game itself:** the code is in `src/game`.
+
+| File | Contents |
+|---|---|
+| `Main.cpp` | main loop, player, HUD, console, the door and button logic |
+| `MapSystem.cpp` | map generation, room loading, and `FillRoom`, which places each room's props, doors and items |
+| `UpdateEvents.cpp` | room events and scripted sequences |
+| `NPCs.cpp` | NPC creation and AI |
+| `Items.cpp` | item templates |
+| `Menu.cpp` | menus and the launcher |
+| `Save.cpp` | saving and loading |
+
+To add a room:
+
+1. Add its section to `Data\rooms.ini`: mesh path, shape, zone and commonness.
+2. If it needs props, doors or items, give it a case in `FillRoom`.
+3. If it needs scripted behaviour, give it an event in `UpdateEvents.cpp`.
+
+The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySound` and so on. `engine/api/bbapi.h` lists all of them with their C++ signatures.
+
+## Project layout
+
+| Path | Contents |
+|---|---|
+| `src/game/` | the game |
+| `engine/blitz3d/`, `engine/bbruntime/`, `engine/stdutil/` | Blitz3D runtime: 3D scene, loaders, collision, animation, and the command implementations |
+| `engine/gx/` | platform layer on raylib: OpenGL 3.3 renderer, 2D canvases and fonts, audio mixer, input, window, files |
+| `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
+| `engine/lang/bblang.h` | language support for the translated code: Blitz conversions and rounding, Type objects and lists, arrays, `Data` |
+| `tests/` | engine tests |
+| `GFX/`, `SFX/`, `Data/`, `Loadingscreens/`, `Map Creator/Maps/` | game assets and data |
+
+## Tests
+
+```bat
+tools\vcenv.cmd ctest --test-dir build --output-on-failure
+```
+
+The eight tests cover the engine:
+
+- language runtime
+- file, bank and string commands
+- model loading
+- 2D drawing and fonts
+- 3D rendering
+- audio
+- input
+- a combined smoke test that also checks the mod overlay
+
+Some of them open a window. They drive it with scripted input and do not take the mouse or keyboard.
+
+For scripted runs of the game itself:
+
+- Set the environment variable `BB_AUTOMATION` to a script file. It takes commands such as `wait`, `key`, `mousemove`, `mouse`, `text` and `shot <file.png>`; `engine/gx/gxruntime.cpp` has the full list.
+- Set `BB_BASEDIR` to the repository folder to run from another working directory with its own `options.ini` and saves.
+
+## Credits and licence
+
+SCP - Containment Breach was created by Joonas Rikkonen ("Regalis") and contributors; see `Credits.txt` for everyone who made the game and its assets. It is based on the works of the SCP Foundation community.
+
+Like the original, this game, including its source code and assets, is licensed under the Creative Commons Attribution-ShareAlike 3.0 licence: see `LICENSE`.
+
+Other parts:
+
+- The engine code derived from Blitz3D by Blitz Research Ltd is under the zlib licence: see `engine/LICENSE-blitz3d.txt`.
+- raylib is under the zlib licence and is downloaded at build time.
+- The JPEG decoding reproduces the fast IDCT of libjpeg 6b. This software is based in part on the work of the Independent JPEG Group.

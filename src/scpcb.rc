@@ -1,0 +1,2 @@
+// The game icon for the exe, and for its window: GLFW loads the icon resource named GLFW_ICON.
+GLFW_ICON ICON "../logo.ico"

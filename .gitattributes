@@ -1,0 +1,5 @@
+# Batch files need CRLF line endings.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# The game rewrites options.ini with CRLF line endings; checking it out the same way keeps an unchanged file clean.
+options.ini text eol=crlf
