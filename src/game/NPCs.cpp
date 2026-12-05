@@ -5506,7 +5506,8 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 	if (n->BlinkTimer <= -5.0f) {
 		// only play the "blinking" sound clip if searching/containing 173
 		if (bbEq(n->State, 2.0f)) {
-			if (OtherNPCSeesMeNPC(Curr173, n)) {
+			// facing 173 within 6 units (OtherNPCSeesMeNPC would reject n itself: it is blinking right now)
+			if (EntityDistance(n->Collider, Curr173->Collider) < 6.0f && bbAbs(DeltaYaw(n->Collider, Curr173->Collider)) < 60.0f) {
 				PlayMTFSound(LoadTempSound("SFX\\Character\\MTF\\173\\BLINKING.ogg"), n);
 			}
 		}

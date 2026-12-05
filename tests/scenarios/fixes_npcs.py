@@ -32,4 +32,12 @@ s.look(right=90)                                                      # yaw 90, 
 s.con('tele 40 0.3 128', 'spawn 372').log('372 blinks')
 s.add(*['key 57 tap', 'wait 500'] * 10).log('372 after ten blinks')
 
+# An MTF unit containing SCP-173 (State 2) calls out "Blinking!" when it blinks while facing 173 (every 10-15 s).
+# The alarm event of room "start" pins SCP-173 there until the intro scene has run, so end that event first. 173
+# wanders (notarget), the MTF hears it, walks up to it and holds it for 15 s; its second blink falls in that time.
+s.look(right=180)                                                     # yaw 90 -> -90, facing +x
+s.con('teleport start', 'seteventstate 2000 1 11', 'tele 90.5 0.3 128', 'spawn 173', 'tele 87.5 0.3 128',
+      'spawn mtf', 'tele 85 0.3 128').log('mtf and 173')
+s.add('wait 16000').log('173 contained')
+
 s.save()

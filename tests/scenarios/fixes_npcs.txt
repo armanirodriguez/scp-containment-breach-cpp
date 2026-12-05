@@ -218,4 +218,36 @@ wait 500
 key 57 tap
 wait 500
 log 372 after ten blinks
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+key 61 tap
+frames 3
+text teleport start
+key 28 tap
+frames 3
+text seteventstate 2000 1 11
+key 28 tap
+frames 3
+text tele 90.5 0.3 128
+key 28 tap
+frames 3
+text spawn 173
+key 28 tap
+frames 3
+text tele 87.5 0.3 128
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 85 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf and 173
+wait 16000
+log 173 contained
 quit
