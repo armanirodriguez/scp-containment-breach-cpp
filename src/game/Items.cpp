@@ -177,7 +177,9 @@ void InitItemTemplates() {
 	it = CreateItemTemplate("Incident Report SCP-1048-A", "paper", "GFX\\items\\paper.x", "GFX\\items\\INVpaper.jpg", "GFX\\items\\doc1048a.jpg", 0.003f);
 	it->sound = 0;
 
-	it = CreateItemTemplate("Drawing", "paper", "GFX\\items\\paper.x", "GFX\\items\\INVpaper.jpg", "GFX\\items\\doc1048.jpg", 0.003f);
+	// A child's drawing until room3pit1048 picks one at random. It was doc1048.jpg, the SCP-1048 document, which a
+	// Drawing from SCP-1162 or from a game loaded from the menu showed.
+	it = CreateItemTemplate("Drawing", "paper", "GFX\\items\\paper.x", "GFX\\items\\INVpaper.jpg", "GFX\\items\\1048\\1048_1.jpg", 0.003f);
 	it->sound = 0;
 
 	it = CreateItemTemplate("Leaflet", "paper", "GFX\\items\\paper.x", "GFX\\items\\INVpaper.jpg", "GFX\\items\\leaflet.jpg", 0.003f, "GFX\\items\\notetexture.jpg");

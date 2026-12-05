@@ -98,4 +98,9 @@ s.add('wait 9000', 'mouse 2 click', 'wait 500')
 s.look(down=30).add('wait 900', 'mouse 1 click', 'wait 1000').look(down=-30)   # the cup
 s.inventory(('use', 1)).log('cup of me drunk').shot('294')
 
+# A Drawing shows a child's drawing (one of SCP-1048's) when SCP-1048's room has not set one this session, as after
+# loading a game from the menu or getting it from SCP-1162. Its template pointed at the SCP-1048 document's scan.
+s.pick('drawing').inventory(('use', 2)).add('wait 500').log('drawing opened').shot('drawing')
+s.add('mouse 2 click', 'wait 500')
+
 s.save()

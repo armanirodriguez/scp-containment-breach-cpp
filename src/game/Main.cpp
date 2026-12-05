@@ -11199,10 +11199,6 @@ int IsItemGoodFor1162(bbRef<ItemTemplates> itt) {
 		return 1;
 	} else if (itt->tempname == "clipboard" || itt->tempname == "eyedrops" || itt->tempname == "nvgoggles") {
 		return 1;
-	} else if (itt->tempname == "drawing") {
-		if (itt->img != 0) FreeImage(itt->img);
-		itt->img = LoadImage_Strict("GFX\\items\\1048\\1048_" + bbStr(Rand(1, 20)) + ".jpg"); // Gives a random drawing.
-		return 1;
 	} else {
 		if (itt->tempname != "paper") {
 			return 0;
