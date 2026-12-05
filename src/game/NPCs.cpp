@@ -2985,6 +2985,7 @@ void UpdateNPCs() {
 									if (Rand(200) == 1) MoveEntity(n->Collider, 0.0f, 0.0f, 0.5f);
 									RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
 								} else {
+									bool found = false;
 									for (i = 0; i <= 4; i++) {
 										if (n->Path[0]->connected[i] != nullptr) {
 											if (EntityDistance(Collider, n->Path[0]->connected[i]->obj) > dist) {
@@ -2998,12 +2999,13 @@ void UpdateNPCs() {
 												}
 
 												n->Path[0] = n->Path[0]->connected[i];
+												found = true;
 												break;
 											}
 										}
 									}
 
-									if (n->Path[0] == nullptr) n->State2 = 0.0f;
+									if (!found) n->State2 = 0.0f; // dead end -> 513-1 disappears (Path[0] is never Null here)
 								}
 							}
 						}
