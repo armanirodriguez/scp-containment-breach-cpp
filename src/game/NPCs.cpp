@@ -3777,6 +3777,7 @@ void UpdateNPCs() {
 						}
 
 						n->LastSeen = 0;
+						n->SeenTimer = 0.0f;
 
 						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
 
@@ -3824,15 +3825,19 @@ void UpdateNPCs() {
 						}
 
 					} else if (bbEq(n->State, 3.0f)) {
-						if (EntityVisible(Collider, n->Collider)) {
+						// The 70-tick countdown runs in the float SeenTimer: the int LastSeen (kept for saves) stalled
+						// when FPSfactor < 0.5, above 140 FPS.
+						const bool seenNow = EntityVisible(Collider, n->Collider) != 0;
+						if (seenNow) {
 							if (n->Sound2 == 0) n->Sound2 = LoadSound_Strict("SFX\\General\\Slash1.ogg");
 
 							n->EnemyX = EntityX(Collider);
 							n->EnemyZ = EntityZ(Collider);
 							n->LastSeen = 10 * 7;
+							n->SeenTimer = 70.0f;
 						}
 
-						if (n->LastSeen > 0 && !NoTarget) {
+						if (n->SeenTimer > 0.0f && !NoTarget) {
 							prevFrame = n->Frame;
 
 							if (n->Frame >= 18.0f && n->Frame < 68.0f) {
@@ -3867,7 +3872,7 @@ void UpdateNPCs() {
 									if (!GodMode) n->State = 5.0f;
 								}
 							} else {
-								if (n->LastSeen == 10 * 7) {
+								if (seenNow) {
 									n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
 
 									AnimateNPC(n, 449.0f, 464.0f, 6.0f * n->CurrSpeed); // run
@@ -3894,7 +3899,8 @@ void UpdateNPCs() {
 
 							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
 
-							n->LastSeen = bbInt(float(n->LastSeen) - FPSfactor);
+							n->SeenTimer -= FPSfactor;
+							n->LastSeen = bbInt(n->SeenTimer);
 						} else {
 							n->State = 2.0f;
 						}

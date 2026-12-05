@@ -781,6 +781,7 @@ struct NPCs : bbObj {
 	float IdleTimer = 0.0f;
 	int SoundChn_IsStream = 0, SoundChn2_IsStream = 0;
 	float FallingPickDistance = 0.0f;
+	float SeenTimer = 0.0f; // SCP-939: ticks left before it forgets the player's last position (saved as LastSeen)
 };
 
 // ---- Main.bb
