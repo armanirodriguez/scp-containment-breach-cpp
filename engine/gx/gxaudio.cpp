@@ -5,6 +5,9 @@
 // main thread (silence whenever the game loads) and drops the end of a stream.
 // Channel semantics follow the Blitz3D gxaudio.cpp / gxsound.cpp (zlib licence, see ../LICENSE-blitz3d.txt).
 #include "gxaudio.h"
+#include "gxruntime.h"
+#include "gxtrace.h"
+#include "../api/bbcall.h"
 #include "../api/bbpath.h"
 
 #include <raylib.h>
@@ -26,6 +29,10 @@ typedef std::lock_guard<std::mutex> Lock;
 
 static std::mutex mix_lock;		//the device thread mixes while the program changes voices
 static int device_rate;
+// Sounds load and play: there is a device, or the run is deterministic (gxruntime.h), which opens none and mixes
+// on the main thread instead, at DET_RATE (FMOD's own rate: no resampling for most of the game's files).
+static bool ready;
+enum{ DET_RATE=44100 };
 
 // What FSOUND_Init set up. The original runtime asked for 1024 channels and sound whether or not the window is
 // in front; the game asks again, for 64 and without that (see gxAudio::init).
@@ -209,13 +216,17 @@ static Voice *allocVoice(){
 }
 
 gxAudio::gxAudio( gxRuntime *r ):runtime(r){
-	InitAudioDevice();
-	if( !IsAudioDeviceReady() ) return;
-
-	short silence=0;	//raudio tells the device's rate only through a sound converted to it
-	Sound probe=LoadSoundFromWave( Wave{ 1,8000,16,1,&silence } );
-	device_rate=probe.stream.sampleRate;
-	UnloadSound( probe );
+	if( gxRuntime::deterministic() ){
+		device_rate=DET_RATE;
+	}else{
+		InitAudioDevice();
+		if( !IsAudioDeviceReady() ) return;
+		short silence=0;	//raudio tells the device's rate only through a sound converted to it
+		Sound probe=LoadSoundFromWave( Wave{ 1,8000,16,1,&silence } );
+		device_rate=probe.stream.sampleRate;
+		UnloadSound( probe );
+	}
+	ready=true;
 
 	next_chan=0;
 	pool.assign( 4096,0 );
@@ -223,13 +234,24 @@ gxAudio::gxAudio( gxRuntime *r ):runtime(r){
 		capture_frames=0;
 		if( (capture=fopen( f,"wb" )) ) captureHeader();
 	}
+	if( gxRuntime::deterministic() ) return;
 	AttachAudioMixedProcessor( mixVoices );
 
 	//an automated run (BB_AUTOMATION) is not there to be heard: everything is mixed, nothing reaches the speakers
 	if( getenv( "BB_AUTOMATION" ) ) SetMasterVolume( 0 );
 }
 
+// Deterministic mode: the presented frame's share of sound, mixed here rather than by the device. Nothing hears it.
+unsigned long long gxAudio::mixFrame(){
+	static std::vector<float> mix;
+	if( !ready ) return 0;
+	mix.assign( DET_RATE/gxRuntime::DET_HZ*2,0.0f );
+	mixVoices( mix.data(),DET_RATE/gxRuntime::DET_HZ );
+	return gxHash( mix.data(),mix.size()*sizeof(float) );
+}
+
 gxAudio::~gxAudio(){
+	ready=false;
 	if( IsAudioDeviceReady() ){
 		DetachAudioMixedProcessor( mixVoices );
 		CloseAudioDevice();
@@ -251,7 +273,7 @@ gxAudio::~gxAudio(){
 }
 
 void gxAudio::update(){
-	muted=!global_focus && IsWindowReady() && !IsWindowFocused();
+	muted=!global_focus && IsWindowReady() && !IsWindowFocused() && !gxRuntime::deterministic();
 }
 
 void gxAudio::init( int channels,bool focus ){
@@ -264,7 +286,7 @@ void gxAudio::init( int channels,bool focus ){
 }
 
 gxSound *gxAudio::loadSound( const std::string &f,bool use3d ){
-	if( !IsAudioDeviceReady() ) return 0;
+	if( !ready ) return 0;
 
 	std::string file=bbResolvePath( f );
 	int size=0;
@@ -297,7 +319,9 @@ gxSound *gxAudio::verifySound( gxSound *s ){
 }
 
 void gxAudio::freeSound( gxSound *s ){
-	if( sound_set.erase( s ) ) delete s;
+	if( !sound_set.erase( s ) ) return;
+	bbapi::forget( s );
+	delete s;
 }
 
 bool gxAudio::verifyChannel( gxChannel *c ){
@@ -328,7 +352,7 @@ void gxAudio::stop( gxSound *s ){
 }
 
 gxChannel *gxAudio::openStream( const std::string &f,bool loop ){
-	if( !IsAudioDeviceReady() ) return 0;
+	if( !ready ) return 0;
 
 	// ponytail: Ogg Vorbis only, which is what every stream of the game is. Another format needs its
 	// decoder next to stb_vorbis in Voice::decode.

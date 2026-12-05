@@ -1,0 +1,1131 @@
+# mapgen: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_path1
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_path1
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved path1
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_a
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text a
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_a
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved a
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_seed2
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text seed2
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_seed2
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved seed2
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_NIL
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text NIL
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_NIL
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved NIL
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_d9341
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text d9341
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_d9341
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved d9341
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_173
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text 173
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_173
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved 173
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_containment
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text containment
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_containment
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved containment
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_xyzzy
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text xyzzy
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_xyzzy
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved xyzzy
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_jorge
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text jorge
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_jorge
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved jorge
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text map_zzzzzzzzzzz
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text zzzzzzzzzzzzzzz
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME map_zzzzzzzzzzz
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+key 63 tap
+frames 5
+wait 1000
+log saved zzzzzzzzzzzzzzz
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 436
+frames 3
+mouse 1 click
+frames 5
+wait 3000
+log STILL_RUNNING
+quit

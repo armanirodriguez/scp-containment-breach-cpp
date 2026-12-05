@@ -1,0 +1,1188 @@
+# play: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text play
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME play
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+log B0 start (86, 1.8, 140), yaw 165
+shot play_01_start.png
+key 17 down
+wait 2000
+key 17 up
+wait 500
+log B1 walked 2 s
+mousemove 1140 360
+wait 250
+log B2 turned right 90
+key 42 down
+key 17 down
+wait 1000
+key 17 up
+key 42 up
+wait 500
+log B3 sprinted 1 s
+key 29 tap
+frames 5
+wait 500
+log B4 crouched
+key 29 tap
+frames 5
+wait 500
+key 57 down
+wait 300
+key 57 up
+wait 300
+log B5 blinked
+key 61 tap
+frames 3
+text help
+key 28 tap
+frames 10
+text help 2
+key 28 tap
+frames 10
+text help 3
+key 28 tap
+frames 10
+text help tele
+key 28 tap
+frames 10
+text status
+key 28 tap
+frames 10
+text nonsense
+key 28 tap
+frames 10
+text godmode on
+key 28 tap
+frames 10
+text notarget on
+key 28 tap
+frames 10
+log C0 console
+shot play_02_console.png
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text tele 91.54 0.3 127.59
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1200
+log D0 at the button door
+mouse 1 click
+wait 1500
+log D1 door clicked
+shot play_03_door_open.png
+mousemove 1140 360
+wait 250
+mousemove 1057 360
+wait 250
+log D2 facing +x
+key 30 down
+wait 560
+key 30 up
+wait 500
+key 17 down
+wait 2500
+key 17 up
+wait 500
+log D3 walked through
+key 61 tap
+frames 3
+text spawnitem gas mask
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+log I picked gas mask
+key 61 tap
+frames 3
+text spawnitem radio transceiver
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+log I picked radio transceiver
+key 61 tap
+frames 3
+text spawnitem 9v battery
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+log I picked 9v battery
+key 61 tap
+frames 3
+text spawnitem level 1 key card
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+log I picked level 1 key card
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 10
+mousemove 745 325
+frames 10
+mousemove 850 325
+frames 10
+mousemove 430 465
+frames 10
+log I0 inventory
+shot play_04_inventory.png
+key 15 tap
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log I1 gas mask on
+shot play_05_gasmask.png
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log I2 gas mask off
+wait 900
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 745 325
+frames 3
+mouse 1 up
+wait 900
+log I3 battery into the radio
+key 15 tap
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 745 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log I4 radio in hand
+wait 2000
+shot play_06_radio.png
+mouse 2 click
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 745 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+log I5 radio dropped
+wait 1500
+key 61 tap
+frames 3
+text tele 92.9 0.4 127.6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1200
+mouse 1 click
+wait 900
+log K0 clicked without the card
+wait 900
+key 15 tap
+frames 5
+mousemove 430 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log K1 card used
+wait 1500
+shot play_07_card_door.png
+key 61 tap
+frames 3
+text tele 93.5 0.4 127.7
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 600
+mousemove 1140 360
+wait 250
+key 17 down
+wait 1500
+key 17 up
+wait 500
+log K2 through the card door
+key 63 tap
+frames 5
+wait 1000
+log S0 saved
+key 61 tap
+frames 3
+text teleport room2sl
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2sl
+shot play_08_room_room2sl.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room3storage
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room3storage
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport 914
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R 914
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room4info
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room4info
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room205
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room205
+shot play_09_room_room205.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room012
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room012
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room1123
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room1123
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room1162
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room1162
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2closets
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2closets
+shot play_10_room_room2closets.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2storage
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2storage
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2scps
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2scps
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2scps2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2scps2
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2elevator
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2elevator
+shot play_11_room_room2elevator.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2doors
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2doors
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport roompj
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R roompj
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room1archive
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room1archive
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2gw_b
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2gw_b
+shot play_12_room_room2gw_b.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport checkpoint1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R checkpoint1
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport tunnel2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R tunnel2
+shot play_13_room_tunnel2.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room106
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2nuke
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2nuke
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport coffin
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R coffin
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room3pit
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room3pit
+shot play_14_room_room3pit.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2servers
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2servers
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room079
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room079
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport 008
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R 008
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room049
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room049
+shot play_15_room_room049.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room035
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room035
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room513
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room513
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room966
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room966
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2shaft
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2shaft
+shot play_16_room_room2shaft.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport testroom
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R testroom
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2tesla_hcz
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2tesla_hcz
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2pipes
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2pipes
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2pit
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2pit
+shot play_17_room_room2pit.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2cpit
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2cpit
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport checkpoint2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R checkpoint2
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2cafeteria
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2cafeteria
+shot play_18_room_room2cafeteria.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2ccont
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2ccont
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport medibay
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R medibay
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room860
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room860
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2offices
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2offices
+shot play_19_room_room2offices.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2poffices2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2poffices2
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2servers2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2servers2
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room1lifts
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room1lifts
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2tesla
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R room2tesla
+shot play_20_room_room2tesla.png
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport gateaentrance
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log R gateaentrance
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2storage
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text spawn 173
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 173
+key 61 tap
+frames 3
+text spawn 106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 106
+key 61 tap
+frames 3
+text spawn 096
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 096
+key 61 tap
+frames 3
+text spawn 049
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 049
+key 61 tap
+frames 3
+text spawn guard
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N guard
+key 61 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N mtf
+key 61 tap
+frames 3
+text spawn class-d
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N class-d
+key 61 tap
+frames 3
+text spawn 966
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 966
+key 61 tap
+frames 3
+text spawn 008
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 008
+key 61 tap
+frames 3
+text spawn 1499-1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 1499-1
+key 61 tap
+frames 3
+text spawn 372
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 372
+key 61 tap
+frames 3
+text spawn 513-1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 513-1
+key 61 tap
+frames 3
+text spawn apache
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N apache
+key 61 tap
+frames 3
+text spawn tentacle
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N tentacle
+key 61 tap
+frames 3
+text spawn 049-2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 049-2
+key 61 tap
+frames 3
+text spawn 066
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N 066
+key 61 tap
+frames 3
+text spawn clerk
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+log N clerk
+shot play_21_npcs.png
+wait 5000
+key 61 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text disable173
+key 28 tap
+frames 3
+text disable106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log N done
+key 61 tap
+frames 3
+text teleport 914
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log M 914
+shot play_22_914.png
+key 61 tap
+frames 3
+text godmode off
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+text teleport room2tesla_lcz
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 9000
+log X0 death menu
+shot play_23_death.png
+mousemove 659 340
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log X1 reloaded the save
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log X2 after loading
+shot play_24_reloaded.png
+quit

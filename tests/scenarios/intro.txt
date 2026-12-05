@@ -1,0 +1,230 @@
+# intro: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text intro
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME intro
+wait 9000
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+log A0 woke up
+shot intro_01_cell.png
+mousemove 951 471
+wait 250
+wait 900
+mouse 1 click
+wait 600
+log A1 picked the paper
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 1500
+wait 7000
+mouse 2 click
+frames 5
+log A2 read the leaflet
+mousemove 140 249
+wait 250
+mousemove 496 360
+wait 250
+wait 16500
+log A3 the door is open
+shot intro_02_door_open.png
+key 17 down
+wait 2100
+key 17 up
+log B0 outside the cell
+mousemove 0 360
+wait 250
+mousemove 636 360
+wait 250
+wait 5900
+key 17 down
+wait 16150
+key 17 up
+log B2 west leg end
+shot intro_03_west_end.png
+mousemove 136 360
+wait 250
+key 17 down
+wait 7200
+key 17 up
+log B4 south leg end
+mousemove 140 360
+wait 250
+key 17 down
+wait 23950
+key 17 up
+log B6 east leg end
+mousemove 140 360
+wait 250
+wait 500
+log B7 facing the guard
+shot intro_04_guard.png
+wait 14500
+log C0 before taking the document
+mouse 1 click
+wait 800
+log C1 took the document
+shot intro_05_document.png
+mouse 2 click
+frames 5
+mousemove 1140 360
+wait 250
+key 17 down
+wait 1400
+key 17 up
+wait 200
+mousemove 140 360
+wait 250
+key 17 down
+wait 2300
+key 17 up
+wait 200
+log C2 before door 2
+mousemove 1140 360
+wait 250
+key 17 down
+wait 5000
+key 17 up
+wait 200
+log C3 in the chamber hall
+mousemove 140 360
+wait 250
+key 17 down
+wait 2550
+key 17 up
+wait 200
+log D0 beside the Class Ds
+wait 11000
+log D2 going in
+key 17 down
+wait 1320
+key 17 up
+wait 200
+mousemove 1140 360
+wait 250
+key 17 down
+wait 2900
+key 17 up
+wait 200
+log D3 inside the containment chamber
+shot intro_06_chamber.png
+wait 9500
+key 31 down
+wait 680
+key 31 up
+wait 200
+log E2b stepped back into the doorway
+wait 12320
+log E6 lights out
+shot intro_07_lights_out.png
+wait 1100
+key 31 down
+wait 2200
+key 31 up
+log E8 backed away from 173
+wait 2000
+wait 10000
+log G0 in the facility
+shot intro_08_facility.png
+key 63 tap
+wait 1000
+log G1 saved
+quit

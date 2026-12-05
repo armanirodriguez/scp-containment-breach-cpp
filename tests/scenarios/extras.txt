@@ -1,0 +1,253 @@
+# extras: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 168 534
+frames 3
+mouse 1 click
+frames 10
+mousemove 442 302
+frames 3
+mouse 1 click
+frames 10
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text custom
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME custom map
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log E0 custom map
+shot extras_01_custom_map.png
+key 17 down
+wait 3000
+key 17 up
+wait 500
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+key 17 down
+wait 3000
+key 17 up
+wait 500
+log E1 walked
+key 1 tap
+wait 500
+log P0 pause
+shot extras_02_pause.png
+mousemove 659 423
+frames 3
+mouse 1 click
+frames 10
+log P1 achievements
+mousemove 569 267
+frames 20
+mousemove 711 351
+frames 20
+shot extras_03_achievements.png
+mousemove 779 499
+frames 3
+mouse 1 click
+frames 10
+log P2 achievements page 2
+mousemove 675 499
+frames 3
+mouse 1 click
+frames 10
+mousemove 659 476
+frames 3
+mouse 1 click
+frames 10
+log P3 options
+mousemove 554 247
+frames 3
+mouse 1 click
+frames 10
+log P3 options graphics
+mousemove 632 247
+frames 3
+mouse 1 click
+frames 10
+log P3 options audio
+mousemove 709 247
+frames 3
+mouse 1 click
+frames 10
+log P3 options controls
+mousemove 786 247
+frames 3
+mouse 1 click
+frames 10
+log P3 options advanced
+mousemove 675 531
+frames 3
+mouse 1 click
+frames 10
+mousemove 659 317
+frames 3
+mouse 1 click
+frames 10
+log P4 resumed
+key 61 tap
+frames 3
+text help 1
+key 28 tap
+frames 3
+text heal
+key 28 tap
+frames 3
+text injure 2
+key 28 tap
+frames 3
+text infect 10
+key 28 tap
+frames 3
+text setblinkeffect 0.5 30
+key 28 tap
+frames 3
+text camerafog 1 8
+key 28 tap
+frames 3
+text gamma 1.5
+key 28 tap
+frames 3
+text wireframe on
+key 28 tap
+frames 3
+text spawnparticles 0
+key 28 tap
+frames 3
+text giveachievement 5
+key 28 tap
+frames 3
+text stopsound
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log C0 console effects
+shot extras_04_effects.png
+key 61 tap
+frames 3
+text wireframe off
+key 28 tap
+frames 3
+text gamma 1.0
+key 28 tap
+frames 3
+text camerafog 0.5 6
+key 28 tap
+frames 3
+text injure 0
+key 28 tap
+frames 3
+text infect 0
+key 28 tap
+frames 3
+text revive
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log C1 back to normal
+key 63 tap
+frames 5
+wait 1000
+log S0 saved
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 299
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+log S1 saved and quit
+mousemove 252 295
+frames 3
+mouse 1 click
+frames 10
+log S2 load list
+shot extras_05_loadlist.png
+mousemove 359 303
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log S3 loaded
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log S4 after loading
+quit

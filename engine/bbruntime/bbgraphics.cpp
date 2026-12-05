@@ -2,6 +2,7 @@
 #include "std.h"
 #include "bbgraphics.h"
 #include "bbinput.h"
+#include "../api/bbcall.h"
 
 gxGraphics *gx_graphics;
 gxCanvas *gx_canvas;
@@ -691,6 +692,7 @@ bbImage *bbCreateImage( int w,int h,int n ){
 
 void bbFreeImage( bbImage *i ){
 	if( !image_set.erase(i) ) return;
+	bbapi::forget( i );
 	const vector<gxCanvas*> &f=i->getFrames();
 	for( int k=0;k<f.size();++k ){
 		if( f[k]==gx_canvas ){

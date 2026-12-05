@@ -15,6 +15,7 @@
 #include "../blitz3d/pivot.h"
 #include "../blitz3d/planemodel.h"
 #include "../blitz3d/cachedtexture.h"
+#include "../api/bbcall.h"
 
 #include <unordered_set>
 
@@ -152,6 +153,7 @@ static void erase( Entity *e ){
 		erase( p );
 	}
 	entity_set.erase( e );
+	bbapi::forget( e );
 }
 
 static Entity *findChild( Entity *e,const string &t ){
@@ -286,7 +288,9 @@ Texture *  bbCreateTexture( int w,int h,int flags,int frames ){
 void  bbFreeTexture( Texture *t ){
 	if( !t ) return;
 	if( !debugTexture(t,"FreeTexture") ) return;
-	if( texture_set.erase( t ) ) delete t;
+	if( !texture_set.erase( t ) ) return;
+	bbapi::forget( t );
+	delete t;
 }
 
 void  bbTextureBlend( Texture *t,int blend ){
@@ -415,7 +419,9 @@ Brush *  bbLoadBrush( BBStr *file,int flags,float u_scale,float v_scale ){
 void  bbFreeBrush( Brush *b ){
 	if( !b ) return;
 	if( !debugBrush(b,"FreeBrush") ) return;
-	if( brush_set.erase( b ) ) delete b;
+	if( !brush_set.erase( b ) ) return;
+	bbapi::forget( b );
+	delete b;
 }
 
 void  bbBrushColor( Brush *br,float r,float g,float b ){

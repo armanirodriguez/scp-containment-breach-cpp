@@ -1,6 +1,7 @@
 
 #include "std.h"
 #include "bbstream.h"
+#include "../api/bbcall.h"
 
 static set<bbStream*> stream_set;
 
@@ -16,6 +17,7 @@ bbStream::bbStream(){
 
 bbStream::~bbStream(){
 	stream_set.erase( this );
+	bbapi::forget( this );
 }
 
 int bbEof( bbStream *s ){

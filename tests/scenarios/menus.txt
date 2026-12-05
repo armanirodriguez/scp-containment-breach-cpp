@@ -1,0 +1,227 @@
+# menus: written by make.py
+wait 1000
+log launcher
+shot menus_01_launcher.png
+mousemove 80 235
+frames 3
+mouse 1 click
+frames 5
+mousemove 80 275
+frames 3
+mouse 1 click
+frames 5
+mousemove 465 318
+frames 3
+mouse 1 click
+frames 5
+mousemove 465 318
+frames 3
+mouse 1 click
+frames 5
+mousemove 570 390
+frames 3
+mouse 1 click
+frames 2
+wait 1500
+key 57 tap
+wait 1500
+log main menu
+shot menus_02_menu.png
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+log new game
+mousemove 133 419
+frames 3
+mouse 1 click
+frames 10
+mousemove 133 440
+frames 3
+mouse 1 click
+frames 10
+mousemove 133 461
+frames 3
+mouse 1 click
+frames 10
+mousemove 316 348
+frames 3
+mouse 1 click
+frames 5
+shot menus_03_newgame_custom.png
+mousemove 168 534
+frames 3
+mouse 1 click
+frames 10
+log load map list
+shot menus_04_maps.png
+mousemove 442 302
+frames 30
+mousemove 442 302
+frames 3
+mouse 1 click
+frames 10
+log map selected
+mousemove 133 398
+frames 3
+mouse 1 click
+frames 5
+mousemove 463 225
+frames 3
+mouse 1 click
+frames 10
+mousemove 252 295
+frames 3
+mouse 1 click
+frames 10
+log load list
+shot menus_05_loadlist.png
+mousemove 463 225
+frames 3
+mouse 1 click
+frames 10
+mousemove 252 366
+frames 3
+mouse 1 click
+frames 10
+log options graphics
+mousemove 166 285
+frames 3
+mouse 1 click
+frames 10
+log options graphics
+mousemove 330 330
+frames 6
+mousemove 330 351
+frames 6
+mousemove 330 372
+frames 6
+mousemove 330 393
+frames 6
+mousemove 330 414
+frames 6
+mousemove 330 435
+frames 6
+mousemove 330 456
+frames 6
+mousemove 330 477
+frames 6
+mousemove 330 498
+frames 6
+mousemove 330 519
+frames 6
+mousemove 330 540
+frames 6
+mousemove 330 561
+frames 6
+mousemove 330 582
+frames 6
+shot menus_06_options_graphics.png
+mousemove 264 285
+frames 3
+mouse 1 click
+frames 10
+log options audio
+mousemove 330 330
+frames 6
+mousemove 330 351
+frames 6
+mousemove 330 372
+frames 6
+mousemove 330 393
+frames 6
+mousemove 330 414
+frames 6
+mousemove 330 435
+frames 6
+mousemove 330 456
+frames 6
+mousemove 330 477
+frames 6
+mousemove 330 498
+frames 6
+mousemove 330 519
+frames 6
+mousemove 330 540
+frames 6
+mousemove 330 561
+frames 6
+mousemove 330 582
+frames 6
+shot menus_07_options_audio.png
+mousemove 363 285
+frames 3
+mouse 1 click
+frames 10
+log options controls
+mousemove 330 330
+frames 6
+mousemove 330 351
+frames 6
+mousemove 330 372
+frames 6
+mousemove 330 393
+frames 6
+mousemove 330 414
+frames 6
+mousemove 330 435
+frames 6
+mousemove 330 456
+frames 6
+mousemove 330 477
+frames 6
+mousemove 330 498
+frames 6
+mousemove 330 519
+frames 6
+mousemove 330 540
+frames 6
+mousemove 330 561
+frames 6
+mousemove 330 582
+frames 6
+shot menus_08_options_controls.png
+mousemove 461 285
+frames 3
+mouse 1 click
+frames 10
+log options advanced
+mousemove 330 330
+frames 6
+mousemove 330 351
+frames 6
+mousemove 330 372
+frames 6
+mousemove 330 393
+frames 6
+mousemove 330 414
+frames 6
+mousemove 330 435
+frames 6
+mousemove 330 456
+frames 6
+mousemove 330 477
+frames 6
+mousemove 330 498
+frames 6
+mousemove 330 519
+frames 6
+mousemove 330 540
+frames 6
+mousemove 330 561
+frames 6
+mousemove 330 582
+frames 6
+shot menus_09_options_advanced.png
+mousemove 463 225
+frames 3
+mouse 1 click
+frames 10
+log quit
+mousemove 252 436
+frames 3
+mouse 1 click
+frames 5
+wait 3000
+log STILL_RUNNING
+quit

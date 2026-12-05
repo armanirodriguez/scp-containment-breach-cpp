@@ -2,6 +2,7 @@
 #include "std.h"
 #include "bbbank.h"
 #include "bbstream.h"
+#include "../api/bbcall.h"
 
 static set<bbBank*> bank_set;
 
@@ -22,7 +23,9 @@ bbBank *bbCreateBank( int size ){
 }
 
 void bbFreeBank( bbBank *b ){
-	if( bank_set.erase( b ) ) delete b;
+	if( !bank_set.erase( b ) ) return;
+	bbapi::forget( b );
+	delete b;
 }
 
 int bbBankSize( bbBank *b ){

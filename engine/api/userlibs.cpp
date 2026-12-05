@@ -4,6 +4,7 @@
 #include "bbcall.h"
 #include "../bbruntime/bbaudio.h"
 #include "../bbruntime/bbbank.h"
+#include "../gx/gxruntime.h"
 
 #include <raylib.h>
 
@@ -152,7 +153,13 @@ int api_GetDesktopWindow(){
 
 int api_GetClientRect( int hwnd,int lpRect ){
 	bbBank *b=bbapi::fromHandle<bbBank>( lpRect );
-	return b && b->size>=16 ? GetClientRect( toWindow( hwnd ),b->data ) : 0;
+	if( !b || b->size<16 ) return 0;
+	if( gxRuntime::deterministic() && hwnd==api_GetDesktopWindow() ){	//the fixed desktop of gxruntime.cpp
+		int r[4]={ 0,0,1920,1080 };
+		memcpy( b->data,r,16 );
+		return 1;
+	}
+	return GetClientRect( toWindow( hwnd ),b->data );
 }
 
 int api_GetFocus(){
@@ -184,7 +191,12 @@ void GlobalMemoryStatus( int buffer ){
 	if( !b || b->size<32 ) return;
 
 	struct{ unsigned length,load;unsigned long long sizes[7]; }m={ 64 };	//MEMORYSTATUSEX
-	GlobalMemoryStatusEx( &m );
+	if( gxRuntime::deterministic() ){	//the debug HUD shows it: fixed 8 GB, half free
+		m.load=50;
+		for( int k=0;k<6;++k ) m.sizes[k]=(k & 1 ? 4ull : 8ull)<<30;
+	}else{
+		GlobalMemoryStatusEx( &m );
+	}
 
 	// The 32 bit MEMORYSTATUS the game declares cannot hold today's sizes: they stop at 2 GB - 1
 	// (the original's numbers went negative there).

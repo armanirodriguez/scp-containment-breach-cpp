@@ -119,7 +119,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 | `engine/gx/` | platform layer on raylib: OpenGL 3.3 renderer, 2D canvases and fonts, audio mixer, input, window, files |
 | `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
 | `engine/lang/bblang.h` | language support for the translated code: Blitz conversions and rounding, Type objects and lists, arrays, `Data` |
-| `tests/` | engine tests |
+| `tests/` | engine tests; `tests/scenarios/` holds the game scenarios of the regression checks |
 | `GFX/`, `SFX/`, `Data/`, `Loadingscreens/`, `Map Creator/Maps/` | game assets and data |
 
 ## Tests
@@ -145,6 +145,27 @@ For scripted runs of the game itself:
 
 - Set the environment variable `BB_AUTOMATION` to a script file. It takes commands such as `wait`, `key`, `mousemove`, `mouse`, `text` and `shot <file.png>`; `engine/gx/gxruntime.cpp` has the full list.
 - Set `BB_BASEDIR` to the repository folder to run from another working directory with its own `options.ini` and saves.
+
+## Regression checks
+
+`tools/regress.py` tells whether a change altered what the game does. It runs the scripted scenarios in `tests/scenarios/` and compares every frame with a golden set recorded earlier:
+
+```bat
+python tools\regress.py record            :: before the change: build, then record the golden set
+python tools\regress.py check             :: after the change: build, then compare
+python tools\regress.py check play intro  :: only some scenarios
+```
+
+The last line of the output is `REGRESS: PASS n/n` or `REGRESS: FAIL k/n <scenarios>`. The exit code is 0 on a pass and 1 on a fail.
+
+The scenarios are `menus`, `intro`, `play`, `mapgen` and `extras`. All five take about two minutes. `python tests\scenarios\make.py` writes them; edit them there, then record again.
+
+How it works:
+
+- `BB_DETERMINISTIC=1` makes a run repeatable. The clock advances 1/60 s per frame, the date and time are fixed, and sound is mixed on the main thread and not played. Nothing else may depend on the machine or the moment.
+- `BB_TRACE=<file>` writes one line per frame: the frame number and hashes of its pixels, its sound and its 2D text. With `BB_TRACE_TEXT=1` the text itself follows each line. `engine/gx/gxtrace.h` has the format.
+- A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG. Save files must match byte for byte. If they differ, the first differing fields are shown.
+- The goldens and runs are kept in `build\regress\`, not in git. Pixel hashes depend on the graphics card and driver, so record and check on the same machine.
 
 ## Credits and licence
 

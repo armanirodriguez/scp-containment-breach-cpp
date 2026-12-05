@@ -2,6 +2,7 @@
 // feeds the input devices, system services and the BB_AUTOMATION script.
 // Behaviour follows the Blitz3D gxruntime.cpp (zlib licence, see ../LICENSE-blitz3d.txt).
 #include "gxruntime.h"
+#include "gxtrace.h"
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -17,6 +18,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 // windows.h and raylib.h cannot share a file (CloseWindow, ShowCursor, Rectangle...), so the few Win32 and
 // GL 1.0 entry points raylib does not wrap are declared by hand, the way raylib's rcore.c declares its own.
@@ -51,6 +53,11 @@ static bool run_flag,pointer_visible;
 static std::string driver_name="OpenGL";
 static std::vector<std::pair<int,int>> gfx_modes;
 static Vector2 mouse_pos;	//window position the mouse axes were last taken from
+
+// BB_DETERMINISTIC (see gxruntime.h). The virtual clock counts 1/(1000*DET_HZ) s: a frame is 1000 of them and a
+// millisecond DET_HZ, so neither ever rounds.
+static bool det;
+static long long vclock;
 
 // BB_AUTOMATION: a script drives the program instead of the user (see automate).
 static struct{
@@ -173,7 +180,7 @@ static void screenshot( const std::string &file ){
 //   wait <ms>                      frames <n>                    quit
 //   key <scancode> down|up|tap     mouse <1-3> down|up|click     mousemove <x> <y>   (back buffer coordinates)
 //   text <chars>                   read by the program through GetKey; waits until it has read them
-//   shot <file.png>                the frame on screen           log <msg>
+//   shot <file.png>                the frame on screen           log <msg>   (stdout and the BB_TRACE file)
 //   texts                          prints every Text the program draws in the next frame: "text x,y: string"
 //   wheel <notches>                mouse wheel, positive away from the user
 static void automate( gxRuntime *rt,bool frame ){
@@ -218,6 +225,7 @@ static void automate( gxRuntime *rt,bool frame ){
 			screenshot( arg );
 		}else if( cmd=="log" ){
 			say( arg );
+			gxTrace::note( arg );
 		}else if( cmd=="wheel" ){
 			mouse->axis_states[2]+=n*120;
 		}else if( cmd=="texts" ){
@@ -304,6 +312,10 @@ gxRuntime *gxRuntime::openRuntime( const std::string &cmd_line ){
 		automation.script.open( p );
 		if( !automation.script ) say( std::string( "automation: cannot open " )+p );
 	}
+	const char *d=getenv( "BB_DETERMINISTIC" );
+	det=d && !strcmp( d,"1" );
+	vclock=0;
+	gxTrace::open();
 	return runtime=new gxRuntime( cmd_line );
 }
 
@@ -311,6 +323,20 @@ void gxRuntime::closeRuntime( gxRuntime *r ){
 	if( !runtime || runtime!=r ) return;
 	delete runtime;
 	runtime=0;
+	gxTrace::close();
+}
+
+bool gxRuntime::deterministic(){
+	return det;
+}
+
+void gxRuntime::presented(){
+	unsigned long long sound=0;
+	if( det ){
+		if( audio ) sound=audio->mixFrame();
+		vclock+=1000;
+	}
+	gxTrace::frame( sound );
 }
 
 bool gxRuntime::idle(){
@@ -318,6 +344,10 @@ bool gxRuntime::idle(){
 }
 
 bool gxRuntime::delay( int ms ){
+	if( det ){
+		if( ms>0 ) vclock+=(long long)ms*DET_HZ;
+		return pump( this,false );
+	}
 	int t=getMilliSecs()+ms;
 	for(;;){
 		if( !pump( this,false ) ) return false;
@@ -365,6 +395,7 @@ void gxRuntime::setTitle( const std::string &t,const std::string &e ){
 
 // Milliseconds since boot, wrapping like the original's timeGetTime.
 int gxRuntime::getMilliSecs(){
+	if( det ) return DET_START+(int)(vclock/DET_HZ);
 	using namespace std::chrono;
 	return (int)duration_cast<milliseconds>( steady_clock::now().time_since_epoch() ).count();
 }
@@ -471,14 +502,15 @@ static bool openWindow( int w,int h ){
 		rl_scroll=glfwSetScrollCallback( win,onScroll );
 	}
 
-	if( const unsigned char *t=glGetString( GL_RENDERER ) ) driver_name=(const char*)t;
+	const unsigned char *t=glGetString( GL_RENDERER );
+	if( t && !det ) driver_name=(const char*)t;
 
 	// raylib does not expose the display's mode list: offer the usual sizes that fit the desktop, and the desktop.
-	// No more than the launcher's mode grid has room for.
+	// No more than the launcher's mode grid has room for. A deterministic run pretends a 1920x1080 desktop.
 	static const int sizes[][2]={
 		{640,480},{800,600},{1024,768},{1280,720},{1280,800},{1280,960},{1280,1024},{1366,768},{1440,900},
 		{1600,900},{1600,1200},{1680,1050},{1920,1080},{1920,1200},{2560,1440},{2560,1600},{3840,2160} };
-	int m=GetCurrentMonitor(),dw=GetMonitorWidth( m ),dh=GetMonitorHeight( m );
+	int m=GetCurrentMonitor(),dw=det ? 1920 : GetMonitorWidth( m ),dh=det ? 1080 : GetMonitorHeight( m );
 	gfx_modes.assign( 1,std::make_pair( dw,dh ) );
 	for( const auto &s:sizes ){
 		if( s[0]<=dw && s[1]<=dh && (s[0]!=dw || s[1]!=dh) ) gfx_modes.push_back( std::make_pair( s[0],s[1] ) );

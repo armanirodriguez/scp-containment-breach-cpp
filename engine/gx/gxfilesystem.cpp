@@ -1,4 +1,5 @@
 #include "gxfilesystem.h"
+#include "../api/bbcall.h"
 #include "../api/bbpath.h"
 
 #include <algorithm>
@@ -114,5 +115,7 @@ gxDir *gxFileSystem::verifyDir( gxDir *d ){
 }
 
 void gxFileSystem::closeDir( gxDir *d ){
-	if( dir_set.erase( d ) ) delete d;
+	if( !dir_set.erase( d ) ) return;
+	bbapi::forget( d );
+	delete d;
 }

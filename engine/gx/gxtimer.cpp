@@ -15,11 +15,12 @@ gxTimer::~gxTimer(){
 int gxTimer::wait(){
 	int period=hertz>0 && hertz<=1000 ? 1000/hertz : 1;
 	for(;;){
-		int n=(runtime->getMilliSecs()-last_ms)/period;
+		int t=runtime->getMilliSecs()-last_ms,n=t/period;
 		if( n>0 ){
 			last_ms+=n*period;
 			return n;
 		}
-		std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
+		if( gxRuntime::deterministic() ) runtime->delay( period-t );	//the virtual clock moves on to the tick
+		else std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
 	}
 }

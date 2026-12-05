@@ -21,6 +21,10 @@ public:
 	// while the program is busy loading; this only notes whether the window is in front (see init).
 	void update();
 
+	// Deterministic mode only (gxruntime.h), by gxRuntime::presented: mixes the next 1/DET_HZ s on this thread
+	// and returns its gxHash. No device is opened in that mode, so nothing is heard; BB_AUDIO_CAPTURE still records.
+	unsigned long long mixFrame();
+
 	// What the game's FSOUND_Init sets up: the number of channels that sounds and streams share (when all are
 	// busy, a new sound stops the quietest one playing), and whether sound is heard while the window is not
 	// the focused one. Until it is called there is no limit and sound is always heard.

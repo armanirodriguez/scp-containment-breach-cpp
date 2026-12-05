@@ -1,5 +1,5 @@
 // Glue between the game-facing API (ints, floats, std::string) and the vendored bb* functions
-// (raw pointers, BBStr*). Used only by the generated glue/*.inc and by userlibs.
+// (raw pointers, BBStr*). Used by the generated glue/*.inc and by userlibs; forget() by the engine.
 #ifndef BBCALL_H
 #define BBCALL_H
 
@@ -10,11 +10,17 @@
 
 namespace bbapi{
 
-// Handle table. Pointer-keyed: a pointer always maps to the same small positive int, and an
-// address reused after a free reuses its id - the aliasing behaviour of the original, where
-// handles were the raw pointers. 0 is null; an int that never was a handle converts to null.
+// Handle table. Pointer-keyed: a live object always maps to the same small positive int. 0 is null;
+// an int that never was a handle converts to null.
 int toHandle( void *p );
 void *fromHandle( int h );
+// The engine calls this for every object it frees that the game can hold a handle to (the registries
+// of bbblitz3d, bbgraphics, bbbank, bbstream, gxaudio, gxgraphics, gxfilesystem), so that a new
+// object at the same address gets a new handle: which number an object got must not depend on where
+// the heap puts it, which differs from run to run and build to build. The stale handle still converts
+// to the dead pointer, as in the original where handles were the raw pointers, so the bb functions'
+// checks report it ("Entity does not exist").
+void forget( void *p );
 
 // Handle families. The bb functions pass one object around under several static types
 // (Entity*, Object*, Camera* ...; bbFile* and bbStream*). A handle always stores the family's

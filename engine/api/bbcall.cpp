@@ -17,3 +17,7 @@ int bbapi::toHandle( void *p ){
 void *bbapi::fromHandle( int h ){
 	return h>0 && h<(int)ptrs.size() ? ptrs[h] : 0;
 }
+
+void bbapi::forget( void *p ){
+	ids.erase( p );	//ptrs keeps the dead pointer, so the bb functions' checks still report it
+}

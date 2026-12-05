@@ -10,6 +10,7 @@
 #include "gxcanvas.h"
 #include "gxgraphics.h"
 #include "gxfont.h"
+#include "gxtrace.h"
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -542,6 +543,7 @@ bool gxCanvas::log_text;
 
 void gxCanvas::text( int x,int y,const std::string &t ){
 	if( log_text ){ printf( "text %d,%d: %s\n",x,y,t.c_str() );fflush( stdout ); }
+	gxTrace::text( x,y,t,font,color_argb );
 	if( !font ) return;
 
 	int ty=y+origin_y;

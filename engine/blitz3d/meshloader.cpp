@@ -8,26 +8,33 @@ struct Tri{
 };
 
 struct Surf{
+	Brush brush;
 	vector<Tri> tris;
 };
 
+// The surfaces of a mesh come out in the order their brushes first appear in the file. The original kept them in
+// a map<Brush,Surf*>, ordered by Brush::operator<, which compares the render states byte by byte, texture pointers
+// included: the order of a mesh's surfaces (GetSurface, and the drawing order within the mesh) then depended on heap
+// addresses, which differ from run to run and from build to build.
 struct MLMesh{
-	map<Brush,Surf*> brush_map;
+	vector<Surf*> surfs;
+	Surf *last=0;	//consecutive triangles mostly share their brush
 	vector<Surface::Vertex> verts;
 
 	MLMesh(){
 	}
 
 	~MLMesh(){
-		map<Brush,Surf*>::const_iterator it;
-		for( it=brush_map.begin();it!=brush_map.end();++it ){
-			delete it->second;
-		}
+		for( Surf *s:surfs ) delete s;
 	}
 };
 
 static MLMesh *ml_mesh;
 static vector<MLMesh*> mesh_stack;
+
+static bool sameBrush( const Brush &a,const Brush &b ){
+	return !(a<b) && !(b<a);
+}
 
 void MeshLoader::beginMesh(){
 	mesh_stack.push_back( ml_mesh );
@@ -67,12 +74,16 @@ Surface::Vertex &MeshLoader::refVertex( int n ){
 
 void MeshLoader::addTriangle( int v0,int v1,int v2,const Brush &b ){
 	//find surface
-	Surf *surf;
-	map<Brush,Surf*>::const_iterator it=ml_mesh->brush_map.find( b );
-	if( it!=ml_mesh->brush_map.end() ) surf=it->second;
-	else{
-		surf=d_new Surf;
-		ml_mesh->brush_map.insert( make_pair( b,surf ) );
+	Surf *surf=ml_mesh->last;
+	if( !surf || !sameBrush( surf->brush,b ) ){
+		surf=0;
+		for( Surf *s:ml_mesh->surfs ) if( sameBrush( s->brush,b ) ){ surf=s;break; }
+		if( !surf ){
+			surf=d_new Surf;
+			surf->brush=b;
+			ml_mesh->surfs.push_back( surf );
+		}
+		ml_mesh->last=surf;
 	}
 
 	Tri tri;
@@ -100,11 +111,9 @@ void MeshLoader::endMesh( MeshModel *mesh ){
 			}
 		}
 		map<int,int> vert_map;
-		map<Brush,Surf*>::iterator it;
-		for( it=ml_mesh->brush_map.begin();it!=ml_mesh->brush_map.end();++it ){
+		for( Surf *t:ml_mesh->surfs ){
 			vert_map.clear();
-			Brush b=it->first;
-			Surf *t=it->second;
+			const Brush &b=t->brush;
 			Surface *surf=mesh->findSurface( b );
 			if( !surf ) surf=mesh->createSurface( b );
 			for( int k=0;k<t->tris.size();++k ){

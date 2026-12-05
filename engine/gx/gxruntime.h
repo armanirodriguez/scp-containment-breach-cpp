@@ -36,11 +36,24 @@ public:
 	// such call is one "frame" to the automation script.
 	bool idle();
 	// Sleeps ms milliseconds while pumping like idle() (not counted as frames); false means quit.
+	// In deterministic mode it advances the virtual clock by ms and pumps once.
 	bool delay( int ms );
 
 	// Used by gxInput::moveMouse: warps the real cursor to x,y (back buffer coordinates). Does nothing in
 	// automation mode, where only the virtual cursor (the mouse device's axis_states) moves.
 	void moveMouse( int x,int y );
+
+	// BB_DETERMINISTIC=1, for scripted runs (BB_AUTOMATION) that must give the same frames, sound and files every
+	// time, on any machine state:
+	//  - getMilliSecs is a virtual clock: it starts at DET_START and advances 1000/DET_HZ ms per presented frame
+	//    (exactly, without drift) and by ms per delay(), which does not sleep; timers follow it.
+	//  - the audio is mixed on the main thread, 1/DET_HZ s of it per presented frame (gxAudio::mixFrame);
+	//  - vsync is off, CurrentDate/CurrentTime, the memory status, the desktop size and the driver name are fixed.
+	enum{ DET_HZ=60,DET_START=10000000 };
+	static bool deterministic();
+	// Called by gxGraphics::flip with the finished frame still in the back buffer, just before it is presented:
+	// mixes the frame's sound and advances the clock (deterministic mode), and writes the trace (gxtrace.h).
+	void presented();
 
 	bool execute( const std::string &cmd );
 	void setTitle( const std::string &title,const std::string &close );

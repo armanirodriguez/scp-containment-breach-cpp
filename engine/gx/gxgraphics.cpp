@@ -2,6 +2,8 @@
 // Image loading keeps the rules of the Blitz3D ddutil.cpp (zlib licence, see ../LICENSE-blitz3d.txt).
 // loadFont is in gxfont.cpp.
 #include "gxgraphics.h"
+#include "gxruntime.h"
+#include "../api/bbcall.h"
 #include "../api/bbpath.h"
 
 #include <raylib.h>
@@ -43,9 +45,11 @@ void gxGraphics::vwait(){
 
 // After a flip the content of the back buffer is undefined, as with the original's fullscreen page flipping
 // (its windowed mode kept the frame): a program has to draw every frame in full.
+// A deterministic run (gxruntime.h) is not synced: it runs as fast as the machine renders.
 void gxGraphics::flip( bool vwait ){
 	back_canvas->flush();
-	if( vwait ) SetWindowState( FLAG_VSYNC_HINT );
+	runtime->presented();
+	if( vwait && !gxRuntime::deterministic() ) SetWindowState( FLAG_VSYNC_HINT );
 	else ClearWindowState( FLAG_VSYNC_HINT );
 	SwapScreenBuffer();
 }
@@ -248,7 +252,9 @@ gxCanvas *gxGraphics::verifyCanvas( gxCanvas *c ){
 }
 
 void gxGraphics::freeCanvas( gxCanvas *c ){
-	if( canvas_set.erase( c ) ) delete c;
+	if( !canvas_set.erase( c ) ) return;
+	bbapi::forget( c );
+	delete c;
 }
 
 gxFont *gxGraphics::verifyFont( gxFont *f ){
@@ -257,7 +263,9 @@ gxFont *gxGraphics::verifyFont( gxFont *f ){
 
 //the default font stays: every canvas that was not given another one draws with it
 void gxGraphics::freeFont( gxFont *f ){
-	if( f!=def_font && font_set.erase( f ) ) delete f;
+	if( f==def_font || !font_set.erase( f ) ) return;
+	bbapi::forget( f );
+	delete f;
 }
 
 gxScene *gxGraphics::createScene( int flags ){

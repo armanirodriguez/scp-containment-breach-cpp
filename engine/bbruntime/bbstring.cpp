@@ -128,7 +128,9 @@ int bbLen( BBStr *s ){
 	delete s;return n;
 }
 
+// A deterministic run (gxruntime.h) has a fixed date and time: saves contain them.
 BBStr *bbCurrentDate(){
+	if( gxRuntime::deterministic() ) return d_new BBStr( "01 Jan 2000" );
 	time_t t;
 	time( &t );
 	char buff[256];
@@ -137,6 +139,7 @@ BBStr *bbCurrentDate(){
 }
 
 BBStr *bbCurrentTime(){
+	if( gxRuntime::deterministic() ) return d_new BBStr( "12:00:00" );
 	time_t t;
 	time( &t );
 	char buff[256];
