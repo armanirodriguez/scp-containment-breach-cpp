@@ -685,6 +685,136 @@ mouse 1 click
 frames 5
 key 61 tap
 frames 3
+text teleport 914
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mousemove 159 360
+wait 250
+mousemove 621 360
+wait 250
+key 61 tap
+frames 3
+text tele 50.78 0.3 117.5
+key 28 tap
+frames 3
+text spawnitem cup
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 down
+frames 2
+mousemove 686 360
+frames 3
+mouse 1 up
+wait 500
+mousemove 621 360
+wait 250
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text seteventstate 830 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log B7 first pass
+key 61 tap
+frames 3
+text tele 45.16 0.3 117.5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 621 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+key 61 tap
+frames 3
+text tele 50.78 0.3 117.5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+wait 900
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+wait 500
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text seteventstate 830 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log B7 second pass
+key 61 tap
+frames 3
+text tele 45.16 0.3 118.6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+mousemove 640 571
+wait 250
+wait 300
+shot fixes_main_13_b7_output.png
+mousemove 640 149
+wait 250
+key 63 tap
+frames 5
+wait 1000
+log B7 saved
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -704,5 +834,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_13_a10_end.png
+shot fixes_main_14_a10_end.png
 quit

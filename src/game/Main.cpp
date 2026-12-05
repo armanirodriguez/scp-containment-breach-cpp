@@ -9488,14 +9488,14 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			} else if (setting == "fine") {
 				it2 = CreateItem("cup", "cup", x, y, z);
 				it2->name = item->name;
-				it2->state = 1.0f;
+				it2->state = item->state + 1.0f;
 				it2->r = bbInt(Min(float(item->r) * Rnd(0.9f, 1.1f), 255.0f));
 				it2->g = bbInt(Min(float(item->g) * Rnd(0.9f, 1.1f), 255.0f));
 				it2->b = bbInt(Min(float(item->b) * Rnd(0.9f, 1.1f), 255.0f));
 			} else if (setting == "very fine") {
 				it2 = CreateItem("cup", "cup", x, y, z);
 				it2->name = item->name;
-				it2->state = Max(it2->state * 2.0f, 2.0f);
+				it2->state = Max(item->state * 2.0f, 2.0f);
 				it2->r = bbInt(Min(float(item->r) * Rnd(0.5f, 1.5f), 255.0f));
 				it2->g = bbInt(Min(float(item->g) * Rnd(0.5f, 1.5f), 255.0f));
 				it2->b = bbInt(Min(float(item->b) * Rnd(0.5f, 1.5f), 255.0f));

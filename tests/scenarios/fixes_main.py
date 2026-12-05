@@ -126,6 +126,45 @@ s.con('spawn 066 2').add('wait 6000').log('B2 SCP-066 rolled')   # this roll is 
 s.pause().click(659, 476, 10).click(632, 247, 10)    # Options, AUDIO
 s.add('mousemove 330 400', 'frames 10').log('B2 audio options while deaf').shot('b2_audio')
 s.click(675, 531, 10).click(659, 317)                # Back (saves options.ini), Resume
+s.mx, s.my = 659, 317                                 # the cursor stays there in play
+
+# SCP-914 (room at (48, 120), turned 180): the intake booth's centre is at (50.78, 117.5), the output's at
+# (45.16, 117.5), and from (48, 119.2) facing yaw 180 the camera points at the knob. "seteventstate 830" starts a
+# run that ends 10 ticks later (the key would take 12 s); the knob turns 1.5 degrees per pixel moved to the left.
+INTAKE, PANEL, OUTPUT = 'tele 50.78 0.3 117.5', 'tele 48 0.3 119.2', 'tele 45.16 0.3 117.5'
+
+
+def knob(px):
+    s.mx += px
+    s.add('mouse 1 down', 'frames 2', f'mousemove {s.mx} {s.my}', 'frames 3', 'mouse 1 up', 'wait 500')
+    s.look(right=-0.18 * px)                          # the camera turned with it: back to yaw 180
+
+
+def run914(tag):
+    s.con(PANEL).add('wait 1000')
+    s.con('seteventstate 830 keep keep').add('wait 1000').log(tag)
+
+
+def booth(x, tag):
+    # a look into a booth from just outside its door
+    s.con(f'tele {x} 0.3 118.6').add('wait 500').look(down=38).add('wait 300').shot(tag).look(down=-38)
+
+
+# main-b-7: a cup refined twice on "very fine" must have its potency doubled twice (state 4); the second pass took
+# the potency of the brand-new cup (always 0), so it stayed at 2. The save holds the cup's state.
+s.con('teleport 914').add('wait 1000')
+s.look(right=-93.48, down=7.74)                       # yaw 180, level
+s.con(INTAKE, 'spawnitem cup').add('wait 500')
+s.con(PANEL).add('wait 1000')
+knob(65)                                              # 1:1 -> very fine
+run914('B7 first pass')
+s.con(OUTPUT).add('wait 1500').hold(31, 800).look(down=60)
+s.add('wait 900', 'mouse 1 click', 'wait 1000').look(down=-60)   # the cup, into slot 7
+s.con(INTAKE).add('wait 500')
+s.inventory(('drop', 7)).add('wait 500')
+run914('B7 second pass')
+booth(45.16, 'b7_output')
+s.key(63).add('wait 1000').log('B7 saved')
 
 # (segments of later fixes go here: the ending below ends the game)
 
