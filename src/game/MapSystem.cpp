@@ -1857,7 +1857,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 
 				if (int sel = r->grid->grid[x + y * gridsz]; sel == ROOM1) {
 					AddLight(nullptr, r->x + float(x) * 2.0f, 8.0f + 368.0f * RoomScale, r->z + float(y) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
-				} else if (sel == ROOM2 || sel == ROOM2C) {
+				} else if (sel == ROOM2) {
 					AddLight(nullptr, r->x + float(x) * 2.0f, 8.0f + 368.0f * RoomScale, r->z + float(y) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
 				} else if (sel == ROOM2C) {
 					AddLight(nullptr, r->x + float(x) * 2.0f, 8.0f + 412.0f * RoomScale, r->z + float(y) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);

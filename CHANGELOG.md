@@ -6,6 +6,7 @@ Changes to gameplay and presentation relative to SCP - Containment Breach v1.3.1
 
 ### Fixed
 
+- **The lights of the corner pieces in custom maps' maintenance tunnels sit at their lamps.** The corner's own case (light at height 412, as in the generated tunnels) could never run, because the case for straight corridors also caught corners and placed their light at 368, so the glow hung about 17 cm below the lamp. Corners now use their own height.
 - **A custom map that names a room the game doesn't have no longer moves that room's event to its neighbour.** Loading a map skips a room whose name matches no room in `Data/rooms.ini` (for example a map made for a mod that is not installed), but its event was then started in the room loaded just before it, where it works on the wrong room's doors and objects and can crash. The event is now skipped with its room. Maps whose rooms all exist, like the two that ship with the game, load as before.
 - **The blood on the floor of lockroom2 has the intended sizes.** Each pass of the room's decal loop placed a blood pool and two blood drops and then resized "the decal" three times, but the drops were never stored, so the pool was resized twice more and the twelve drops stayed at full size, about 2 m across. The drops now get their 0.1-0.6 size and the pools keep theirs.
 - **Drinks from SCP-294 keep their look after loading a save.** The liquid's transparency was read back as a whole number, so see-through drinks such as gin (0.2) became fully invisible after loading, and every later save kept them that way.
