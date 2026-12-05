@@ -10,6 +10,9 @@ std::string RandomSeed;
 
 bbArray<int> MenuBlinkTimer;
 bbArray<int> MenuBlinkDuration;
+// Countdown to the next grey menu string. MenuBlinkTimer(1) did this as an int, and the rounded
+// MenuBlinkTimer(1) - FPSfactor never moved above 140 FPS (FPSfactor below 0.5), so the strings never showed.
+float MenuStrTimer;
 
 std::string MenuStr; int MenuStrX, MenuStrY;
 
@@ -65,13 +68,13 @@ void UpdateMainMenu() {
 
 	AASetFont(Font1);
 
-	MenuBlinkTimer(1) = bbInt(float(MenuBlinkTimer(1)) - FPSfactor);
-	if (MenuBlinkTimer(1) < MenuBlinkDuration(1)) {
+	MenuStrTimer -= FPSfactor;
+	if (MenuStrTimer < float(MenuBlinkDuration(1))) {
 		Color(50, 50, 50);
 		int tmp = Rand(-5, 5);
 		AAText(MenuStrX + Rand(-5, 5), MenuStrY + tmp, MenuStr, 1);
-		if (MenuBlinkTimer(1) < 0) {
-			MenuBlinkTimer(1) = Rand(700, 800);
+		if (MenuStrTimer < 0.0f) {
+			MenuStrTimer = float(Rand(700, 800));
 			MenuBlinkDuration(1) = Rand(10, 35);
 			MenuStrX = bbInt(float(Rand(700, 1000)) * MenuScale);
 			MenuStrY = bbInt(float(Rand(100, 600)) * MenuScale);
@@ -2806,7 +2809,7 @@ void bbInclude_Menu() {
 	MenuBlinkTimer.dim(2);
 	MenuBlinkDuration.dim(2);
 	MenuBlinkTimer(0) = 1;
-	MenuBlinkTimer(1) = 1;
+	MenuStrTimer = 1.0f;
 	IntroEnabled = GetINIInt(OptionFile, "options", "intro enabled");
 	SavePath = "Saves\\";
 	SaveGames.dim(SaveGameAmount + 1);
