@@ -149,7 +149,7 @@ For scripted runs of the game itself:
 
 ## Regression checks
 
-`tools/regress.py` tells whether a change altered what the game does. It runs the scripted scenarios in `tests/scenarios/` and compares every frame with a golden set recorded earlier:
+`tools/regress.py` tells whether a change altered what the game does. It runs the scripted scenarios in `tests/scenarios/` and compares every frame and every file the game wrote with a golden set recorded earlier:
 
 ```bat
 python tools\regress.py record            :: before the change: build, then record the golden set
@@ -159,13 +159,19 @@ python tools\regress.py check play intro  :: only some scenarios
 
 The last line of the output is `REGRESS: PASS n/n` or `REGRESS: FAIL k/n <scenarios>`. The exit code is 0 on a pass and 1 on a fail.
 
-The scenarios are `menus`, `intro`, `play`, `mapgen` and `extras`. All five take about two minutes. `python tests\scenarios\make.py` writes them; edit them there, then record again.
+There are nine scenarios. A full check takes about four minutes and runs four of them at once; `-j <n>` changes that.
+
+- `menus`, `intro`, `play`, `mapgen`, `seeds` and `extras` are written by `python tests\scenarios\make.py`. Edit them there, then record again.
+- `seeds` starts 30 new games, ten on each of the three difficulties, each with its own map seed.
+- `fixes_main`, `fixes_npcs` and `fixes_world` show the bug fixes of `CHANGELOG.md`. Each is written by the script of the same name next to it.
 
 How it works:
 
 - `BB_DETERMINISTIC=1` makes a run repeatable. The clock advances 1/60 s per frame, the date and time are fixed, and sound is mixed on the main thread and not played. Nothing else may depend on the machine or the moment.
 - `BB_TRACE=<file>` writes one line per frame: the frame number and hashes of its pixels, its sound and its 2D text. With `BB_TRACE_TEXT=1` the text itself follows each line. `engine/gx/gxtrace.h` has the format.
-- A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG. Save files must match byte for byte. If they differ, the first differing fields are shown.
+- `BB_DUMPWORLD=1` makes the game append the world to `worlddump.txt` after every map generation and every load: the rooms, the map grid, the events, the items and the NPCs, one per line. A changed random sequence shows there first. `src/game/WorldDump.cpp` writes it.
+- A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG.
+- Save files, `options.ini` and `worlddump.txt` must match byte for byte. If a save differs, the first differing fields are shown; for the other two, the first differing lines.
 - The goldens and runs are kept in `build\regress\`, not in git. Pixel hashes depend on the graphics card and driver, so record and check on the same machine.
 
 ## Credits and licence

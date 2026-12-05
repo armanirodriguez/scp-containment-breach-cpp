@@ -542,8 +542,9 @@ Time:
    - It runs in a fresh directory under build/regress with BB_DETERMINISTIC=1: a virtual clock, fixed date and time, and mixed sound without a device.
    - `regress.py check` compares the traces frame by frame (hashes of pixels, sound and 2D text, plus the text itself), then options.ini, everything under Saves/, and worlddump.txt.
    - Goldens are recorded per machine in build/regress/golden and are not in git, because pixel hashes depend on the GPU and the driver.
-   - There are 5 scenarios today: menus, intro, play, mapgen and extras. Steps add scenarios before they touch code that no scenario reaches.
-2. **The world dump** (M02). With BB_DUMPWORLD set, the game appends the rooms, the MapTemp grid, events, items and NPCs to worlddump.txt after every map generation and every load. The `seeds` scenario generates maps for several seeds and all difficulties, which makes it the fastest detector of a changed random sequence.
+   - There are 9 scenarios today: menus, intro, play, mapgen, seeds and extras from make.py, and fixes_main, fixes_npcs and fixes_world, which show the bug fixes of CHANGELOG.md. Steps add scenarios before they touch code that no scenario reaches.
+   - It runs four scenarios at once, the slowest first. A full check takes about four minutes.
+2. **The world dump** (done in M02, src/game/WorldDump.cpp). With BB_DUMPWORLD set, the game appends the rooms, the MapTemp grid, events, items and NPCs to worlddump.txt after every map generation and every load. The `seeds` scenario generates 30 maps, ten seeds on each of the three difficulties, which makes it the fastest detector of a changed random sequence.
 3. **Coverage** (M15). With BB_COVERAGE=<file>, the dispatchers count hits per key:
    - events while the player is in the event's room;
    - NPC updates per kind;
@@ -690,5 +691,5 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain | M35 |
 | 13 Saving | Save.cpp | M33, M37 |
-| 14 Oracle and world dump | regress.py with 5 scenarios | M02, then per step |
+| 14 Oracle and world dump | regress.py with 9 scenarios, world dumps and the seeds scenario | M02 (done), then per step |
 | 15 Modding | file overlay (alphabetical, first wins) | M36-M40 |

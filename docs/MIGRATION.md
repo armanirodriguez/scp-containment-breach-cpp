@@ -22,7 +22,7 @@ The refactor described in [ARCHITECTURE.md](ARCHITECTURE.md) runs as the numbere
 
 *Size: M (about 200 lines of game code plus the scenario). Risk: Low. If two runs differ, the nondeterminism must be fixed in the oracle or the engine first. Depends on: M01.*
 
-**Status:** pending.
+**Status:** done (971f412). The dump reads item and NPC positions with EntityX/Y/Z, as SaveGame does, because they live in the engine. regress.py also runs four scenarios at once, the slowest first.
 
 **Changes.** Game: when BB_DUMPWORLD is set, append to worlddump.txt in the working directory after map generation (the end of InitNewGame, after InitEvents), after LoadGame and LoadGameQuick, and after LoadMap. Dump:
 - each room: template name, x, z, angle, zone
