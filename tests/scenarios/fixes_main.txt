@@ -459,4 +459,26 @@ frames 5
 wait 2000
 log A8 door closed
 shot fixes_main_08_a8_closed.png
+key 61 tap
+frames 3
+text giveachievement 25
+key 28 tap
+frames 3
+text giveachievement 26
+key 28 tap
+frames 3
+text giveachievement 34
+key 28 tap
+frames 3
+text giveachievement 35
+key 28 tap
+frames 3
+text ending a1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 17000
+log A10 end screen
+shot fixes_main_09_a10_end.png
 quit

@@ -2998,10 +2998,11 @@ void DrawEnding() {
 						}
 					}
 
-					int scpsEncountered = 1;
-					for (i = 0; i <= 24; i++) {
+					int scpsEncountered = 1; // SCP-173
+					for (i = Achv008; i <= Achv1123; i++) {
 						scpsEncountered += Achievements(i);
 					}
+					scpsEncountered += Achievements(Achv1162) + Achievements(Achv1499);
 
 					int achievementsUnlocked = 0;
 					for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {

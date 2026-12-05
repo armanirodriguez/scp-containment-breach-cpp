@@ -88,4 +88,10 @@ s.add('mouse 1 click', 'frames 2')
 s.con('tele 94.55 0.3 126.3')                         # in the doorway, 0.05 from its plane, while it closes
 s.add('wait 2000').log('A8 door closed').shot('a8_closed')
 
+# (segments of later fixes go here: the ending below ends the game)
+
+# main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.
+s.con('giveachievement 25', 'giveachievement 26', 'giveachievement 34', 'giveachievement 35', 'ending a1')
+s.add('wait 17000').log('A10 end screen').shot('a10_end')
+
 s.save()
