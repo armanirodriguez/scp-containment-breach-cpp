@@ -1857,7 +1857,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 
 				if (int sel = r->grid->grid[x + y * gridsz]; sel == ROOM1) {
 					AddLight(nullptr, r->x + float(x) * 2.0f, 8.0f + 368.0f * RoomScale, r->z + float(y) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
-				} else if (sel == ROOM2 || sel == ROOM2C) {
+				} else if (sel == ROOM2) {
 					AddLight(nullptr, r->x + float(x) * 2.0f, 8.0f + 368.0f * RoomScale, r->z + float(y) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
 				} else if (sel == ROOM2C) {
 					AddLight(nullptr, r->x + float(x) * 2.0f, 8.0f + 412.0f * RoomScale, r->z + float(y) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
@@ -1934,7 +1934,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 						for (i = 0; i <= 3; i++) {
 							if (r->grid->waypoints[x + (y - 1) * gridsz]->connected[i] == r->grid->waypoints[x + y * gridsz]) {
 								break;
-							} else if (r->grid->waypoints[x + y * gridsz]->connected[i] == nullptr) {
+							} else if (r->grid->waypoints[x + (y - 1) * gridsz]->connected[i] == nullptr) {
 								r->grid->waypoints[x + (y - 1) * gridsz]->connected[i] = r->grid->waypoints[x + y * gridsz];
 								r->grid->waypoints[x + (y - 1) * gridsz]->dist[i] = float(dist);
 								break;
@@ -1957,7 +1957,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 						for (i = 0; i <= 3; i++) {
 							if (r->grid->waypoints[x - 1 + y * gridsz]->connected[i] == r->grid->waypoints[x + y * gridsz]) {
 								break;
-							} else if (r->grid->waypoints[x + y * gridsz]->connected[i] == nullptr) {
+							} else if (r->grid->waypoints[x - 1 + y * gridsz]->connected[i] == nullptr) {
 								r->grid->waypoints[x - 1 + y * gridsz]->connected[i] = r->grid->waypoints[x + y * gridsz];
 								r->grid->waypoints[x - 1 + y * gridsz]->dist[i] = float(dist);
 								break;
@@ -1980,7 +1980,7 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 						for (i = 0; i <= 3; i++) {
 							if (r->grid->waypoints[x + 1 + y * gridsz]->connected[i] == r->grid->waypoints[x + y * gridsz]) {
 								break;
-							} else if (r->grid->waypoints[x + y * gridsz]->connected[i] == nullptr) {
+							} else if (r->grid->waypoints[x + 1 + y * gridsz]->connected[i] == nullptr) {
 								r->grid->waypoints[x + 1 + y * gridsz]->connected[i] = r->grid->waypoints[x + y * gridsz];
 								r->grid->waypoints[x + 1 + y * gridsz]->dist[i] = float(dist);
 								break;
@@ -2284,14 +2284,14 @@ void FillRoom(bbRef<Rooms> r) {
 				float tmp6 = Rnd(-392.0f, 520.0f);
 				float tmp7 = Rnd(360.0f);
 				float tmp8 = Rnd(-392.0f, 520.0f);
-				CreateDecal(Rand(15, 16), r->x + tmp8 * RoomScale, 3.0f * RoomScale + tmp5, r->z + tmp6 * RoomScale, 90.0f, tmp7, 0.0f);
+				de = CreateDecal(Rand(15, 16), r->x + tmp8 * RoomScale, 3.0f * RoomScale + tmp5, r->z + tmp6 * RoomScale, 90.0f, tmp7, 0.0f);
 				de->Size = Rnd(0.1f, 0.6f);
 				ScaleSprite(de->obj, de->Size, de->Size);
 				float tmp9 = Rnd(0.0f, 0.001f);
 				float tmp10 = Rnd(-0.5f, 0.5f);
 				float tmp11 = Rnd(360.0f);
 				float tmp12 = Rnd(-0.5f, 0.5f);
-				CreateDecal(Rand(15, 16), r->x + tmp12, 3.0f * RoomScale + tmp9, r->z + tmp10, 90.0f, tmp11, 0.0f);
+				de = CreateDecal(Rand(15, 16), r->x + tmp12, 3.0f * RoomScale + tmp9, r->z + tmp10, 90.0f, tmp11, 0.0f);
 				de->Size = Rnd(0.1f, 0.6f);
 				ScaleSprite(de->obj, de->Size, de->Size);
 			}
@@ -4042,9 +4042,10 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 
 			bbRef<Items> clipboard = CreateItem("Clipboard", "clipboard", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
+			EntityParent(clipboard->collider, r->obj);
 
 			it = CreateItem("Incident Report SCP-1048-A", "paper", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
+			EntityParent(it->collider, r->obj);
 			// clipboard\SecondInv[0] = it
 			HideEntity(it->collider);
 
@@ -5035,7 +5036,7 @@ void FillRoom(bbRef<Rooms> r) {
 							break;
 						} else if (sel == int(chance_ < 40)) { // 40% chance for a document
 							tempstr = "Document SCP-";
-							if (int sel2 = Rand(1, 6); sel2 == 1) {
+							if (int sel2 = Rand(1, 7); sel2 == 1) {
 								tempstr += "1123";
 							} else if (sel2 == 2) {
 								tempstr += "1048";
@@ -5047,7 +5048,7 @@ void FillRoom(bbRef<Rooms> r) {
 								tempstr += "079";
 							} else if (sel2 == 6) {
 								tempstr += "096";
-							} else if (sel2 == 6) {
+							} else if (sel2 == 7) {
 								tempstr += "966";
 							}
 							tempstr2 = "paper";
@@ -7366,7 +7367,7 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 							dir = dir + EntityYaw(room1, 1) - EntityYaw(room2, 1);
 							x = Max(Min(Cos(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 							z = Max(Min(Sin(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
-							RotateEntity(Collider, EntityPitch(Collider, 1), EntityYaw(room2, 1) + angleDist(EntityYaw(Collider, 1), EntityYaw(room1, 1)), EntityRoll(Collider, 1), 1);
+							RotateEntity(Collider, EntityPitch(Collider, 1), EntityYaw(room1, 1) + angleDist(EntityYaw(Collider, 1), EntityYaw(room2, 1)), EntityRoll(Collider, 1), 1);
 						} else {
 							x = Max(Min(EntityX(Collider) - EntityX(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 							z = Max(Min(EntityZ(Collider) - EntityZ(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
@@ -7392,7 +7393,7 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 										dir = dir + EntityYaw(room1, 1) - EntityYaw(room2, 1);
 										x = Max(Min(Cos(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(Sin(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
-										RotateEntity(n->Collider, EntityPitch(n->Collider, 1), EntityYaw(room2, 1) + angleDist(EntityYaw(n->Collider, 1), EntityYaw(room1, 1)), EntityRoll(n->Collider, 1), 1);
+										RotateEntity(n->Collider, EntityPitch(n->Collider, 1), EntityYaw(room1, 1) + angleDist(EntityYaw(n->Collider, 1), EntityYaw(room2, 1)), EntityRoll(n->Collider, 1), 1);
 									} else {
 										x = Max(Min(EntityX(n->Collider) - EntityX(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(EntityZ(n->Collider) - EntityZ(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
@@ -7416,7 +7417,7 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 										dir = dir + EntityYaw(room1, 1) - EntityYaw(room2, 1);
 										x = Max(Min(Cos(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(Sin(dir) * dist, 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
-										RotateEntity(it->collider, EntityPitch(it->collider, 1), EntityYaw(room2, 1) + angleDist(EntityYaw(it->collider, 1), EntityYaw(room1, 1)), EntityRoll(it->collider, 1), 1);
+										RotateEntity(it->collider, EntityPitch(it->collider, 1), EntityYaw(room1, 1) + angleDist(EntityYaw(it->collider, 1), EntityYaw(room2, 1)), EntityRoll(it->collider, 1), 1);
 									} else {
 										x = Max(Min(EntityX(it->collider) - EntityX(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);
 										z = Max(Min(EntityZ(it->collider) - EntityZ(room2, 1), 280.0f * RoomScale - 0.22f), -280.0f * RoomScale + 0.22f);

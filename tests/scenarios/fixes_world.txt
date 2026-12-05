@@ -1,0 +1,1748 @@
+# fixes_world: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text disable106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room2tunnel
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text tele 46 8.3 100
+key 28 tap
+frames 3
+text spawn 966 8
+key 28 tap
+frames 3
+text tele 40 8.3 96
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log A1 966 chasing from (46, 100), player at (40, 96)
+wait 15000
+log A1 15 s later
+shot fixes_world_01_a1_tunnel.png
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes2
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 316 348
+frames 3
+mouse 1 click
+frames 5
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes2
+wait 9000
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text seteventstate keep keep 170
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 307 360
+wait 250
+wait 11000
+key 17 down
+wait 2100
+key 17 up
+wait 500
+log B1 out of the cell
+mousemove 0 360
+wait 250
+mousemove 447 360
+wait 250
+key 17 down
+wait 3500
+key 17 up
+wait 500
+log B2 refusing the escort
+wait 34000
+log B3 shot by the squad, about 4.5 s after the death
+shot fixes_world_02_b3_dead.png
+wait 2500
+mousemove 659 396
+frames 3
+mouse 1 click
+frames 5
+wait 3000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes3
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes3
+wait 9000
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text seteventstate keep keep 170
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 307 360
+wait 250
+wait 11000
+key 17 down
+wait 2100
+key 17 up
+wait 500
+mousemove 0 360
+wait 250
+mousemove 447 360
+wait 250
+key 17 down
+wait 3500
+key 17 up
+wait 500
+log C1 west of the cell, escort starting
+wait 2500
+key 42 down
+key 17 down
+wait 5000
+key 17 up
+key 42 up
+log C2 sprinted to the headphone guard
+wait 3000
+log C3 shot
+shot fixes_world_03_c3_shot.png
+wait 6000
+mousemove 659 396
+frames 3
+mouse 1 click
+frames 5
+wait 3000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes4
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 316 348
+frames 3
+mouse 1 click
+frames 5
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes4
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2storage
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 117.6 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1200
+frames 3
+mouse 1 click
+wait 1000
+log D1 clicked door 1 with an MTF unit near
+shot fixes_world_04_d1.png
+key 63 tap
+frames 5
+wait 1000
+log D2 saved
+key 61 tap
+frames 3
+text teleport coffin
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log E1 in the 895 room, lever up
+key 61 tap
+frames 3
+text teleport room205
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log E2 in room205
+shot fixes_world_05_e2_room205.png
+key 61 tap
+frames 3
+text teleport room2servers
+key 28 tap
+frames 3
+text seteventstate 3500 0 0
+key 28 tap
+frames 3
+text tele 44.88 0.302 52.81
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 801 499
+wait 250
+wait 1000
+mouse 1 down
+frames 2
+mousemove 801 380
+frames 1
+mousemove 801 400
+frames 1
+mousemove 801 420
+frames 1
+mousemove 801 440
+frames 1
+mousemove 801 460
+frames 1
+frames 2
+mouse 1 up
+wait 1000
+log F1 fuel pump on, generator off
+wait 3000
+log F2 3 s later
+shot fixes_world_06_f2_servers.png
+key 61 tap
+frames 3
+text teleport room2storage
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+key 61 tap
+frames 3
+text seteventstate 1 keep keep
+key 28 tap
+frames 3
+text tele 122.9 0.3 120.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+frames 5
+log G1 ten loops through the corridor
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 10
+mousemove 535 325
+frames 10
+log G2 inventory slots 0 and 1
+shot fixes_world_07_g2_inventory.png
+key 15 tap
+wait 500
+key 61 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+text unlockexits b
+key 28 tap
+frames 3
+text toggle_warhead_lever
+key 28 tap
+frames 3
+text teleport exit1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text tele 71.0 42.4 10.75
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+key 57 tap
+wait 1000
+log H1 on the Gate B surface
+wait 9000
+log H2 9 s into the battle
+wait 3000
+log H2b 12 s into the battle
+key 61 tap
+frames 3
+text seteventstate 5200 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log H3 ending B3, MTF units out
+shot fixes_world_08_h3_b3.png
+wait 8000
+log H4 shot by the MTF
+shot fixes_world_09_h4_b3.png
+wait 16000
+mousemove 659 396
+frames 3
+mouse 1 click
+frames 5
+wait 3000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes5
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text a
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes5
+wait 9000
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2gw
+key 28 tap
+frames 3
+text tele 32.0 0.302 126.66
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 640 138
+wait 250
+wait 500
+log I1 in the airlock, doors shutting
+wait 6000
+log I2 6.8 s in
+shot fixes_world_10_i2_airlock.png
+wait 2000
+log I3 doors open
+key 61 tap
+frames 3
+text spawnitem lost key
+key 28 tap
+frames 3
+text spawnitem disciplinary hearing dh-s-4137-17092
+key 28 tap
+frames 3
+text spawnitem coin
+key 28 tap
+frames 3
+text spawnitem movie ticket
+key 28 tap
+frames 3
+text spawnitem old badge
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room1162
+key 28 tap
+frames 3
+text tele 19.4 0.302 101.5
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 168 719
+wait 250
+mousemove 640 373
+wait 250
+wait 1000
+log J1 at SCP-1162
+mouse 1 click
+wait 700
+log J2 use 1
+mouse 1 click
+wait 700
+log J2 pick up 1
+mouse 1 click
+wait 700
+log J2 use 2
+mouse 1 click
+wait 700
+log J2 pick up 2
+mouse 1 click
+wait 700
+log J2 use 3
+mouse 1 click
+wait 700
+log J2 pick up 3
+mouse 1 click
+wait 700
+log J2 use 4
+mouse 1 click
+wait 700
+log J2 pick up 4
+mouse 1 click
+wait 700
+log J2 use 5
+mouse 1 click
+wait 700
+log J2 pick up 5
+mouse 1 click
+wait 700
+log J2 use 6
+mouse 1 click
+wait 700
+log J2 pick up 6
+mouse 1 click
+wait 700
+log J2 use 7
+mouse 1 click
+wait 700
+log J2 pick up 7
+mouse 1 click
+wait 700
+log J2 use 8
+mouse 1 click
+wait 700
+log J2 pick up 8
+mouse 1 click
+wait 700
+log J2 use 9
+mouse 1 click
+wait 700
+log J2 pick up 9
+mouse 1 click
+wait 700
+log J2 use 10
+mouse 1 click
+wait 700
+log J2 pick up 10
+mouse 1 click
+wait 700
+log J2 use 11
+mouse 1 click
+wait 700
+log J2 pick up 11
+mouse 1 click
+wait 700
+log J2 use 12
+mouse 1 click
+wait 700
+log J2 pick up 12
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 10
+mousemove 535 325
+frames 10
+mousemove 640 325
+frames 10
+log J3 inventory
+shot fixes_world_11_j3_inventory.png
+key 15 tap
+wait 500
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes6
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes6
+key 61 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 63 tap
+frames 5
+wait 1000
+log K1 saved
+key 1 tap
+wait 500
+mousemove 659 370
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log K2 loaded
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text spawnitem scp-1499
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 4000
+log K3 in the SCP-1499 dimension
+key 61 tap
+frames 3
+text tele 10 800.5 8.9
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log K4 in the church aisle
+mousemove 140 360
+wait 250
+key 17 down
+wait 2500
+key 17 up
+wait 500
+log K5 walked south into the crowd
+shot fixes_world_12_k5_crowd.png
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes7
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes7
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2closets
+key 28 tap
+frames 3
+text tele 30.125 0.3 126.0
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 557 416
+wait 250
+wait 1000
+log L1 facing the shelf
+shot fixes_world_13_l1_shelf.png
+mouse 1 click
+wait 1000
+log L2 clicked the nearest item
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 10
+log L3 the item picked up
+key 15 tap
+wait 500
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes8
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes8
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2tunnel
+key 28 tap
+frames 3
+text tele 25.6 0.3 82.9
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 1140 471
+wait 250
+mousemove 782 360
+wait 250
+wait 1000
+log M1 in the elevator, facing its button
+mouse 1 click
+wait 12000
+log M2 down at the tunnel
+mousemove 707 360
+wait 250
+wait 500
+mouse 1 click
+wait 12000
+log M3 back up
+mousemove 707 249
+wait 250
+key 17 down
+wait 1500
+key 17 up
+wait 500
+log M4 walked forward
+shot fixes_world_14_m4_elevator.png
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes9
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes9
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2cafeteria
+key 28 tap
+frames 3
+text seteventstate keep 2 keep
+key 28 tap
+frames 3
+text tele 105.8 -1.0 41.25
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 1057 360
+wait 250
+wait 1000
+mouse 1 click
+wait 500
+log N1 using SCP-294
+mousemove 504 466
+frames 3
+mouse 1 click
+frames 5
+mousemove 610 430
+frames 3
+mouse 1 click
+frames 5
+mousemove 539 503
+frames 3
+mouse 1 click
+frames 5
+mousemove 681 466
+frames 3
+mouse 1 click
+frames 5
+wait 6000
+mousemove 640 582
+wait 250
+wait 500
+log N2 a cup of gin
+key 63 tap
+frames 5
+wait 1000
+log N3 saved
+key 1 tap
+wait 500
+mousemove 659 370
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log N4 loaded
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+log N5 the cup after loading
+shot fixes_world_15_n5_cup.png
+key 63 tap
+frames 5
+wait 1000
+log N6 saved again
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 168 534
+frames 3
+mouse 1 click
+frames 10
+mousemove 442 302
+frames 3
+mouse 1 click
+frames 10
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes10
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes10
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport lockroom2
+key 28 tap
+frames 3
+text tele 145.4 0.3 41.4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 640 719
+wait 250
+mousemove 640 495
+wait 250
+wait 1000
+log O1 the lockroom2 floor
+shot fixes_world_16_o1_lockroom2.png
+key 63 tap
+frames 5
+wait 1000
+log O2 saved
+mousemove 640 1
+wait 250
+key 61 tap
+frames 3
+text teleport room2tunnel
+key 28 tap
+frames 3
+text tele 122.0 8.3 106.0
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 640 260
+wait 250
+wait 1500
+log O3 the light of a tunnel corner
+shot fixes_world_17_o3_corner.png
+quit

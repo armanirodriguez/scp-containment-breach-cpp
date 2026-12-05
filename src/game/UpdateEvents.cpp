@@ -577,7 +577,7 @@ void UpdateEvents() {
 							// e\room\NPC[3]\EnemyZ = EntityZ(Collider)
 
 							if (bbNe(e->room->NPC[5]->State, 11.0f)) {
-								if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & bbInt(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider))) {
+								if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & int(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider) > 5.0f)) {
 									if (EntityDistance(e->room->NPC[5]->Collider, Collider) < 3.5f) {
 										e->room->NPC[5]->State = 11.0f;
 										e->room->NPC[5]->State3 = 1.0f;
@@ -733,7 +733,7 @@ void UpdateEvents() {
 									}
 								}
 								if (bbNe(e->room->NPC[5]->State, 11.0f)) {
-									if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & bbInt(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider))) {
+									if (int(EntityDistance(e->room->NPC[3]->Collider, e->room->NPC[5]->Collider) > 5.0f) & int(EntityDistance(e->room->NPC[4]->Collider, e->room->NPC[5]->Collider) > 5.0f)) {
 										if (EntityDistance(e->room->NPC[5]->Collider, Collider) < 3.5f) {
 											e->room->NPC[5]->State = 11.0f;
 											e->room->NPC[5]->State3 = 1.0f;
@@ -1421,7 +1421,7 @@ void UpdateEvents() {
 
 				} else {
 					if (KillTimer < 0.0f) {
-						if (bbEq(e->room->NPC[3]->State, 1.0f)) {
+						if (bbEq(e->room->NPC[3]->State, 11.0f)) {
 							LoadEventSound(e, "SFX\\Room\\Intro\\Guard\\Ulgrin\\EscortTerminated.ogg");
 							PlaySound_Strict(e->Sound);
 						}
@@ -1815,7 +1815,7 @@ void UpdateEvents() {
 
 					if (UpdateLever(e->room->Levers[0])) {
 						for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
-							if (sc->CoffinEffect == 0 && sc->room->RoomTemplate->Name != "room106") sc->CoffinEffect = 2;
+							if (sc->CoffinEffect == 0 && sc->room->RoomTemplate->Name != "room106" && sc->room->RoomTemplate->Name != "room205") sc->CoffinEffect = 2;
 							if (sc->CoffinEffect == 1) EntityBlend(sc->ScrOverlay, 3);
 							if (sc->room == e->room) sc->Screen = 1;
 						}
@@ -3669,7 +3669,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->dist[i] = dist;
 													break;
@@ -3692,7 +3692,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -3715,7 +3715,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -3912,7 +3912,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + (iy - 1) * gridsz]->dist[i] = dist;
 													break;
@@ -3935,7 +3935,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix - 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -3958,7 +3958,7 @@ void UpdateEvents() {
 											for (i = 0; i <= 3; i++) {
 												if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == e->room->grid->waypoints[ix + iy * gridsz]) {
 													break;
-												} else if (e->room->grid->waypoints[ix + iy * gridsz]->connected[i] == nullptr) {
+												} else if (e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] == nullptr) {
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->connected[i] = e->room->grid->waypoints[ix + iy * gridsz];
 													e->room->grid->waypoints[ix + 1 + iy * gridsz]->dist[i] = dist;
 													break;
@@ -4651,7 +4651,7 @@ void UpdateEvents() {
 							if (e->Sound2 == 0) LoadEventSound(e, "SFX\\General\\GeneratorOn.ogg", 1);
 							e->EventState3 = Min(1.0f, e->EventState3 + FPSfactor / 450.0f);
 						} else {
-							e->EventState3 = Min(0.0f, e->EventState3 - FPSfactor / 450.0f);
+							e->EventState3 = Max(0.0f, e->EventState3 - FPSfactor / 450.0f);
 						}
 					} else {
 						e->EventState2 = Max(0.0f, e->EventState2 - FPSfactor / 350.0f);
@@ -4696,7 +4696,7 @@ void UpdateEvents() {
 						} else {
 							for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
 								if (n->NPCtype == NPCtypeMTF) {
-									if (EntityDistance(Collider, Curr173->obj) < 8.0f) {
+									if (!n->IsDead && EntityDistance(Collider, n->Collider) < 8.0f) {
 										e->room->RoomDoors[1]->locked = 1;
 										e->room->RoomDoors[4]->locked = 1;
 										break;
@@ -4794,7 +4794,7 @@ void UpdateEvents() {
 						}
 
 						if (bbEq(e->EventState, 2.0f)) {
-							i = Rand(MaxItemAmount);
+							i = Rand(0, MaxItemAmount - 1);
 							if (Inventory(i) != nullptr) RemoveItem(Inventory(i));
 							UnwearMissingItems();
 						} else if (bbEq(e->EventState, 5.0f)) {
@@ -8228,13 +8228,16 @@ void UpdateEvents() {
 									for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
 										if (it->name == itemName) {
 											itemExists = 1;
-											e->EventState3 = 1.0f;
-											e->EventState = 0.0f;
 											break;
 										}
 									}
 
-									if (!itemExists && !isSlotEmpty) break;
+									if (itemExists) { // nostalgia item already given: the normal outcome for this slot
+										e->EventState = 0.0f;
+										e->EventState3 = isSlotEmpty ? 2.0f : 1.0f;
+									}
+
+									if (!isSlotEmpty) break;
 								} else {
 									if (isSlotEmpty) {
 										e->EventState3 = 2.0f;
@@ -8458,7 +8461,7 @@ void UpdateEvents() {
 									FreeEntity(pvt);
 								}
 
-							} else if (e->EventState2 > 210.0f && e->EventState < 70.0f * 5.5f) {
+							} else if (e->EventState2 > 210.0f && e->EventState2 < 70.0f * 5.5f) {
 								pvt = CreatePivot(e->room->obj);
 								for (i = 0; i <= 1; i++) {
 									if (e->room->RoomTemplate->Name == "room3gw") {
@@ -9742,7 +9745,7 @@ void UpdateEndings() {
 								CameraShake = 0.5f;
 							} else if (e->EventState > 6.1f * 70.0f && e->EventState < 6.2f * 70.0f) {
 								CameraShake = 0.5f;
-							} else if (e->EventState < 10.8f * 70.0f && e->EventState < 10.9f * 70.0f) {
+							} else if (e->EventState > 10.8f * 70.0f && e->EventState < 10.9f * 70.0f) {
 								CameraShake = 0.5f;
 							} else if (e->EventState > 12.1f * 70.0f && e->EventState < 12.3f * 70.0f) {
 								CameraShake = 1.0f;
@@ -9830,6 +9833,7 @@ void UpdateEndings() {
 										e->EventState = 85.0f * 70.0f;
 
 										SelectedEnding = "B3";
+										e->EventState3 = 0.0f; // was the "079 unlocked Gate B" flag; from here on the MTF detection timer
 									}
 
 									// EndIf

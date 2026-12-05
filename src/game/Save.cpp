@@ -206,6 +206,7 @@ void SaveGame(std::string file) {
 
 	WriteFloat(f, MTFtimer);
 	for (i = 0; i <= 6; i++) {
+		// BUG: writes MTFrooms[0] into all seven slots (also in v1.3.11); harmless, as only save/load reads them
 		if (MTFrooms[0] != nullptr) {
 			WriteString(f, MTFrooms[0]->RoomTemplate->Name);
 		} else {
@@ -808,6 +809,9 @@ void LoadGame(std::string file) {
 			id = ReadByte(f);
 			if (id == 2) {
 				break;
+			} else if (r->RoomTemplate->Name == "dimension1499") {
+				// Levers[0] is a sound pivot and Levers[1] the blocker over the praying 1499-1 crowds, not levers:
+				// consume the byte, do not tip them
 			} else if (id == 1) {
 				RotateEntity(r->Levers[bbInt(x)], 78.0f, EntityYaw(r->Levers[bbInt(x)]), 0.0f);
 			} else {
@@ -1150,9 +1154,9 @@ void LoadGame(std::string file) {
 		red = ReadByte(f);
 		green = ReadByte(f);
 		blue = ReadByte(f);
-		a = bbInt(ReadFloat(f));
+		float alpha = ReadFloat(f);
 
-		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, float(a));
+		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, alpha);
 		it->name = Name;
 
 		EntityType(it->collider, HIT_ITEM);
@@ -1689,6 +1693,9 @@ void LoadGameQuick(std::string file) {
 			id = ReadByte(f);
 			if (id == 2) {
 				break;
+			} else if (r->RoomTemplate->Name == "dimension1499") {
+				// Levers[0] is a sound pivot and Levers[1] the blocker over the praying 1499-1 crowds, not levers:
+				// consume the byte, do not tip them
 			} else if (id == 1) {
 				RotateEntity(r->Levers[bbInt(x)], 78.0f, EntityYaw(r->Levers[bbInt(x)]), 0.0f);
 			} else {
@@ -1899,9 +1906,9 @@ void LoadGameQuick(std::string file) {
 		red = ReadByte(f);
 		green = ReadByte(f);
 		blue = ReadByte(f);
-		a = bbInt(ReadFloat(f));
+		float alpha = ReadFloat(f);
 
-		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, float(a));
+		it = CreateItem(ittName, tempName, x, y, z, red, green, blue, alpha);
 		it->name = Name;
 
 		EntityType(it->collider, HIT_ITEM);
@@ -2268,15 +2275,13 @@ void LoadMap(std::string file) {
 		forestpieceamount = ReadInt(f);
 		mtpieceamount = ReadInt(f);
 
-		if (forestpieceamount > 0) {
-			I_Zone->HasCustomForest = 1;
-		}
-		if (mtpieceamount > 0) {
-			I_Zone->HasCustomMT = 1;
-		}
+		// a map without forest or tunnel pieces gets the generated ones, also after a custom map that had them
+		I_Zone->HasCustomForest = int(forestpieceamount > 0);
+		I_Zone->HasCustomMT = int(mtpieceamount > 0);
 
 		// Facility rooms
 		for (i = 0; i <= roomamount - 1; i++) {
+			r = nullptr; // an unknown room name must not attach its event to the previous room
 			x = ReadByte(f);
 			y = ReadByte(f);
 			name = Lower(ReadString(f));
@@ -2331,7 +2336,7 @@ void LoadMap(std::string file) {
 			}
 		}
 
-		if (ForestRoom != nullptr) {
+		if (ForestRoom != nullptr && forestpieceamount > 0) {
 			fr = bbNew<Forest>();
 		}
 
@@ -2393,7 +2398,7 @@ void LoadMap(std::string file) {
 			}
 		}
 
-		if (MTRoom != nullptr) {
+		if (MTRoom != nullptr && mtpieceamount > 0) {
 			MTRoom->grid = bbNew<Grids>();
 		}
 
@@ -2450,6 +2455,7 @@ void LoadMap(std::string file) {
 		I_Zone->HasCustomForest = 0;
 		I_Zone->HasCustomMT = 0;
 		while (!Eof(f)) {
+			r = nullptr; // an unknown room name must not attach its event to the previous room
 			x = ReadByte(f);
 			y = ReadByte(f);
 			name = Lower(ReadString(f));
