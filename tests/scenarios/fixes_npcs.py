@@ -71,4 +71,11 @@ s.add('wait 10000').log('chamber door')
 s.con('tele 42.67 0.3 127.37').log('066 rolls again')
 s.add('wait 6000').log('066 fled again')
 
+# An MTF unit that has lost sight of the player counts LastSeen down at 70 a second (the debug HUD's "MTF 2
+# LastSeen"): it used bbInt(LastSeen - FPSfactor), 1 a frame at 70-140 FPS (60 a second here, at 60 FPS) and not at
+# all above 140 FPS. A new unit spots the player (notarget off), the player hides on the start room's upper floor.
+s.con('tele 40 0.3 128', 'spawn mtf', 'tele 37 0.3 128', 'notarget off').log('mtf sees the player').add('wait 2000')
+s.con('teleport start', 'tele 85.5 1.8 143.2').log('player hidden')
+s.add('wait 8000').con('notarget on').log('mtf searching')
+
 s.save()

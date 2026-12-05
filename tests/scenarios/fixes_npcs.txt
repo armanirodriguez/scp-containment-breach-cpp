@@ -333,4 +333,42 @@ frames 5
 log 066 rolls again
 wait 6000
 log 066 fled again
+key 61 tap
+frames 3
+text tele 40 0.3 128
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 37 0.3 128
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf sees the player
+wait 2000
+key 61 tap
+frames 3
+text teleport start
+key 28 tap
+frames 3
+text tele 85.5 1.8 143.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log player hidden
+wait 8000
+key 61 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf searching
 quit

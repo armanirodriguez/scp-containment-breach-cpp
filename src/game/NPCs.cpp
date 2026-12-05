@@ -6047,7 +6047,11 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 						AnimateNPC(n, 488.0f, 522.0f, n->CurrSpeed * 26.0f);
 					}
 				} else {
-					n->LastSeen = bbInt(float(n->LastSeen) - FPSfactor);
+					// The countdown runs in the float SeenTimer and LastSeen (saved, and set elsewhere) is its rounded value:
+					// bbInt(LastSeen - FPSfactor) stood still when FPSfactor < 0.5, above 140 FPS.
+					if (bbInt(n->SeenTimer) != n->LastSeen) n->SeenTimer = float(n->LastSeen);
+					n->SeenTimer -= FPSfactor;
+					n->LastSeen = bbInt(n->SeenTimer);
 
 					// n\Reload = 200-(100*SelectedDifficulty\aggressiveNPCs)
 					if (n->Reload <= 7.0f) {
@@ -6156,7 +6160,7 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 						}
 					}
 
-					if (n->MTFLeader == nullptr && n->LastSeen < 70 * 30 && float(n->LastSeen) + FPSfactor >= 2100.0f) {
+					if (n->MTFLeader == nullptr && n->SeenTimer < 70 * 30 && n->SeenTimer + FPSfactor >= 2100.0f) {
 						if (Rand(2) == 1) {
 							PlayMTFSound(LoadTempSound("SFX\\Character\\MTF\\Searching" + bbStr(Rand(1, 6)) + ".ogg"), n);
 						}
