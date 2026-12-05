@@ -7,6 +7,8 @@
 #include "bbapi.h"
 #include "userlibs.h"
 
+#include <string_view>
+
 // Warnings that are noise for translated Blitz code: unused parameters / locals / functions,
 // unreachable code after Return, locals hiding globals, constant conditions, Select with only Default.
 #ifdef _MSC_VER
@@ -1780,5 +1782,8 @@ void ResetInput();
 float Update096ElevatorEvent(bbRef<Events> e, float EventState, bbRef<Doors> d, int elevatorobj);
 int RotateEntity90DegreeAngles(int entity);
 void bbMain();
+
+// WorldDump.cpp: with BB_DUMPWORLD set, appends the state of the world to worlddump.txt (the oracle compares it)
+void dumpWorld(std::string_view cause);
 
 #endif

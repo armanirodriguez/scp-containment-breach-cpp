@@ -1341,6 +1341,7 @@ void LoadGame(std::string file) {
 
 	UpdateDoorsTimer = 0.0f;
 
+	dumpWorld("load");
 	CatchErrors("LoadGame");
 }
 
@@ -2111,6 +2112,7 @@ void LoadGameQuick(std::string file) {
 	CameraFogMode(Camera, 1);
 	HideDistance = 15.0f;
 
+	dumpWorld("quick load");
 	CatchErrors("LoadGameQuick");
 }
 
@@ -2669,6 +2671,7 @@ void LoadMap(std::string file) {
 		}
 	}
 
+	dumpWorld("LoadMap");
 	CatchErrors("LoadMap");
 }
 

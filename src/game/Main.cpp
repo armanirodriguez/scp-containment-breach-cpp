@@ -7975,6 +7975,7 @@ void InitNewGame() {
 	DropSpeed = 0.0f;
 
 	PrevTime = MilliSecs();
+	dumpWorld("new game");
 	CatchErrors("InitNewGame");
 }
 
