@@ -2278,6 +2278,7 @@ void LoadMap(std::string file) {
 
 		// Facility rooms
 		for (i = 0; i <= roomamount - 1; i++) {
+			r = nullptr; // an unknown room name must not attach its event to the previous room
 			x = ReadByte(f);
 			y = ReadByte(f);
 			name = Lower(ReadString(f));
@@ -2451,6 +2452,7 @@ void LoadMap(std::string file) {
 		I_Zone->HasCustomForest = 0;
 		I_Zone->HasCustomMT = 0;
 		while (!Eof(f)) {
+			r = nullptr; // an unknown room name must not attach its event to the previous room
 			x = ReadByte(f);
 			y = ReadByte(f);
 			name = Lower(ReadString(f));
