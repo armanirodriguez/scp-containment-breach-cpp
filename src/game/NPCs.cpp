@@ -6970,7 +6970,7 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 										FreeSound_Strict(n->Sound);
 										n->Sound = 0;
 									}
-									if (n->NPCtype == NPCtypeZombie) {
+									if (n->Target->NPCtype == NPCtypeZombie) {
 										n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Player0492_2.ogg");
 										PlayMTFSound(n->Sound, n);
 									} else {

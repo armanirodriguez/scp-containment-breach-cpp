@@ -40,4 +40,11 @@ s.con('teleport start', 'seteventstate 2000 1 11', 'tele 90.5 0.3 128', 'spawn 1
       'spawn mtf', 'tele 85 0.3 128').log('mtf and 173')
 s.add('wait 16000').log('173 contained')
 
+# An MTF unit that guns down an SCP-049-2 instance confirms the kill (Player0492_2.ogg). The wait lets the first
+# unit finish holding 173 (while one unit is in State 2 it pulls every other unit into it). In the room2 at
+# (40, 128), the instance is 2.5 units ahead of the new unit along the corridor, the way it starts walking.
+s.add('wait 2000')
+s.con('tele 42.5 0.3 128', 'spawn 049-2', 'tele 40 0.3 128', 'spawn mtf', 'tele 38.5 0.3 128').log('mtf and 049-2')
+s.add('wait 8000').log('049-2 down')
+
 s.save()

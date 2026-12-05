@@ -250,4 +250,27 @@ frames 5
 log mtf and 173
 wait 16000
 log 173 contained
+wait 2000
+key 61 tap
+frames 3
+text tele 42.5 0.3 128
+key 28 tap
+frames 3
+text spawn 049-2
+key 28 tap
+frames 3
+text tele 40 0.3 128
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text tele 38.5 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log mtf and 049-2
+wait 8000
+log 049-2 down
 quit
