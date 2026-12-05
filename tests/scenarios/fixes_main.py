@@ -108,6 +108,9 @@ s.con('camerafog 0.5 6')
 s.con('gamma 1.5').add('wait 500').log('A15 gamma 1.5').shot('a15_gamma')
 s.con('gamma 1.0')
 
+# main-a-16: the console's 096state also printed "SCP-096 has not spawned." after the state of a spawned SCP-096.
+s.con('spawn 096', '096state').add('wait 300').log('A16 096state')
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

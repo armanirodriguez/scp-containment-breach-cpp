@@ -970,7 +970,7 @@ void UpdateConsole() {
 						break;
 					}
 				}
-				CreateConsoleMsg("SCP-096 has not spawned.");
+				if (n == nullptr) CreateConsoleMsg("SCP-096 has not spawned."); // the loop ran to its end
 				// [End Block]
 			} else if (sel == "debughud") {
 				// [Block]

@@ -20,3 +20,4 @@ Changes to gameplay and presentation relative to SCP - Containment Breach v1.3.1
 - **A wallet that still holds cards keeps looking full.** Taking one card out of an open wallet onto the floor always switched the wallet's model to the empty one, even with other cards left in it.
 - **The console commands camerafog and setblinkeffect read their first value correctly.** They took as many characters of the first value as the second one had, so "camerafog 20 5" set the near distance to 2 and "setblinkeffect 0.5 30" set the blink effect to 0.
 - **The console command gamma takes fractional values.** Its help asks for a value between 0.0 and 2.0, but the value was cut to a whole number, so "gamma 1.5" set 1.
+- **The console command 096state no longer contradicts itself.** After the state of a spawned SCP-096 it also printed "SCP-096 has not spawned."; that line now appears only when there is no SCP-096.

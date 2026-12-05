@@ -611,6 +611,18 @@ key 61 tap
 frames 5
 key 61 tap
 frames 3
+text spawn 096
+key 28 tap
+frames 3
+text 096state
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 300
+log A16 096state
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
