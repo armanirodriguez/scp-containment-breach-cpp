@@ -1451,4 +1451,181 @@ key 17 up
 wait 500
 log M4 walked forward
 shot fixes_world_14_m4_elevator.png
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 356
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes9
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes9
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2cafeteria
+key 28 tap
+frames 3
+text seteventstate keep 2 keep
+key 28 tap
+frames 3
+text tele 105.8 -1.0 41.25
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 1057 360
+wait 250
+wait 1000
+mouse 1 click
+wait 500
+log N1 using SCP-294
+mousemove 504 466
+frames 3
+mouse 1 click
+frames 5
+mousemove 610 430
+frames 3
+mouse 1 click
+frames 5
+mousemove 539 503
+frames 3
+mouse 1 click
+frames 5
+mousemove 681 466
+frames 3
+mouse 1 click
+frames 5
+wait 6000
+mousemove 640 582
+wait 250
+wait 500
+log N2 a cup of gin
+key 63 tap
+frames 5
+wait 1000
+log N3 saved
+key 1 tap
+wait 500
+mousemove 659 370
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log N4 loaded
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+log N5 the cup after loading
+shot fixes_world_15_n5_cup.png
+key 63 tap
+frames 5
+wait 1000
+log N6 saved again
 quit

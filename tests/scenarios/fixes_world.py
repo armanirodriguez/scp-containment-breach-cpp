@@ -188,4 +188,27 @@ s.add('wait 500', 'mouse 1 click', 'wait 12000').log('M3 back up')
 s.look(down=-20)
 s.hold(17, 1500).log('M4 walked forward').shot('m4_elevator')
 
+# SCP-294 (room2cafeteria at (112, 40), angle 180), with the two quarters counted as paid (event state 2). The player
+# types GIN on the keypad (alpha 0.2 in Data/SCP-294.ini), looks at the cup in the dispenser, saves, quick-loads and
+# saves again. Loading now restores the liquid's alpha; before, it was read into an integer and rounded to 0, so the
+# liquid vanished (14 fewer triangles drawn after the load) and the next save kept alpha 0.0.
+s.pause().click(659, 529).add('wait 900').click(659, 356).add('wait 2000')   # Quit, Quit (without saving)
+s.new_game(name='fixes9')
+s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2cafeteria', 'seteventstate keep 2 keep',
+      'tele 105.8 -1.0 41.25')
+s.look(right=75)                                      # west, SCP-294
+s.add('wait 1000', 'mouse 1 click', 'wait 500').log('N1 using SCP-294')
+for x, y in ((504, 466), (610, 430), (539, 503)):     # G, I, N on the keypad
+    s.click(x, y)
+s.click(681, 466)                                     # dispense
+s.add('wait 6000')
+s.look(down=40)                                       # the cup in the dispenser
+s.add('wait 500').log('N2 a cup of gin')
+s.key(63).add('wait 1000').log('N3 saved')
+s.pause().click(659, 370, 2)                          # Load Game
+s.loaded('N4 loaded')
+s.con('debughud on')
+s.add('wait 500').log('N5 the cup after loading').shot('n5_cup')
+s.key(63).add('wait 1000').log('N6 saved again')
+
 s.save()
