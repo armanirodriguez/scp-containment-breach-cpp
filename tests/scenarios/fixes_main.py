@@ -58,7 +58,7 @@ s.con('tele 105.8 0.3 41.25')                         # in front of SCP-294
 s.add('wait 1000')
 
 
-def drink294(name, slot):
+def drink294(name, slot, tag='A6'):
     # two quarters paid by the console, the keypad (294panel.jpg centred: key column c, row r at 361 + 35.5c,
     # 393 + 36.5r), the cup taken from the tray and drunk from the inventory
     keys = {ch: (c, r) for r, row in enumerate(('1234567890', 'QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM-')) for c, ch in
@@ -68,10 +68,15 @@ def drink294(name, slot):
     for ch in name.upper() + '>':
         c, r = keys.get(ch, (9, 2))                   # '>' is DISPENSE, row 2 column 9
         s.click(round(361.75 + 35.5 * c), round(393.25 + 36.5 * r))
-    s.log('A6 dispensing ' + name).add('wait 5000', 'mouse 1 click', 'wait 900')   # the cup, on the tray
-    s.inventory(('use', slot)).add('wait 300').log('A6 drank ' + name).shot('a6_' + name)
+    s.log(tag + ' dispensing ' + name).add('wait 9500')   # the longest dispense sound lasts 8.7 s
+    s.add('mouse 1 click', 'wait 900')                # the cup, on the tray
+    s.inventory(('use', slot)).add('wait 300').log(tag + ' drank ' + name).shot(tag.lower() + '_' + name)
 
 
-drink294('pain', 7)
+drink294('pain', 7)                                   # the empty cup takes its slot
+
+# main-a-7: misspelled keys in Data/SCP-294.ini: Chim's "injuries = -4" (read as "damage") must heal; Pain's
+# "dispensersound" (read as "dispensesound") must play dispense3.ogg in the segment above.
+drink294('chim', 8, 'A7')
 
 s.save()

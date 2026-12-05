@@ -375,7 +375,7 @@ frames 3
 mouse 1 click
 frames 5
 log A6 dispensing pain
-wait 5000
+wait 9500
 mouse 1 click
 wait 900
 wait 900
@@ -390,4 +390,49 @@ wait 900
 wait 300
 log A6 drank pain
 shot fixes_main_05_a6_pain.png
+key 61 tap
+frames 3
+text seteventstate keep 2 keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mouse 1 click
+wait 500
+mousemove 433 503
+frames 3
+mouse 1 click
+frames 5
+mousemove 539 466
+frames 3
+mouse 1 click
+frames 5
+mousemove 610 430
+frames 3
+mouse 1 click
+frames 5
+mousemove 575 503
+frames 3
+mouse 1 click
+frames 5
+mousemove 681 466
+frames 3
+mouse 1 click
+frames 5
+log A7 dispensing chim
+wait 9500
+mouse 1 click
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 745 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 300
+log A7 drank chim
+shot fixes_main_06_a7_chim.png
 quit
