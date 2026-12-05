@@ -4696,7 +4696,7 @@ void UpdateEvents() {
 						} else {
 							for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
 								if (n->NPCtype == NPCtypeMTF) {
-									if (EntityDistance(Collider, Curr173->obj) < 8.0f) {
+									if (!n->IsDead && EntityDistance(Collider, n->Collider) < 8.0f) {
 										e->room->RoomDoors[1]->locked = 1;
 										e->room->RoomDoors[4]->locked = 1;
 										break;

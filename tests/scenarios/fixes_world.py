@@ -47,5 +47,15 @@ s.hold(17, 3500).log('C1 west of the cell, escort starting')
 s.add('wait 2500')
 s.hold([42, 17], 5000, settle=0).log('C2 sprinted to the headphone guard')
 s.add('wait 3000').log('C3 shot').shot('c3_shot')
+s.add('wait 6000').click(659, 396).add('wait 3000')  # the death menu: Quit to Menu
+
+# A new game without the intro (the tick is cleared). SCP-970's corridor (room2storage at (120, 120)) with an MTF
+# unit spawned beside the player, who stands between doors 1 and 2 and clicks door 1. The room now locks doors 1 and
+# 4 while an MTF unit is within 8 of the player ("The door appears to be locked."; the save holds the locks); before,
+# the MTF test measured the distance to SCP-173 and the door opened.
+s.new_game(name='fixes4', extra=[(316, 348)])
+s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2storage', 'spawn mtf', 'tele 117.6 0.3 120.4')
+s.add('wait 1200', 'frames 3', 'mouse 1 click', 'wait 1000').log('D1 clicked door 1 with an MTF unit near').shot('d1')
+s.key(63).add('wait 1000').log('D2 saved')
 
 s.save()
