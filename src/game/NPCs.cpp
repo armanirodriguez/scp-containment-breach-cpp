@@ -3057,7 +3057,7 @@ void UpdateNPCs() {
 							angle = EntityYaw(Collider) + Rnd(-90.0f, 90.0f);
 
 							dist = Rnd(1.5f, 2.0f);
-							PositionEntity(n->Collider, EntityX(Collider) + Sin(angle) * dist, EntityY(Collider) + 0.2f, EntityZ(Collider) + Cos(angle) * dist);
+							PositionEntity(n->Collider, EntityX(Collider) - Sin(angle) * dist, EntityY(Collider) + 0.2f, EntityZ(Collider) + Cos(angle) * dist); // forward is (-Sin(yaw), Cos(yaw))
 							n->Idle = 0.0f;
 							n->State = float(Rand(20, 60));
 

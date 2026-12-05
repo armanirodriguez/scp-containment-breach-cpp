@@ -25,4 +25,11 @@ s.con('tele 120 0.3 110.5', 'spawn 096', 'tele 120 0.3 113.5', 'notarget off').a
 s.look(right=180).add('wait 1000').log('096 triggered').shot('096')
 s.add('wait 2500').log('096 crying').con('notarget on')
 
+# SCP-372 appears during a blink (Rand(50) a frame while the eyes are shut), 1.5-2 units away within 90 degrees of
+# where the player faces. Facing -x along the corridor of the room2 at (40, 128), it now appears in front instead of
+# behind, so it is seen and darts away. (Spawning it grants its achievement at once: it starts inside the player.)
+s.look(right=90)                                                      # yaw 90, facing -x
+s.con('tele 40 0.3 128', 'spawn 372').log('372 blinks')
+s.add(*['key 57 tap', 'wait 500'] * 10).log('372 after ten blinks')
+
 s.save()

@@ -184,4 +184,38 @@ key 28 tap
 frames 3
 key 61 tap
 frames 5
+mousemove 1140 360
+wait 250
+key 61 tap
+frames 3
+text tele 40 0.3 128
+key 28 tap
+frames 3
+text spawn 372
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 372 blinks
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+key 57 tap
+wait 500
+log 372 after ten blinks
 quit
