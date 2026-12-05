@@ -736,8 +736,10 @@ wait 2000
 key 57 tap
 wait 1000
 log H1 on the Gate B surface
-wait 12000
-log H2 12 s into the battle
+wait 9000
+log H2 9 s into the battle
+wait 3000
+log H2b 12 s into the battle
 key 61 tap
 frames 3
 text seteventstate 5200 keep keep

@@ -9738,7 +9738,7 @@ void UpdateEndings() {
 								CameraShake = 0.5f;
 							} else if (e->EventState > 6.1f * 70.0f && e->EventState < 6.2f * 70.0f) {
 								CameraShake = 0.5f;
-							} else if (e->EventState < 10.8f * 70.0f && e->EventState < 10.9f * 70.0f) {
+							} else if (e->EventState > 10.8f * 70.0f && e->EventState < 10.9f * 70.0f) {
 								CameraShake = 0.5f;
 							} else if (e->EventState > 12.1f * 70.0f && e->EventState < 12.3f * 70.0f) {
 								CameraShake = 1.0f;

@@ -99,7 +99,11 @@ s.add('key 15 tap', 'wait 500')
 s.con('notarget off', 'unlockexits b', 'toggle_warhead_lever', 'teleport exit1').add('wait 1000')
 s.con('tele 71.0 42.4 10.75')
 s.add('wait 2000', 'key 57 tap', 'wait 1000').log('H1 on the Gate B surface')
-s.add('wait 12000').log('H2 12 s into the battle')
+# The camera shakes briefly with each explosion of the battle (0.6 s, 3.2 s, 6.1 s, 10.8 s, ...) and is still in
+# between. Before, a typo in the 10.8 s entry ("state < 10.8 s and state < 10.9 s" for "> 10.8 s") caught every
+# moment before 10.8 s that the earlier entries missed, so the camera shook without a break from 0.7 s to 10.9 s.
+s.add('wait 9000').log('H2 9 s into the battle')
+s.add('wait 3000').log('H2b 12 s into the battle')
 s.con('seteventstate 5200 keep keep')
 s.add('wait 3000').log('H3 ending B3, MTF units out').shot('h3_b3')
 s.add('wait 8000').log('H4 shot by the MTF').shot('h4_b3')
