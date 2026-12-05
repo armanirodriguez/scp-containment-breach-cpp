@@ -1713,12 +1713,12 @@ void UpdateNPCs() {
 							for (i = 0; i <= 3; i++) {
 								if (PlayerRoom->Adjacent[i] != nullptr) {
 									for (j = 0; j <= 3; j++) {
-										if (PlayerRoom->Adjacent[i]->Adjacent[j] != nullptr) {
+										if (PlayerRoom->Adjacent[i]->Adjacent[j] != nullptr && PlayerRoom->Adjacent[i]->Adjacent[j] != PlayerRoom) {
 											TeleportEntity(n->Collider, PlayerRoom->Adjacent[i]->Adjacent[j]->x, 0.5f, PlayerRoom->Adjacent[i]->Adjacent[j]->z, n->CollRadius, 1);
 											break;
 										}
 									}
-									break;
+									if (j <= 3) break; // placed two rooms away; otherwise try the next neighbour
 								}
 							}
 							n->Idle = 0.0f;
