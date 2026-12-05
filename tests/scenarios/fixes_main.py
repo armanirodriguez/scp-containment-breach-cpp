@@ -111,6 +111,15 @@ s.con('gamma 1.0')
 # main-a-16: the console's 096state also printed "SCP-096 has not spawned." after the state of a spawned SCP-096.
 s.con('spawn 096', '096state').add('wait 300').log('A16 096state')
 
+# main-b-1: pausing within 4 units of SCP-173 must close the menu after about half a second with "STOP HIDING"
+# (its timer counted with FPSfactor, which is 0 while paused, so it never fired).
+s.con('teleport room2storage').add('wait 500')
+s.add('key 61 tap', 'frames 3', 'text teleport173', 'key 28 tap', 'frames 3')
+s.add('key 1 tap', 'frames 3', 'key 61 tap')          # paused before the console closes: SCP-173 is pushed away
+s.add('wait 1000').log('B1 paused next to SCP-173').shot('b1_stop_hiding')  # within two frames of play
+s.click(659, 317)                                     # Resume (with the fix the menu has closed: a click in game)
+s.con('disable173').add('wait 300')
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

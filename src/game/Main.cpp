@@ -6508,7 +6508,7 @@ void DrawMenu() {
 				}
 			} else if (StopHidingTimer < 40.0f) {
 				if (KillTimer >= 0.0f) {
-					StopHidingTimer += FPSfactor;
+					StopHidingTimer += FPSfactor2; // FPSfactor is 0 while the menu is open
 
 					if (StopHidingTimer >= 40.0f) {
 						PlaySound_Strict(HorrorSFX(15));
@@ -7219,6 +7219,8 @@ void DrawMenu() {
 
 		if (Fullscreen) DrawImage(CursorIMG, ScaledMouseX(), ScaledMouseY());
 
+	} else if (StopHidingTimer < 40.0f) {
+		StopHidingTimer = 0.0f; // only a pause that began near 173 or 106 counts
 	}
 
 	AASetFont(Font1);
@@ -8341,6 +8343,7 @@ void NullGame(int playbuttonsfx) {
 	DeleteDevilEmitters();
 
 	NoTarget = 0;
+	StopHidingTimer = 0.0f;
 
 	OptionsMenu = -1;
 	QuitMSG = -1;
