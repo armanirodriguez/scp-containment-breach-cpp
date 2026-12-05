@@ -295,4 +295,38 @@ frames 4
 mouse 1 click
 wait 900
 log A3 goggles off
+key 61 tap
+frames 3
+text spawnitem cigarette
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 300
+mousemove 640 27
+wait 250
+frames 2
+wait 900
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 300
+log A5 cigarette used
+shot fixes_main_04_a5_cigarette.png
+mouse 2 click
+wait 300
 quit

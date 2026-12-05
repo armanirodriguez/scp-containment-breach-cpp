@@ -45,4 +45,11 @@ s.inventory(('use', 5)).add('wait 300').log('A3 eyedrops used with the goggles o
 s.add('mouse 2 click', 'wait 300')
 s.inventory(('use', 6)).log('A3 goggles off')
 
+# main-a-5: a new cigarette shows one of six lines; two of them throw it away, and those wrote to the deleted item,
+# which showed the red "Blitz3D Error!" message instead of the line.
+pick('spawnitem cigarette')                           # slot 7
+s.add('frames 2')                                     # timed so that the cigarette is thrown away
+s.inventory(('use', 7)).add('wait 300').log('A5 cigarette used').shot('a5_cigarette')
+s.add('mouse 2 click', 'wait 300')
+
 s.save()

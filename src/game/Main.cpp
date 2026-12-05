@@ -5785,6 +5785,7 @@ void DrawGUI() {
 				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					if (bbEq(SelectedItem->state, 0.0f)) {
+						SelectedItem->state = 1.0f; // before the switch: cases 3 and 6 delete the item
 						switch (Rand(6)) {
 							case 1: {
 								Msg = Chr(34) + "I don't have anything to light it with. Umm, what about that... Nevermind." + Chr(34);
@@ -5813,7 +5814,6 @@ void DrawGUI() {
 								break;
 							}
 						}
-						SelectedItem->state = 1.0f;
 					} else {
 						Msg = "You are unable to get lit.";
 					}
