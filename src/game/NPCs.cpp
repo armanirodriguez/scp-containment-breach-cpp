@@ -3436,6 +3436,8 @@ void UpdateNPCs() {
 									if (fr->grid[z2 * gridsize + x2] == 0) {
 										// spawn the monster between the empty cell and the cell the player is in
 										TFormPoint((float(x2) + x) / 2.0f * 12.0f, 0.0f, (float(z2) + z) / 2.0f * 12.0f, fr->Forest_Pivot, 0);
+										// placed before the test, so that it checks the candidate spot, not the parked collider
+										PositionEntity(n->Collider, TFormedX(), EntityY(fr->Forest_Pivot, 1) + 2.3f, TFormedZ());
 
 										// in view -> nope, keep searching for a more suitable cell
 										if (EntityInView(n->Collider, Camera)) {
@@ -3443,8 +3445,6 @@ void UpdateNPCs() {
 											DebugLog("spawned monster in view -> hide");
 										} else { // not in view -> all good
 											DebugLog("spawned monster successfully");
-
-											PositionEntity(n->Collider, TFormedX(), EntityY(fr->Forest_Pivot, 1) + 2.3f, TFormedZ());
 
 											x2 = gridsize;
 											break;
