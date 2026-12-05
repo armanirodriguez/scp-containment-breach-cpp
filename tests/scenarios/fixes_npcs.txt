@@ -149,4 +149,39 @@ key 28 tap
 frames 3
 key 61 tap
 frames 5
+mousemove 57 360
+wait 250
+key 61 tap
+frames 3
+text tele 120 0.3 110.5
+key 28 tap
+frames 3
+text spawn 096
+key 28 tap
+frames 3
+text tele 120 0.3 113.5
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 6500
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+wait 1000
+log 096 triggered
+shot fixes_npcs_03_096.png
+wait 2500
+log 096 crying
+key 61 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
 quit

@@ -18,4 +18,11 @@ s.look(right=-105)                                                    # yaw 165 
 s.con('tele 91.5 0.3 128', 'spawn 106 -3600', 'tele 88.5 0.3 128').add('wait 1500').log('106 in view').shot('106')
 s.add('wait 1500').con('disable106')
 
+# SCP-096 standing (State 5, faces +z) in room2scps2's corridor, the player 3 units to its +z, facing away while
+# it stands up, then turning to see its face: it now plays its 677-736 reaction (State 1) before crying (State 2).
+s.look(right=-90)                                                     # yaw 0, facing +z
+s.con('tele 120 0.3 110.5', 'spawn 096', 'tele 120 0.3 113.5', 'notarget off').add('wait 6500')
+s.look(right=180).add('wait 1000').log('096 triggered').shot('096')
+s.add('wait 2500').log('096 crying').con('notarget on')
+
 s.save()

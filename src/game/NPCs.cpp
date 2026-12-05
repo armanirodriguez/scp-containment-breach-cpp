@@ -1667,7 +1667,7 @@ void UpdateNPCs() {
 												StopStream_Strict(n->SoundChn);
 												n->SoundChn = 0;
 												n->Sound = 0;
-												n->State = 2.0f;
+												n->State = 1.0f; // State 1 plays the 677-736 reaction (after the stand-up) before crying
 											}
 										}
 									}
