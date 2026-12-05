@@ -708,4 +708,47 @@ log G2 inventory slots 0 and 1
 shot fixes_world_07_g2_inventory.png
 key 15 tap
 wait 500
+key 61 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+text unlockexits b
+key 28 tap
+frames 3
+text toggle_warhead_lever
+key 28 tap
+frames 3
+text teleport exit1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text tele 71.0 42.4 10.75
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+key 57 tap
+wait 1000
+log H1 on the Gate B surface
+wait 12000
+log H2 12 s into the battle
+key 61 tap
+frames 3
+text seteventstate 5200 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log H3 ending B3, MTF units out
+shot fixes_world_08_h3_b3.png
+wait 8000
+log H4 shot by the MTF
+shot fixes_world_09_h4_b3.png
 quit

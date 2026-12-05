@@ -9826,6 +9826,7 @@ void UpdateEndings() {
 										e->EventState = 85.0f * 70.0f;
 
 										SelectedEnding = "B3";
+										e->EventState3 = 0.0f; // was the "079 unlocked Gate B" flag; from here on the MTF detection timer
 									}
 
 									// EndIf

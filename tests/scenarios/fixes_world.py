@@ -91,4 +91,17 @@ s.log('G1 ten loops through the corridor')
 s.inventory(('hover', 0), ('hover', 1)).log('G2 inventory slots 0 and 1').shot('g2_inventory')
 s.add('key 15 tap', 'wait 500')
 
+# Gate B (exit1 at (88, 16), angle 180), opened as SCP-079 would ("unlockexits b"), with the warhead lever off for
+# ending B3. The player stands on the surface at the point that starts the battle, then the event state skips to just
+# before the warheads fail. Ending B3 now sends the MTF units to hunt the player, with the detection line when one is
+# within 3; before, the unlock flag was still in the event's third state, which B3 reads as its detection timer, so
+# the player froze at once and was shot 500 ticks later with no search.
+s.con('notarget off', 'unlockexits b', 'toggle_warhead_lever', 'teleport exit1').add('wait 1000')
+s.con('tele 71.0 42.4 10.75')
+s.add('wait 2000', 'key 57 tap', 'wait 1000').log('H1 on the Gate B surface')
+s.add('wait 12000').log('H2 12 s into the battle')
+s.con('seteventstate 5200 keep keep')
+s.add('wait 3000').log('H3 ending B3, MTF units out').shot('h3_b3')
+s.add('wait 8000').log('H4 shot by the MTF').shot('h4_b3')
+
 s.save()
