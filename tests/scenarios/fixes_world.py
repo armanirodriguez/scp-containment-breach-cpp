@@ -65,4 +65,18 @@ s.key(63).add('wait 1000').log('D2 saved')
 s.con('teleport coffin').add('wait 1500').log('E1 in the 895 room, lever up')
 s.con('teleport room205').add('wait 3000').log('E2 in room205').shot('e2_room205')
 
+# The server room with the generator (room2servers at (48, 56), angle 90), its 096 scene skipped by the event state.
+# The player pulls the fuel pump lever and leaves the generator off: the hum level (the debug HUD's "state3") now
+# stays at 0; before, Min instead of Max sent it below 0 at 0.156 a second, which delayed the hum once the generator
+# was switched on.
+s.con('teleport room2servers', 'seteventstate 3500 0 0', 'tele 44.88 0.302 52.81')
+s.look(right=29, down=25)                             # the fuel pump lever, in reach (hand icon)
+s.add('wait 1000', 'mouse 1 down', 'frames 2')
+for y in (380, 400, 420, 440, 460):                   # drag it up
+    s.add(f'mousemove {s.mx} {y}', 'frames 1')
+s.add('frames 2', 'mouse 1 up')
+s.my = 460
+s.add('wait 1000').log('F1 fuel pump on, generator off')
+s.add('wait 3000').log('F2 3 s later').shot('f2_servers')
+
 s.save()

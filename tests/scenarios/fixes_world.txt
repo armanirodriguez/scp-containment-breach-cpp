@@ -543,4 +543,39 @@ frames 5
 wait 3000
 log E2 in room205
 shot fixes_world_05_e2_room205.png
+key 61 tap
+frames 3
+text teleport room2servers
+key 28 tap
+frames 3
+text seteventstate 3500 0 0
+key 28 tap
+frames 3
+text tele 44.88 0.302 52.81
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+mousemove 801 499
+wait 250
+wait 1000
+mouse 1 down
+frames 2
+mousemove 801 380
+frames 1
+mousemove 801 400
+frames 1
+mousemove 801 420
+frames 1
+mousemove 801 440
+frames 1
+mousemove 801 460
+frames 1
+frames 2
+mouse 1 up
+wait 1000
+log F1 fuel pump on, generator off
+wait 3000
+log F2 3 s later
+shot fixes_world_06_f2_servers.png
 quit

@@ -4651,7 +4651,7 @@ void UpdateEvents() {
 							if (e->Sound2 == 0) LoadEventSound(e, "SFX\\General\\GeneratorOn.ogg", 1);
 							e->EventState3 = Min(1.0f, e->EventState3 + FPSfactor / 450.0f);
 						} else {
-							e->EventState3 = Min(0.0f, e->EventState3 - FPSfactor / 450.0f);
+							e->EventState3 = Max(0.0f, e->EventState3 - FPSfactor / 450.0f);
 						}
 					} else {
 						e->EventState2 = Max(0.0f, e->EventState2 - FPSfactor / 350.0f);
