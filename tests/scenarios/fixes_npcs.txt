@@ -307,4 +307,20 @@ frames 5
 log 008-1 returns
 wait 8000
 log 008-1 hunting
+key 61 tap
+frames 3
+text teleport start
+key 28 tap
+frames 3
+text tele 85.5 1.8 143.2
+key 28 tap
+frames 3
+text disable173
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log 173 recontained
+wait 10000
+log chamber door
 quit

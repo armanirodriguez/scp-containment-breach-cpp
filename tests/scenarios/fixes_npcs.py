@@ -60,4 +60,10 @@ s.add('wait 7000').log('066 fled')
 s.con('spawn 008 4').log('008-1 returns')
 s.add('wait 8000').log('008-1 hunting')
 
+# After MTF recontain SCP-173 (its Idle 3, which "disable173" also sets), the leading unit closes the door of 173's
+# chamber in room "start" at its next replan (every 6-10 s) once it and the player are more than 4 units from the
+# chamber. The player watches the door (the start room's upper floor, facing +x).
+s.con('teleport start', 'tele 85.5 1.8 143.2', 'disable173').log('173 recontained')
+s.add('wait 10000').log('chamber door')
+
 s.save()

@@ -5545,6 +5545,18 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 						n->PathStatus = FindPath(n, EntityX(n->MTFLeader->Collider, 1), EntityY(n->MTFLeader->Collider, 1) + 0.1f, EntityZ(n->MTFLeader->Collider, 1)); // whatever you say boss
 					} else { // i am the leader
 						if (bbNe(Curr173->Idle, 2.0f)) {
+							if (bbEq(Curr173->Idle, 3.0f)) { // 173 recontained: close its chamber once nobody is near it
+								for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+									if (r->RoomTemplate->Name == "start") {
+										float cx = EntityX(r->obj, 1) + 4736.0f * RoomScale, cz = EntityZ(r->obj, 1) + 1692.0f * RoomScale;
+										// the door has no buttons: never shut the player in
+										if (r->RoomDoors[1]->open == 1 && Distance(cx, cz, EntityX(n->Collider), EntityZ(n->Collider)) > 4.0f && Distance(cx, cz, EntityX(Collider), EntityZ(Collider)) > 4.0f) {
+											UseDoor(r->RoomDoors[1], 0);
+										}
+										break;
+									}
+								}
+							}
 							for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
 								if (((bbAbs(r->x - EntityX(n->Collider, 1)) > 12.0f) | (bbAbs(r->z - EntityZ(n->Collider, 1)) > 12.0f)) & int(Rand(1, bbInt(Max(float(4 - bbInt(bbAbs(r->z - EntityZ(n->Collider, 1) / 8.0f))), 2.0f))) == 1)) {
 									x = r->x;
@@ -5572,10 +5584,6 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 										if (Distance(EntityX(pvt), EntityZ(pvt), EntityX(n->Collider), EntityZ(n->Collider)) < 3.5f) {
 											foundChamber = 1;
 											DebugLog(bbStr(Distance(EntityX(pvt), EntityZ(pvt), EntityX(n->Collider), EntityZ(n->Collider))));
-										}
-
-										if (bbEq(Curr173->Idle, 3.0f) & (Distance(EntityX(pvt), EntityZ(pvt), EntityX(n->Collider), EntityZ(n->Collider)) > 4.0f)) {
-											if (r->RoomDoors[1]->open == 1) UseDoor(r->RoomDoors[1], 0);
 										}
 
 										FreeEntity(pvt);
