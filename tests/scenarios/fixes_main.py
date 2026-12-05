@@ -185,6 +185,15 @@ run914('B9 coarse pass')
 booth(50.44, 'b9_intake')
 s.key(63).add('wait 1000').log('B9 saved')
 
+# main-b-12: SCP-427's "Your muscles are swelling..." must show when its timer passes 6 minutes. The test ran a
+# frame late and subtracted that frame's FPSfactor, so it failed when that frame was shorter than the one before.
+PHASE = 0
+pick('spawnitem scp-427')                             # slot 8
+s.inventory(('use', 8)).add('wait 500')               # the locket opened
+s.add('key 61 tap', 'frames 3', 'text 427state 359.9993', 'key 28 tap', f'frames {3 + PHASE}', 'key 61 tap')
+s.add('wait 1000').log('B12 SCP-427 past 6 minutes').shot('b12_427')
+s.con('427state 0').inventory(('use', 8)).add('wait 500')   # back to the start, the locket closed
+
 # (segments of later fixes go here: the ending below ends the game)
 
 # main-a-10: the end screen's "SCPs encountered" must count SCP-1048, 1123, 1162 and 1499 too.

@@ -954,6 +954,61 @@ wait 1000
 log B9 saved
 key 61 tap
 frames 3
+text spawnitem scp-427
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 300
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 745 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 500
+key 61 tap
+frames 3
+text 427state 359.9993
+key 28 tap
+frames 3
+key 61 tap
+wait 1000
+log B12 SCP-427 past 6 minutes
+shot fixes_main_16_b12_427.png
+key 61 tap
+frames 3
+text 427state 0
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 900
+key 15 tap
+frames 5
+mousemove 745 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+wait 500
+key 61 tap
+frames 3
 text giveachievement 25
 key 28 tap
 frames 3
@@ -973,5 +1028,5 @@ key 61 tap
 frames 5
 wait 17000
 log A10 end screen
-shot fixes_main_16_a10_end.png
+shot fixes_main_17_a10_end.png
 quit

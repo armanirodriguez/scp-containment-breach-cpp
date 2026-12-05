@@ -9868,6 +9868,9 @@ void Use427() {
 			} else if (prevI427Timer < 12600.0f && I_427->Timer >= 12600.0f) {
 				Msg = "You feel gentle muscle spasms all over your body.";
 				MsgTimer = 350.0f;
+			} else if (prevI427Timer < 25200.0f && I_427->Timer >= 25200.0f) { // the timer passes 25200 here
+				Msg = "Your muscles are swelling. You feel more powerful than ever.";
+				MsgTimer = 350.0f;
 			}
 		} else {
 			for (i = 0; i <= 1; i++) {
@@ -9879,14 +9882,11 @@ void Use427() {
 			}
 		}
 	} else {
-		if (prevI427Timer - FPSfactor < 25200.0f && I_427->Timer >= 25200.0f) {
-			Msg = "Your muscles are swelling. You feel more powerful than ever.";
-			MsgTimer = 350.0f;
-		} else if (prevI427Timer - FPSfactor < 27300.0f && I_427->Timer >= 27300.0f) {
+		I_427->Timer += FPSfactor;
+		if (prevI427Timer < 27300.0f && I_427->Timer >= 27300.0f) {
 			Msg = "You can't feel your legs. But you don't need legs anymore.";
 			MsgTimer = 350.0f;
 		}
-		I_427->Timer += FPSfactor;
 		if (I_427->Sound[0] == 0) {
 			I_427->Sound[0] = LoadSound_Strict("SFX\\SCP\\427\\Effect.ogg");
 		}
