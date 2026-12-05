@@ -157,4 +157,18 @@ s.con('tele 10 800.5 8.9').add('wait 1000').log('K4 in the church aisle')
 s.look(right=-90)                                     # south
 s.hold(17, 2500).log('K5 walked south into the crowd').shot('k5_crowd')
 
+# The closet room (room2closets at (32, 128), angle 270). The player stands at the shelf with the batteries and clicks
+# the nearest item. The clipboard (with the hidden SCP-1048-A report) was created at its spot for an unturned room
+# and never parented to the room (the key card was parented twice), so it stayed behind when the room was turned and
+# the click took a battery. They now turn with the room and lie on the shelf above the batteries, and the click
+# takes the report.
+s.pause().click(659, 529).add('wait 900').click(659, 356).add('wait 2000')   # Quit, Quit (without saving)
+s.new_game(name='fixes7')
+s.con('debughud on', 'godmode on', 'notarget on', 'teleport room2closets', 'tele 30.125 0.3 126.0')
+s.look(right=-15, down=10)                            # south, the shelf
+s.add('wait 1000').log('L1 facing the shelf').shot('l1_shelf')
+s.add('mouse 1 click', 'wait 1000').log('L2 clicked the nearest item')
+s.inventory(('hover', 2)).log('L3 the item picked up')
+s.add('key 15 tap', 'wait 500')
+
 s.save()

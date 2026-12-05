@@ -4042,9 +4042,10 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 
 			bbRef<Items> clipboard = CreateItem("Clipboard", "clipboard", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
+			EntityParent(clipboard->collider, r->obj);
 
 			it = CreateItem("Incident Report SCP-1048-A", "paper", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
+			EntityParent(it->collider, r->obj);
 			// clipboard\SecondInv[0] = it
 			HideEntity(it->collider);
 
