@@ -78,4 +78,11 @@ s.con('tele 40 0.3 128', 'spawn mtf', 'tele 37 0.3 128', 'notarget off').log('mt
 s.con('teleport start', 'tele 85.5 1.8 143.2').log('player hidden')
 s.add('wait 8000').con('notarget on').log('mtf searching')
 
+# SCP-1162 takes the gas mask the player wears (the papers are dropped first, so it is the only item carried): its
+# effect now ends with it. A new gas mask from the floor is then put on, where it used to be "removed".
+s.con('teleport room1162').pick('gas mask')                           # slot 2, after the leaflet and Document 173
+s.inventory(('drop', 0)).inventory(('drop', 1)).inventory(('use', 2)).log('gas mask on')   # a drop closes it
+s.con('tele 117.5 0.3 124.3').add('wait 1000', 'mouse 1 click', 'wait 1000').log('1162 took the mask').shot('1162')
+s.con('tele 120 0.3 128').pick('gas mask').inventory(('use', 0)).log('new gas mask').shot('new_mask')
+
 s.save()

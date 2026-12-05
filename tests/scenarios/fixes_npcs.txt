@@ -371,4 +371,111 @@ frames 3
 key 61 tap
 frames 5
 log mtf searching
+key 61 tap
+frames 3
+text teleport room1162
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text spawnitem gas mask
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 900
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log gas mask on
+key 61 tap
+frames 3
+text tele 117.5 0.3 124.3
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mouse 1 click
+wait 1000
+log 1162 took the mask
+shot fixes_npcs_04_1162.png
+key 61 tap
+frames 3
+text tele 120 0.3 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text spawnitem gas mask
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+wait 900
+key 15 tap
+frames 5
+mousemove 430 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log new gas mask
+shot fixes_npcs_05_new_mask.png
 quit

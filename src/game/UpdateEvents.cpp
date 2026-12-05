@@ -4796,6 +4796,7 @@ void UpdateEvents() {
 						if (bbEq(e->EventState, 2.0f)) {
 							i = Rand(MaxItemAmount);
 							if (Inventory(i) != nullptr) RemoveItem(Inventory(i));
+							UnwearMissingItems();
 						} else if (bbEq(e->EventState, 5.0f)) {
 							Injuries += 0.3f;
 						} else if (bbEq(e->EventState, 10.0f)) {
@@ -4833,6 +4834,7 @@ void UpdateEvents() {
 						} else if (bbEq(e->EventState, 30.0f)) {
 							i = Rand(0, MaxItemAmount - 1);
 							if (Inventory(i) != nullptr) RemoveItem(Inventory(i));
+							UnwearMissingItems();
 							Inventory(i) = CreateItem("Strange Note", "paper", 1.0f, 1.0f, 1.0f);
 							HideEntity(Inventory(i)->collider);
 							Inventory(i)->Picked = 1;
@@ -8286,6 +8288,7 @@ void UpdateEvents() {
 
 							if (shouldCreateItem) {
 								RemoveItem(Inventory(bbInt(e->EventState2)));
+								UnwearMissingItems();
 								it = CreateItem(itt->name, itt->tempname, EntityX(pp, 1), EntityY(pp, 1), EntityZ(pp, 1));
 								EntityType(it->collider, HIT_ITEM);
 								PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\Exchange" + bbStr(Rand(0, 4)) + ".ogg"));
@@ -8336,6 +8339,7 @@ void UpdateEvents() {
 						if (e->EventState3 < 3.1f) {
 							PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\Exchange" + bbStr(Rand(0, 4)) + ".ogg"));
 							RemoveItem(Inventory(bbInt(e->EventState2)));
+							UnwearMissingItems();
 						} else {
 							Injuries += 5.0f;
 							pvt = CreatePivot();

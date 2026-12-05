@@ -527,6 +527,33 @@ void RemoveItem(bbRef<Items> i) {
 	CatchErrors("RemoveItem");
 }
 
+// Ends the effect of a worn item that left the inventory without being dropped (SCP-1162 and SCP-970 take a random
+// slot; RemoveItem only resets the selected item, and a worn one never is), unless one of its kind is still carried.
+// Not part of RemoveItem: the save loaders remove every item after reading the Wearing flags.
+void UnwearMissingItems() {
+	auto carried = [](const std::string &tempname) {
+		for (int n = 0; n <= MaxItemAmount - 1; n++) {
+			if (Inventory(n) != nullptr && Inventory(n)->itemtemplate->tempname == tempname) return true;
+		}
+		return false;
+	};
+	const char *gasMask[] = {"", "gasmask", "supergasmask", "gasmask3"};
+	const char *hazmat[] = {"", "hazmatsuit", "hazmatsuit2", "hazmatsuit3"};
+	const char *vest[] = {"", "vest", "finevest"};
+	const char *nvg[] = {"", "nvgoggles", "supernv", "finenvgoggles"};
+	const char *scp1499[] = {"", "scp1499", "super1499"};
+	if (WearingGasMask >= 1 && WearingGasMask <= 3 && !carried(gasMask[WearingGasMask])) WearingGasMask = 0;
+	if (WearingHazmat >= 1 && WearingHazmat <= 3 && !carried(hazmat[WearingHazmat])) WearingHazmat = 0;
+	if (WearingVest >= 1 && WearingVest <= 2 && !carried(vest[WearingVest])) WearingVest = 0;
+	if (WearingNightVision >= 1 && WearingNightVision <= 3 && !carried(nvg[WearingNightVision])) {
+		CameraFogFar = StoredCameraFogFar;
+		WearingNightVision = 0;
+	}
+	if (Wearing1499 >= 1 && Wearing1499 <= 2 && !carried(scp1499[Wearing1499])) Wearing1499 = 0;
+	if (Wearing714 == 1 && !carried("scp714")) Wearing714 = 0;
+	if (I_427->Using == 1 && !carried("scp427")) I_427->Using = 0;
+}
+
 void UpdateItems() {
 	float ed = 0.0f;
 	CatchErrors("Uncaught (UpdateItems)");
