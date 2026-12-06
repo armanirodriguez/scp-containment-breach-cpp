@@ -94,7 +94,7 @@ Namespaces:
 
 File names: no file below src/game has the name of a header that is included by its bare name, which today is game.h. A quoted include looks in the directory of the including file first, so `#include "game.h"` in a .cpp under app/ would find a header app/game.h instead of the umbrella header. That is why struct Game is in app/game_state.h.
 
-*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. core/registry.h and coverage.h exist since M15. Not there yet: core/log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/. M15-M31 create src/content.*
+*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. core/registry.h and coverage.h exist since M15. Since M36, mod/ has mod_manager.h and .cpp (ModInfo, ModList, scanMods and startMods). They are in the global namespace, not in `mod`, so that the member of Game reads `ModList mods;`, and app/game_state.h includes mod/mod_manager.h for it. Not there yet: core/log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/data_merge.cpp and mod_api.h. M15-M31 create src/content.*
 
 ## 4. Build targets
 
@@ -172,7 +172,7 @@ struct Game {
 	SaveState saves;        // current save, save messages, quick-load state
 	Display display;        // window and viewport metrics, blur and fast-resize handles, state of the AA text renderer
 	Registries reg;         // content registries (section 7); frozen once loading is done (M15)
-	ModList mods;           // active mods in priority order (section 15) (M36)
+	ModList mods;           // active mods in priority order, disabled ones with the reason (section 15) (M36)
 };
 extern Game gGame;          // defined in app/game_state.cpp
 inline Game &game() { return gGame; }
@@ -229,7 +229,7 @@ A local that shadows a global is never reported, so it is never touched.
 
 NullGame resets only some of the state, to specific values. Some values deliberately survive into the next game in the same process, for example HeartBeatRate and PlayerZone. NullGame therefore stays a literal function, in app/session.cpp since M10; M35 renames it `resetSession`. A sub-struct is reset with `x = {}` only where NullGame provably resets every one of its members to zero.
 
-*Status: Game, its 13 sub-structs, gGame, game() and the 558 aliases exist since M14 (app/game_state.h, app/game_state.cpp, app/legacy_globals.h), and every use site still goes through an alias. 556 aliases are left since M16, which replaced AchievementStrings and AchievementDescs by the achievements registry. Before that, M08 and M14 made the main program's own variables locals: the file statics of bbMain, the global `i`, and `loc2` and `image` of bbInclude_Achievements. Registries is a member of Game since M16, with the achievements registry alone. Since M34, Options::load (app/options.cpp) holds the options.ini reads of start-up, which bbMain calls before the launcher, and Options::save is what SaveOptionsINI did (SaveOptionsINI stays as a forwarder); the values derived from those reads (TextureFloat, CurrFrameLimit, PrevMusicVolume, PrevSFXVolume, StoredCameraFogFar, EnableSFXRelease_Prev) are still set in bbMain, and the later re-reads (LoadEntities, map size, launcher, menus, AA text, achievements) are unchanged. Still to come: ModList (M36) as a member of Game, the session functions (M35), and M44-M48, which rewrite the uses and remove the aliases.*
+*Status: Game, its 13 sub-structs, gGame, game() and the 558 aliases exist since M14 (app/game_state.h, app/game_state.cpp, app/legacy_globals.h), and every use site still goes through an alias. 556 aliases are left since M16, which replaced AchievementStrings and AchievementDescs by the achievements registry. Before that, M08 and M14 made the main program's own variables locals: the file statics of bbMain, the global `i`, and `loc2` and `image` of bbInclude_Achievements. Registries is a member of Game since M16, with the achievements registry alone. Since M34, Options::load (app/options.cpp) holds the options.ini reads of start-up, which bbMain calls before the launcher, and Options::save is what SaveOptionsINI did (SaveOptionsINI stays as a forwarder); the values derived from those reads (TextureFloat, CurrFrameLimit, PrevMusicVolume, PrevSFXVolume, StoredCameraFogFar, EnableSFXRelease_Prev) are still set in bbMain, and the later re-reads (LoadEntities, map size, launcher, menus, AA text, achievements) are unchanged. Since M36, `ModList mods` is a member of Game (mod/mod_manager.h): startMods fills it first thing in bbMain, and the console command `mods` reads it. Still to come: the session functions (M35), and M44-M48, which rewrite the uses and remove the aliases.*
 
 ## 7. Content registries
 
@@ -304,7 +304,7 @@ void content::registerScp173(Registries &reg) {
 }
 ```
 
-*Status: Registries is a member of Game since M16 and holds only `achievements`; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. Each other registry arrives with its content step, register_base.cpp with M15 part 2, the freeze with the startup stages. Hooks are not there yet.*
+*Status: Registries is a member of Game since M16 and holds only `achievements`; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. Each other registry arrives with its content step, register_base.cpp with M15 part 2, the freeze with the startup stages. Step 1 exists without the merge since M36: startMods (mod/mod_manager.cpp), the first statement of bbMain, reads the manifests and the load order and calls bbSetModOrder. Hooks are not there yet.*
 
 ### 7.3 Dispatchers, extraction and scratch
 
@@ -406,7 +406,7 @@ When an object slot (`r->Objects[n]`) is shared by a room's fill and its event, 
 
 ### 7.7 Items
 
-**Templates** live in Data/items.ini: one section `[<name>|<tempname>]` per template, in the original order. The keys are name, tempname, model, invimg, img, scale, tex, invimg2, anim, texflags and sound. Order matters, because CreateItem, the SCP-1162 pick and the found flags in saves all walk the templates in list order. Floats are parsed with `std::from_chars` into float, which rounds once, exactly like the C++ literals they replace.
+**Templates** live in Data/items.ini: one section `[<name>|<tempname>]` per template, in the original order. The keys are name, tempname, model, invimg, img, scale, tex, invimg2, anim, texflags and sound (the arguments of CreateItemTemplate and the it->sound set after some calls), plus color (r, g, b for the EntityColor set after three calls). name, tempname, model, invimg and scale are required; the others default to the defaults of CreateItemTemplate (sound to 1). The section name only identifies a section and must be unique. Order matters, because CreateItem, the SCP-1162 pick and the found flags in saves all walk the templates in list order. Floats are parsed with `std::from_chars` into float, which rounds once, exactly like the C++ literals they replace.
 
 **Behaviour** is keyed by tempname:
 
@@ -427,7 +427,7 @@ struct CombineRule {                       // dragging one item onto another; fi
 - Combining stays as ordered rules, because its conditions are nested and use negative lists.
 - Use hooks keep their drawing and their logic interleaved, because DrawGUI consumes Rand between draw calls.
 
-*Status: M28-M30.*
+*Status: the templates are data since M28. InitItemTemplates (item/item_templates.cpp) reads `bbResolvePath("Data\\items.ini")` with std::ifstream, parses it with parseItemTemplates (item/item.h; no engine calls) and calls CreateItemTemplate for each section, followed by the unchanged post-processing. A mod replaces the file as a whole through the overlay until M37 merges it. A malformed file stops the game with a RuntimeError that names the line: right for the base file, and M37 decides how a bad section of a mod is skipped instead (15.9). Behaviour: M29-M30.*
 
 ### 7.8 SCP-914
 
@@ -598,9 +598,10 @@ Time:
 5. **game_tests** (no window):
    - Registry and OrderedRules
    - core::each against bblang semantics
-   - the items.ini loader against the original literals, compared bit for bit
+   - the items.ini loader against the original literals, compared bit for bit (M28)
    - save encoders and the save round trip
-   - INI merging, mod order and requirements, the sidecar, the data mod features (fixtures in tests/data/mods)
+   - mod order and requirements, and the overlay once the order is set (M36, on temporary directories)
+   - INI merging, the sidecar, the data mod features (fixtures in tests/data/mods)
 6. **lint** (ctest, done in M05; tools/lint_baseline.txt holds what it tolerates):
    - the count of mutable namespace-scope variables may only fall;
    - no new statement with two or more Rand/Rnd calls (it counts calls and does not try to prove sequencing);
@@ -633,6 +634,8 @@ The base game uses the same formats and the same registries. A mod never needs t
 ### 15.3 File overlay
 
 `mods/<id>/<path>` replaces `<path>` for every file the game reads. Once the game has told the engine the order (`bbSetModOrder`, called first thing at startup), the engine stops scanning mods/ on every file open. Programs that never call it, such as the engine tests, keep today's behaviour.
+
+*Status (15.1-15.3): done in M36; mod/mod_manager.h describes the formats. load_order.txt also takes blank lines and `;` comments, an id in it that names no installed mod is ignored with a log line, and `-<id>` disables the mod wherever the line stands. Ids compare without regard to case, and the alphabetical order is the engine's (_stricmp). A requirement cycle disables every mod in it, and a disabled requirement disables its users in turn. Folders whose names start with a dot are not mods, for the manager and for the engine's scan. startMods writes every log line, the priority warning included, to the debug log and in orange to the console; with no load_order.txt that warning appears whenever a mod requires one whose name sorts first. The `mods` command prints `<id>: <name> <version>` per active mod and `<id> is disabled: <reason>` per disabled one, or "No mods are installed."; `help mods` comes with M38. A Data/*.ini in a mod still replaces the whole file until M37.*
 
 ### 15.4 Merged data files
 
@@ -723,13 +726,13 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 
 | Section | Today | Steps |
 |---|---|---|
-| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; no src/content yet | M07-M12 (done), M15-M31 |
+| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; no src/content yet | M07-M12 (done), M36 (done), M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test and evalorder_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
-| 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name | M14 (done), M34 (done), M35, M44-M48 |
-| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists; Registries in Game holds the achievements registry (M16) | M15-M32 |
+| 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member | M14 (done), M34 (done), M36 (done), M35, M44-M48 |
+| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists; Registries in Game holds the achievements registry (M16); the item templates come from Data/items.ini (M28) | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain (app/app.cpp) | M35 |
 | 13 Saving | the translated SaveGame, LoadGame, LoadGameQuick and LoadMap, in save/ | M33, M37 |
 | 14 Oracle and world dump | regress.py with 10 scenarios, world dumps, the seeds scenario and coverage | M02 (done), M15 (coverage), then per step |
-| 15 Modding | file overlay (alphabetical, first wins) | M36-M40 |
+| 15 Modding | file overlay, first wins; manager and load order (M36): mod.ini, load_order.txt, requirements, the `mods` command, bbSetModOrder | M36 (done), M37-M40 |

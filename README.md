@@ -86,9 +86,25 @@ The game reads its files relative to the working directory, and `run.bat` starts
 **Replacing files without touching the game:** put a file under `mods\<ModName>\` at the same relative path as the game file it replaces. For example, `mods\MyMod\GFX\npcs\173texture.png` replaces `GFX\npcs\173texture.png`.
 
 - This works for every file the game reads: textures, models (`.b3d`, `.x`, `.rmesh`), sounds and music, fonts, and the `.ini` files in `Data\`.
-- Mods are checked in alphabetical order of their folder names, and the first one that has the file wins.
+- The first mod in the load order that has the file wins. Without a load order, mods are in alphabetical order of their folder names.
 - Folder listings, such as the custom maps under `Map Creator\Maps`, include files that only a mod adds.
+- Folders whose names start with a dot are not mods.
 - `mods\` is git-ignored, so installed mods stay local.
+
+**Load order:** `mods\load_order.txt` lists mod folder names, one per line, highest priority first. A line `-<name>` disables that mod, and lines that start with `;` are comments. Mods the file does not list follow the listed ones in alphabetical order.
+
+**mod.ini:** a mod may describe itself in `mods\<ModName>\mod.ini`:
+
+```ini
+[mod]
+name = My Lab
+version = 1.2
+requires = base, util
+```
+
+`requires` names other mods by folder name. A mod whose required mod is missing or disabled is disabled too, and the game says why in the console at startup. A required mod should come after the mods that need it in `load_order.txt`; otherwise the game warns at every startup, which alphabetical order does whenever the required mod's name sorts first.
+
+The console command `mods` lists the active mods and the disabled ones with the reason.
 
 **Changing the game itself:** the code is in `src/game`, one directory per module.
 
@@ -99,10 +115,11 @@ The game reads its files relative to the working directory, and `run.bat` starts
 | `world/` | map generation, room loading, `FillRoom` (`fill_room.cpp`), which places each room's props, doors and items, the door and button logic, lights and particles |
 | `event/` | room events and scripted sequences (`update_events.cpp`) |
 | `npc/` | NPC creation and AI |
-| `item/` | item templates, picking up and dropping, SCP-914 and SCP-294 |
+| `item/` | item templates (read from `Data\items.ini`), picking up and dropping, SCP-914 and SCP-294 |
 | `ui/` | HUD and inventory, console, menus and the launcher |
 | `audio/` | sounds and music |
 | `save/` | saving and loading |
+| `mod/` | the mod manager: `mod.ini`, `load_order.txt` and requirements |
 | `core/` | math, INI and file-name helpers, and the `_Strict` loaders of images, meshes, textures, brushes and fonts |
 
 To add a room:
