@@ -1,13 +1,13 @@
 #include "game.h"
 
-void TeleportCloser(bbRef<NPCs> n) {
+void TeleportCloser(bbRef<Npc> n) {
 	float closestDist = 0.0f;
-	bbRef<WayPoints> closestWaypoint;
-	bbRef<WayPoints> w;
+	bbRef<WayPoint> closestWaypoint;
+	bbRef<WayPoint> w;
 
 	float xtemp = 0.0f, ztemp = 0.0f;
 
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		if (w->door == nullptr) {
 			xtemp = bbAbs(EntityX(w->obj, 1) - EntityX(n->Collider, 1));
 			if (xtemp < 10.0f && xtemp > 1.0f) {
@@ -44,7 +44,7 @@ void TeleportCloser(bbRef<NPCs> n) {
 	}
 }
 
-int OtherNPCSeesMeNPC(bbRef<NPCs> me, bbRef<NPCs> other) {
+int OtherNPCSeesMeNPC(bbRef<Npc> me, bbRef<Npc> other) {
 	if (other->BlinkTimer <= 0.0f) return 0;
 
 	if (EntityDistance(other->Collider, me->Collider) < 6.0f) {
@@ -55,7 +55,7 @@ int OtherNPCSeesMeNPC(bbRef<NPCs> me, bbRef<NPCs> other) {
 	return 0;
 }
 
-int MeNPCSeesPlayer(bbRef<NPCs> me, int disablesoundoncrouch) {
+int MeNPCSeesPlayer(bbRef<Npc> me, int disablesoundoncrouch) {
 	// Return values:
 	// False (=0): Player is not detected anyhow
 	// True (=1): Player is detected by vision
@@ -100,7 +100,7 @@ void Shoot(float x, float y, float z, float hitProb, int particles, int instaKil
 	int pvt = 0, i = 0;
 
 	// muzzle flash
-	bbRef<Particles> p = CreateParticle(x, y, z, 1, Rnd(0.08f, 0.1f), 0.0f, 5);
+	bbRef<Particle> p = CreateParticle(x, y, z, 1, Rnd(0.08f, 0.1f), 0.0f, 5);
 	TurnEntity(p->obj, 0.0f, 0.0f, Rnd(360.0f));
 	p->Achange = -0.15f;
 
@@ -246,7 +246,7 @@ void Shoot(float x, float y, float z, float hitProb, int particles, int instaKil
 					}
 
 					// bullet hole decal
-					bbRef<Decals> de = CreateDecal(Rand(13, 14), PickedX(), PickedY(), PickedZ(), 0.0f, 0.0f, 0.0f);
+					bbRef<Decal> de = CreateDecal(Rand(13, 14), PickedX(), PickedY(), PickedZ(), 0.0f, 0.0f, 0.0f);
 					AlignToVector(de->obj, -PickedNX(), -PickedNY(), -PickedNZ(), 3);
 					MoveEntity(de->obj, 0.0f, 0.0f, -0.001f);
 					EntityFX(de->obj, 1);
@@ -262,10 +262,10 @@ void Shoot(float x, float y, float z, float hitProb, int particles, int instaKil
 }
 
 void MoveToPocketDimension() {
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-		if (r->RoomTemplate->Name == "pocketdimension") {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		if (r->roomTemplate->Name == "pocketdimension") {
 			FallTimer = 0.0f;
 			UpdateDoors();
 			UpdateRooms();
@@ -288,11 +288,11 @@ void MoveToPocketDimension() {
 }
 
 int FindFreeNPCID() {
-	bbRef<NPCs> n2;
+	bbRef<Npc> n2;
 	int id = 1;
 	while (1) {
 		int taken = 0;
-		for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+		for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 			if (n2->ID == id) {
 				taken = 1;
 				break;
@@ -306,18 +306,18 @@ int FindFreeNPCID() {
 	return 0;
 }
 
-void ForceSetNPCID(bbRef<NPCs> n, int newID) {
-	bbRef<NPCs> n2;
+void ForceSetNPCID(bbRef<Npc> n, int newID) {
+	bbRef<Npc> n2;
 	n->ID = newID;
 
-	for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 		if (n2 != n && n2->ID == newID) {
 			n2->ID = FindFreeNPCID();
 		}
 	}
 }
 
-int Find860Angle(bbRef<NPCs> n, bbRef<Forest> fr) {
+int Find860Angle(bbRef<Npc> n, bbRef<Forest> fr) {
 	TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, fr->Forest_Pivot);
 	int playerx = bbInt(Floor((TFormedX() + 6.0f) / 12.0f));
 	int playerz = bbInt(Floor((TFormedZ() + 6.0f) / 12.0f));
@@ -350,7 +350,7 @@ int Find860Angle(bbRef<NPCs> n, bbRef<Forest> fr) {
 }
 
 void Console_SpawnNPC(std::string c_input, std::string c_state) {
-	bbRef<NPCs> n;
+	bbRef<Npc> n;
 	std::string consoleMSG;
 
 	if (c_input == "008" || c_input == "008zombie") {
@@ -453,14 +453,14 @@ void Console_SpawnNPC(std::string c_input, std::string c_state) {
 }
 
 void ManipulateNPCBones() {
-	bbRef<NPCs> n;
+	bbRef<Npc> n;
 	int bone = 0, pvt = 0;
 	std::string bonename;
 	float maxvalue = 0.0f, minvalue = 0.0f, offset = 0.0f, smooth = 0.0f;
 	int i = 0;
 	float tovalue = 0.0f;
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->ManipulateBone) {
 			bonename = GetNPCManipulationValue(n->NPCNameInSection, n->BoneToManipulate, "bonename", 0);
 			if (bonename != "") {
@@ -566,7 +566,7 @@ int ChangeAngleValueForCorrectBoneAssigning(float value) {
 	return bbInt(numb);
 }
 
-void NPCSpeedChange(bbRef<NPCs> n) {
+void NPCSpeedChange(bbRef<Npc> n) {
 	switch (n->NPCtype) {
 		case NPCtype173:
 		case NPCtypeOldMan:
@@ -590,8 +590,8 @@ void NPCSpeedChange(bbRef<NPCs> n) {
 }
 
 int PlayerInReachableRoom(int canSpawnIn049Chamber) {
-	std::string RN = PlayerRoom->RoomTemplate->Name;
-	bbRef<Events> e;
+	std::string RN = PlayerRoom->roomTemplate->Name;
+	bbRef<Event> e;
 	int temp = 0;
 
 	// Player is in these rooms, returning false
@@ -604,7 +604,7 @@ int PlayerInReachableRoom(int canSpawnIn049Chamber) {
 	}
 	// Player is in 860's test room and inside the forest, returning false
 	temp = 0;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "room860" && bbEq(e->EventState, 1.0f)) {
 			temp = 1;
 			break;
@@ -624,7 +624,7 @@ int PlayerInReachableRoom(int canSpawnIn049Chamber) {
 	return 1;
 }
 
-int CheckForNPCInFacility(bbRef<NPCs> n) {
+int CheckForNPCInFacility(bbRef<Npc> n) {
 	// False (=0): NPC is not in facility (mostly meant for "dimension1499")
 	// True (=1): NPC is in facility
 	// 2: NPC is in tunnels (maintenance tunnels/049 tunnels/939 storage room, etc...)
@@ -642,7 +642,7 @@ int CheckForNPCInFacility(bbRef<NPCs> n) {
 	return 1;
 }
 
-void FindNextElevator(bbRef<NPCs> n) {
+void FindNextElevator(bbRef<Npc> n) {
 	bbRef<ElevatorObj> eo, eo2;
 
 	for (eo = bbFirst<ElevatorObj>(); eo != nullptr; eo = bbAfter(eo)) {
@@ -677,7 +677,7 @@ void FindNextElevator(bbRef<NPCs> n) {
 	}
 }
 
-void GoToElevator(bbRef<NPCs> n) {
+void GoToElevator(bbRef<Npc> n) {
 	float dist = 0.0f;
 	int inside = 0;
 
@@ -712,7 +712,7 @@ void GoToElevator(bbRef<NPCs> n) {
 	}
 }
 
-void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed) {
+void FinishWalking(bbRef<Npc> n, float startframe, float endframe, float speed) {
 	float centerframe = 0.0f;
 
 	if (n != nullptr) {
@@ -725,7 +725,7 @@ void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed)
 	}
 }
 
-void ChangeNPCTextureID(bbRef<NPCs> n, int textureid) {
+void ChangeNPCTextureID(bbRef<Npc> n, int textureid) {
 	float temp = 0.0f;
 	if (n == nullptr) {
 		CreateConsoleMsg("Tried to change the texture of an invalid NPC");

@@ -6,7 +6,7 @@ void LoadMaterials(std::string file) {
 	// If Not BumpEnabled Then Return
 
 	std::string TemporaryString;
-	bbRef<Materials> mat = nullptr;
+	bbRef<Material> mat = nullptr;
 	std::string StrTemp = "";
 
 	int f = OpenFile(file);
@@ -16,7 +16,7 @@ void LoadMaterials(std::string file) {
 		if (Left(TemporaryString, 1) == "[") {
 			TemporaryString = Mid(TemporaryString, 2, Len(TemporaryString) - 2);
 
-			mat = bbNew<Materials>();
+			mat = bbNew<Material>();
 
 			mat->name = Lower(TemporaryString);
 
@@ -44,7 +44,7 @@ void LoadMaterials(std::string file) {
 	CatchErrors("LoadMaterials");
 }
 
-int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
+int LoadWorld(std::string file, bbRef<RoomTemplate> rt) {
 	float range = 0.0f, intensity = 0.0f, pitch = 0.0f, yaw = 0.0f, roll = 0.0f;
 	std::string lcolor, angles;
 	int r = 0, g = 0, b = 0, cam = 0;
@@ -53,7 +53,7 @@ int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
 
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	int i = 0, c = 0;
-	bbRef<Materials> mat;
+	bbRef<Material> mat;
 
 	int world = CreatePivot();
 	int meshes = CreatePivot(world);
@@ -109,7 +109,7 @@ int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
 			z = EntityZ(node) * RoomScale;
 
 			if (bbNe(x, 0.0f) || bbNe(y, 0.0f) || bbNe(z, 0.0f)) {
-				bbRef<TempScreens> ts = bbNew<TempScreens>();
+				bbRef<TempScreen> ts = bbNew<TempScreen>();
 				ts->x = x;
 				ts->y = y;
 				ts->z = z;
@@ -121,7 +121,7 @@ int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
 			x = EntityX(node) * RoomScale;
 			y = EntityY(node) * RoomScale;
 			z = EntityZ(node) * RoomScale;
-			bbRef<TempWayPoints> w = bbNew<TempWayPoints>();
+			bbRef<TempWayPoint> w = bbNew<TempWayPoint>();
 			w->roomtemplate = rt;
 			w->x = x;
 			w->y = y;
@@ -155,7 +155,7 @@ int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
 				g = bbInt(float(bbInt(Piece(lcolor, 2, " "))) * intensity);
 				b = bbInt(float(bbInt(Piece(lcolor, 3, " "))) * intensity);
 
-				bbRef<LightTemplates> lt = AddTempLight(rt, x, y, z, 3, range, r, g, b);
+				bbRef<LightTemplate> lt = AddTempLight(rt, x, y, z, 3, range, r, g, b);
 				angles = KeyValue(node, "angles", "0 0 0");
 				pitch = bbFloat(Piece(angles, 1, " "));
 				yaw = bbFloat(Piece(angles, 2, " "));
@@ -263,33 +263,33 @@ std::string StripFilename(const std::string &file) {
 }
 
 int GetTextureFromCache(const std::string &name) {
-	bbRef<Materials> tc;
-	for (tc = bbFirst<Materials>(); tc != nullptr; tc = bbAfter(tc)) {
+	bbRef<Material> tc;
+	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
 		if (tc->name == name) return tc->Diff;
 	}
 	return 0;
 }
 
 int GetBumpFromCache(const std::string &name) {
-	bbRef<Materials> tc;
-	for (tc = bbFirst<Materials>(); tc != nullptr; tc = bbAfter(tc)) {
+	bbRef<Material> tc;
+	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
 		if (tc->name == name) return tc->Bump;
 	}
 	return 0;
 }
 
-bbRef<Materials> GetCache(const std::string &name) {
-	bbRef<Materials> tc;
-	for (tc = bbFirst<Materials>(); tc != nullptr; tc = bbAfter(tc)) {
+bbRef<Material> GetCache(const std::string &name) {
+	bbRef<Material> tc;
+	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
 		if (tc->name == name) return tc;
 	}
 	return nullptr;
 }
 
 void AddTextureToCache(int texture) {
-	bbRef<Materials> tc = GetCache(StripPath(TextureName(texture)));
+	bbRef<Material> tc = GetCache(StripPath(TextureName(texture)));
 	if (tc == nullptr) {
-		tc = bbNew<Materials>();
+		tc = bbNew<Material>();
 		tc->name = StripPath(TextureName(texture));
 		if (BumpEnabled) {
 			std::string temp = GetINIString("Data\\materials.ini", tc->name, "bump");
@@ -312,8 +312,8 @@ void AddTextureToCache(int texture) {
 }
 
 void ClearTextureCache() {
-	bbRef<Materials> tc;
-	for (tc = bbFirst<Materials>(); tc != nullptr; tc = bbAfter(tc)) {
+	bbRef<Material> tc;
+	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
 		if (tc->Diff != 0) FreeTexture(tc->Diff);
 		if (tc->Bump != 0) FreeTexture(tc->Bump);
 		bbDelete(tc);
@@ -321,8 +321,8 @@ void ClearTextureCache() {
 }
 
 void FreeTextureCache() {
-	bbRef<Materials> tc;
-	for (tc = bbFirst<Materials>(); tc != nullptr; tc = bbAfter(tc)) {
+	bbRef<Material> tc;
+	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
 		if (tc->Diff != 0) FreeTexture(tc->Diff);
 		if (tc->Bump != 0) FreeTexture(tc->Bump);
 		tc->Diff = 0;
@@ -330,7 +330,7 @@ void FreeTextureCache() {
 	}
 }
 
-int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
+int LoadRMesh(std::string file, bbRef<RoomTemplate> rt) {
 	int bumptex = 0, tb = 0, r = 0, g = 0, b = 0, cam = 0;
 	float range = 0.0f, intensity = 0.0f, pitch = 0.0f, roll = 0.0f;
 	std::string lcolor, angles;
@@ -596,7 +596,7 @@ int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
 			temp2s = ReadString(f);
 
 			if (bbNe(temp1, 0.0f) || bbNe(temp2, 0.0f) || bbNe(temp3, 0.0f)) {
-				bbRef<TempScreens> ts = bbNew<TempScreens>();
+				bbRef<TempScreen> ts = bbNew<TempScreen>();
 				ts->x = temp1;
 				ts->y = temp2;
 				ts->z = temp3;
@@ -609,7 +609,7 @@ int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
 			temp2 = ReadFloat(f) * RoomScale;
 			temp3 = ReadFloat(f) * RoomScale;
 
-			bbRef<TempWayPoints> w = bbNew<TempWayPoints>();
+			bbRef<TempWayPoint> w = bbNew<TempWayPoint>();
 			w->roomtemplate = rt;
 			w->x = temp1;
 			w->y = temp2;
@@ -648,7 +648,7 @@ int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
 				g = bbInt(float(bbInt(Piece(lcolor, 2, " "))) * intensity);
 				b = bbInt(float(bbInt(Piece(lcolor, 3, " "))) * intensity);
 
-				bbRef<LightTemplates> lt = AddTempLight(rt, temp1, temp2, temp3, 2, range, r, g, b);
+				bbRef<LightTemplate> lt = AddTempLight(rt, temp1, temp2, temp3, 2, range, r, g, b);
 				angles = ReadString(f);
 				pitch = bbFloat(Piece(angles, 1, " "));
 				yaw = bbFloat(Piece(angles, 2, " "));
@@ -823,14 +823,14 @@ std::string KeyValue(int entity, std::string key, const std::string &defaultvalu
 }
 
 int CreatePropObj(std::string file) {
-	bbRef<Props> p;
-	for (p = bbFirst<Props>(); p != nullptr; p = bbAfter(p)) {
+	bbRef<Prop> p;
+	for (p = bbFirst<Prop>(); p != nullptr; p = bbAfter(p)) {
 		if (p->file == file) {
 			return CopyEntity(p->obj);
 		}
 	}
 
-	p = bbNew<Props>();
+	p = bbNew<Prop>();
 	p->file = file;
 	p->obj = LoadMesh(file);
 	return p->obj;

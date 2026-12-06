@@ -213,7 +213,7 @@ void GenForestGrid(bbRef<Forest> fr) {
 	CatchErrors("GenForestGrid");
 }
 
-void PlaceForest(bbRef<Forest> fr, float x, float y, float z, bbRef<Rooms> r) {
+void PlaceForest(bbRef<Forest> fr, float x, float y, float z, bbRef<Room> r) {
 	bbVec<int, 5> itemPlaced;
 	int width = 0, lx = 0, ly = 0, d = 0, frame = 0;
 	float tempf4 = 0.0f;
@@ -378,7 +378,7 @@ void PlaceForest(bbRef<Forest> fr, float x, float y, float z, bbRef<Rooms> r) {
 
 				if (tile_type > 0) {
 					// 2, 5, 8
-					bbRef<Items> it = nullptr;
+					bbRef<Item> it = nullptr;
 					if ((ty % 3 == 2) & (itemPlaced[bbInt(Floor(float(ty / 3)))] == 0)) {
 						itemPlaced[bbInt(Floor(float(ty / 3)))] = 1;
 						it = CreateItem("Log #" + bbStr(bbInt(Floor(float(ty / 3)) + 1.0f)), "paper", 0.0f, 0.5f, 0.0f);
@@ -474,14 +474,14 @@ void PlaceForest(bbRef<Forest> fr, float x, float y, float z, bbRef<Rooms> r) {
 				fr->DetailEntities[i] = CopyEntity(fr->DetailMesh[5]);
 				ScaleEntity(fr->DetailEntities[i], RoomScale, RoomScale, RoomScale);
 
-				fr->Door[i] = CopyEntity(r->Objects[3]);
-				PositionEntity(fr->Door[i], 72.0f * RoomScale, 32.0f * RoomScale, 0.0f, 1);
-				RotateEntity(fr->Door[i], 0.0f, 180.0f, 0.0f);
-				ScaleEntity(fr->Door[i], 48.0f * RoomScale, 45.0f * RoomScale, 48.0f * RoomScale, 1);
-				EntityParent(fr->Door[i], fr->DetailEntities[i]);
+				fr->door[i] = CopyEntity(r->Objects[3]);
+				PositionEntity(fr->door[i], 72.0f * RoomScale, 32.0f * RoomScale, 0.0f, 1);
+				RotateEntity(fr->door[i], 0.0f, 180.0f, 0.0f);
+				ScaleEntity(fr->door[i], 48.0f * RoomScale, 45.0f * RoomScale, 48.0f * RoomScale, 1);
+				EntityParent(fr->door[i], fr->DetailEntities[i]);
 				// SetAnimTime fr\Door[i], 0
 
-				frame = CopyEntity(r->Objects[2], fr->Door[i]);
+				frame = CopyEntity(r->Objects[2], fr->door[i]);
 				PositionEntity(frame, 0.0f, 32.0f * RoomScale, 0.0f, 1);
 				ScaleEntity(frame, 48.0f * RoomScale, 45.0f * RoomScale, 48.0f * RoomScale, 1);
 				EntityParent(frame, fr->DetailEntities[i]);
@@ -501,7 +501,7 @@ void PlaceForest(bbRef<Forest> fr, float x, float y, float z, bbRef<Rooms> r) {
 	CatchErrors("PlaceForest");
 }
 
-void PlaceForest_MapCreator(bbRef<Forest> fr, float x, float y, float z, bbRef<Rooms> r) {
+void PlaceForest_MapCreator(bbRef<Forest> fr, float x, float y, float z, bbRef<Room> r) {
 	bbVec<int, 5> itemPlaced;
 	int width = 0, lx = 0, ly = 0, d = 0;
 	float tempf4 = 0.0f;
@@ -610,7 +610,7 @@ void PlaceForest_MapCreator(bbRef<Forest> fr, float x, float y, float z, bbRef<R
 
 				if (tile_type > 0) {
 					// 2, 5, 8
-					bbRef<Items> it = nullptr;
+					bbRef<Item> it = nullptr;
 					if ((ty % 3 == 2) & (itemPlaced[bbInt(Floor(float(ty / 3)))] == 0)) {
 						itemPlaced[bbInt(Floor(float(ty / 3)))] = 1;
 						it = CreateItem("Log #" + bbStr(bbInt(Floor(float(ty / 3)) + 1.0f)), "paper", 0.0f, 0.5f, 0.0f);
@@ -701,17 +701,17 @@ void PlaceForest_MapCreator(bbRef<Forest> fr, float x, float y, float z, bbRef<R
 
 				if (bbEq(Ceil(float(fr->grid[ty * gridsize + tx]) / 4.0f), 6.0f)) {
 					for (i = 0; i <= 1; i++) {
-						if (fr->Door[i] == 0) {
+						if (fr->door[i] == 0) {
 							fr->DetailEntities[i] = CopyEntity(fr->DetailMesh[5]);
 							ScaleEntity(fr->DetailEntities[i], RoomScale, RoomScale, RoomScale);
 
-							fr->Door[i] = CopyEntity(r->Objects[3]);
-							PositionEntity(fr->Door[i], 72.0f * RoomScale, 32.0f * RoomScale, 0.0f, 1);
-							RotateEntity(fr->Door[i], 0.0f, 180.0f, 0.0f);
-							ScaleEntity(fr->Door[i], 48.0f * RoomScale, 45.0f * RoomScale, 48.0f * RoomScale, 1);
-							EntityParent(fr->Door[i], fr->DetailEntities[i]);
+							fr->door[i] = CopyEntity(r->Objects[3]);
+							PositionEntity(fr->door[i], 72.0f * RoomScale, 32.0f * RoomScale, 0.0f, 1);
+							RotateEntity(fr->door[i], 0.0f, 180.0f, 0.0f);
+							ScaleEntity(fr->door[i], 48.0f * RoomScale, 45.0f * RoomScale, 48.0f * RoomScale, 1);
+							EntityParent(fr->door[i], fr->DetailEntities[i]);
 
-							int frame = CopyEntity(r->Objects[2], fr->Door[i]);
+							int frame = CopyEntity(r->Objects[2], fr->door[i]);
 							PositionEntity(frame, 0.0f, 32.0f * RoomScale, 0.0f, 1);
 							ScaleEntity(frame, 48.0f * RoomScale, 45.0f * RoomScale, 48.0f * RoomScale, 1);
 							EntityParent(frame, fr->DetailEntities[i]);
@@ -752,13 +752,13 @@ void DestroyForest(bbRef<Forest> fr) {
 			}
 		}
 	}
-	if (fr->Door[0] != 0) {
-		FreeEntity(fr->Door[0]);
-		fr->Door[0] = 0;
+	if (fr->door[0] != 0) {
+		FreeEntity(fr->door[0]);
+		fr->door[0] = 0;
 	}
-	if (fr->Door[1] != 0) {
-		FreeEntity(fr->Door[1]);
-		fr->Door[0] = 1;
+	if (fr->door[1] != 0) {
+		FreeEntity(fr->door[1]);
+		fr->door[0] = 1;
 	}
 	if (fr->DetailEntities[0] != 0) {
 		FreeEntity(fr->DetailEntities[0]);

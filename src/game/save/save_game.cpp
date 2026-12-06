@@ -3,8 +3,8 @@
 
 void SaveGame(std::string file) {
 	int lvl = 0;
-	bbRef<Items> it;
-	bbRef<ItemTemplates> itt;
+	bbRef<Item> it;
+	bbRef<ItemTemplate> itt;
 	CatchErrors("Uncaught (SaveGame)");
 
 	if (!Playable) return; // don't save if the player can't move at all
@@ -16,9 +16,9 @@ void SaveGame(std::string file) {
 	GameSaved = 1;
 
 	int x = 0, y = 0, i = 0, temp = 0;
-	bbRef<NPCs> n;
-	bbRef<Rooms> r;
-	bbRef<Doors> do_;
+	bbRef<Npc> n;
+	bbRef<Room> r;
+	bbRef<Door> do_;
 
 	CreateDir(file);
 
@@ -146,12 +146,12 @@ void SaveGame(std::string file) {
 	WriteInt(f, 113);
 
 	temp = 0;
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		temp++;
 	}
 
 	WriteInt(f, temp);
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		DebugLog("Saving NPC " + n->NVName + " (ID " + bbStr(n->ID) + ")");
 
 		WriteByte(f, n->NPCtype);
@@ -208,7 +208,7 @@ void SaveGame(std::string file) {
 	for (i = 0; i <= 6; i++) {
 		// BUG: writes MTFrooms[0] into all seven slots (also in v1.3.11); harmless, as only save/load reads them
 		if (MTFrooms[0] != nullptr) {
-			WriteString(f, MTFrooms[0]->RoomTemplate->Name);
+			WriteString(f, MTFrooms[0]->roomTemplate->Name);
 		} else {
 			WriteString(f, "a");
 		}
@@ -227,12 +227,12 @@ void SaveGame(std::string file) {
 	WriteByte(f, I_Zone->HasCustomMT);
 
 	temp = 0;
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-		WriteInt(f, r->RoomTemplate->id);
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		WriteInt(f, r->roomTemplate->id);
 		WriteInt(f, r->angle);
 		WriteFloat(f, r->x);
 		WriteFloat(f, r->y);
@@ -301,11 +301,11 @@ void SaveGame(std::string file) {
 	WriteInt(f, 954);
 
 	temp = 0;
-	for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 		WriteFloat(f, EntityX(do_->frameobj, 1));
 		WriteFloat(f, EntityY(do_->frameobj, 1));
 		WriteFloat(f, EntityZ(do_->frameobj, 1));
@@ -335,13 +335,13 @@ void SaveGame(std::string file) {
 	WriteInt(f, 1845);
 	DebugLog("1845");
 
-	bbRef<Decals> d;
+	bbRef<Decal> d;
 	temp = 0;
-	for (d = bbFirst<Decals>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (d = bbFirst<Decals>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
 		WriteInt(f, d->ID);
 
 		WriteFloat(f, EntityX(d->obj, 1));
@@ -362,13 +362,13 @@ void SaveGame(std::string file) {
 		WriteFloat(f, d->lifetime);
 	}
 
-	bbRef<Events> e;
+	bbRef<Event> e;
 	temp = 0;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		WriteString(f, e->EventName);
 		WriteFloat(f, e->EventState);
 		WriteFloat(f, e->EventState2);
@@ -379,11 +379,11 @@ void SaveGame(std::string file) {
 	}
 
 	temp = 0;
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		WriteString(f, it->itemtemplate->name);
 		WriteString(f, it->itemtemplate->tempname);
 
@@ -435,13 +435,13 @@ void SaveGame(std::string file) {
 	}
 
 	temp = 0;
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		if (it->invSlots > 0) temp++;
 	}
 
 	WriteInt(f, temp);
 
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		// OtherInv
 		if (it->invSlots > 0) {
 			WriteInt(f, it->ID);
@@ -456,7 +456,7 @@ void SaveGame(std::string file) {
 		// OtherInv End
 	}
 
-	for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 		WriteByte(f, itt->found);
 	}
 

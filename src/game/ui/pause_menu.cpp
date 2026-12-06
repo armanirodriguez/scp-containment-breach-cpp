@@ -3,7 +3,7 @@
 void DrawMenu() {
 	int i = 0, key = 0, z = 0;
 	bbRef<AAFont> font;
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 	CatchErrors("Uncaught (DrawMenu)");
 
 	int x = 0, y = 0, width = 0, height = 0;
@@ -17,7 +17,7 @@ void DrawMenu() {
 	if (MenuOpen) {
 		// DebugLog AchievementsMenu+"|"+OptionsMenu+"|"+QuitMSG
 
-		if (PlayerRoom->RoomTemplate->Name != "exit1" && PlayerRoom->RoomTemplate->Name != "gatea") {
+		if (PlayerRoom->roomTemplate->Name != "exit1" && PlayerRoom->roomTemplate->Name != "gatea") {
 			if (bbEq(StopHidingTimer, 0.0f)) {
 				if ((EntityDistance(Curr173->Collider, Collider) < 4.0f) | (EntityDistance(Curr106->Collider, Collider) < 4.0f)) {
 					StopHidingTimer = 1.0f;
@@ -513,7 +513,7 @@ void DrawMenu() {
 		} else if (AchievementsMenu <= 0 && OptionsMenu <= 0 && QuitMSG > 0 && KillTimer >= 0.0f) {
 			int QuitButton = 60;
 			if (SelectedDifficulty->saveType == SAVEONQUIT || SelectedDifficulty->saveType == SAVEANYWHERE) {
-				std::string RN = PlayerRoom->RoomTemplate->Name;
+				std::string RN = PlayerRoom->roomTemplate->Name;
 				int AbleToSave = 1;
 				if (RN == "173" || RN == "exit1" || RN == "gatea") AbleToSave = 0;
 				if (!CanSave) AbleToSave = 0;
@@ -624,7 +624,7 @@ void DrawMenu() {
 
 							UpdateRooms();
 
-							for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+							for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 								x = bbInt(bbAbs(EntityX(Collider) - EntityX(r->obj)));
 								z = bbInt(bbAbs(EntityZ(Collider) - EntityZ(r->obj)));
 
@@ -680,7 +680,7 @@ void DrawMenu() {
 
 						UpdateRooms();
 
-						for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 							x = bbInt(bbAbs(EntityX(Collider) - EntityX(r->obj)));
 							z = bbInt(bbAbs(EntityZ(Collider) - EntityZ(r->obj)));
 

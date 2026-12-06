@@ -3,7 +3,7 @@
 void Use294() {
 	int loc = 0, sep1 = 0, sep2 = 0, r = 0, g = 0, b = 0, glow = 0;
 	float alpha = 0.0f;
-	bbRef<Items> it;
+	bbRef<Item> it;
 	float x = 0.0f, y = 0.0f;
 	int xtemp = 0, ytemp = 0;
 	std::string strtemp;
@@ -258,8 +258,8 @@ void Use294() {
 				MouseZSpeed();
 				mouse_x_speed_1 = 0.0f;
 				mouse_y_speed_1 = 0.0f;
-				bbRef<Events> e;
-				for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+				bbRef<Event> e;
+				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 					if (e->room == PlayerRoom) {
 						e->EventState2 = 0.0f;
 						break;
@@ -275,7 +275,7 @@ void Use294() {
 // Update any ailments inflicted by SCP-294 drinks.
 void Update294() {
 	int pvt = 0;
-	bbRef<Decals> de;
+	bbRef<Decal> de;
 	CatchErrors("Uncaught (Update294)");
 
 	if (CameraShakeTimer > 0.0f) {

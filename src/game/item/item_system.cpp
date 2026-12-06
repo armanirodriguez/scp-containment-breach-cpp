@@ -3,24 +3,24 @@
 
 int BurntNote;
 int ItemAmount;
-bbArray<bbRef<Items>> Inventory;
+bbArray<bbRef<Item>> Inventory;
 int InvSelect;
-bbRef<Items> SelectedItem;
+bbRef<Item> SelectedItem;
 
-bbRef<Items> ClosestItem;
+bbRef<Item> ClosestItem;
 
 int LastItemID;
 
-bbRef<Items> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r, int g, int b, float a, int invSlots) {
+bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r, int g, int b, float a, int invSlots) {
 	CatchErrors("Uncaught (CreateItem)");
 
-	bbRef<Items> i = bbNew<Items>();
-	bbRef<ItemTemplates> it;
+	bbRef<Item> i = bbNew<Item>();
+	bbRef<ItemTemplate> it;
 
 	name = Lower(name);
 	tempname = Lower(tempname);
 
-	for (it = bbFirst<ItemTemplates>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it)) {
 		if (Lower(it->name) == name) {
 			if (Lower(it->tempname) == tempname) {
 				i->itemtemplate = it;
@@ -86,7 +86,7 @@ bbRef<Items> CreateItem(std::string name, std::string tempname, float x, float y
 	return i;
 }
 
-void RemoveItem(bbRef<Items> i) {
+void RemoveItem(bbRef<Item> i) {
 	CatchErrors("Uncaught (RemoveItem)");
 	int n = 0;
 	FreeEntity(i->model);
@@ -160,17 +160,17 @@ void UpdateItems() {
 	float ed = 0.0f;
 	CatchErrors("Uncaught (UpdateItems)");
 	int n = 0;
-	bbRef<Items> i, i2;
+	bbRef<Item> i, i2;
 	float xtemp = 0.0f, ytemp = 0.0f, ztemp = 0.0f;
 	int temp = 0;
-	bbRef<NPCs> np;
+	bbRef<Npc> np;
 	int pick = 0;
 
 	int HideDist = bbInt(HideDistance * 0.5f);
 	int deletedItem = 0;
 
 	ClosestItem = nullptr;
-	for (i = bbFirst<Items>(); i != nullptr; i = bbAfter(i)) {
+	for (i = bbFirst<Item>(); i != nullptr; i = bbAfter(i)) {
 		i->Dropped = 0;
 
 		if (!i->Picked) {
@@ -223,7 +223,7 @@ void UpdateItems() {
 				}
 
 				if (i->dist < float(HideDist) * 0.2f) {
-					for (i2 = bbFirst<Items>(); i2 != nullptr; i2 = bbAfter(i2)) {
+					for (i2 = bbFirst<Item>(); i2 != nullptr; i2 = bbAfter(i2)) {
 						if (i != i2 && !i2->Picked && i2->dist < float(HideDist) * 0.2f) {
 							xtemp = EntityX(i2->collider, 1) - EntityX(i->collider, 1);
 							ytemp = EntityY(i2->collider, 1) - EntityY(i->collider, 1);
@@ -232,7 +232,7 @@ void UpdateItems() {
 							ed = xtemp * xtemp + ztemp * ztemp;
 							if (ed < 0.07f && bbAbs(ytemp) < 0.25f) {
 								// items are too close together, push away
-								if (PlayerRoom->RoomTemplate->Name != "room2storage") {
+								if (PlayerRoom->roomTemplate->Name != "room2storage") {
 									xtemp *= 0.07f - ed;
 									ztemp *= 0.07f - ed;
 
@@ -276,8 +276,8 @@ void UpdateItems() {
 	}
 }
 
-void PickItem(bbRef<Items> item) {
-	bbRef<Events> e;
+void PickItem(bbRef<Item> item) {
+	bbRef<Event> e;
 	int z = 0;
 	int n = 0;
 	int canpickitem = 1;
@@ -302,7 +302,7 @@ void PickItem(bbRef<Items> item) {
 			if (Inventory(n) == nullptr) {
 				if (item->itemtemplate->tempname == "1123") {
 					if (!(Wearing714 == 1)) {
-						if (PlayerRoom->RoomTemplate->Name != "room1123") {
+						if (PlayerRoom->roomTemplate->Name != "room1123") {
 							ShowEntity(Light);
 							LightFlash = 7.0f;
 							PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Touch.ogg"));
@@ -312,7 +312,7 @@ void PickItem(bbRef<Items> item) {
 							DeathMSG += "exactly SCP-1123 was removed from its containment chamber is still unknown.";
 							Kill();
 						}
-						for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+						for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 							if (e->EventName == "room1123") {
 								if (bbEq(e->EventState, 0.0f)) {
 									ShowEntity(Light);
@@ -423,7 +423,7 @@ void PickItem(bbRef<Items> item) {
 	CatchErrors("PickItem");
 }
 
-void DropItem(bbRef<Items> item, int playdropsound) {
+void DropItem(bbRef<Item> item, int playdropsound) {
 	int z = 0;
 	if (WearingHazmat > 0) {
 		Msg = "You cannot drop any items while wearing a hazmat suit.";
@@ -488,7 +488,7 @@ void bbInclude_Items() {
 	Inventory.dim(MaxItemAmount + 1);
 }
 
-int IsItemGoodFor1162(bbRef<ItemTemplates> itt) {
+int IsItemGoodFor1162(bbRef<ItemTemplate> itt) {
 	std::string IN = itt->tempname;
 
 	if (itt->tempname == "key1" || itt->tempname == "key2" || itt->tempname == "key3") {

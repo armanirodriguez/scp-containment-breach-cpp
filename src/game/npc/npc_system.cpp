@@ -1,12 +1,12 @@
 // Machine-translated from NPCs.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-bbRef<NPCs> Curr173, Curr106, Curr096, Curr5131;
+bbRef<Npc> Curr173, Curr106, Curr096, Curr5131;
 
-bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
-	bbRef<Rooms> r;
+bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z) {
+	bbRef<Room> r;
 	int tex = 0, BLEND_ADD = 0;
-	bbRef<NPCs> n = bbNew<NPCs>(), n2;
+	bbRef<Npc> n = bbNew<Npc>(), n2;
 	float temp = 0.0f;
 	int i = 0, diff1 = 0, bump1 = 0, spec1 = 0;
 	int sf = 0, b = 0, t1 = 0;
@@ -116,8 +116,8 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 				MTFSFX(6) = LoadSound_Strict("SFX\\Character\\MTF\\Breath.ogg");
 			}
 			if (MTFrooms[6] == nullptr) {
-				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-					if (std::string sel = Lower(r->RoomTemplate->Name); sel == "room106") {
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+					if (std::string sel = Lower(r->roomTemplate->Name); sel == "room106") {
 						MTFrooms[0] = r;
 					} else if (sel == "roompj") {
 						MTFrooms[1] = r;
@@ -293,7 +293,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 
 			n->Collider = CreatePivot();
 
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n->NPCtype == n2->NPCtype && n != n2) {
 					n->obj = CopyEntity(n2->obj);
 					break;
@@ -346,7 +346,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 			// Next
 			// n\NVName = "SCP-939-"+i
 			int amount939 = 0;
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n->NPCtype == n2->NPCtype && n != n2) {
 					amount939++;
 				}
@@ -359,7 +359,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 			n->Collider = CreatePivot();
 			EntityRadius(n->Collider, 0.3f);
 			EntityType(n->Collider, HIT_PLAYER);
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n->NPCtype == n2->NPCtype && n != n2) {
 					n->obj = CopyEntity(n2->obj);
 					break;
@@ -431,7 +431,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 		}
 		case NPCtype966: {
 			i = 1;
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n->NPCtype == n2->NPCtype && n != n2) i++;
 			}
 			n->NVName = "SCP-966-" + bbStr(i);
@@ -439,7 +439,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 			n->Collider = CreatePivot();
 			EntityRadius(n->Collider, 0.2f);
 
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n->NPCtype == n2->NPCtype && n != n2) {
 					n->obj = CopyEntity(n2->obj);
 					break;
@@ -479,7 +479,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 			n->Collider = CreatePivot();
 			EntityRadius(n->Collider, 0.2f);
 			EntityType(n->Collider, HIT_PLAYER);
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n->NPCtype == n2->NPCtype && n != n2) {
 					n->obj = CopyEntity(n2->obj);
 					break;
@@ -557,7 +557,7 @@ bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z) {
 	return n;
 }
 
-void RemoveNPC(bbRef<NPCs> n) {
+void RemoveNPC(bbRef<Npc> n) {
 	if (n == nullptr) return;
 
 	if (n->obj2 != 0) {
@@ -607,15 +607,15 @@ void RemoveNPC(bbRef<NPCs> n) {
 void UpdateNPCs() {
 	int temp = 0, pvt = 0, pick = 0, j = 0, instaKillPlayer = 0, x2 = 0, z2 = 0;
 	float SoundVol = 0.0f, closestdist = 0.0f, currdist = 0.0f, MaxX = 0.0f, MinX = 0.0f, MaxZ = 0.0f, MinZ = 0.0f;
-	bbRef<WayPoints> w, wayPointCloseToPlayer, wp;
-	bbRef<Events> e;
-	bbRef<Rooms> closestRoom;
-	bbRef<Particles> p;
+	bbRef<WayPoint> w, wayPointCloseToPlayer, wp;
+	bbRef<Event> e;
+	bbRef<Room> closestRoom;
+	bbRef<Particle> p;
 	CatchErrors("Uncaught (UpdateNPCs)");
-	bbRef<NPCs> n, n2;
-	bbRef<Doors> d;
-	bbRef<Decals> de;
-	bbRef<Rooms> r;
+	bbRef<Npc> n, n2;
+	bbRef<Door> d;
+	bbRef<Decal> de;
+	bbRef<Room> r;
 	bbRef<ElevatorObj> eo, eo2;
 	int i = 0;
 	float dist = 0.0f, dist2 = 0.0f, angle = 0.0f, x = 0.0f, y = 0.0f, z = 0.0f, prevFrame = 0.0f;
@@ -624,7 +624,7 @@ void UpdateNPCs() {
 
 	int target = 0;
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		// A variable to determine if the NPC is in the facility or not
 		n->InFacility = CheckForNPCInFacility(n);
 
@@ -723,14 +723,14 @@ void UpdateNPCs() {
 								// more than 6 room lengths away from the player -> teleport to a room closer to the player
 								if (dist > 50.0f) {
 									if (Rand(70) == 1) {
-										if (PlayerRoom->RoomTemplate->Name != "exit1" && PlayerRoom->RoomTemplate->Name != "gatea" && PlayerRoom->RoomTemplate->Name != "pocketdimension") {
-											for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+										if (PlayerRoom->roomTemplate->Name != "exit1" && PlayerRoom->roomTemplate->Name != "gatea" && PlayerRoom->roomTemplate->Name != "pocketdimension") {
+											for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 												if ((w->door == nullptr) & (Rand(5) == 1)) {
 													x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
 													if (x < 25.0f && x > 15.0f) {
 														z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
 														if (z < 25.0f && z > 15.0f) {
-															DebugLog("MOVING 173 TO " + w->room->RoomTemplate->Name);
+															DebugLog("MOVING 173 TO " + w->room->roomTemplate->Name);
 															PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.25f, EntityZ(w->obj, 1));
 															ResetEntity(n->Collider);
 															break;
@@ -747,7 +747,7 @@ void UpdateNPCs() {
 
 									// try to open doors
 									if (Rand(20) == 1) {
-										for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+										for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 											if (!d->locked && d->open == 0 && d->Code == "" && d->KeyCard == 0) {
 												for (i = 0; i <= 1; i++) {
 													if (d->buttons[i] != 0) {
@@ -785,12 +785,12 @@ void UpdateNPCs() {
 									if (temp) {
 										if (dist < 0.65f) {
 											if (KillTimer >= 0.0f && !GodMode) {
-												if (PlayerRoom->RoomTemplate->Name == "lockroom" || PlayerRoom->RoomTemplate->Name == "room2closets" || PlayerRoom->RoomTemplate->Name == "coffin") {
+												if (PlayerRoom->roomTemplate->Name == "lockroom" || PlayerRoom->roomTemplate->Name == "room2closets" || PlayerRoom->roomTemplate->Name == "coffin") {
 													DeathMSG = "Subject D-9341. Cause of death: Fatal cervical fracture. The surveillance tapes confirm that the subject was killed by SCP-173.";
-												} else if (PlayerRoom->RoomTemplate->Name == "173") {
+												} else if (PlayerRoom->roomTemplate->Name == "173") {
 													DeathMSG = "Subject D-9341. Cause of death: Fatal cervical fracture. According to Security Chief Franklin who was present at SCP-173's containment ";
 													DeathMSG += "chamber during the breach, the subject was killed by SCP-173 as soon as the disruptions in the electrical network started.";
-												} else if (PlayerRoom->RoomTemplate->Name == "room2doors") {
+												} else if (PlayerRoom->roomTemplate->Name == "room2doors") {
 													DeathMSG = Chr(34) + "If I'm not mistaken, one of the main purposes of these rooms was to stop SCP-173 from moving further in the event of a containment breach. ";
 													DeathMSG = DeathMSG + "So, who's brilliant idea was it to put A GODDAMN MAN-SIZED VENTILATION DUCT in there?" + Chr(34);
 												} else {
@@ -902,8 +902,8 @@ void UpdateNPCs() {
 
 					int spawn106 = 1;
 					// checking if 106 is allowed to spawn
-					if (PlayerRoom->RoomTemplate->Name == "dimension1499") spawn106 = 0;
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					if (PlayerRoom->roomTemplate->Name == "dimension1499") spawn106 = 0;
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "room860") {
 							if (bbEq(e->EventState, 1.0f)) {
 								spawn106 = 0;
@@ -911,16 +911,16 @@ void UpdateNPCs() {
 							break;
 						}
 					}
-					if ((PlayerRoom->RoomTemplate->Name == "room049") & (EntityY(Collider) <= -2848.0f * RoomScale)) {
+					if ((PlayerRoom->roomTemplate->Name == "room049") & (EntityY(Collider) <= -2848.0f * RoomScale)) {
 						spawn106 = 0;
 					}
 					// GateA event has been triggered - don't make 106 disapper!
 					// The reason why this is a seperate For loop is because we need to make sure that room860 would not be able to overwrite the "spawn106%" variable
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "gatea") {
 							if (bbNe(e->EventState, 0.0f)) {
 								spawn106 = 1;
-								if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+								if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 									n->Idle = 1.0f;
 								} else {
 									n->Idle = 0.0f;
@@ -937,7 +937,7 @@ void UpdateNPCs() {
 					if (int(bbEq(n->Idle, 0.0f)) & spawn106) {
 						if (n->State <= 0.0f) { // attacking
 							if (EntityY(n->Collider) < EntityY(Collider) - 20.0f - 0.55f) {
-								if (!PlayerRoom->RoomTemplate->DisableDecals) {
+								if (!PlayerRoom->roomTemplate->DisableDecals) {
 									de = CreateDecal(0, EntityX(Collider), 0.01f, EntityZ(Collider), 90.0f, float(Rand(360)), 0.0f);
 									de->Size = 0.05f;
 									de->SizeChange = 0.001f;
@@ -949,7 +949,7 @@ void UpdateNPCs() {
 
 								SetAnimTime(n->obj, 110.0f);
 
-								if (PlayerRoom->RoomTemplate->Name != "coffin") {
+								if (PlayerRoom->roomTemplate->Name != "coffin") {
 									PositionEntity(n->Collider, EntityX(Collider), EntityY(Collider) - 15.0f, EntityZ(Collider));
 								}
 
@@ -971,7 +971,7 @@ void UpdateNPCs() {
 									n->State = -10.0f;
 								}
 							} else {
-								if (PlayerRoom->RoomTemplate->Name != "gatea") ShouldPlay = 10;
+								if (PlayerRoom->roomTemplate->Name != "gatea") ShouldPlay = 10;
 
 								int Visible = 0;
 								if (dist < 8.0f) {
@@ -981,7 +981,7 @@ void UpdateNPCs() {
 								if (NoTarget) Visible = 0;
 
 								if (Visible) {
-									if (PlayerRoom->RoomTemplate->Name != "gatea") n->PathTimer = 0.0f;
+									if (PlayerRoom->roomTemplate->Name != "gatea") n->PathTimer = 0.0f;
 									if (EntityInView(n->Collider, Camera)) {
 										GiveAchievement(Achv106);
 
@@ -1001,8 +1001,8 @@ void UpdateNPCs() {
 								}
 
 								if (dist > 0.8f) {
-									if ((int(dist > 25.0f || PlayerRoom->RoomTemplate->Name == "pocketdimension") | Visible | int(n->PathStatus != 1)) & int(PlayerRoom->RoomTemplate->Name != "gatea")) {
-										if (dist > 40.0f || PlayerRoom->RoomTemplate->Name == "pocketdimension") {
+									if ((int(dist > 25.0f || PlayerRoom->roomTemplate->Name == "pocketdimension") | Visible | int(n->PathStatus != 1)) & int(PlayerRoom->roomTemplate->Name != "gatea")) {
+										if (dist > 40.0f || PlayerRoom->roomTemplate->Name == "pocketdimension") {
 											TranslateEntity(n->Collider, 0.0f, (EntityY(Collider) - 0.14f - EntityY(n->Collider)) / 50.0f, 0.0f);
 										}
 
@@ -1084,7 +1084,7 @@ void UpdateNPCs() {
 										}
 									}
 
-								} else if (PlayerRoom->RoomTemplate->Name != "gatea" && !NoTarget) { // dist < 0.8
+								} else if (PlayerRoom->roomTemplate->Name != "gatea" && !NoTarget) { // dist < 0.8
 
 									if (dist > 0.5f) {
 										n->CurrSpeed = CurveValue(n->Speed * 2.5f, n->CurrSpeed, 10.0f);
@@ -1102,7 +1102,7 @@ void UpdateNPCs() {
 										if (bbEq(Ceil(n->Frame), 110.0f) && !GodMode) {
 											PlaySound_Strict(DamageSFX(1));
 											PlaySound_Strict(HorrorSFX(5));
-											if (PlayerRoom->RoomTemplate->Name == "pocketdimension") {
+											if (PlayerRoom->roomTemplate->Name == "pocketdimension") {
 												DeathMSG = "Subject D-9341. Body partially decomposed by what is assumed to be SCP-106's " + Chr(34) + "corrosion" + Chr(34) + " effect. Body disposed of via incineration.";
 												Kill();
 											} else {
@@ -1132,7 +1132,7 @@ void UpdateNPCs() {
 							}
 
 							if (bbEq(n->Reload, 0.0f)) {
-								if (dist > 10.0f && PlayerRoom->RoomTemplate->Name != "pocketdimension" && PlayerRoom->RoomTemplate->Name != "gatea" && n->State < -5.0f) { // timer idea by Juanjpro
+								if (dist > 10.0f && PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "gatea" && n->State < -5.0f) { // timer idea by Juanjpro
 									if (!EntityInView(n->obj, Camera)) {
 										TurnEntity(Collider, 0.0f, 180.0f, 0.0f);
 										pick = EntityPick(Collider, 5.0f);
@@ -1162,8 +1162,8 @@ void UpdateNPCs() {
 							n->Frame = 110.0f;
 							// SetAnimTime n\obj, 110.0
 
-							if (!PlayerRoom->RoomTemplate->DisableDecals) {
-								if (PlayerRoom->RoomTemplate->Name != "gatea") {
+							if (!PlayerRoom->roomTemplate->DisableDecals) {
+								if (PlayerRoom->roomTemplate->Name != "gatea") {
 									if (SelectedDifficulty->aggressiveNPCs) {
 										n->State -= FPSfactor * 2.0f;
 									} else {
@@ -1183,7 +1183,7 @@ void UpdateNPCs() {
 						RotateEntity(n->obj2, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
 						MoveEntity(n->obj2, 0.0f, 8.6f * 0.11f, -1.5f * 0.11f);
 
-						if (PlayerRoom->RoomTemplate->Name == "pocketdimension" || PlayerRoom->RoomTemplate->Name == "gatea") {
+						if (PlayerRoom->roomTemplate->Name == "pocketdimension" || PlayerRoom->roomTemplate->Name == "gatea") {
 							HideEntity(n->obj2);
 						} else {
 							if (dist < CameraFogFar * LightVolume * 0.6f) {
@@ -1633,7 +1633,7 @@ void UpdateNPCs() {
 				n->BlinkTimer = 1.0f;
 
 				if (n->Idle > 0.1f) {
-					if (PlayerRoom->RoomTemplate->Name != "room049") {
+					if (PlayerRoom->roomTemplate->Name != "room049") {
 						n->Idle = Max(n->Idle - float(1 + SelectedDifficulty->aggressiveNPCs) * FPSfactor, 0.1f);
 					}
 					n->DropSpeed = 0.0f;
@@ -1735,9 +1735,9 @@ void UpdateNPCs() {
 										BlurTimer = 500.0f;
 
 										if (!GodMode) {
-											if (PlayerRoom->RoomTemplate->Name == "room049") {
+											if (PlayerRoom->roomTemplate->Name == "room049") {
 												DeathMSG = "Three (3) active instances of SCP-049-2 discovered in the tunnel outside SCP-049's containment chamber. Terminated by Nine-Tailed Fox.";
-												for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+												for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 													if (e->EventName == "room049") {
 														e->EventState = -1.0f;
 														break;
@@ -1995,7 +1995,7 @@ void UpdateNPCs() {
 						} else if (dist > HideDistance * 0.8f && n->State3 > 0.0f) {
 							n->State = 2.0f;
 							n->State3 = 0.0f;
-							for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+							for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 								if (EntityDistance(r->obj, n->Collider) < 4.0f) {
 									TeleportEntity(n->Collider, EntityX(r->obj), 0.1f, EntityZ(r->obj), n->CollRadius, 1);
 									break;
@@ -2089,7 +2089,7 @@ void UpdateNPCs() {
 							}
 						}
 
-						if (PlayerRoom->RoomTemplate->Name == "room2sl") {
+						if (PlayerRoom->roomTemplate->Name == "room2sl") {
 							ShouldPlay = 20;
 						}
 
@@ -2295,7 +2295,7 @@ void UpdateNPCs() {
 						float DetectDistance = 11.0f;
 
 						// If at Gate B increase his distance so that he can shoot the player from a distance after they are spotted.
-						if (PlayerRoom->RoomTemplate->Name == "exit1") {
+						if (PlayerRoom->roomTemplate->Name == "exit1") {
 							DetectDistance = 21.0f;
 							ShootAccuracy = 0.0f;
 							if (Rand(1, 8 - SelectedDifficulty->aggressiveNPCs * 4) < 2) ShootAccuracy = 0.03f;
@@ -2322,10 +2322,10 @@ void UpdateNPCs() {
 								if (PickedEntity() == Collider || bbEq(n->State3, 1.0f)) {
 									instaKillPlayer = 0;
 
-									if (PlayerRoom->RoomTemplate->Name == "start") {
+									if (PlayerRoom->roomTemplate->Name == "start") {
 										DeathMSG = "Subject D-9341. Cause of death: Gunshot wound to the head. The surveillance tapes confirm that the subject was terminated by Agent Ulgrin shortly after the site lockdown was initiated.";
 										instaKillPlayer = 1;
-									} else if (PlayerRoom->RoomTemplate->Name == "exit1") {
+									} else if (PlayerRoom->roomTemplate->Name == "exit1") {
 										DeathMSG = Chr(34) + "Agent G. to control. Eliminated a Class D escapee in Gate B's courtyard." + Chr(34);
 									} else {
 										DeathMSG = "";
@@ -2545,7 +2545,7 @@ void UpdateNPCs() {
 
 								wayPointCloseToPlayer = nullptr;
 
-								for (wp = bbFirst<WayPoints>(); wp != nullptr; wp = bbAfter(wp)) {
+								for (wp = bbFirst<WayPoint>(); wp != nullptr; wp = bbAfter(wp)) {
 									if (EntityDistance(wp->obj, Collider) < 2.0f) {
 										wayPointCloseToPlayer = wp;
 										break;
@@ -2754,12 +2754,12 @@ void UpdateNPCs() {
 			case NPCtype5131: {
 				// If KeyHit(48) Then n\Idle = True : n\State2 = 0
 
-				if (PlayerRoom->RoomTemplate->Name != "pocketdimension") {
+				if (PlayerRoom->roomTemplate->Name != "pocketdimension") {
 					if (bbInt(n->Idle)) {
 						HideEntity(n->obj);
 						HideEntity(n->obj2);
 						if (Rand(200) == 1) {
-							for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+							for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 								if (w->room != PlayerRoom) {
 									x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
 									if (x > 3.0f && x < 9.0f) {
@@ -2835,7 +2835,7 @@ void UpdateNPCs() {
 								// move towards a waypoint that is:
 								// 1. max 8 units away from 513-1
 								// 2. further away from the player than 513-1's current position
-								for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+								for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 									x = bbAbs(EntityX(n->Collider, 1) - EntityX(w->obj, 1));
 									if (x < 8.0f && x > 1.0f) {
 										z = bbAbs(EntityZ(n->Collider, 1) - EntityZ(w->obj, 1));
@@ -2923,7 +2923,7 @@ void UpdateNPCs() {
 				break;
 			}
 			case NPCtype372: { // ------------------------------------------------------------------------------------------------------------------
-				RN = PlayerRoom->RoomTemplate->Name;
+				RN = PlayerRoom->roomTemplate->Name;
 				if (RN != "pocketdimension" && RN != "dimension1499") {
 					if (bbInt(n->Idle)) {
 						HideEntity(n->obj);
@@ -2988,7 +2988,7 @@ void UpdateNPCs() {
 			case NPCtypeApache: { // ------------------------------------------------------------------------------------------------------------------
 				dist = EntityDistance(Collider, n->Collider);
 				if (dist < 60.0f) {
-					if (PlayerRoom->RoomTemplate->Name == "exit1") {
+					if (PlayerRoom->roomTemplate->Name == "exit1") {
 						dist2 = Max(Min(EntityDistance(n->Collider, PlayerRoom->Objects[3]) / (8000.0f * RoomScale), 1.0f), 0.0f);
 					} else {
 						dist2 = 1.0f;
@@ -3071,7 +3071,7 @@ void UpdateNPCs() {
 											if (WrapAngle(EntityYaw(pvt) - EntityYaw(n->Collider)) < 10.0f) { // BUG?: one-sided: fires only when the target is 0-10 degrees to one side (a +-10 cone would also need > 350). Kept: fixing it makes the Apache at the gates much deadlier.
 												PlaySound2(Gunshot2SFX, Camera, n->Collider, 20.0f);
 
-												if (PlayerRoom->RoomTemplate->Name == "exit1") {
+												if (PlayerRoom->roomTemplate->Name == "exit1") {
 													DeathMSG = Chr(34) + "CH-2 to control. Shot down a runaway Class D at Gate B." + Chr(34);
 												} else {
 													DeathMSG = Chr(34) + "CH-2 to control. Shot down a runaway Class D at Gate A." + Chr(34);
@@ -3217,7 +3217,7 @@ void UpdateNPCs() {
 											PlaySound_Strict(DamageSFX(Rand(2, 3)));
 
 											if (Injuries > 3.0f) {
-												if (PlayerRoom->RoomTemplate->Name == "room2offices") {
+												if (PlayerRoom->roomTemplate->Name == "room2offices") {
 													DeathMSG = Chr(34) + "One large and highly active tentacle-like appendage seems ";
 													DeathMSG += "to have grown outside the dead body of a scientist within office area [REDACTED]. Its level of aggression is ";
 													DeathMSG += "unlike anything we've seen before - it looks like it has ";
@@ -3255,7 +3255,7 @@ void UpdateNPCs() {
 				break;
 			}
 			case NPCtype860: {
-				if (PlayerRoom->RoomTemplate->Name == "room860") {
+				if (PlayerRoom->roomTemplate->Name == "room860") {
 					bbRef<Forest> fr = PlayerRoom->fr; // Object.Forest(e\room\Objects[1])
 
 					dist = EntityDistance(Collider, n->Collider);
@@ -3609,7 +3609,7 @@ void UpdateNPCs() {
 			}
 			case NPCtype939: {
 
-				if (PlayerRoom->RoomTemplate->Name != "room3storage") {
+				if (PlayerRoom->roomTemplate->Name != "room3storage") {
 					n->State = 66.0f;
 				}
 
@@ -3835,7 +3835,7 @@ void UpdateNPCs() {
 						// Animate2(n\obj, AnimTime(n\obj), 451, 612, 0.2, True)
 
 						if (n->State2 < double(MilliSecs2())) {
-							for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+							for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 								if (w->door == nullptr) {
 									if (bbAbs(EntityX(w->obj, 1) - EntityX(n->Collider)) < 4.0f) {
 										if (bbAbs(EntityZ(w->obj, 1) - EntityZ(n->Collider)) < 4.0f) {
@@ -3906,7 +3906,7 @@ void UpdateNPCs() {
 										break;
 									}
 									case 3: {
-										for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+										for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 											if (d->locked == 0 && d->KeyCard == 0 && d->Code == "") {
 												if (bbAbs(EntityX(d->frameobj) - EntityX(n->Collider)) < 16.0f) {
 													if (bbAbs(EntityZ(d->frameobj) - EntityZ(n->Collider)) < 16.0f) {
@@ -3918,7 +3918,7 @@ void UpdateNPCs() {
 										break;
 									}
 									case 4: {
-										if (PlayerRoom->RoomTemplate->DisableDecals == 0) {
+										if (PlayerRoom->roomTemplate->DisableDecals == 0) {
 											CameraShake = 5.0f;
 											de = CreateDecal(1, EntityX(n->Collider), 0.01f, EntityZ(n->Collider), 90.0f, float(Rand(360)), 0.0f);
 											de->Size = 0.3f;
@@ -4076,7 +4076,7 @@ void UpdateNPCs() {
 					if (n->State3 > 350.0f) {
 						// n\State = 1
 						if (n->State3 < 1000.0f) {
-							for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+							for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 								if (n2->NPCtype == n->NPCtype) n2->State3 = 1000.0f;
 							}
 						}
@@ -4405,7 +4405,7 @@ void UpdateNPCs() {
 				if (bbEq(n->Idle, 0.0f) & (EntityDistance(n->Collider, Collider) < HideDistance * 3.0f)) {
 					if (n->PrevState == 0) {
 						if (bbEq(n->State, 0.0f) || bbEq(n->State, 2.0f)) {
-							for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+							for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 								if (n2->NPCtype == n->NPCtype && n2 != n) {
 									if (bbNe(n2->State, 0.0f) && bbNe(n2->State, 2.0f)) {
 										if (n2->PrevState == 0) {
@@ -4561,7 +4561,7 @@ void UpdateNPCs() {
 							if (n->PrevState == 0) {
 								if (n->Target == nullptr) {
 									if (Rand(1, 1200) == 1) {
-										for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+										for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 											if (n2 != n) {
 												if (n2->NPCtype == n->NPCtype) {
 													if (n2->Target == nullptr) {
@@ -4617,7 +4617,7 @@ void UpdateNPCs() {
 
 											n->State2 = 1.0f; // if player is too close, switch to attack after screaming
 
-											for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+											for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 												// If n2\NPCtype = n\NPCtype And n2 <> n And (n\ID Mod 2 = 0) Then
 												if (n2->NPCtype == n->NPCtype && n2 != n) {
 													if (n2->PrevState == 0) {
@@ -4656,7 +4656,7 @@ void UpdateNPCs() {
 					} else if (bbEq(n->State, 1.0f)) { // attacking the player
 						if (NoTarget) n->State = 0.0f;
 
-						if (PlayerRoom->RoomTemplate->Name == "dimension1499" && n->PrevState == 0) {
+						if (PlayerRoom->roomTemplate->Name == "dimension1499" && n->PrevState == 0) {
 							ShouldPlay = 19;
 						}
 
@@ -4715,7 +4715,7 @@ void UpdateNPCs() {
 									PlaySound2(LoadTempSound("SFX\\General\\Slash" + bbStr(Rand(1, 2)) + ".ogg"), Camera, n->Collider);
 									if (Injuries > 10.0f) {
 										Kill();
-										if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+										if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 											DeathMSG = "All personnel situated within Evacuation Shelter LC-2 during the breach have been administered ";
 											DeathMSG += "Class-B amnestics due to Incident 1499-E. The Class D subject involved in the event ";
 											DeathMSG += "died shortly after being shot by Agent [REDACTED].";
@@ -4740,7 +4740,7 @@ void UpdateNPCs() {
 									PlaySound2(LoadTempSound("SFX\\General\\Slash" + bbStr(Rand(1, 2)) + ".ogg"), Camera, n->Collider);
 									if (Injuries > 10.0f) {
 										Kill();
-										if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+										if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 											DeathMSG = "All personnel situated within Evacuation Shelter LC-2 during the breach have been administered ";
 											DeathMSG += "Class-B amnestics due to Incident 1499-E. The Class D subject involved in the event ";
 											DeathMSG += "died shortly after being shot by Agent [REDACTED].";
@@ -4940,7 +4940,7 @@ void UpdateNPCs() {
 								if (Rand(50 - 20 * SelectedDifficulty->aggressiveNPCs) == 1) {
 									// The waypoint is measured from the player: the collider is parked at (0, 500, 0) in State 4. A failed
 									// search stays idle and tries again.
-									for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+									for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 										if ((w->door == nullptr && w->room->dist < HideDistance) & (Rand(3) == 1)) {
 											if (bbAbs(EntityY(w->obj, 1) - EntityY(Collider)) < 4.0f) { // on the player's floor
 												x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
@@ -4948,7 +4948,7 @@ void UpdateNPCs() {
 													z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
 													if (z < 12.0f && z > 4.0f) {
 														if (w->room->dist > 4.0f) {
-															DebugLog("MOVING 008-1 TO " + w->room->RoomTemplate->Name);
+															DebugLog("MOVING 008-1 TO " + w->room->roomTemplate->Name);
 															ShowEntity(n->Collider);
 															ShowEntity(n->obj);
 															PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.25f, EntityZ(w->obj, 1));
@@ -5019,8 +5019,8 @@ void UpdateNPCs() {
 						//						EndIf
 						int UpdateGravity = 0;
 						if (n->InFacility == 1) {
-							if (PlayerRoom->RoomTemplate->Name != "173") {
-								for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+							if (PlayerRoom->roomTemplate->Name != "173") {
+								for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 									if (e->EventName == "room860") {
 										if (bbEq(e->EventState, 1.0f)) {
 											UpdateGravity = 1;
@@ -5032,7 +5032,7 @@ void UpdateNPCs() {
 								UpdateGravity = 1;
 							}
 							if (!UpdateGravity) {
-								for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+								for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 									if (bbNe(r->MaxX, 0.0f) || bbNe(r->MinX, 0.0f) || bbNe(r->MaxZ, 0.0f) || bbNe(r->MinZ, 0.0f)) {
 										MaxX = r->MaxX;
 										MinX = r->MinX;
@@ -5110,7 +5110,7 @@ void UpdateNPCs() {
 	}
 }
 
-void AnimateNPC(bbRef<NPCs> n, float start, float quit, float speed, int loop) {
+void AnimateNPC(bbRef<Npc> n, float start, float quit, float speed, int loop) {
 	int temp = 0;
 	float newTime = 0.0f;
 
@@ -5142,7 +5142,7 @@ void AnimateNPC(bbRef<NPCs> n, float start, float quit, float speed, int loop) {
 	SetNPCFrame(n, newTime);
 }
 
-void SetNPCFrame(bbRef<NPCs> n, float frame) {
+void SetNPCFrame(bbRef<Npc> n, float frame) {
 	if (bbAbs(n->Frame - frame) < 0.001f) return;
 
 	SetAnimTime(n->obj, frame);

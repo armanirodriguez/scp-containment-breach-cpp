@@ -44,8 +44,8 @@ constexpr int ZONEAMOUNT = 3;
 constexpr int gridsz = 19; // Same size as the main map itself (better for the map creator)
 
 // ---- DevilParticleSystem.bb
-struct Template : bbObj {
-	bbVec<bbRef<Template>, 8> sub_template; // Sub templates
+struct DpsTemplate : bbObj {
+	bbVec<bbRef<DpsTemplate>, 8> sub_template; // Sub templates
 	int emitter_blend = 0; // blendmode of emitter entity
 	int interval = 0, particles_per_interval = 0; // particle interval
 	int max_particles = 0; // max particles
@@ -71,15 +71,15 @@ struct Template : bbObj {
 
 	float yaw = 0.0f;
 };
-struct Emitter : bbObj {
+struct DpsEmitter : bbObj {
 	int fixed = 0;
 	float cnt_loop = 0.0f, age = 0.0f, max_time = 0.0f;
-	bbRef<Template> tmp;
+	bbRef<DpsTemplate> tmp;
 	int owner = 0, ent = 0, surf = 0;
 	int del = 0, frozen = 0;
 };
-struct Particle : bbObj {
-	bbRef<Emitter> emitter;
+struct DpsParticle : bbObj {
+	bbRef<DpsEmitter> emitter;
 	int age = 0, max_time = 0; // Life time
 	float x = 0.0f, y = 0.0f, z = 0.0f; // Position
 	float xv = 0.0f, yv = 0.0f, zv = 0.0f; // Velocity
@@ -89,7 +89,7 @@ struct Particle : bbObj {
 
 // ---- Particles.bb
 
-struct Particles : bbObj {
+struct Particle : bbObj {
 	int obj = 0, pvt = 0;
 	int image = 0;
 
@@ -101,7 +101,7 @@ struct Particles : bbObj {
 	float lifetime = 0.0f;
 };
 
-struct Emitters : bbObj {
+struct Emitter : bbObj {
 	int Obj = 0;
 
 	float Size = 0.0f;
@@ -111,7 +111,7 @@ struct Emitters : bbObj {
 
 	int Disable = 0;
 
-	bbRef<Rooms> Room;
+	bbRef<Room> room;
 
 	int SoundCHN = 0;
 
@@ -119,11 +119,11 @@ struct Emitters : bbObj {
 	float SizeChange = 0.0f, Achange = 0.0f;
 };
 
-struct DevilEmitters : bbObj {
+struct DevilEmitter : bbObj {
 	int obj = 0;
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	int particleID = 0;
-	bbRef<Rooms> room;
+	bbRef<Room> room;
 	float timer = 0.0f; // Blitz3D ignores the Field initialiser "= 0.0f"
 	float maxtimer = 0.0f;
 	int SoundCHN = 0;
@@ -131,7 +131,7 @@ struct DevilEmitters : bbObj {
 };
 
 // ---- Main.bb
-struct Doors : bbObj {
+struct Door : bbObj {
 	int obj = 0, obj2 = 0, frameobj = 0;
 	bbVec<int, 3> buttons;
 	int locked = 0, open = 0, angle = 0;
@@ -141,7 +141,7 @@ struct Doors : bbObj {
 	int timer = 0;
 	float timerstate = 0.0f;
 	int KeyCard = 0;
-	bbRef<Rooms> room;
+	bbRef<Room> room;
 
 	int DisableWaypoint = 0;
 
@@ -158,7 +158,7 @@ struct Doors : bbObj {
 
 	int AutoClose = 0;
 
-	bbRef<Doors> LinkedDoor;
+	bbRef<Door> LinkedDoor;
 
 	int IsElevatorDoor = 0; // Blitz3D ignores the Field initialiser "= 0"
 
@@ -169,7 +169,7 @@ struct Doors : bbObj {
 };
 
 // ---- MapSystem.bb
-struct Materials : bbObj {
+struct Material : bbObj {
 	std::string name;
 	int Diff = 0;
 	int Bump = 0;
@@ -202,12 +202,12 @@ struct Forest : bbObj {
 	bbVec<int, 102> TileEntities;
 	int Forest_Pivot = 0;
 
-	bbVec<int, 3> Door;
+	bbVec<int, 3> door;
 	bbVec<int, 3> DetailEntities;
 
 	int ID = 0;
 };
-struct RoomTemplates : bbObj {
+struct RoomTemplate : bbObj {
 	int obj = 0, id = 0;
 	std::string objPath;
 
@@ -236,7 +236,7 @@ struct RoomTemplates : bbObj {
 	float MaxX = 0.0f, MaxY = 0.0f, MaxZ = 0.0f;
 };
 
-struct Rooms : bbObj {
+struct Room : bbObj {
 	int zone = 0;
 
 	int found = 0;
@@ -244,7 +244,7 @@ struct Rooms : bbObj {
 	int obj = 0;
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	int angle = 0;
-	bbRef<RoomTemplates> RoomTemplate;
+	bbRef<RoomTemplate> roomTemplate;
 
 	float dist = 0.0f;
 
@@ -265,12 +265,12 @@ struct Rooms : bbObj {
 
 	bbVec<int, 31> Objects;
 	bbVec<int, 12> Levers;
-	bbVec<bbRef<Doors>, 8> RoomDoors;
-	bbVec<bbRef<NPCs>, 13> NPC;
-	bbRef<Grids> grid;
+	bbVec<bbRef<Door>, 8> RoomDoors;
+	bbVec<bbRef<Npc>, 13> NPC;
+	bbRef<Grid> grid;
 
-	bbVec<bbRef<Rooms>, 5> Adjacent;
-	bbVec<bbRef<Doors>, 5> AdjDoor;
+	bbVec<bbRef<Room>, 5> Adjacent;
+	bbVec<bbRef<Door>, 5> AdjDoor;
 
 	bbVec<int, 11> NonFreeAble;
 	bbVec<int, 11> Textures;
@@ -295,16 +295,16 @@ struct Rooms : bbObj {
 	float MinX = 0.0f, MinY = 0.0f, MinZ = 0.0f;
 	float MaxX = 0.0f, MaxY = 0.0f, MaxZ = 0.0f;
 };
-struct Grids : bbObj {
+struct Grid : bbObj {
 	bbVec<int, 362> grid;
 	bbVec<int, 362> angles;
 	bbVec<int, 8> Meshes;
 	bbVec<int, 362> Entities;
-	bbVec<bbRef<WayPoints>, 362> waypoints;
+	bbVec<bbRef<WayPoint>, 362> waypoints;
 };
 
-struct LightTemplates : bbObj {
-	bbRef<RoomTemplates> roomtemplate;
+struct LightTemplate : bbObj {
+	bbRef<RoomTemplate> roomtemplate;
 	int ltype = 0;
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	float range = 0.0f;
@@ -317,45 +317,45 @@ struct LightTemplates : bbObj {
 
 // -------------------------------------------------------------------------------------------------------
 
-struct TempWayPoints : bbObj {
+struct TempWayPoint : bbObj {
 	float x = 0.0f, y = 0.0f, z = 0.0f;
-	bbRef<RoomTemplates> roomtemplate;
+	bbRef<RoomTemplate> roomtemplate;
 };
 
-struct WayPoints : bbObj {
+struct WayPoint : bbObj {
 	int obj = 0;
-	bbRef<Doors> door;
-	bbRef<Rooms> room;
+	bbRef<Door> door;
+	bbRef<Room> room;
 	int state = 0;
 	// Field tempDist#
 	// Field tempSteps%
-	bbVec<bbRef<WayPoints>, 6> connected;
+	bbVec<bbRef<WayPoint>, 6> connected;
 	bbVec<float, 6> dist;
 
 	float Fcost = 0.0f, Gcost = 0.0f, Hcost = 0.0f;
 
-	bbRef<WayPoints> parent;
+	bbRef<WayPoint> parent;
 };
-struct Screens : bbObj {
+struct Screen : bbObj {
 	int obj = 0;
 	std::string imgpath;
 	int img = 0;
-	bbRef<Rooms> room;
+	bbRef<Room> room;
 };
 
-struct TempScreens : bbObj {
+struct TempScreen : bbObj {
 	std::string imgpath;
 	float x = 0.0f, y = 0.0f, z = 0.0f;
-	bbRef<RoomTemplates> roomtemplate;
+	bbRef<RoomTemplate> roomtemplate;
 };
-struct SecurityCams : bbObj {
+struct SecurityCam : bbObj {
 	int obj = 0, MonitorObj = 0;
 
 	int BaseObj = 0, CameraObj = 0;
 
 	int ScrObj = 0;
 	float ScrWidth = 0.0f, ScrHeight = 0.0f;
-	int Screen = 0, Cam = 0, ScrTexture = 0, ScrOverlay = 0;
+	int screen = 0, Cam = 0, ScrTexture = 0, ScrOverlay = 0;
 	float angle = 0.0f, turn = 0.0f, CurrAngle = 0.0f;
 	float State = 0.0f;
 	int PlayerState = 0;
@@ -366,7 +366,7 @@ struct SecurityCams : bbObj {
 
 	float RenderInterval = 0.0f;
 
-	bbRef<Rooms> room;
+	bbRef<Room> room;
 
 	int FollowPlayer = 0;
 	int CoffinEffect = 0;
@@ -378,7 +378,7 @@ struct SecurityCams : bbObj {
 };
 // -------------------------------------------------------------------------------------------------------
 
-struct Props : bbObj {
+struct Prop : bbObj {
 	std::string file;
 	int obj = 0;
 };
@@ -413,10 +413,10 @@ struct Dummy1499 : bbObj {
 struct ElevatorObj : bbObj {
 	int obj = 0;
 	int InFacility = 0;
-	bbRef<Doors> door;
+	bbRef<Door> door;
 };
 
-struct MapZones : bbObj {
+struct MapZone : bbObj {
 	bbVec<int, 2> Transition;
 	int HasCustomForest = 0;
 	int HasCustomMT = 0;
@@ -424,7 +424,7 @@ struct MapZones : bbObj {
 
 // --------------------------------------- decals -------------------------------------------------------
 
-struct Decals : bbObj {
+struct Decal : bbObj {
 	int obj = 0;
 	float SizeChange = 0.0f, Size = 0.0f, MaxSize = 0.0f;
 	float AlphaChange = 0.0f, Alpha = 0.0f;

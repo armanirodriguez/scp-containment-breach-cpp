@@ -1,7 +1,7 @@
 #include "game.h"
 
-bbRef<Decals> CreateDecal(int id, float x, float y, float z, float pitch, float yaw, float roll) {
-	bbRef<Decals> d = bbNew<Decals>();
+bbRef<Decal> CreateDecal(int id, float x, float y, float z, float pitch, float yaw, float roll) {
+	bbRef<Decal> d = bbNew<Decal>();
 
 	d->x = x;
 	d->y = y;
@@ -31,8 +31,8 @@ bbRef<Decals> CreateDecal(int id, float x, float y, float z, float pitch, float 
 }
 
 void UpdateDecals() {
-	bbRef<Decals> d;
-	for (d = bbFirst<Decals>(); d != nullptr; d = bbAfter(d)) {
+	bbRef<Decal> d;
+	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
 		if (bbNe(d->SizeChange, 0.0f)) {
 			d->Size += d->SizeChange * FPSfactor;
 			ScaleSprite(d->obj, d->Size, d->Size);
@@ -42,7 +42,7 @@ void UpdateDecals() {
 					if (d->Timer <= 0.0f) {
 						float angle = float(Rand(360));
 						float temp = Rnd(d->Size);
-						bbRef<Decals> d2 = CreateDecal(1, EntityX(d->obj) + Cos(angle) * temp, EntityY(d->obj) - 0.0005f, EntityZ(d->obj) + Sin(angle) * temp, EntityPitch(d->obj), Rnd(360.0f), EntityRoll(d->obj));
+						bbRef<Decal> d2 = CreateDecal(1, EntityX(d->obj) + Cos(angle) * temp, EntityY(d->obj) - 0.0005f, EntityZ(d->obj) + Sin(angle) * temp, EntityPitch(d->obj), Rnd(360.0f), EntityRoll(d->obj));
 						d2->Size = Rnd(0.1f, 0.5f);
 						ScaleSprite(d2->obj, d2->Size, d2->Size);
 						float tmp = Rnd(0.1f, 0.5f);

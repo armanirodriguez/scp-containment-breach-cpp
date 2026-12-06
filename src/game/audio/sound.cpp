@@ -324,7 +324,7 @@ int LoadTempSound(std::string file) {
 	return TempSound;
 }
 
-int LoadEventSound(bbRef<Events> e, std::string file, int num) {
+int LoadEventSound(bbRef<Event> e, std::string file, int num) {
 	if (num == 0) {
 		if (e->Sound != 0) {
 			FreeSound_Strict(e->Sound);
@@ -344,11 +344,11 @@ int LoadEventSound(bbRef<Events> e, std::string file, int num) {
 }
 
 void PauseSounds() {
-	bbRef<Events> e;
-	bbRef<NPCs> n;
-	bbRef<Doors> d;
-	bbRef<DevilEmitters> dem;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<Event> e;
+	bbRef<Npc> n;
+	bbRef<Door> d;
+	bbRef<DevilEmitter> dem;
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->SoundCHN != 0) {
 			if (!e->SoundCHN_isStream) {
 				if (ChannelPlaying(e->SoundCHN)) PauseChannel(e->SoundCHN);
@@ -365,7 +365,7 @@ void PauseSounds() {
 		}
 	}
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->SoundChn != 0) {
 			if (!n->SoundChn_IsStream) {
 				if (ChannelPlaying(n->SoundChn)) PauseChannel(n->SoundChn);
@@ -386,13 +386,13 @@ void PauseSounds() {
 		}
 	}
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		if (d->SoundCHN != 0) {
 			if (ChannelPlaying(d->SoundCHN)) PauseChannel(d->SoundCHN);
 		}
 	}
 
-	for (dem = bbFirst<DevilEmitters>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
 		if (dem->SoundCHN != 0) {
 			if (ChannelPlaying(dem->SoundCHN)) PauseChannel(dem->SoundCHN);
 		}
@@ -412,11 +412,11 @@ void PauseSounds() {
 }
 
 void ResumeSounds() {
-	bbRef<Events> e;
-	bbRef<NPCs> n;
-	bbRef<Doors> d;
-	bbRef<DevilEmitters> dem;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<Event> e;
+	bbRef<Npc> n;
+	bbRef<Door> d;
+	bbRef<DevilEmitter> dem;
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->SoundCHN != 0) {
 			if (!e->SoundCHN_isStream) {
 				if (ChannelPlaying(e->SoundCHN)) ResumeChannel(e->SoundCHN);
@@ -433,7 +433,7 @@ void ResumeSounds() {
 		}
 	}
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->SoundChn != 0) {
 			if (!n->SoundChn_IsStream) {
 				if (ChannelPlaying(n->SoundChn)) ResumeChannel(n->SoundChn);
@@ -454,13 +454,13 @@ void ResumeSounds() {
 		}
 	}
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		if (d->SoundCHN != 0) {
 			if (ChannelPlaying(d->SoundCHN)) ResumeChannel(d->SoundCHN);
 		}
 	}
 
-	for (dem = bbFirst<DevilEmitters>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
 		if (dem->SoundCHN != 0) {
 			if (ChannelPlaying(dem->SoundCHN)) ResumeChannel(dem->SoundCHN);
 		}
@@ -481,10 +481,10 @@ void ResumeSounds() {
 
 void KillSounds() {
 	int i = 0;
-	bbRef<Events> e;
-	bbRef<NPCs> n;
-	bbRef<Doors> d;
-	bbRef<DevilEmitters> dem;
+	bbRef<Event> e;
+	bbRef<Npc> n;
+	bbRef<Door> d;
+	bbRef<DevilEmitter> dem;
 	bbRef<Sound> snd;
 
 	for (i = 0; i <= 9; i++) {
@@ -493,7 +493,7 @@ void KillSounds() {
 			TempSounds[i] = 0;
 		}
 	}
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->SoundCHN != 0) {
 			if (!e->SoundCHN_isStream) {
 				if (ChannelPlaying(e->SoundCHN)) StopChannel(e->SoundCHN);
@@ -509,7 +509,7 @@ void KillSounds() {
 			}
 		}
 	}
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->SoundChn != 0) {
 			if (!n->SoundChn_IsStream) {
 				if (ChannelPlaying(n->SoundChn)) StopChannel(n->SoundChn);
@@ -525,12 +525,12 @@ void KillSounds() {
 			}
 		}
 	}
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		if (d->SoundCHN != 0) {
 			if (ChannelPlaying(d->SoundCHN)) StopChannel(d->SoundCHN);
 		}
 	}
-	for (dem = bbFirst<DevilEmitters>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
 		if (dem->SoundCHN != 0) {
 			if (ChannelPlaying(dem->SoundCHN)) StopChannel(dem->SoundCHN);
 		}
@@ -569,7 +569,7 @@ void KillSounds() {
 int GetStepSound(int entity) {
 	int picker = 0, brush = 0, texture = 0;
 	std::string name;
-	bbRef<Materials> mat;
+	bbRef<Material> mat;
 
 	picker = LinePick(EntityX(entity), EntityY(entity), EntityZ(entity), 0.0f, -1.0f, 0.0f);
 	if (picker != 0) {
@@ -580,7 +580,7 @@ int GetStepSound(int entity) {
 			if (texture != 0) {
 				name = StripPath(TextureName(texture));
 				if (name != "") FreeTexture(texture);
-				for (mat = bbFirst<Materials>(); mat != nullptr; mat = bbAfter(mat)) {
+				for (mat = bbFirst<Material>(); mat != nullptr; mat = bbAfter(mat)) {
 					if (mat->name == name) {
 						if (mat->StepSound > 0) {
 							FreeBrush(brush);
@@ -594,7 +594,7 @@ int GetStepSound(int entity) {
 			if (texture != 0) {
 				name = StripPath(TextureName(texture));
 				if (name != "") FreeTexture(texture);
-				for (mat = bbFirst<Materials>(); mat != nullptr; mat = bbAfter(mat)) {
+				for (mat = bbFirst<Material>(); mat != nullptr; mat = bbAfter(mat)) {
 					if (mat->name == name) {
 						if (mat->StepSound > 0) {
 							FreeBrush(brush);
@@ -609,7 +609,7 @@ int GetStepSound(int entity) {
 				name = StripPath(TextureName(texture));
 				if (name != "") FreeTexture(texture);
 				FreeBrush(brush);
-				for (mat = bbFirst<Materials>(); mat != nullptr; mat = bbAfter(mat)) {
+				for (mat = bbFirst<Material>(); mat != nullptr; mat = bbAfter(mat)) {
 					if (mat->name == name) {
 						if (mat->StepSound > 0) {
 							return mat->StepSound - 1;
@@ -707,13 +707,13 @@ void PlayAnnouncement(std::string file) { // This function streams the announcem
 }
 
 void UpdateStreamSounds() {
-	bbRef<Events> e;
+	bbRef<Event> e;
 
 	if (FPSfactor > 0.0f) {
 		if (IntercomStreamCHN != 0) {
 			SetStreamVolume_Strict(IntercomStreamCHN, SFXVolume);
 		}
-		for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 			if (e->SoundCHN != 0) {
 				if (e->SoundCHN_isStream) {
 					SetStreamVolume_Strict(e->SoundCHN, SFXVolume);
@@ -728,13 +728,13 @@ void UpdateStreamSounds() {
 	}
 
 	if (!PlayerInReachableRoom()) {
-		if (PlayerRoom->RoomTemplate->Name != "exit1" && PlayerRoom->RoomTemplate->Name != "gatea") {
+		if (PlayerRoom->roomTemplate->Name != "exit1" && PlayerRoom->roomTemplate->Name != "gatea") {
 			if (IntercomStreamCHN != 0) {
 				StopStream_Strict(IntercomStreamCHN);
 				IntercomStreamCHN = 0;
 			}
-			if (PlayerRoom->RoomTemplate->Name != "dimension1499") {
-				for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+			if (PlayerRoom->roomTemplate->Name != "dimension1499") {
+				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 					if (int(e->SoundCHN != 0) & e->SoundCHN_isStream) {
 						StopStream_Strict(e->SoundCHN);
 						e->SoundCHN = 0;

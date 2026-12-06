@@ -1,13 +1,13 @@
 #include "game.h"
 
-bbRef<Doors> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<Rooms> room, int dopen, int big, int keycard, std::string code, int useCollisionMesh) {
-	bbRef<Doors> d;
+bbRef<Door> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<Room> room, int dopen, int big, int keycard, std::string code, int useCollisionMesh) {
+	bbRef<Door> d;
 	int parent = 0, i = 0;
 	if (room != nullptr) parent = room->obj;
 
-	bbRef<Doors> d2;
+	bbRef<Door> d2;
 
-	d = bbNew<Doors>();
+	d = bbNew<Door>();
 	if (big == 1) {
 		d->obj = CopyEntity(BigDoorOBJ(0));
 		ScaleEntity(d->obj, 55.0f * RoomScale, 55.0f * RoomScale, 55.0f * RoomScale);
@@ -26,7 +26,7 @@ bbRef<Doors> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<R
 
 		d->frameobj = CopyEntity(DoorFrameOBJ);
 	} else if (big == 3) {
-		for (d2 = bbFirst<Doors>(); d2 != nullptr; d2 = bbAfter(d2)) {
+		for (d2 = bbFirst<Door>(); d2 != nullptr; d2 = bbAfter(d2)) {
 			if (d2 != d && d2->dir == 3) {
 				d->obj = CopyEntity(d2->obj);
 				d->obj2 = CopyEntity(d2->obj2);
@@ -136,7 +136,7 @@ bbRef<Doors> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<R
 	d->MTFClose = 1;
 
 	if (useCollisionMesh) {
-		for (d2 = bbFirst<Doors>(); d2 != nullptr; d2 = bbAfter(d2)) {
+		for (d2 = bbFirst<Door>(); d2 != nullptr; d2 = bbAfter(d2)) {
 			if (d2 != d) {
 				if (d2->DoorHitOBJ != 0) {
 					d->DoorHitOBJ = CopyEntity(d2->DoorHitOBJ, d->frameobj);
@@ -179,10 +179,10 @@ void UpdateDoors() {
 	int sound = 0;
 
 	int i = 0;
-	bbRef<Doors> d;
+	bbRef<Door> d;
 	float x = 0.0f, z = 0.0f, dist = 0.0f;
 	if (UpdateDoorsTimer <= 0.0f) {
-		for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+		for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 			float xdist = bbAbs(EntityX(Collider) - EntityX(d->obj, 1));
 			float zdist = bbAbs(EntityZ(Collider) - EntityZ(d->obj, 1));
 
@@ -202,7 +202,7 @@ void UpdateDoors() {
 				if (d->buttons[1] != 0) ShowEntity(d->buttons[1]);
 			}
 
-			if (PlayerRoom->RoomTemplate->Name == "room2sl") {
+			if (PlayerRoom->roomTemplate->Name == "room2sl") {
 				if (ValidRoom2slCamRoom(d->room)) {
 					if (d->obj != 0) ShowEntity(d->obj);
 					if (d->frameobj != 0) ShowEntity(d->frameobj);
@@ -221,7 +221,7 @@ void UpdateDoors() {
 	ClosestButton = 0;
 	ClosestDoor = nullptr;
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		if (d->dist < HideDistance * 2.0f || d->IsElevatorDoor > 0) { // Make elevator doors update everytime because if not, this can cause a bug where the elevators suddenly won't work, most noticeable in room2tunnel - ENDSHN
 
 			if ((d->openstate >= 180.0f || d->openstate <= 0.0f) && GrabbedEntity == 0) {
@@ -337,7 +337,7 @@ void UpdateDoors() {
 										PositionEntity(pvt, EntityX(d->frameobj, 1) + Rnd(-0.2f, 0.2f), EntityY(d->frameobj, 1) + tmp, EntityZ(d->frameobj, 1) + tmp2);
 										RotateEntity(pvt, 0.0f, Rnd(360.0f), 0.0f);
 
-										bbRef<Particles> p = CreateParticle(EntityX(pvt), EntityY(pvt), EntityZ(pvt), 2, 0.002f, 0.0f, 300);
+										bbRef<Particle> p = CreateParticle(EntityX(pvt), EntityY(pvt), EntityZ(pvt), 2, 0.002f, 0.0f, 300);
 										p->speed = 0.005f;
 										float tmp3 = Rnd(360.0f);
 										RotateEntity(p->pvt, Rnd(-20.0f, 20.0f), tmp3, 0.0f);
@@ -422,7 +422,7 @@ void UpdateDoors() {
 	}
 }
 
-void UseDoor(bbRef<Doors> d, int showmsg, int playsfx) {
+void UseDoor(bbRef<Door> d, int showmsg, int playsfx) {
 	int temp = 0;
 	if (d->KeyCard > 0) {
 		if (SelectedItem == nullptr) {
@@ -511,7 +511,7 @@ void UseDoor(bbRef<Doors> d, int showmsg, int playsfx) {
 			if (showmsg == 1) {
 				if (!(d->IsElevatorDoor > 0)) {
 					PlaySound_Strict(ButtonSFX2);
-					if (PlayerRoom->RoomTemplate->Name != "room2elevator") {
+					if (PlayerRoom->roomTemplate->Name != "room2elevator") {
 						if (d->open) {
 							Msg = "You pushed the button but nothing happened.";
 						} else {
@@ -590,7 +590,7 @@ void UseDoor(bbRef<Doors> d, int showmsg, int playsfx) {
 	}
 }
 
-void RemoveDoor(bbRef<Doors> d) {
+void RemoveDoor(bbRef<Door> d) {
 	if (d->buttons[0] != 0) EntityParent(d->buttons[0], 0);
 	if (d->buttons[1] != 0) EntityParent(d->buttons[1], 0);
 

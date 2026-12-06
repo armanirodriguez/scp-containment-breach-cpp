@@ -1,9 +1,9 @@
 #include "game.h"
 
-bbRef<WayPoints> CreateWaypoint(float x, float y, float z, bbRef<Doors> door, bbRef<Rooms> room) {
-	bbRef<WayPoints> w;
+bbRef<WayPoint> CreateWaypoint(float x, float y, float z, bbRef<Door> door, bbRef<Room> room) {
+	bbRef<WayPoint> w;
 
-	w = bbNew<WayPoints>();
+	w = bbNew<WayPoint>();
 
 	if (1) {
 		w->obj = CreatePivot();
@@ -28,9 +28,9 @@ void InitWayPoints(int loadingstart) {
 	int temper = 0, number = 0, iter = 0, i = 0, n = 0, tline = 0;
 	float amount = 0.0f;
 
-	bbRef<Doors> d;
-	bbRef<WayPoints> w, w2;
-	bbRef<Rooms> r, ClosestRoom;
+	bbRef<Door> d;
+	bbRef<WayPoint> w, w2;
+	bbRef<Room> r, ClosestRoom;
 
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 
@@ -38,7 +38,7 @@ void InitWayPoints(int loadingstart) {
 
 	float dist = 0.0f, dist2 = 0.0f;
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		if (d->obj != 0) HideEntity(d->obj);
 		if (d->obj2 != 0) HideEntity(d->obj2);
 		if (d->frameobj != 0) HideEntity(d->frameobj);
@@ -46,7 +46,7 @@ void InitWayPoints(int loadingstart) {
 		if (d->room == nullptr) {
 			ClosestRoom = nullptr;
 			dist = 30.0f;
-			for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 				x = bbAbs(EntityX(r->obj, 1) - EntityX(d->frameobj, 1));
 				if (x < 20.0f) {
 					z = bbAbs(EntityZ(r->obj, 1) - EntityZ(d->frameobj, 1));
@@ -67,7 +67,7 @@ void InitWayPoints(int loadingstart) {
 	}
 
 	amount = 0.0f;
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		EntityPickMode(w->obj, 1, 1);
 		EntityRadius(w->obj, 0.2f);
 		amount += 1.0f;
@@ -77,7 +77,7 @@ void InitWayPoints(int loadingstart) {
 
 	number = 0;
 	iter = 0;
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		number++;
 		iter++;
 		if (iter == 20) {
@@ -129,13 +129,13 @@ void InitWayPoints(int loadingstart) {
 
 	// FreeEntity pvt
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		if (d->obj != 0) ShowEntity(d->obj);
 		if (d->obj2 != 0) ShowEntity(d->obj2);
 		if (d->frameobj != 0) ShowEntity(d->frameobj);
 	}
 
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		EntityPickMode(w->obj, 0, 0);
 		EntityRadius(w->obj, 0.0f);
 
@@ -151,7 +151,7 @@ void InitWayPoints(int loadingstart) {
 	DebugLog("InitWaypoints() - " + bbStr(MilliSecs2() - temper));
 }
 
-void RemoveWaypoint(bbRef<WayPoints> w) {
+void RemoveWaypoint(bbRef<WayPoint> w) {
 	FreeEntity(w->obj);
 	bbDelete(w);
 }
@@ -161,9 +161,9 @@ bbArray<int> MapG;
 bbArray<int> MapH;
 bbArray<int> MapState;
 bbArray<int> MapParent;
-int FindPath(bbRef<NPCs> n, float x, float y, float z) {
+int FindPath(bbRef<Npc> n, float x, float y, float z) {
 	int i = 0;
-	bbRef<WayPoints> smallest;
+	bbRef<WayPoint> smallest;
 	float gtemp = 0.0f;
 
 	DebugLog("findpath: " + bbStr(n->NPCtype));
@@ -172,7 +172,7 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 	float dist = 0.0f, dist2 = 0.0f;
 	float xtemp = 0.0f, ytemp = 0.0f, ztemp = 0.0f;
 
-	bbRef<WayPoints> w, StartPoint, EndPoint;
+	bbRef<WayPoint> w, StartPoint, EndPoint;
 
 	int StartX = bbInt(Floor(EntityX(n->Collider, 1) / 8.0f + 0.5f)), StartZ = bbInt(Floor(EntityZ(n->Collider, 1) / 8.0f + 0.5f));
 
@@ -184,7 +184,7 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 	// pathstatus = 1, route found
 	// pathstatus = 2, route not found (target unreachable)
 
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		w->state = 0;
 		w->Fcost = 0.0f;
 		w->Gcost = 0.0f;
@@ -204,7 +204,7 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 	PositionEntity(temp, EntityX(n->Collider, 1), EntityY(n->Collider, 1) + 0.15f, EntityZ(n->Collider, 1));
 
 	dist = 350.0f;
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		xtemp = EntityX(w->obj, 1) - EntityX(temp, 1);
 		// If xtemp < 8.0 Then
 		ztemp = EntityZ(w->obj, 1) - EntityZ(temp, 1);
@@ -234,7 +234,7 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 	// If EndPoint = Null Then
 	EndPoint = nullptr;
 	dist = 400.0f;
-	for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 		xtemp = EntityX(pvt, 1) - EntityX(w->obj, 1);
 		// If xtemp =< 8.0 Then
 		ztemp = EntityZ(pvt, 1) - EntityZ(w->obj, 1);
@@ -269,7 +269,7 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 		temp = 0;
 		smallest = nullptr;
 		dist = 10000.0f;
-		for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+		for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 			if (w->state == 1) {
 				temp = 1;
 				if (w->Fcost < dist) {
@@ -327,8 +327,8 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 	} while (temp != 0);
 
 	if (EndPoint->state > 0) {
-		bbRef<WayPoints> currpoint = EndPoint;
-		bbRef<WayPoints> twentiethpoint = EndPoint;
+		bbRef<WayPoint> currpoint = EndPoint;
+		bbRef<WayPoint> twentiethpoint = EndPoint;
 
 		int length = 0;
 		do {

@@ -3,13 +3,13 @@
 
 void UpdateEvents() {
 	int tex = 0, ia = 0, ib = 0, ic = 0, id = 0, tempInt = 0, tempInt2 = 0, ix = 0, iy = 0, oldSeed = 0, dir = 0, firstX = 0, lastX = 0, firstY = 0, lastY = 0, sf = 0, b = 0, t = 0, Achv1074 = 0, aa = 0, prevGenLever = 0, nazi = 0, sound = 0, place = 0;
-	bbRef<Doors> do_, dr;
-	bbRef<WayPoints> w, wayp;
-	bbRef<Decals> de, d;
+	bbRef<Door> do_, dr;
+	bbRef<WayPoint> w, wayp;
+	bbRef<Decal> de, d;
 	float fdir = 0.0f, tempF = 0.0f, tempF2 = 0.0f, tempF3 = 0.0f, bb = 0.0f, cc = 0.0f, ang = 0.0f, scale = 0.0f, xspawn = 0.0f, zspawn = 0.0f;
 	bbVec<int, 8> Meshes;
 	std::string tempStr, texname;
-	bbRef<ItemTemplates> itt;
+	bbRef<ItemTemplate> itt;
 	bbRef<Dummy1499> du;
 	CatchErrors("Uncaught (UpdateEvents)");
 	float dist = 0.0f;
@@ -17,13 +17,13 @@ void UpdateEvents() {
 	std::string strtemp;
 	int j = 0, k = 0;
 
-	bbRef<Particles> p;
-	bbRef<NPCs> n;
-	bbRef<Rooms> r;
-	bbRef<Events> e, e2;
-	bbRef<Items> it, it2;
-	bbRef<Emitters> em;
-	bbRef<SecurityCams> sc, sc2;
+	bbRef<Particle> p;
+	bbRef<Npc> n;
+	bbRef<Room> r;
+	bbRef<Event> e, e2;
+	bbRef<Item> it, it2;
+	bbRef<Emitter> em;
+	bbRef<SecurityCam> sc, sc2;
 
 	std::string CurrTrigger = "";
 
@@ -35,7 +35,7 @@ void UpdateEvents() {
 
 	UpdateRooms();
 
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		do { // flat else-if chain
 			if (e->EventName == "exit1") {
 				if (RemoteDoorOn == 0) {
@@ -548,14 +548,14 @@ void UpdateEvents() {
 											em->RandAngle = 7.0f;
 											em->Speed = 0.03f;
 											em->SizeChange = 0.003f;
-											em->Room = PlayerRoom;
+											em->room = PlayerRoom;
 
 											em = CreateEmitter(PlayerRoom->x - (3168.0f + 1024.0f) * RoomScale, 373.0f * RoomScale, PlayerRoom->z + 204.0f * RoomScale, 0);
 											TurnEntity(em->Obj, 90.0f, 0.0f, 0.0f, 1);
 											em->RandAngle = 7.0f;
 											em->Speed = 0.03f;
 											em->SizeChange = 0.003f;
-											em->Room = PlayerRoom;
+											em->room = PlayerRoom;
 										}
 
 										EyeIrritation = Max(EyeIrritation + FPSfactor * 4.0f, 1.0f);
@@ -1324,8 +1324,8 @@ void UpdateEvents() {
 										PositionEntity(Curr173->Collider, EntityX(PlayerRoom->obj) - 400.0f * RoomScale, 100.0f, EntityZ(PlayerRoom->obj) + 1072.0f * RoomScale);
 										ResetEntity(Curr173->Collider);
 
-										for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-											if (r->RoomTemplate->Name == "start") {
+										for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+											if (r->roomTemplate->Name == "start") {
 												DebugLog("tostart");
 												// Msg = "Press "+KeyName(KEY_SAVE)+" to save."
 												// MsgTimer = 70*8
@@ -1357,13 +1357,13 @@ void UpdateEvents() {
 												r->NPC[0] = e->room->NPC[0];
 												r->NPC[0]->State = 8.0f;
 
-												for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+												for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 													if (do_->room == e->room) {
 														RemoveDoor(do_);
 													}
 												}
 
-												for (w = bbFirst<WayPoints>(); w != nullptr; w = bbAfter(w)) {
+												for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
 													if (w->room == e->room) {
 														FreeEntity(w->obj);
 														bbDelete(w);
@@ -1379,7 +1379,7 @@ void UpdateEvents() {
 												FreeEntity(e->room->obj);
 												bbDelete(e->room);
 
-												for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+												for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 													if (sc->room == e->room) bbDelete(sc);
 												}
 
@@ -1514,8 +1514,8 @@ void UpdateEvents() {
 					}
 				}
 
-				if (e->room->RoomTemplate->Name == "checkpoint2") {
-					for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				if (e->room->roomTemplate->Name == "checkpoint2") {
+					for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 						if (e2->EventName == "008") {
 							if (bbEq(e2->EventState, 2.0f)) {
 								if (e->room->RoomDoors[0]->locked) {
@@ -1533,7 +1533,7 @@ void UpdateEvents() {
 						}
 					}
 				} else {
-					for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+					for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 						if (e2->EventName == "room2sl") {
 							if (bbEq(e2->EventState3, 0.0f)) {
 								if (e->room->dist < 12.0f) {
@@ -1574,14 +1574,14 @@ void UpdateEvents() {
 					// SCP-079 starts broadcasting 895 camera feed on monitors after leaving the first zone
 					if (PlayerZone > 0) {
 						if (EntityPitch(e->room->Levers[0], 1) > 0.0f) { // camera feed on
-							for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
-								if (sc->CoffinEffect == 0 && sc->room->RoomTemplate->Name != "room106" && sc->room->RoomTemplate->Name != "room205") sc->CoffinEffect = 2;
-								if (sc->room == e->room) sc->Screen = 1;
+							for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
+								if (sc->CoffinEffect == 0 && sc->room->roomTemplate->Name != "room106" && sc->room->roomTemplate->Name != "room205") sc->CoffinEffect = 2;
+								if (sc->room == e->room) sc->screen = 1;
 							}
 						} else { // camera feed off
-							for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+							for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 								if (sc->CoffinEffect != 1) sc->CoffinEffect = 0;
-								if (sc->room == e->room) sc->Screen = 0;
+								if (sc->room == e->room) sc->screen = 0;
 							}
 						}
 					}
@@ -1792,16 +1792,16 @@ void UpdateEvents() {
 					ShouldPlay = 66;
 
 					if (UpdateLever(e->room->Levers[0])) {
-						for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
-							if (sc->CoffinEffect == 0 && sc->room->RoomTemplate->Name != "room106" && sc->room->RoomTemplate->Name != "room205") sc->CoffinEffect = 2;
+						for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
+							if (sc->CoffinEffect == 0 && sc->room->roomTemplate->Name != "room106" && sc->room->roomTemplate->Name != "room205") sc->CoffinEffect = 2;
 							if (sc->CoffinEffect == 1) EntityBlend(sc->ScrOverlay, 3);
-							if (sc->room == e->room) sc->Screen = 1;
+							if (sc->room == e->room) sc->screen = 1;
 						}
 					} else {
-						for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+						for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 							if (sc->CoffinEffect != 1) sc->CoffinEffect = 0;
 							if (sc->CoffinEffect == 1) EntityBlend(sc->ScrOverlay, 0);
-							if (sc->room == e->room) sc->Screen = 0;
+							if (sc->room == e->room) sc->screen = 0;
 						}
 					}
 				} else {
@@ -1920,9 +1920,9 @@ void UpdateEvents() {
 						}
 					} else {
 						e->room->RoomDoors[1]->locked = 0;
-						bbRef<Rooms> gatea = nullptr;
-						for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-							if (r->RoomTemplate->Name == "gatea") {
+						bbRef<Room> gatea = nullptr;
+						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+							if (r->roomTemplate->Name == "gatea") {
 								gatea = r;
 								break;
 							}
@@ -2282,8 +2282,8 @@ void UpdateEvents() {
 										CurrSpeed = CurveValue(0.0f, CurrSpeed, float(temp * 10));
 
 										if (double(temp) < 130.0f * RoomScale) {
-											for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-												if (r->RoomTemplate->Name == "room2shaft") {
+											for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+												if (r->roomTemplate->Name == "room2shaft") {
 													GiveAchievement(AchvPD);
 													e->EventState = 0.0f;
 													e->EventState2 = 0.0f;
@@ -2310,7 +2310,7 @@ void UpdateEvents() {
 													de = CreateDecal(0, EntityX(r->Objects[0], 1), EntityY(r->Objects[0], 1), EntityZ(r->Objects[0], 1), 270.0f, float(Rand(360)), 0.0f);
 													TeleportEntity(de->obj, EntityX(r->Objects[0], 1), EntityY(r->Objects[0], 1) + 0.6f, EntityZ(r->Objects[0], 1), 0.0f, 1, 4.0f, 1);
 
-													for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+													for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 														if (e2->EventName == "room2sl") {
 															e2->EventState3 = 0.0f;
 															UpdateLever(e2->room->Levers[0]);
@@ -2338,8 +2338,8 @@ void UpdateEvents() {
 								BlurTimer = 500.0f;
 								BlurTimer = 1500.0f;
 								PositionEntity(Collider, EntityX(e->room->obj, 1), 0.4f, EntityX(e->room->obj, 1));
-								for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-									if (r->RoomTemplate->Name == "room106") {
+								for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+									if (r->roomTemplate->Name == "room106") {
 										e->EventState = 0.0f;
 										e->EventState2 = 0.0f;
 
@@ -2352,7 +2352,7 @@ void UpdateEvents() {
 										Curr106->State = 10000.0f;
 										Curr106->Idle = 0.0f;
 
-										for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+										for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 											if (e2->EventName == "room2sl") {
 												e2->EventState3 = 0.0f;
 												UpdateLever(e2->room->Levers[0]);
@@ -2450,8 +2450,8 @@ void UpdateEvents() {
 								case 18:
 								case 19: {
 									BlurTimer = 1500.0f;
-									for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-										if (r->RoomTemplate->Name == "tunnel") {
+									for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+										if (r->roomTemplate->Name == "tunnel") {
 											GiveAchievement(AchvPD);
 											e->EventState = 0.0f;
 											e->EventState2 = 0.0f;
@@ -2462,7 +2462,7 @@ void UpdateEvents() {
 											Curr106->State = 250.0f;
 											Curr106->Idle = 0.0f;
 
-											for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+											for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 												if (e2->EventName == "room2sl") {
 													e2->EventState3 = 0.0f;
 													UpdateLever(e2->room->Levers[0]);
@@ -2599,7 +2599,7 @@ void UpdateEvents() {
 								DrawHandIcon = 1;
 								if (MouseHit1) {
 									temp = 1;
-									for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+									for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 										if (it->Picked == 0) {
 											if (bbEq(EntityX(it->collider) - EntityX(e->room->Objects[1], 1), 0.0f)) {
 												if (bbEq(EntityZ(it->collider) - EntityZ(e->room->Objects[1], 1), 0.0f)) {
@@ -2959,7 +2959,7 @@ void UpdateEvents() {
 							}
 
 							int temp2 = 1;
-							for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+							for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 								if (e2->EventName == e->EventName && e2 != e) {
 									if (e2->EventStr != "") {
 										temp2 = 0;
@@ -3131,11 +3131,11 @@ void UpdateEvents() {
 					}
 				}
 
-				if (PlayerRoom->RoomTemplate->Name != "pocketdimension" && PlayerRoom->RoomTemplate->Name != "room860") {
+				if (PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "room860") {
 					if (bbEq(e->EventState2, 0.0f)) {
 						if (e->EventState3 <= 0.0f) {
 							temp = 0;
-							for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+							for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 								if (n->NPCtype == NPCtypeMTF) {
 									if (bbAbs(EntityX(n->Collider) - EntityX(e->room->obj, 1)) < 4.0f) {
 										if (bbAbs(EntityZ(n->Collider) - EntityZ(e->room->obj, 1)) < 4.0f) {
@@ -3223,7 +3223,7 @@ void UpdateEvents() {
 					}
 
 					if (e->room->grid == nullptr) {
-						e->room->grid = bbNew<Grids>();
+						e->room->grid = bbNew<Grid>();
 
 						oldSeed = RndSeed();
 						SeedRnd(GenerateSeedNumber(RandomSeed));
@@ -3937,7 +3937,7 @@ void UpdateEvents() {
 
 						SeedRnd(oldSeed);
 
-						for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+						for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 							if ((EntityY(it->collider, 1) >= 8.0f) & (EntityY(it->collider, 1) <= 12.0f)) {
 								DebugLog(it->name + " is within Y limits");
 								if ((EntityX(it->collider, 1) >= e->room->x - 6.0f) & (EntityX(it->collider, 1) <= e->room->x + 2.0f * float(gridsz) + 6.0f)) {
@@ -3965,7 +3965,7 @@ void UpdateEvents() {
 							}
 						}
 
-						for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 							if (r != e->room) {
 								HideEntity(r->obj);
 							}
@@ -3997,7 +3997,7 @@ void UpdateEvents() {
 							}
 
 							for (i = 0; i <= 1; i++) {
-								bbRef<WayPoints> spawnPoint = nullptr;
+								bbRef<WayPoint> spawnPoint = nullptr;
 								for (x = float(i) * (float(gridsz * gridsz) / 5.0f); x <= float(gridsz * gridsz - 1); x += 1.0f) {
 									DebugLog("spawn 966 X: " + bbStr(x));
 									if (Rand(2) == 1 && e->room->grid->waypoints[bbInt(x)] != nullptr) {
@@ -4191,7 +4191,7 @@ void UpdateEvents() {
 
 						std::string imgPath = "GFX\\items\\1048\\1048_" + bbStr(Rand(1, 20)) + ".jpg";
 
-						for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+						for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 							if (itt->name == "Drawing") {
 								if (itt->img != 0) FreeImage(itt->img);
 								itt->img = LoadImage_Strict(imgPath);
@@ -4631,7 +4631,7 @@ void UpdateEvents() {
 							e->room->RoomDoors[1]->locked = 1;
 							e->room->RoomDoors[4]->locked = 1;
 						} else {
-							for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+							for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 								if (n->NPCtype == NPCtypeMTF) {
 									if (!n->IsDead && EntityDistance(Collider, n->Collider) < 8.0f) {
 										e->room->RoomDoors[1]->locked = 1;
@@ -4711,7 +4711,7 @@ void UpdateEvents() {
 					if (temp == 1) {
 						e->EventState += 1.0f; // Rand(1,2)
 
-						for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+						for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 							if (EntityDistance(it->collider, Collider) < 5.0f) {
 								TFormPoint(EntityX(it->collider), EntityY(it->collider), EntityZ(it->collider), 0, e->room->obj);
 								x = TFormedX();
@@ -4742,7 +4742,7 @@ void UpdateEvents() {
 								if (Inventory(i) != nullptr) {
 									if (Inventory(i)->itemtemplate->tempname == "paper") {
 										RemoveItem(Inventory(i));
-										for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+										for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 											if ((itt->tempname == "paper") & (Rand(6) == 1)) {
 												Inventory(i) = CreateItem(itt->name, itt->tempname, 1.0f, 1.0f, 1.0f);
 												HideEntity(Inventory(i)->collider);
@@ -4823,7 +4823,7 @@ void UpdateEvents() {
 						}
 
 						// If Abs(TFormedX())<264 Then
-						for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+						for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 							if ((it->Dropped == 1) & (bbAbs(TFormedX()) < 264.0f) || it->Dropped == -1) {
 								DebugLog("dropping/picking: " + bbStr(it->Dropped) + " - " + bbStr(EntityX(it->collider)) + ", " + bbStr(EntityY(it->collider)) + ", " + bbStr(EntityZ(it->collider)));
 
@@ -4840,7 +4840,7 @@ void UpdateEvents() {
 										EntityType(it2->collider, HIT_ITEM);
 									}
 								} else {
-									for (it2 = bbFirst<Items>(); it2 != nullptr; it2 = bbAfter(it2)) {
+									for (it2 = bbFirst<Item>(); it2 != nullptr; it2 = bbAfter(it2)) {
 										if (it2 != it && it2->dist < 15.0f) {
 											TFormPoint(EntityX(it2->collider), EntityY(it2->collider), EntityZ(it2->collider), 0, e->room->obj);
 											DebugLog(bbStr(TFormedZ()) + " - " + bbStr(z));
@@ -5002,7 +5002,7 @@ void UpdateEvents() {
 						}
 						if (PlayerRoom != e->room) {
 							// e\EventState = 2300.0
-							if (PlayerRoom->RoomTemplate->Name == "pocketdimension") DeathMSG = "Subject D-9341 was captured and killed by SCP-106. Body was disposed of via incineration.";
+							if (PlayerRoom->roomTemplate->Name == "pocketdimension") DeathMSG = "Subject D-9341 was captured and killed by SCP-106. Body was disposed of via incineration.";
 							Kill();
 							Playable = 1;
 						}
@@ -5035,7 +5035,7 @@ void UpdateEvents() {
 			if (e->EventName == "room3door") {
 				if (PlayerRoom == e->room) {
 					if (EntityDistance(e->room->obj, Collider) < 2.5f) {
-						for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+						for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 							if (bbAbs(EntityX(do_->obj, 1) - EntityX(Collider)) < 2.0f) {
 								if (bbAbs(EntityZ(do_->obj, 1) - EntityZ(Collider)) < 2.0f) {
 									if (!EntityInView(do_->obj, Camera)) {
@@ -5204,7 +5204,7 @@ void UpdateEvents() {
 				if (e->EventState < double(MilliSecs2())) {
 					if (PlayerRoom != e->room) {
 						if (Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->obj), EntityZ(e->room->obj)) < 16.0f) {
-							for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+							for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 								if (n->NPCtype == NPCtype049) {
 									if (bbEq(n->State, 2.0f) & (EntityDistance(Collider, n->Collider) > 16.0f)) {
 										TFormVector(368.0f, 528.0f, 176.0f, e->room->obj, 0);
@@ -5402,7 +5402,7 @@ void UpdateEvents() {
 
 					} else if (e->EventState > 0.0f) {
 						if (e->room->NPC[0] == nullptr) {
-							for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+							for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 								if (n->texture == "GFX\\NPCs\\035victim.jpg") {
 									e->room->NPC[0] = n;
 
@@ -5742,7 +5742,7 @@ void UpdateEvents() {
 										e->room->RoomDoors[1]->locked = 0;
 										e->room->RoomDoors[2]->locked = 0;
 										UseDoor(e->room->RoomDoors[1], 0);
-										for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+										for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 											if (do_->dir == 2) {
 												if (bbAbs(EntityX(e->room->obj) - EntityX(do_->frameobj, 1)) < 4.5f) {
 													if (bbAbs(EntityZ(e->room->obj) - EntityZ(do_->frameobj, 1)) < 4.5f) {
@@ -5979,7 +5979,7 @@ void UpdateEvents() {
 									e->EventState = 13300.0f;
 								}
 							} else if (e->EventState < 16800.0f) {
-								for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) { // awake the zombies
+								for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { // awake the zombies
 									if (n->NPCtype == NPCtypeZombie && bbEq(n->State, 0.0f)) {
 										n->State = 1.0f;
 										SetNPCFrame(n, 155.0f);
@@ -6021,7 +6021,7 @@ void UpdateEvents() {
 								PositionEntity(e->room->NPC[0]->Collider, EntityX(e->room->Objects[0], 1), EntityY(e->room->Objects[0], 1), EntityZ(e->room->Objects[0], 1), 1);
 								ResetEntity(e->room->NPC[0]->Collider);
 
-								for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+								for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 									if (n->NPCtype == NPCtypeZombie) {
 										PositionEntity(n->Collider, EntityX(e->room->Objects[4], 1), EntityY(e->room->Objects[4], 1), EntityZ(e->room->Objects[4], 1), 1);
 										ResetEntity(n->Collider);
@@ -6209,7 +6209,7 @@ void UpdateEvents() {
 						e->SoundCHN_isStream = 1;
 						e->EventState2 = 2.0f;
 
-						for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+						for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 							if (e2->EventName == "exit1" || e2->EventName == "gateaentrance") {
 								e2->EventState3 = 1.0f;
 							}
@@ -6400,15 +6400,15 @@ void UpdateEvents() {
 						RotateEntity(e->room->Objects[6], 0.0f, EntityYaw(e->room->Objects[6], 1), 0.0f, 1);
 					}
 				} else {
-					if (PlayerRoom->RoomTemplate->Name == "pocketdimension" || PlayerRoom->RoomTemplate->Name == "dimension1499") {
+					if (PlayerRoom->roomTemplate->Name == "pocketdimension" || PlayerRoom->roomTemplate->Name == "dimension1499") {
 						if (e->SoundCHN2 != 0) {
 							if (ChannelPlaying(e->SoundCHN2)) StopChannel(e->SoundCHN2);
 						}
 						if (e->SoundCHN != 0) {
 							if (ChannelPlaying(e->SoundCHN)) StopChannel(e->SoundCHN);
 						}
-					} else if (PlayerRoom->RoomTemplate->Name == "room860") {
-						for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+					} else if (PlayerRoom->roomTemplate->Name == "room860") {
+						for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 							if (e2->EventName == "room860") {
 								if (bbEq(e2->EventState, 1.0f)) {
 									if (e->SoundCHN2 != 0) {
@@ -6696,8 +6696,8 @@ void UpdateEvents() {
 						// EndIf
 
 						for (i = 0; i <= 1; i++) {
-							if (EntityDistance(fr->Door[i], Collider) < 0.5f) {
-								if (EntityInView(fr->Door[i], Camera)) {
+							if (EntityDistance(fr->door[i], Collider) < 0.5f) {
+								if (EntityInView(fr->door[i], Camera)) {
 									DrawHandIcon = 1;
 									if (MouseHit1) {
 										if (bbEq(double(i), e->EventState2)) {
@@ -6794,13 +6794,13 @@ void UpdateEvents() {
 										PointEntity(pvt, e->room->obj);
 										ang = WrapAngle(EntityYaw(pvt) - EntityYaw(e->room->obj, 1));
 										if (ang > 90.0f && ang < 270.0f) {
-											PositionEntity(Collider, EntityX(fr->Door[0], 1), EntityY(fr->Door[0], 1) + EntityY(Collider, 1) + 0.5f, EntityZ(fr->Door[0], 1), 1);
-											RotateEntity(Collider, 0.0f, EntityYaw(fr->Door[0], 1) - 180.0f, 0.0f, 1);
+											PositionEntity(Collider, EntityX(fr->door[0], 1), EntityY(fr->door[0], 1) + EntityY(Collider, 1) + 0.5f, EntityZ(fr->door[0], 1), 1);
+											RotateEntity(Collider, 0.0f, EntityYaw(fr->door[0], 1) - 180.0f, 0.0f, 1);
 											MoveEntity(Collider, -0.5f, 0.0f, 0.5f);
 											e->EventState2 = 1.0f;
 										} else {
-											PositionEntity(Collider, EntityX(fr->Door[1], 1), EntityY(fr->Door[1], 1) + EntityY(Collider, 1) + 0.5f, EntityZ(fr->Door[1], 1), 1);
-											RotateEntity(Collider, 0.0f, EntityYaw(fr->Door[1], 1) - 180.0f, 0.0f, 1);
+											PositionEntity(Collider, EntityX(fr->door[1], 1), EntityY(fr->door[1], 1) + EntityY(Collider, 1) + 0.5f, EntityZ(fr->door[1], 1), 1);
+											RotateEntity(Collider, 0.0f, EntityYaw(fr->door[1], 1) - 180.0f, 0.0f, 1);
 											MoveEntity(Collider, -0.5f, 0.0f, 0.5f);
 											e->EventState2 = 0.0f;
 										}
@@ -7565,7 +7565,7 @@ void UpdateEvents() {
 			if (e->EventName == "682roar") {
 				if (bbEq(e->EventState, 0.0f)) {
 					if (PlayerRoom == e->room) e->EventState = float(70 * Rand(300, 1000));
-				} else if (PlayerRoom->RoomTemplate->Name != "pocketdimension" && PlayerRoom->RoomTemplate->Name != "room860" && PlayerRoom->RoomTemplate->Name != "room1123" && PlayerRoom->RoomTemplate->Name != "dimension1499") {
+				} else if (PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "room860" && PlayerRoom->roomTemplate->Name != "room1123" && PlayerRoom->roomTemplate->Name != "dimension1499") {
 					e->EventState -= FPSfactor;
 
 					if (e->EventState < 1190.0f) {
@@ -7624,7 +7624,7 @@ void UpdateEvents() {
 									}
 
 									if (angle < 181.0f && angle > 90.0f) {
-										for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+										for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 											if (it->collider != 0 && it->Picked == 0) {
 												if (bbAbs(EntityX(it->collider) - (e->room->x - 712.0f * RoomScale)) < 200.0f) {
 													if (bbAbs(EntityY(it->collider) - (e->room->y + 648.0f * RoomScale)) < 104.0f) {
@@ -7742,7 +7742,7 @@ void UpdateEvents() {
 						}
 
 						if (e->EventState > 840.0f) {
-							for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+							for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 								if (it->collider != 0 && it->Picked == 0) {
 									if (Distance(EntityX(it->collider), EntityZ(it->collider), EntityX(e->room->Objects[2], 1), EntityZ(e->room->Objects[2], 1)) < 180.0f * RoomScale) {
 										Use914(it, setting, EntityX(e->room->Objects[3], 1), EntityY(e->room->Objects[3], 1), EntityZ(e->room->Objects[3], 1));
@@ -7786,7 +7786,7 @@ void UpdateEvents() {
 					if (PlayerRoom != e->room && BlinkTimer < -10.0f) {
 						dist = Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->obj), EntityZ(e->room->obj));
 						if (dist < 16.0f) {
-							for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+							for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 								if (e2->EventName == e->EventName) {
 									if (e2->room != e->room) {
 										if (e2->room->Objects[0] != 0) {
@@ -8017,7 +8017,7 @@ void UpdateEvents() {
 					int pp = CreatePivot(e->room->obj);
 					PositionEntity(pp, 976.0f, 128.0f, -640.0f, 0);
 
-					for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+					for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 						if (!it->Picked) {
 							if (EntityDistance(it->collider, e->room->Objects[0]) < 0.75f) {
 								Pick1162 = 0;
@@ -8070,7 +8070,7 @@ void UpdateEvents() {
 									}
 
 									int itemExists = 0;
-									for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+									for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 										if (it->name == itemName) {
 											itemExists = 1;
 											break;
@@ -8099,7 +8099,7 @@ void UpdateEvents() {
 					if (bbEq(e->EventState3, 1.0f)) {
 						int shouldCreateItem = 0;
 
-						for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+						for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 							if (IsItemGoodFor1162(itt)) {
 								if (std::string sel2 = Inventory(bbInt(e->EventState2))->itemtemplate->tempname; sel2 == "key") {
 									if ((itt->tempname == "key1" || itt->tempname == "key2") & (Rand(2) == 1)) {
@@ -8158,7 +8158,7 @@ void UpdateEvents() {
 						de->Size = 0.75f;
 						ScaleSprite(de->obj, de->Size, de->Size);
 						FreeEntity(pvt);
-						for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+						for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 							int tmp28 = Rand(6);
 							if (IsItemGoodFor1162(itt) & int(tmp28 == 1)) {
 								it = CreateItem(itt->name, itt->tempname, EntityX(pp, 1), EntityY(pp, 1), EntityZ(pp, 1));
@@ -8307,7 +8307,7 @@ void UpdateEvents() {
 							} else if (e->EventState2 > 210.0f && e->EventState2 < 70.0f * 5.5f) {
 								pvt = CreatePivot(e->room->obj);
 								for (i = 0; i <= 1; i++) {
-									if (e->room->RoomTemplate->Name == "room3gw") {
+									if (e->room->roomTemplate->Name == "room3gw") {
 										if (i == 0) {
 											PositionEntity(pvt, -288.0f, 416.0f, 320.0f, 0);
 										} else {
@@ -8375,7 +8375,7 @@ void UpdateEvents() {
 				if (bbEq(e->EventState, 1.0f)) {
 					if (e->EventState2 < 0.0f) {
 						if (bbEq(e->EventState2, -350.0f)) {
-							for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+							for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 								if (sc->room == e->room) {
 									if (EntityDistance(sc->ScrObj, Camera) < 5.0f) {
 										if (EntityVisible(sc->ScrObj, Camera)) {
@@ -8539,7 +8539,7 @@ void UpdateEvents() {
 						// RemoveNPC(e\room\NPC[0])
 						DebugLog("ddddddddd");
 						e->room->NPC[0]->State = 2.0f;
-						for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 							if (r != PlayerRoom) {
 								if ((EntityDistance(r->obj, e->room->NPC[0]->Collider) < HideDistance * 2.0f) & (EntityDistance(r->obj, e->room->NPC[0]->Collider) > HideDistance)) {
 									e->room->NPC[0]->PathStatus = FindPath(e->room->NPC[0], EntityX(r->obj), EntityY(r->obj), EntityZ(r->obj));
@@ -8633,7 +8633,7 @@ void UpdateEvents() {
 								ShowEntity(e->room->Objects[i]);
 							}
 						}
-						for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+						for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 							if (sc->room == e->room) {
 								if (sc->ScrObj != 0) {
 									ShowEntity(sc->ScrObj);
@@ -8655,7 +8655,7 @@ void UpdateEvents() {
 								HideEntity(e->room->Objects[i]);
 							}
 						}
-						for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+						for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 							if (sc->room == e->room) {
 								if (sc->ScrObj != 0) {
 									HideEntity(sc->ScrObj);
@@ -8669,7 +8669,7 @@ void UpdateEvents() {
 					}
 				}
 
-				for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 					if (e2->EventName == "008") {
 						if (bbEq(e2->EventState, 2.0f)) {
 							EntityTexture(e->room->Objects[21], e->room->Textures[0], 3);
@@ -8688,26 +8688,26 @@ void UpdateEvents() {
 						if (Curr096 != nullptr) {
 							if (EntityDistance(Curr096->Collider, Collider) < 40.0f) {
 								e->EventState = 2.0f;
-								DebugLog("Failed to spawn SCP-096 in room " + e->room->RoomTemplate->Name);
+								DebugLog("Failed to spawn SCP-096 in room " + e->room->roomTemplate->Name);
 								DebugLog("- SCP-096 too close to player");
 							}
 
-							for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+							for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 								if (e2->EventName == "room2servers") {
 									if (e2->EventState > 0.0f && e2->room->NPC[0] != nullptr) {
 										e->EventState = 2.0f;
-										DebugLog("Failed to spawn SCP-096 in room " + e->room->RoomTemplate->Name);
+										DebugLog("Failed to spawn SCP-096 in room " + e->room->roomTemplate->Name);
 										DebugLog("- room2servers event still in progress");
 										break;
 									}
 								}
 							}
 
-							for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-								if (r->RoomTemplate->Name == "checkpoint1") {
+							for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+								if (r->roomTemplate->Name == "checkpoint1") {
 									if (r->dist < 10.0f) {
 										e->EventState = 2.0f;
-										DebugLog("Failed to spawn SCP-096 in room " + e->room->RoomTemplate->Name);
+										DebugLog("Failed to spawn SCP-096 in room " + e->room->roomTemplate->Name);
 										DebugLog("- too close to checkpoint1");
 										break;
 									}
@@ -8716,21 +8716,21 @@ void UpdateEvents() {
 
 							if (bbNe(Curr096->State, 5.0f)) {
 								e->EventState = 2.0f;
-								DebugLog("Failed to spawn SCP-096 in room " + e->room->RoomTemplate->Name);
+								DebugLog("Failed to spawn SCP-096 in room " + e->room->roomTemplate->Name);
 								DebugLog("- SCP-096 enraged");
 							}
 
 							if (EntityDistance(Curr096->Collider, e->room->obj) > EntityDistance(Curr096->Collider, Collider)) {
 								e->EventState = 2.0f;
-								DebugLog("Failed to spawn SCP-096 in room " + e->room->RoomTemplate->Name);
+								DebugLog("Failed to spawn SCP-096 in room " + e->room->roomTemplate->Name);
 								DebugLog("- Room is too far away");
 							}
 						}
-						for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+						for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 							if (e2->EventName == "room2servers") {
 								if (bbEq(e2->EventState, 0.0f)) { // And (Abs(e2\room\dist-e\room\dist)<HideDistance)
 									e->EventState = 2.0f;
-									DebugLog("Failed to spawn SCP-096 in room " + e->room->RoomTemplate->Name);
+									DebugLog("Failed to spawn SCP-096 in room " + e->room->roomTemplate->Name);
 									DebugLog("- room2servers event not activated + room is too close to room2servers");
 									break;
 								}
@@ -8741,8 +8741,8 @@ void UpdateEvents() {
 
 
 					if (bbEq(e->EventState, 0.0f)) {
-						if (e->room->RoomTemplate->Name == "room4pit" || e->room->RoomTemplate->Name == "room3pit" || e->room->RoomTemplate->Name == "room3z2" || e->room->RoomTemplate->Name == "room4tunnels" || e->room->RoomTemplate->Name == "room3tunnel") {
-							if (e->room->RoomTemplate->Name == "room4pit" || e->room->RoomTemplate->Name == "room4tunnels") {
+						if (e->room->roomTemplate->Name == "room4pit" || e->room->roomTemplate->Name == "room3pit" || e->room->roomTemplate->Name == "room3z2" || e->room->roomTemplate->Name == "room4tunnels" || e->room->roomTemplate->Name == "room3tunnel") {
+							if (e->room->roomTemplate->Name == "room4pit" || e->room->roomTemplate->Name == "room4tunnels") {
 								place = Rand(0, 3);
 							} else {
 								place = Rand(0, 2);
@@ -8779,7 +8779,7 @@ void UpdateEvents() {
 						FreeEntity(pvt);
 						Curr096->State = 5.0f;
 
-						DebugLog("SCP-096 successfully placed in " + Chr(34) + e->room->RoomTemplate->Name + Chr(34));
+						DebugLog("SCP-096 successfully placed in " + Chr(34) + e->room->roomTemplate->Name + Chr(34));
 						e->EventState = 1.0f;
 					} else if (bbEq(e->EventState, 1.0f)) {
 						PointEntity(Curr096->Collider, Collider);
@@ -8862,7 +8862,7 @@ void UpdateEvents() {
 					}
 					HideEntity(NTF_1499Sky);
 					HideChunks();
-					for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 						if (n->NPCtype == NPCtype1499) {
 							RemoveNPC(n);
 							// n\Idle = True
@@ -8886,7 +8886,7 @@ void UpdateEvents() {
 			if (e->EventName == "room2offices035") {
 				int is035released = 0;
 
-				for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 					if (e2 != e && e2->EventName == "room035") {
 						if (e2->EventState < 0.0f) {
 							is035released = 1;
@@ -9020,17 +9020,17 @@ bb_exit1:;
 
 void UpdateDimension1499() {
 	int tex = 0;
-	bbRef<Events> e;
-	bbRef<NPCs> n, n2;
-	bbRef<Rooms> r;
-	bbRef<Items> it;
+	bbRef<Event> e;
+	bbRef<Npc> n, n2;
+	bbRef<Room> r;
+	bbRef<Item> it;
 	int i = 0, j = 0;
 	bbRef<Dummy1499> du, du2;
 	int temp = 0;
 	float scale = 0.0f;
 	int x = 0, y = 0;
 
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "dimension1499") {
 			// e\EventState: If player entered dimension (will be resetted after the player leaves it)
 			// 0: The player never entered SCP-1499
@@ -9132,7 +9132,7 @@ void UpdateDimension1499() {
 						for (x = 0; x <= 7; x++) {
 							for (y = 0; y <= 2; y++) {
 								du = bbNew<Dummy1499>();
-								for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+								for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 									if (n->NPCtype == NPCtype1499 && n->PrevState != 2) {
 										du->obj = CopyEntity(n->obj);
 										break;
@@ -9154,7 +9154,7 @@ void UpdateDimension1499() {
 						for (x = 0; x <= 6; x++) {
 							for (y = 0; y <= 2; y++) {
 								du = bbNew<Dummy1499>();
-								for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+								for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 									if (n->NPCtype == NPCtype1499 && n->PrevState != 2) {
 										du->obj = CopyEntity(n->obj);
 										break;
@@ -9219,7 +9219,7 @@ void UpdateDimension1499() {
 					CameraRange(Camera, 0.05f, 120.0f);
 				}
 
-				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 					HideEntity(r->obj);
 				}
 				ShowEntity(e->room->obj);
@@ -9233,7 +9233,7 @@ void UpdateDimension1499() {
 						ResetEntity(Collider);
 					}
 					// A hacky fix to make items not fall that are in dimension1499
-					for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+					for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 						if (EntityY(it->collider) > 750.0f) {
 							if (EntityY(it->collider) < 800.0f) {
 								PositionEntity(it->collider, EntityX(it->collider), 800.5f, EntityZ(it->collider));
@@ -9392,7 +9392,7 @@ void UpdateDimension1499() {
 					}
 					HideEntity(NTF_1499Sky);
 					HideChunks();
-					for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 						if (n->NPCtype == NPCtype1499) {
 							RemoveNPC(n);
 							// n\Idle = True
@@ -9418,18 +9418,18 @@ void UpdateDimension1499() {
 
 void UpdateEndings() {
 	int temp = 0, ent = 0, obj = 0;
-	bbRef<Events> e2;
-	bbRef<NPCs> n2;
+	bbRef<Event> e2;
+	bbRef<Npc> n2;
 	float angle = 0.0f, xtemp = 0.0f, ztemp = 0.0f, dist = 0.0f;
-	bbRef<Emitters> em;
-	bbRef<Decals> de;
-	bbRef<Events> e;
-	bbRef<NPCs> n;
-	bbRef<Rooms> r;
+	bbRef<Emitter> em;
+	bbRef<Decal> de;
+	bbRef<Event> e;
+	bbRef<Npc> n;
+	bbRef<Room> r;
 	int i = 0, pvt = 0;
-	bbRef<Particles> p;
+	bbRef<Particle> p;
 
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "exit1") {
 			if (PlayerRoom == e->room) {
 				if (EntityY(Collider) > 1040.0f * RoomScale) {
@@ -9450,7 +9450,7 @@ void UpdateEndings() {
 							}
 						}
 
-						for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+						for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 							RemoveNPC(n);
 						}
 						Curr173 = nullptr;
@@ -9490,7 +9490,7 @@ void UpdateEndings() {
 
 						e->EventState = 1.0f;
 
-						for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+						for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 							if (n->NPCtype == NPCtypeMTF) {
 								RemoveNPC(n);
 							}
@@ -9606,7 +9606,7 @@ void UpdateEndings() {
 									StopStream_Strict(e->SoundCHN2);
 
 									temp = 1;
-									for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+									for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 										if (e2->EventName == "room2nuke") {
 											temp = bbInt(e2->EventState);
 											break;
@@ -9627,7 +9627,7 @@ void UpdateEndings() {
 
 										n = CreateNPC(NPCtypeMTF, EntityX(e->room->RoomDoors[2]->obj, 1), EntityY(e->room->RoomDoors[2]->obj, 1) + 0.29f, (EntityZ(e->room->RoomDoors[2]->obj, 1) + EntityZ(e->room->RoomDoors[3]->obj, 1)) / 2.0f);
 
-										for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+										for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 											if (n->NPCtype == NPCtypeMTF) {
 												n->LastSeen = bbInt(70.0f * Rnd(30.0f, 35.0f));
 												n->State = 3.0f;
@@ -9661,7 +9661,7 @@ void UpdateEndings() {
 
 										// Update the MTF Units everytime they cannot detect the player
 										if (bbEq(e->EventState3, 0.0f)) {
-											for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+											for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 												if (n->NPCtype == NPCtypeMTF) {
 													if (bbEq(n->State, 5.0f)) {
 														n->State = 3.0f;
@@ -9679,13 +9679,13 @@ void UpdateEndings() {
 											}
 										}
 
-										for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+										for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 											if (n->NPCtype == NPCtypeMTF) {
 												if (bbEq(n->State, 5.0f) & (EntityDistance(n->Collider, Collider) < 3.0f)) {
 													if (bbEq(e->EventState3, 0.0f)) {
 														PlaySound_Strict(LoadTempSound("SFX\\Ending\\GateB\\PlayerDetect.ogg"));
 														e->EventState3 += FPSfactor;
-														for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+														for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 															if (n2->NPCtype == n->NPCtype) {
 																n2->State = 5.0f;
 																n2->PathStatus = 0;
@@ -9702,7 +9702,7 @@ void UpdateEndings() {
 										if (e->EventState3 > 0.0f && e->EventState3 <= 500.0f) {
 											e->EventState3 += FPSfactor;
 											UnableToMove = 1;
-											for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+											for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 												if (n->NPCtype == NPCtypeMTF) {
 													n->EnemyX = EntityX(Collider);
 													n->EnemyY = EntityY(Collider);
@@ -9728,7 +9728,7 @@ void UpdateEndings() {
 											Kill();
 											BlinkTimer = -10.0f;
 
-											for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+											for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 												if (n->NPCtype == NPCtypeMTF) {
 													RemoveNPC(n);
 												}
@@ -9762,7 +9762,7 @@ void UpdateEndings() {
 										e->room->NPC[3]->EnemyZ = EntityZ(e->room->Objects[7], 1);
 
 										em = CreateEmitter(EntityX(e->room->NPC[3]->Collider), EntityY(e->room->NPC[3]->Collider), EntityZ(e->room->NPC[3]->Collider), 0);
-										em->Room = PlayerRoom;
+										em->room = PlayerRoom;
 										em->RandAngle = 45.0f;
 										em->Gravity = -0.18f;
 										em->LifeTime = 400;
@@ -9855,7 +9855,7 @@ void UpdateEndings() {
 			}
 		} else if (e->EventName == "gatea") {
 			if (PlayerRoom == e->room) {
-				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 					HideEntity(r->obj);
 				}
 				ShowEntity(e->room->obj);
@@ -9877,7 +9877,7 @@ void UpdateEndings() {
 						}
 					}
 
-					for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 						if (n != Curr106 && n != Curr173) {
 							RemoveNPC(n);
 						}

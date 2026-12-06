@@ -21,7 +21,7 @@ void SetChunkDataValues() {
 	SeedRnd(MilliSecs2());
 }
 
-void CreateChunkParts(bbRef<Rooms> r) {
+void CreateChunkParts(bbRef<Room> r) {
 	std::string File = "Data\\1499chunks.INI";
 	int ChunkAmount = GetINIInt(File, "general", "count");
 	int i = 0;
@@ -112,14 +112,14 @@ bbRef<Chunk> CreateChunk(int obj, float x, float y, float z, int isSpawnChunk) {
 	return ch;
 }
 
-void UpdateChunks(bbRef<Rooms> r, int ChunkPartAmount, int spawnNPCs) {
+void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
 	bbRef<Chunk> ch;
 	std::string StrTemp;
 	int i = 0;
 	float x = 0.0f, z = 0.0f;
 	bbRef<Chunk> ch2;
 	float y = 0.0f;
-	bbRef<NPCs> n;
+	bbRef<Npc> n;
 	int j = 0;
 	float ChunkX = 0.0f, ChunkZ = 0.0f, ChunkMaxDistance = 120.0f;
 
@@ -170,15 +170,15 @@ void UpdateChunks(bbRef<Rooms> r, int ChunkPartAmount, int spawnNPCs) {
 	}
 
 	int currNPCNumb = 0;
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->NPCtype == NPCtype1499) {
 			currNPCNumb++;
 		}
 	}
 
 	int MaxNPCs = 64; // <---- the maximum amount of NPCs in dimension1499
-	bbRef<Events> e;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<Event> e;
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->room == PlayerRoom) {
 			if (e->room->NPC[0] != nullptr) {
 				MaxNPCs = 16;
@@ -233,7 +233,7 @@ void UpdateChunks(bbRef<Rooms> r, int ChunkPartAmount, int spawnNPCs) {
 		if (Rand(2) == 1) n->State2 = 1500.0f;
 		n->Angle = Rnd(360.0f);
 	} else {
-		for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+		for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 			if (n->NPCtype == NPCtype1499) {
 				if (n->PrevState == 0) {
 					if ((EntityDistance(n->Collider, Collider) > ChunkMaxDistance) | (EntityY(n->Collider) < EntityY(PlayerRoom->obj) - 5.0f)) {
@@ -268,14 +268,14 @@ void DeleteChunks() {
 }
 
 void UpdateLeave1499() {
-	bbRef<Rooms> r;
-	bbRef<Items> it;
-	bbRef<Rooms> r2;
+	bbRef<Room> r;
+	bbRef<Item> it;
+	bbRef<Room> r2;
 	int i = 0;
-	bbRef<Rooms> r1499;
+	bbRef<Room> r1499;
 
-	if (!Wearing1499 && PlayerRoom->RoomTemplate->Name == "dimension1499") {
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	if (!Wearing1499 && PlayerRoom->roomTemplate->Name == "dimension1499") {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 			if (r == NTF_1499PrevRoom) {
 				BlinkTimer = -1.0f;
 				NTF_1499X = EntityX(Collider);
@@ -286,7 +286,7 @@ void UpdateLeave1499() {
 				PlayerRoom = r;
 				UpdateDoors();
 				UpdateRooms();
-				if (PlayerRoom->RoomTemplate->Name == "room3storage") {
+				if (PlayerRoom->roomTemplate->Name == "room3storage") {
 					if (EntityY(Collider) < -4600.0f * RoomScale) {
 						for (i = 0; i <= 2; i++) {
 							PlayerRoom->NPC[i]->State = 2.0f;
@@ -296,17 +296,17 @@ void UpdateLeave1499() {
 							if (PlayerRoom->NPC[i]->State2 > double(PlayerRoom->NPC[i]->PrevState)) PlayerRoom->NPC[i]->State2 = float(PlayerRoom->NPC[i]->PrevState - 3);
 						}
 					}
-				} else if (PlayerRoom->RoomTemplate->Name == "pocketdimension") {
+				} else if (PlayerRoom->roomTemplate->Name == "pocketdimension") {
 					CameraFogColor(Camera, 0.0f, 0.0f, 0.0f);
 					CameraClsColor(Camera, 0.0f, 0.0f, 0.0f);
 				}
-				for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
-					if (r2->RoomTemplate->Name == "dimension1499") {
+				for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+					if (r2->roomTemplate->Name == "dimension1499") {
 						r1499 = r2;
 						break;
 					}
 				}
-				for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+				for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 					it->disttimer = 0.0f;
 					if (it->itemtemplate->tempname == "scp1499" || it->itemtemplate->tempname == "super1499") {
 						if (EntityY(it->collider) >= EntityY(r1499->obj) - 5.0f) {

@@ -2,13 +2,13 @@
 
 void LoadGame(std::string file) {
 	int tex = 0, found = 0, level = 0, temp2 = 0, red = 0, green = 0, blue = 0, a = 0, nt = 0, j = 0;
-	bbRef<NPCs> n2;
-	bbRef<RoomTemplates> rt;
+	bbRef<Npc> n2;
+	bbRef<RoomTemplate> rt;
 	float lx = 0.0f, ly = 0.0f, lz = 0.0f, dist = 0.0f, dist2 = 0.0f;
-	bbRef<Events> e;
-	bbRef<ItemTemplates> itt;
-	bbRef<Items> ij;
-	bbRef<Rooms> closestroom, r2;
+	bbRef<Event> e;
+	bbRef<ItemTemplate> itt;
+	bbRef<Item> ij;
+	bbRef<Room> closestroom, r2;
 	std::string version = "";
 
 	CatchErrors("Uncaught (LoadGame)");
@@ -23,10 +23,10 @@ void LoadGame(std::string file) {
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	int i = 0, temp = 0;
 	std::string strtemp;
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 	int id = 0;
-	bbRef<NPCs> n;
-	bbRef<Doors> do_;
+	bbRef<Npc> n;
+	bbRef<Door> do_;
 	int f = ReadFile(file + "save.txt");
 
 	strtemp = ReadString(f);
@@ -244,9 +244,9 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->TargetID != 0) {
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n2 != n) {
 					if (n2->ID == n->TargetID) n->Target = n2;
 				}
@@ -258,8 +258,8 @@ void LoadGame(std::string file) {
 	for (i = 0; i <= 6; i++) {
 		strtemp = ReadString(f);
 		if (strtemp != "a") {
-			for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-				if (r->RoomTemplate->Name == strtemp) {
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				if (r->roomTemplate->Name == strtemp) {
 					MTFrooms[i] = r;
 				}
 			}
@@ -299,7 +299,7 @@ void LoadGame(std::string file) {
 		//        EndIf
 		angle = bbInt(WrapAngle(float(angle)));
 
-		for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+		for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 			if (rt->id == roomtemplateID) {
 				r = CreateRoom(level, rt->Shape, x, y, z, rt->Name);
 				TurnEntity(r->obj, 0.0f, float(angle), 0.0f);
@@ -314,7 +314,7 @@ void LoadGame(std::string file) {
 		for (x = 0.0f; x <= 11.0f; x += 1.0f) {
 			id = ReadInt(f);
 			if (id > 0) {
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->ID == id) {
 						r->NPC[bbInt(x)] = n;
 						break;
@@ -327,7 +327,7 @@ void LoadGame(std::string file) {
 			id = ReadByte(f);
 			if (id == 2) {
 				break;
-			} else if (r->RoomTemplate->Name == "dimension1499") {
+			} else if (r->roomTemplate->Name == "dimension1499") {
 				// Levers[0] is a sound pivot and Levers[1] the blocker over the praying 1499-1 crowds, not levers:
 				// consume the byte, do not tip them
 			} else if (id == 1) {
@@ -359,7 +359,7 @@ void LoadGame(std::string file) {
 				}
 				bbDelete(r->grid);
 			}
-			r->grid = bbNew<Grids>();
+			r->grid = bbNew<Grid>();
 			for (y = 0.0f; y <= float(gridsz - 1); y += 1.0f) {
 				for (x = 0.0f; x <= float(gridsz - 1); x += 1.0f) {
 					r->grid->grid[bbInt(x + y * float(gridsz))] = ReadByte(f);
@@ -398,7 +398,7 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		if (bbEq(r->x, r1499_x) && bbEq(r->z, r1499_z)) {
 			NTF_1499PrevRoom = r;
 			break;
@@ -426,11 +426,11 @@ void LoadGame(std::string file) {
 					temp = 0;
 				}
 
-				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 					r->angle = bbInt(WrapAngle(float(r->angle)));
 					if (bbEq(double(bbInt(r->x / 8.0f)), x) && bbEq(double(bbInt(r->z / 8.0f)), y)) {
 						shouldSpawnDoor = 0;
-						switch (r->RoomTemplate->Shape) {
+						switch (r->roomTemplate->Shape) {
 							case ROOM1: {
 								if (r->angle == 90) {
 									shouldSpawnDoor = 1;
@@ -469,7 +469,7 @@ void LoadGame(std::string file) {
 						}
 
 						shouldSpawnDoor = 0;
-						switch (r->RoomTemplate->Shape) {
+						switch (r->roomTemplate->Shape) {
 							case ROOM1: {
 								if (r->angle == 180) {
 									shouldSpawnDoor = 1;
@@ -538,7 +538,7 @@ void LoadGame(std::string file) {
 		int IsElevDoor = ReadByte(f);
 		int MTFClose = ReadByte(f);
 
-		for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+		for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 			if (bbEq(EntityX(do_->frameobj, 1), x) & bbEq(EntityY(do_->frameobj, 1), y) & int(bbEq(EntityZ(do_->frameobj, 1), z))) {
 				do_->open = open;
 				do_->openstate = openstate;
@@ -560,8 +560,8 @@ void LoadGame(std::string file) {
 
 	if (ReadInt(f) != 1845) RuntimeError("Couldn't load the game, save file corrupted (error 3)");
 
-	bbRef<Decals> d;
-	for (d = bbFirst<Decals>(); d != nullptr; d = bbAfter(d)) {
+	bbRef<Decal> d;
+	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
 		FreeEntity(d->obj);
 		bbDelete(d);
 	}
@@ -595,7 +595,7 @@ void LoadGame(std::string file) {
 
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
-		e = bbNew<Events>();
+		e = bbNew<Event>();
 		e->EventName = ReadString(f);
 
 		e->EventState = ReadFloat(f);
@@ -603,7 +603,7 @@ void LoadGame(std::string file) {
 		e->EventState3 = ReadFloat(f);
 		x = ReadFloat(f);
 		z = ReadFloat(f);
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 			if (bbEq(EntityX(r->obj), x) & bbEq(EntityZ(r->obj), z)) {
 				e->room = r;
 				break;
@@ -612,7 +612,7 @@ void LoadGame(std::string file) {
 		e->EventStr = ReadString(f);
 	}
 
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		// Reset for the monitor loading and stuff for room2sl
 		if (e->EventName == "room2sl") {
 			e->EventState = 0.0f;
@@ -625,7 +625,7 @@ void LoadGame(std::string file) {
 				e->EventStr = "";
 				HideChunks();
 				DeleteChunks();
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtype1499) {
 						if (n->InFacility == 0) {
 							RemoveNPC(n);
@@ -646,8 +646,8 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	bbRef<Items> it;
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	bbRef<Item> it;
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		RemoveItem(it);
 	}
 
@@ -693,7 +693,7 @@ void LoadGame(std::string file) {
 			ItemAmount++;
 		}
 
-		for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+		for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 			if (itt->tempname == tempName && itt->name == ittName) {
 				if (itt->isAnim != 0) {
 					SetAnimTime(it->model, ReadFloat(f));
@@ -720,7 +720,7 @@ void LoadGame(std::string file) {
 		// OtherInv
 		o_i = ReadInt(f);
 
-		for (ij = bbFirst<Items>(); ij != nullptr; ij = bbAfter(ij)) {
+		for (ij = bbFirst<Item>(); ij != nullptr; ij = bbAfter(ij)) {
 			if (ij->ID == o_i) {
 				it = ij;
 				break;
@@ -730,7 +730,7 @@ void LoadGame(std::string file) {
 			o_i = ReadInt(f);
 			DebugLog("secondinv " + bbStr(o_i));
 			if (o_i != -1) {
-				for (ij = bbFirst<Items>(); ij != nullptr; ij = bbAfter(ij)) {
+				for (ij = bbFirst<Item>(); ij != nullptr; ij = bbAfter(ij)) {
 					if (ij->ID == o_i) {
 						it->SecondInv[j] = ij;
 						break;
@@ -741,14 +741,14 @@ void LoadGame(std::string file) {
 		// OtherInv End
 	}
 
-	for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 		itt->found = ReadByte(f);
 	}
 
-	for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 		if (do_->room != nullptr) {
 			dist = 20.0f;
-			for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 				dist2 = EntityDistance(r->obj, do_->obj);
 				if (dist2 < dist) {
 					dist = dist2;
@@ -785,12 +785,12 @@ void LoadGame(std::string file) {
 
 	CloseFile(f);
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		r->Adjacent[0] = nullptr;
 		r->Adjacent[1] = nullptr;
 		r->Adjacent[2] = nullptr;
 		r->Adjacent[3] = nullptr;
-		for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 			if (r != r2) {
 				if (bbEq(r2->z, r->z)) {
 					if (bbEq(r2->x, r->x + 8.0f)) {
@@ -813,7 +813,7 @@ void LoadGame(std::string file) {
 			if (r->Adjacent[0] != nullptr && r->Adjacent[1] != nullptr && r->Adjacent[2] != nullptr && r->Adjacent[3] != nullptr) break;
 		}
 
-		for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+		for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 			if (do_->KeyCard == 0 && do_->Code == "") {
 				if (bbEq(EntityZ(do_->frameobj, 1), r->z)) {
 					if (bbEq(EntityX(do_->frameobj, 1), r->x + 4.0f)) {
@@ -832,13 +832,13 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+	if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 		BlinkTimer = -1.0f;
 		ShouldEntitiesFall = 0;
 		PlayerRoom = NTF_1499PrevRoom;
 		UpdateDoors();
 		UpdateRooms();
-		for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+		for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 			it->disttimer = 0.0f;
 		}
 	}
@@ -862,12 +862,12 @@ void LoadGame(std::string file) {
 
 void LoadGameQuick(std::string file) {
 	int tex = 0, found = 0, level = 0, temp2 = 0, red = 0, green = 0, blue = 0, a = 0, nt = 0, j = 0;
-	bbRef<NPCs> n2;
+	bbRef<Npc> n2;
 	float lx = 0.0f, ly = 0.0f, lz = 0.0f, dist = 0.0f, dist2 = 0.0f;
-	bbRef<ItemTemplates> itt;
-	bbRef<Items> ij;
-	bbRef<Rooms> closestroom;
-	bbRef<SecurityCams> sc;
+	bbRef<ItemTemplate> itt;
+	bbRef<Item> ij;
+	bbRef<Room> closestroom;
+	bbRef<SecurityCam> sc;
 	std::string version = "";
 
 	CatchErrors("Uncaught (LoadGameQuick)");
@@ -892,9 +892,9 @@ void LoadGameQuick(std::string file) {
 	std::string strtemp;
 	int id = 0;
 	float player_x = 0.0f, player_y = 0.0f, player_z = 0.0f;
-	bbRef<Rooms> r;
-	bbRef<NPCs> n;
-	bbRef<Doors> do_;
+	bbRef<Room> r;
+	bbRef<Npc> n;
+	bbRef<Door> do_;
 	int f = ReadFile(file + "save.txt");
 
 	strtemp = ReadString(f);
@@ -1039,7 +1039,7 @@ void LoadGameQuick(std::string file) {
 
 	if (ReadInt(f) != 113) RuntimeError("Couldn't load the game, save file corrupted (error 2.5)");
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		RemoveNPC(n);
 	}
 
@@ -1140,9 +1140,9 @@ void LoadGameQuick(std::string file) {
 		}
 	}
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->TargetID != 0) {
-			for (n2 = bbFirst<NPCs>(); n2 != nullptr; n2 = bbAfter(n2)) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
 				if (n2 != n) {
 					if (n2->ID == n->TargetID) n->Target = n2;
 				}
@@ -1154,8 +1154,8 @@ void LoadGameQuick(std::string file) {
 	for (i = 0; i <= 6; i++) {
 		strtemp = ReadString(f);
 		if (strtemp != "a") {
-			for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-				if (r->RoomTemplate->Name == strtemp) {
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				if (r->roomTemplate->Name == strtemp) {
 					MTFrooms[i] = r;
 				}
 			}
@@ -1194,7 +1194,7 @@ void LoadGameQuick(std::string file) {
 			angle -= 360;
 		}
 
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 			if (bbEq(r->x, x) && bbEq(r->z, z)) {
 				break;
 			}
@@ -1203,7 +1203,7 @@ void LoadGameQuick(std::string file) {
 		for (x = 0.0f; x <= 11.0f; x += 1.0f) {
 			id = ReadInt(f);
 			if (id > 0) {
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->ID == id) {
 						r->NPC[bbInt(x)] = n;
 						break;
@@ -1216,7 +1216,7 @@ void LoadGameQuick(std::string file) {
 			id = ReadByte(f);
 			if (id == 2) {
 				break;
-			} else if (r->RoomTemplate->Name == "dimension1499") {
+			} else if (r->roomTemplate->Name == "dimension1499") {
 				// Levers[0] is a sound pivot and Levers[1] the blocker over the praying 1499-1 crowds, not levers:
 				// consume the byte, do not tip them
 			} else if (id == 1) {
@@ -1275,7 +1275,7 @@ void LoadGameQuick(std::string file) {
 		if (temp2 == 1) PlayerRoom = r;
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		if (bbEq(r->x, r1499_x) && bbEq(r->z, r1499_z)) {
 			NTF_1499PrevRoom = r;
 			break;
@@ -1310,7 +1310,7 @@ void LoadGameQuick(std::string file) {
 		int IsElevDoor = ReadByte(f);
 		int MTFClose = ReadByte(f);
 
-		for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+		for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 			if (bbEq(EntityX(do_->frameobj, 1), x)) {
 				if (bbEq(EntityZ(do_->frameobj, 1), z)) {
 					if (bbEq(EntityY(do_->frameobj, 1), y)) {
@@ -1335,8 +1335,8 @@ void LoadGameQuick(std::string file) {
 
 	if (ReadInt(f) != 1845) RuntimeError("Couldn't load the game, save file corrupted (error 3)");
 
-	bbRef<Decals> d;
-	for (d = bbFirst<Decals>(); d != nullptr; d = bbAfter(d)) {
+	bbRef<Decal> d;
+	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
 		FreeEntity(d->obj);
 		bbDelete(d);
 	}
@@ -1368,15 +1368,15 @@ void LoadGameQuick(std::string file) {
 	}
 	UpdateDecals();
 
-	bbRef<Events> e;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<Event> e;
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->Sound != 0) FreeSound_Strict(e->Sound);
 		bbDelete(e);
 	}
 
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
-		e = bbNew<Events>();
+		e = bbNew<Event>();
 		e->EventName = ReadString(f);
 
 		e->EventState = ReadFloat(f);
@@ -1384,7 +1384,7 @@ void LoadGameQuick(std::string file) {
 		e->EventState3 = ReadFloat(f);
 		x = ReadFloat(f);
 		z = ReadFloat(f);
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 			if (bbEq(EntityX(r->obj), x) & bbEq(EntityZ(r->obj), z)) {
 				// If e\EventName = "room2servers" Then Stop
 				e->room = r;
@@ -1406,8 +1406,8 @@ void LoadGameQuick(std::string file) {
 		}
 	}
 
-	bbRef<Items> it;
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	bbRef<Item> it;
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		RemoveItem(it);
 	}
 
@@ -1453,7 +1453,7 @@ void LoadGameQuick(std::string file) {
 			ItemAmount++;
 		}
 
-		for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+		for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 			if (itt->tempname == tempName) {
 				if (itt->isAnim != 0) {
 					SetAnimTime(it->model, ReadFloat(f));
@@ -1480,7 +1480,7 @@ void LoadGameQuick(std::string file) {
 		// OtherInv
 		o_i = ReadInt(f);
 
-		for (ij = bbFirst<Items>(); ij != nullptr; ij = bbAfter(ij)) {
+		for (ij = bbFirst<Item>(); ij != nullptr; ij = bbAfter(ij)) {
 			if (ij->ID == o_i) {
 				it = ij;
 				break;
@@ -1489,7 +1489,7 @@ void LoadGameQuick(std::string file) {
 		for (j = 0; j <= it->invSlots - 1; j++) {
 			o_i = ReadInt(f);
 			if (o_i != -1) {
-				for (ij = bbFirst<Items>(); ij != nullptr; ij = bbAfter(ij)) {
+				for (ij = bbFirst<Item>(); ij != nullptr; ij = bbAfter(ij)) {
 					if (ij->ID == o_i) {
 						it->SecondInv[j] = ij;
 						break;
@@ -1499,14 +1499,14 @@ void LoadGameQuick(std::string file) {
 		}
 		// OtherInv End
 	}
-	for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 		itt->found = ReadByte(f);
 	}
 
-	for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
+	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
 		if (do_->room != nullptr) {
 			dist = 20.0f;
-			for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 				dist2 = EntityDistance(r->obj, do_->obj);
 				if (dist2 < dist) {
 					dist = dist2;
@@ -1527,7 +1527,7 @@ void LoadGameQuick(std::string file) {
 	if (0) {
 		closestroom = nullptr;
 		dist = 30.0f;
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 			dist2 = EntityDistance(r->obj, Collider);
 			if (dist2 < dist) {
 				dist = dist2;
@@ -1539,7 +1539,7 @@ void LoadGameQuick(std::string file) {
 	}
 
 	// This will hopefully fix the 895 crash bug after the player died by it's sanity effect and then quickloaded the game - ENDSHN
-	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 		sc->PlayerState = 0;
 	}
 	EntityTexture(NVOverlay, NVTexture);
@@ -1583,8 +1583,8 @@ void LoadGameQuick(std::string file) {
 		FreeEntity(Sky);
 		Sky = 0;
 	}
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-		if (r->RoomTemplate->Name == "gatea") {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		if (r->roomTemplate->Name == "gatea") {
 			if (r->Objects[0] != 0) {
 				FreeEntity(r->Objects[0]);
 				r->Objects[0] = 0;
@@ -1619,7 +1619,7 @@ void LoadGameQuick(std::string file) {
 				FreeEntity(r->Objects[17]);
 				r->Objects[17] = 0;
 			}
-		} else if (r->RoomTemplate->Name == "exit1") {
+		} else if (r->roomTemplate->Name == "exit1") {
 			if (r->Objects[0] != 0) {
 				xtemp = EntityX(r->Objects[0], 1);
 				ztemp = EntityZ(r->Objects[0], 1);

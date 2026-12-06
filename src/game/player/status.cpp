@@ -2,7 +2,7 @@
 
 void Use427() {
 	int i = 0, pvt = 0;
-	bbRef<Decals> de;
+	bbRef<Decal> de;
 	int tempchn = 0;
 	float prevI427Timer = I_427->Timer;
 
@@ -99,18 +99,18 @@ void Use427() {
 }
 
 void UpdateInfect() {
-	bbRef<Events> e;
+	bbRef<Event> e;
 	int tex = 0;
-	bbRef<Decals> de;
-	bbRef<Particles> p;
+	bbRef<Decal> de;
+	bbRef<Particle> p;
 	float temp = 0.0f;
 	int i = 0;
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 
 	int teleportForInfect = 1;
 
-	if (PlayerRoom->RoomTemplate->Name == "room860") {
-		for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	if (PlayerRoom->roomTemplate->Name == "room860") {
+		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 			if (e->EventName == "room860") {
 				if (bbEq(e->EventState, 1.0f)) {
 					teleportForInfect = 0;
@@ -118,9 +118,9 @@ void UpdateInfect() {
 				break;
 			}
 		}
-	} else if (PlayerRoom->RoomTemplate->Name == "dimension1499" || PlayerRoom->RoomTemplate->Name == "pocketdimension" || PlayerRoom->RoomTemplate->Name == "gatea") {
+	} else if (PlayerRoom->roomTemplate->Name == "dimension1499" || PlayerRoom->roomTemplate->Name == "pocketdimension" || PlayerRoom->roomTemplate->Name == "gatea") {
 		teleportForInfect = 0;
-	} else if ((PlayerRoom->RoomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) {
+	} else if ((PlayerRoom->roomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) {
 		teleportForInfect = 0;
 	}
 
@@ -164,8 +164,8 @@ void UpdateInfect() {
 				UnableToMove = 1;
 				if (Infect >= 92.7f && temp < 92.7f) {
 					if (teleportForInfect) {
-						for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-							if (r->RoomTemplate->Name == "008") {
+						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+							if (r->roomTemplate->Name == "008") {
 								PositionEntity(Collider, EntityX(r->Objects[7], 1), EntityY(r->Objects[7], 1), EntityZ(r->Objects[7], 1), 1);
 								ResetEntity(Collider);
 								r->NPC[0] = CreateNPC(NPCtypeD, EntityX(r->Objects[6], 1), EntityY(r->Objects[6], 1) + 0.2f, EntityZ(r->Objects[6], 1));
@@ -255,11 +255,11 @@ void UpdateInfect() {
 			} else {
 				Kill();
 				BlinkTimer = Max(Min(-10.0f * (Infect - 96.0f), BlinkTimer), -10.0f);
-				if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+				if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 					DeathMSG = "The whereabouts of SCP-1499 are still unknown, but a recon team has been dispatched to investigate reports of a violent attack to a church in the Russian town of [REDACTED].";
-				} else if (PlayerRoom->RoomTemplate->Name == "gatea" || PlayerRoom->RoomTemplate->Name == "exit1") {
+				} else if (PlayerRoom->roomTemplate->Name == "gatea" || PlayerRoom->roomTemplate->Name == "exit1") {
 					DeathMSG = "Subject D-9341 found wandering around Gate ";
-					if (PlayerRoom->RoomTemplate->Name == "gatea") {
+					if (PlayerRoom->roomTemplate->Name == "gatea") {
 						DeathMSG += "A";
 					} else {
 						DeathMSG += "B";

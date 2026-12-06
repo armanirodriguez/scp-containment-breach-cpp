@@ -5,7 +5,7 @@ int QuickLoadIcon;
 void InitLoadingScreens(std::string file) {
 	std::string TemporaryString;
 	int i = 0;
-	bbRef<LoadingScreens> ls;
+	bbRef<LoadingScreen> ls;
 
 	int f = OpenFile(file);
 
@@ -14,7 +14,7 @@ void InitLoadingScreens(std::string file) {
 		if (Left(TemporaryString, 1) == "[") {
 			TemporaryString = Mid(TemporaryString, 2, Len(TemporaryString) - 2);
 
-			ls = bbNew<LoadingScreens>();
+			ls = bbNew<LoadingScreen>();
 			LoadingScreenAmount++;
 			ls->ID = LoadingScreenAmount;
 
@@ -51,7 +51,7 @@ void InitLoadingScreens(std::string file) {
 
 void DrawLoading(int percent, int shortloading) {
 	int temp = 0, firstloop = 0, i = 0;
-	bbRef<LoadingScreens> ls;
+	bbRef<LoadingScreen> ls;
 	std::string strtemp;
 
 	int x = 0, y = 0;
@@ -60,7 +60,7 @@ void DrawLoading(int percent, int shortloading) {
 		LoadingScreenText = 0;
 
 		temp = Rand(1, LoadingScreenAmount);
-		for (ls = bbFirst<LoadingScreens>(); ls != nullptr; ls = bbAfter(ls)) {
+		for (ls = bbFirst<LoadingScreen>(); ls != nullptr; ls = bbAfter(ls)) {
 			if (ls->ID == temp) {
 				if (ls->img == 0) ls->img = LoadImage_Strict("Loadingscreens\\" + ls->imgpath);
 				SelectedLoadingScreen = ls;
@@ -301,7 +301,7 @@ void DrawLoading(int percent, int shortloading) {
 
 int QuickLoadPercent;
 float QuickLoadPercent_DisplayTimer;
-bbRef<Events> QuickLoad_CurrEvent;
+bbRef<Event> QuickLoad_CurrEvent;
 
 void DrawQuickLoading() {
 	if (QuickLoadPercent > -1) {

@@ -1,12 +1,12 @@
 #include "game.h"
 
-bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath, std::string invimgpath2, int Anim, int texflags) {
-	bbRef<ItemTemplates> it2;
-	bbRef<ItemTemplates> it = bbNew<ItemTemplates>();
+bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath, std::string invimgpath2, int Anim, int texflags) {
+	bbRef<ItemTemplate> it2;
+	bbRef<ItemTemplate> it = bbNew<ItemTemplate>();
 	int n = 0;
 
 	// if another item shares the same object, copy it
-	for (it2 = bbFirst<ItemTemplates>(); it2 != nullptr; it2 = bbAfter(it2)) {
+	for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
 		if (it2->objpath == objpath && it2->obj != 0) {
 			it->obj = CopyEntity(it2->obj);
 			it->parentobjpath = it2->objpath;
@@ -29,7 +29,7 @@ bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, 
 	int texture = 0;
 
 	if (texturepath != "") {
-		for (it2 = bbFirst<ItemTemplates>(); it2 != nullptr; it2 = bbAfter(it2)) {
+		for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
 			if (it2->texpath == texturepath && it2->tex != 0) {
 				texture = it2->tex;
 				break;
@@ -47,7 +47,7 @@ bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, 
 	ScaleEntity(it->obj, scale, scale, scale, 1);
 
 	// if another item shares the same object, copy it
-	for (it2 = bbFirst<ItemTemplates>(); it2 != nullptr; it2 = bbAfter(it2)) {
+	for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
 		if (it2->invimgpath == invimgpath && it2->invimg != 0) {
 			it->invimg = it2->invimg; // CopyImage()
 			if (it2->invimg2 != 0) {
@@ -92,7 +92,7 @@ bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, 
 }
 
 void InitItemTemplates() {
-	bbRef<ItemTemplates> it, it2;
+	bbRef<ItemTemplate> it, it2;
 
 	it = CreateItemTemplate("Some SCP-420-J", "420", "GFX\\items\\420.x", "GFX\\items\\INV420.jpg", "", 0.0005f);
 	it->sound = 2;
@@ -384,10 +384,10 @@ void InitItemTemplates() {
 	it = CreateItemTemplate("Document SCP-427", "paper", "GFX\\items\\paper.x", "GFX\\items\\INVpaper.jpg", "GFX\\items\\doc427.jpg", 0.003f);
 	it->sound = 0;
 
-	for (it = bbFirst<ItemTemplates>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it)) {
 		if (it->tex != 0) {
 			if (it->texpath != "") {
-				for (it2 = bbFirst<ItemTemplates>(); it2 != nullptr; it2 = bbAfter(it2)) {
+				for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
 					if (it2 != it && it2->tex == it->tex) {
 						it2->tex = 0;
 					}

@@ -2,7 +2,7 @@
 
 // ---- Menu.bb
 
-struct LoadingScreens : bbObj {
+struct LoadingScreen : bbObj {
 	std::string imgpath;
 	int img = 0;
 	int ID = 0;
@@ -41,7 +41,7 @@ extern std::string SelectedMap;
 extern int CurrLoadGamePage;
 extern int QuickLoadPercent;
 extern float QuickLoadPercent_DisplayTimer;
-extern bbRef<Events> QuickLoad_CurrEvent;
+extern bbRef<Event> QuickLoad_CurrEvent;
 extern int OnSliderID;
 extern int OnBar;
 extern float ScrollBarY;

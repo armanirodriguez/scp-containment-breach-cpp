@@ -2,11 +2,11 @@
 
 // -------------------------------------------------------------------------------------------------------
 
-bbRef<Screens> SelectedScreen;
+bbRef<Screen> SelectedScreen;
 
-bbRef<Screens> CreateScreen(float x, float y, float z, std::string imgpath, bbRef<Rooms> r) {
-	bbRef<Screens> s;
-	s = bbNew<Screens>();
+bbRef<Screen> CreateScreen(float x, float y, float z, std::string imgpath, bbRef<Room> r) {
+	bbRef<Screen> s;
+	s = bbNew<Screen>();
 	s->obj = CreatePivot();
 	EntityPickMode(s->obj, 1);
 	EntityRadius(s->obj, 0.1f);
@@ -20,11 +20,11 @@ bbRef<Screens> CreateScreen(float x, float y, float z, std::string imgpath, bbRe
 }
 
 void UpdateScreens() {
-	bbRef<Screens> s;
+	bbRef<Screen> s;
 	if (SelectedScreen != nullptr) return;
 	if (SelectedDoor != nullptr) return;
 
-	for (s = bbFirst<Screens>(); s != nullptr; s = bbAfter(s)) {
+	for (s = bbFirst<Screen>(); s != nullptr; s = bbAfter(s)) {
 		if (s->room == PlayerRoom) {
 			if (EntityDistance(Collider, s->obj) < 1.2f) {
 				EntityPick(Camera, 1.2f);

@@ -302,7 +302,7 @@ void bbMain() {
 	int n = 0;
 	int WaitingTime = 0;
 	int prevmousedown1 = 0;
-	bbRef<Events> e;
+	bbRef<Event> e;
 	std::string RN;
 	float darkA = 0.0f;
 	std::string W;
@@ -740,7 +740,7 @@ void bbMain() {
 	UpdateParticles_Time = 0.0f;
 	Input_ResetTime = 0.0f;
 	I_427 = bbNew<SCP427>();
-	I_Zone = bbNew<MapZones>();
+	I_Zone = bbNew<MapZone>();
 
 	// ----------------------------------------------------------------------------------------------------------------------------------------------------
 	// ----------------------------------------------       		MAIN LOOP                 ---------------------------------------------------------------
@@ -824,9 +824,9 @@ void bbMain() {
 			RestoreSanity = 1;
 			ShouldEntitiesFall = 1;
 
-			if (FPSfactor > 0.0f && PlayerRoom->RoomTemplate->Name != "dimension1499") UpdateSecurityCams();
+			if (FPSfactor > 0.0f && PlayerRoom->roomTemplate->Name != "dimension1499") UpdateSecurityCams();
 
-			if (PlayerRoom->RoomTemplate->Name != "pocketdimension" && PlayerRoom->RoomTemplate->Name != "gatea" && PlayerRoom->RoomTemplate->Name != "exit1" && !MenuOpen && !ConsoleOpen && !InvOpen) {
+			if (PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "gatea" && PlayerRoom->roomTemplate->Name != "exit1" && !MenuOpen && !ConsoleOpen && !InvOpen) {
 				if (Rand(1500) == 1) {
 					for (i = 0; i <= 5; i++) {
 						if (AmbientSFX(i, CurrAmbientSFX) != 0) {
@@ -842,10 +842,10 @@ void bbMain() {
 
 					if (Rand(3) == 1) PlayerZone = 3;
 
-					if (PlayerRoom->RoomTemplate->Name == "173") {
+					if (PlayerRoom->roomTemplate->Name == "173") {
 						PlayerZone = 4;
-					} else if (PlayerRoom->RoomTemplate->Name == "room860") {
-						for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					} else if (PlayerRoom->roomTemplate->Name == "room860") {
+						for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 							if (e->EventName == "room860") {
 								if (bbEq(e->EventState, 1.0f)) {
 									PlayerZone = 5;
@@ -885,7 +885,7 @@ void bbMain() {
 				UpdateSoundOrigin(AmbientSFXCHN, Camera, SoundEmitter);
 
 				if (Rand(50000) == 3) {
-					RN = PlayerRoom->RoomTemplate->Name;
+					RN = PlayerRoom->roomTemplate->Name;
 					if (RN != "room860" && RN != "room1123" && RN != "173" && RN != "dimension1499") {
 						if (FPSfactor > 0.0f) LightBlink = Rnd(1.0f, 2.0f);
 						PlaySound_Strict(LoadTempSound("SFX\\SCP\\079\\Broadcast" + bbStr(Rand(1, 7)) + ".ogg"));
@@ -902,7 +902,7 @@ void bbMain() {
 				CameraFogColor(Camera, 0.0f, 0.0f, 0.0f);
 				CameraFogMode(Camera, 1);
 				CameraRange(Camera, 0.05f, Min(CameraFogFar * LightVolume * 1.5f, 28.0f));
-				if (PlayerRoom->RoomTemplate->Name != "pocketdimension") {
+				if (PlayerRoom->roomTemplate->Name != "pocketdimension") {
 					CameraClsColor(Camera, 0.0f, 0.0f, 0.0f);
 				}
 
@@ -913,17 +913,17 @@ void bbMain() {
 				UpdateDeafPlayer();
 				UpdateEmitters();
 				MouseLook();
-				if (PlayerRoom->RoomTemplate->Name == "dimension1499" && QuickLoadPercent > 0 && QuickLoadPercent < 100) {
+				if (PlayerRoom->roomTemplate->Name == "dimension1499" && QuickLoadPercent > 0 && QuickLoadPercent < 100) {
 					ShouldEntitiesFall = 0;
 				}
 				MovePlayer();
 				InFacility = CheckForPlayerInFacility();
-				if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+				if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 					if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
 						UpdateDimension1499();
 					}
 					UpdateLeave1499();
-				} else if (int(PlayerRoom->RoomTemplate->Name == "gatea") | ((PlayerRoom->RoomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale))) {
+				} else if (int(PlayerRoom->roomTemplate->Name == "gatea") | ((PlayerRoom->roomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale))) {
 					UpdateDoors();
 					if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
 						UpdateEndings();
@@ -1130,7 +1130,7 @@ void bbMain() {
 
 			if (KeyHit(KEY_SAVE)) {
 				if (SelectedDifficulty->saveType == SAVEANYWHERE) {
-					RN = PlayerRoom->RoomTemplate->Name;
+					RN = PlayerRoom->roomTemplate->Name;
 					if (int(RN == "173") | ((RN == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) || RN == "gatea") {
 						Msg = "You cannot save in this location.";
 						MsgTimer = 280.0f;
@@ -1152,7 +1152,7 @@ void bbMain() {
 						MsgTimer = 280.0f;
 						// SetSaveMSG("Saving is only permitted on clickable monitors scattered throughout the facility.")
 					} else {
-						RN = PlayerRoom->RoomTemplate->Name;
+						RN = PlayerRoom->roomTemplate->Name;
 						if (int(RN == "173") | ((RN == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) || RN == "gatea") {
 							Msg = "You cannot save in this location.";
 							MsgTimer = 280.0f;
@@ -1218,8 +1218,8 @@ void bbMain() {
 			UpdateConsole();
 
 			if (PlayerRoom != nullptr) {
-				if (PlayerRoom->RoomTemplate->Name == "173") {
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+				if (PlayerRoom->roomTemplate->Name == "173") {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "173") {
 							if (e->EventState3 >= 40.0f && e->EventState3 < 50.0f) {
 								if (InvOpen) {

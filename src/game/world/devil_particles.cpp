@@ -17,24 +17,24 @@ void InitParticles(int cam) {
 }
 
 void FreeParticles() {
-	bbRef<Template> tmp;
-	bbRef<Emitter> e;
-	for (tmp = bbFirst<Template>(); tmp != nullptr; tmp = bbAfter(tmp)) {
+	bbRef<DpsTemplate> tmp;
+	bbRef<DpsEmitter> e;
+	for (tmp = bbFirst<DpsTemplate>(); tmp != nullptr; tmp = bbAfter(tmp)) {
 		FreeTemplate(bbHandle(tmp));
 	}
-	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
 		FreeEmitter(e->ent);
 	}
-	bbDeleteEach<Template>();
-	bbDeleteEach<Emitter>();
-	bbDeleteEach<Particle>();
+	bbDeleteEach<DpsTemplate>();
+	bbDeleteEach<DpsEmitter>();
+	bbDeleteEach<DpsParticle>();
 	if (ParticlePiv) FreeEntity(ParticlePiv);
 }
 
 int CreateTemplate() {
-	bbRef<Template> tmp;
+	bbRef<DpsTemplate> tmp;
 	int template_ = 0;
-	tmp = bbNew<Template>();
+	tmp = bbNew<DpsTemplate>();
 	template_ = bbHandle(tmp);
 	SetTemplateEmitterBlend(template_, 3);
 	SetTemplateInterval(template_, 1);
@@ -53,9 +53,9 @@ int CreateTemplate() {
 }
 
 void FreeTemplate(int template_) {
-	bbRef<Template> tmp;
+	bbRef<DpsTemplate> tmp;
 	int i = 0;
-	tmp = bbObject<Template>(template_);
+	tmp = bbObject<DpsTemplate>(template_);
 	if (tmp->tex) FreeTexture(tmp->tex);
 	for (i = 0; i <= 7; i++) {
 		if (tmp->sub_template[i] != nullptr) FreeTemplate(bbHandle(tmp->sub_template[i]));
@@ -64,52 +64,52 @@ void FreeTemplate(int template_) {
 }
 
 void SetTemplateEmitterBlend(int template_, int emitter_blend) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->emitter_blend = emitter_blend;
 }
 
 void SetTemplateInterval(int template_, int interval) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->interval = interval;
 }
 
 void SetTemplateParticlesPerInterval(int template_, int particles_per_interval) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->particles_per_interval = particles_per_interval;
 }
 
 void SetTemplateMaxParticles(int template_, int max_particles) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->max_particles = max_particles;
 }
 
 void SetTemplateParticleLifeTime(int template_, int min_time, int max_time) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->min_time = min_time;
 	tmp->max_time = max_time;
 }
 
 void SetTemplateEmitterLifeTime(int template_, int emitter_max_time) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->emitter_max_time = emitter_max_time;
 }
 
 void SetTemplateTexture(int template_, const std::string &path, int mode, int blend) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->tex = LoadTexture(path, mode);
 	TextureBlend(tmp->tex, blend);
 }
 
 void SetTemplateAnimTexture(int template_, const std::string &path, int mode, int blend, int w, int h, int maxframes, float speed) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->animtex = 1;
 	tmp->maxtexframes = maxframes;
 	tmp->texspeed = speed;
@@ -118,8 +118,8 @@ void SetTemplateAnimTexture(int template_, const std::string &path, int mode, in
 }
 
 void SetTemplateOffset(int template_, float min_ox, float max_ox, float min_oy, float max_oy, float min_oz, float max_oz) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->min_ox = min_ox;
 	tmp->max_ox = max_ox;
 	tmp->min_oy = min_oy;
@@ -129,8 +129,8 @@ void SetTemplateOffset(int template_, float min_ox, float max_ox, float min_oy, 
 }
 
 void SetTemplateVelocity(int template_, float min_xv, float max_xv, float min_yv, float max_yv, float min_zv, float max_zv) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->min_xv = min_xv;
 	tmp->max_xv = max_xv;
 	tmp->min_yv = min_yv;
@@ -140,28 +140,28 @@ void SetTemplateVelocity(int template_, float min_xv, float max_xv, float min_yv
 }
 
 void SetTemplateRotation(int template_, float rot_vel1, float rot_vel2) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->rot_vel1 = rot_vel1;
 	tmp->rot_vel2 = rot_vel2;
 }
 
 void SetTemplateAlignToFall(int template_, int align_to_fall, int align_to_fall_offset) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->align_to_fall = align_to_fall;
 	tmp->align_to_fall_offset = align_to_fall_offset;
 }
 
 void SetTemplateGravity(int template_, float gravity) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->gravity = gravity;
 }
 
 void SetTemplateSize(int template_, float sx, float sy, float size_multiplicator1, float size_multiplicator2) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->sx = sx;
 	tmp->sy = sy;
 	tmp->size_multiplicator1 = size_multiplicator1;
@@ -169,27 +169,27 @@ void SetTemplateSize(int template_, float sx, float sy, float size_multiplicator
 }
 
 void SetTemplateSizeVel(int template_, float size_add, float size_mult) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->size_add = size_add;
 	tmp->size_mult = size_mult;
 }
 
 void SetTemplateAlpha(int template_, float alpha) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->alpha = alpha;
 }
 
 void SetTemplateAlphaVel(int template_, int alpha_vel) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->alpha_vel = alpha_vel;
 }
 
 void SetTemplateColors(int template_, int col1, int col2) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->r1 = (col1 & 0xFF0000) >> 16;
 	tmp->g1 = (col1 & 0xFF00) >> 8;
 	tmp->b1 = col1 & 0xFF;
@@ -199,41 +199,41 @@ void SetTemplateColors(int template_, int col1, int col2) {
 }
 
 void SetTemplateBrightness(int template_, int brightness) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->Brightness = brightness;
 }
 
 void SetTemplateFloor(int template_, float floor_y, float floor_bounce) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->floor_y = floor_y;
 	tmp->floor_bounce = floor_bounce;
 }
 
 void SetTemplateFixAngles(int template_, int pitch_fix, int yaw_fix) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->pitch_fix = pitch_fix;
 	tmp->yaw_fix = yaw_fix;
 }
 
 void SetTemplateSubTemplate(int template_, int sub_template, int for_each_particle) {
-	bbRef<Template> tmp;
+	bbRef<DpsTemplate> tmp;
 	int i = 0;
-	tmp = bbObject<Template>(template_);
+	tmp = bbObject<DpsTemplate>(template_);
 	for (i = 0; i <= 7; i++) {
 		if (tmp->sub_template[i] == nullptr) {
-			tmp->sub_template[i] = bbObject<Template>(sub_template);
+			tmp->sub_template[i] = bbObject<DpsTemplate>(sub_template);
 			break;
 		}
 	}
 }
 
 int SetEmitter(int owner, int template_, int fixed) {
-	bbRef<Emitter> e;
+	bbRef<DpsEmitter> e;
 	int i = 0;
-	e = bbNew<Emitter>();
+	e = bbNew<DpsEmitter>();
 	if (fixed) {
 		e->owner = CreatePivot();
 		PositionEntity(e->owner, EntityX(owner), EntityY(owner), EntityZ(owner));
@@ -244,7 +244,7 @@ int SetEmitter(int owner, int template_, int fixed) {
 	e->ent = CreateMesh();
 	NameEntity(e->ent, "Emitter3");
 	e->surf = CreateSurface(e->ent);
-	e->tmp = bbObject<Template>(template_);
+	e->tmp = bbObject<DpsTemplate>(template_);
 	e->max_time = float(e->tmp->emitter_max_time);
 	EntityBlend(e->ent, e->tmp->emitter_blend);
 	EntityFX(e->ent, 34);
@@ -258,12 +258,12 @@ int SetEmitter(int owner, int template_, int fixed) {
 }
 
 void FreeEmitter(int ent, int delete_particles) {
-	bbRef<Emitter> e;
-	bbRef<Particle> p;
-	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<DpsEmitter> e;
+	bbRef<DpsParticle> p;
+	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
 		if (e->owner == ent) {
 			if (delete_particles) {
-				for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
+				for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
 					if (p->emitter == e) bbDelete(p);
 				}
 				FreeEntity(e->ent);
@@ -277,35 +277,35 @@ void FreeEmitter(int ent, int delete_particles) {
 }
 
 void FreezeEmitter(int ent) {
-	bbRef<Emitter> e;
-	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<DpsEmitter> e;
+	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
 		if (e->owner == ent) e->frozen = 1;
 	}
 }
 
 void UnfreezeEmitter(int ent) {
-	bbRef<Emitter> e;
-	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<DpsEmitter> e;
+	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
 		if (e->owner == ent) e->frozen = 0;
 	}
 }
 
 void SetTemplateYaw(int template_, float yaw) {
-	bbRef<Template> tmp;
-	tmp = bbObject<Template>(template_);
+	bbRef<DpsTemplate> tmp;
+	tmp = bbObject<DpsTemplate>(template_);
 	tmp->yaw = yaw;
 }
 
 void UpdateParticles_Devil() {
 	int cnt_particles = 0, i = 0, frame = 0, del = 0, v1 = 0, v2 = 0, v3 = 0, v4 = 0, r = 0, g = 0, b = 0;
 	float sm = 0.0f, texspeed = 0.0f, x = 0.0f, y = 0.0f, z = 0.0f, sx = 0.0f, sy = 0.0f, v1x = 0.0f, v1y = 0.0f, v1z = 0.0f, v2x = 0.0f, v2y = 0.0f, v2z = 0.0f, v3x = 0.0f, v3y = 0.0f, v3z = 0.0f, v4x = 0.0f, v4y = 0.0f, v4z = 0.0f, a = 0.0f;
-	bbRef<Emitter> e;
-	bbRef<Particle> p;
+	bbRef<DpsEmitter> e;
+	bbRef<DpsParticle> p;
 
-	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
 		if (e->tmp->max_particles > -1) {
 			cnt_particles = 0;
-			for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
+			for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
 				if (p->emitter == e) cnt_particles++;
 			}
 		}
@@ -322,7 +322,7 @@ void UpdateParticles_Devil() {
 			if (bbEq(e->cnt_loop, 0.0f) && e->del == 0) {
 				for (i = 1; i <= e->tmp->particles_per_interval; i++) {
 					if ((e->tmp->max_particles > -1 && cnt_particles < e->tmp->max_particles) || e->tmp->max_particles == -1) {
-						p = bbNew<Particle>();
+						p = bbNew<DpsParticle>();
 						p->emitter = e;
 						p->max_time = Rand(e->tmp->min_time, e->tmp->max_time);
 						p->x = EntityX(e->owner, 1) + Rnd(e->tmp->min_ox, e->tmp->max_ox);
@@ -347,7 +347,7 @@ void UpdateParticles_Devil() {
 		frame = bbInt(float(frame) + texspeed);
 		if (e->del) {
 			del = 1;
-			for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
+			for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
 				if (p->emitter == e) del = 0;
 			}
 			if (del) {
@@ -361,7 +361,7 @@ void UpdateParticles_Devil() {
 	float cam_pitch = EntityPitch(ParticleCam, 1);
 	float cam_yaw = EntityYaw(ParticleCam, 1);
 	float cam_roll = EntityRoll(ParticleCam, 1);
-	for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
+	for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
 		if (p->age > p->max_time) {
 			bbDelete(p);
 		} else {

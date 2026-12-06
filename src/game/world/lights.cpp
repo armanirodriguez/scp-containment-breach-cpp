@@ -3,7 +3,7 @@
 // -------------------------------------------------------------------------------------------------------
 
 float LightVolume, TempLightVolume;
-int AddLight(bbRef<Rooms> room, float x, float y, float z, int ltype, float range, int r, int g, int b) {
+int AddLight(bbRef<Room> room, float x, float y, float z, int ltype, float range, int r, int g, int b) {
 	int i = 0;
 
 	if (room != nullptr) {
@@ -73,9 +73,9 @@ int AddLight(bbRef<Rooms> room, float x, float y, float z, int ltype, float rang
 	return 0;
 }
 
-bbRef<LightTemplates> AddTempLight(bbRef<RoomTemplates> rt, float x, float y, float z, int ltype, float range, int r, int g, int b) {
-	bbRef<LightTemplates> lt;
-	lt = bbNew<LightTemplates>();
+bbRef<LightTemplate> AddTempLight(bbRef<RoomTemplate> rt, float x, float y, float z, int ltype, float range, int r, int g, int b) {
+	bbRef<LightTemplate> lt;
+	lt = bbNew<LightTemplate>();
 	lt->roomtemplate = rt;
 	lt->x = x;
 	lt->y = y;
@@ -92,11 +92,11 @@ bbRef<LightTemplates> AddTempLight(bbRef<RoomTemplates> rt, float x, float y, fl
 float UpdateRoomLightsTimer;
 
 void UpdateRoomLights(int cam) {
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 	int i = 0;
 	float random = 0.0f, alpha = 0.0f, dist = 0.0f;
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		if (r->dist < HideDistance * 0.7f || r == PlayerRoom) {
 			for (i = 0; i <= r->MaxLights; i++) {
 				if (r->Lights[i] != 0) {
@@ -117,13 +117,13 @@ void UpdateRoomLights(int cam) {
 								}
 							}
 
-							if (EntityDistance(cam, r->LightSprites2[i]) < 8.5f || r->RoomTemplate->UseLightCones) {
-								if (EntityVisible(cam, r->LightSpritesPivot[i]) || r->RoomTemplate->UseLightCones) {
+							if (EntityDistance(cam, r->LightSprites2[i]) < 8.5f || r->roomTemplate->UseLightCones) {
+								if (EntityVisible(cam, r->LightSpritesPivot[i]) || r->roomTemplate->UseLightCones) {
 									if (r->LightSpriteHidden[i]) {
 										ShowEntity(r->LightSprites2[i]);
 										r->LightSpriteHidden[i] = 0;
 									}
-									if (PlayerRoom->RoomTemplate->Name == "173") {
+									if (PlayerRoom->roomTemplate->Name == "173") {
 										random = Rnd(0.38f, 0.42f);
 									} else {
 										if (r->LightFlicker[i] < 5) {
@@ -150,7 +150,7 @@ void UpdateRoomLights(int cam) {
 										}
 									}
 
-									if (r->RoomTemplate->UseLightCones) {
+									if (r->roomTemplate->UseLightCones) {
 										if ((EntityDistance(cam, r->LightSprites2[i]) >= 8.5f) | !EntityVisible(cam, r->LightSpritesPivot[i])) {
 											HideEntity(r->LightSprites2[i]);
 											r->LightSpriteHidden[i] = 1;
@@ -195,8 +195,8 @@ void UpdateRoomLights(int cam) {
 								}
 							}
 						} else {
-							if (EntityDistance(cam, r->LightSprites2[i]) < 8.5f || r->RoomTemplate->UseLightCones) {
-								if (PlayerRoom->RoomTemplate->Name == "173") {
+							if (EntityDistance(cam, r->LightSprites2[i]) < 8.5f || r->roomTemplate->UseLightCones) {
+								if (PlayerRoom->roomTemplate->Name == "173") {
 									random = Rnd(0.38f, 0.42f);
 								} else {
 									if (r->LightFlicker[i] < 5) {
@@ -275,7 +275,7 @@ void AmbientLightRooms(int value) {
 	SetBuffer(oldbuffer);
 }
 
-void AddLightCones(bbRef<Rooms> room) {
+void AddLightCones(bbRef<Room> room) {
 	int i = 0;
 
 	for (i = 0; i <= MaxRoomLights - 1; i++) {

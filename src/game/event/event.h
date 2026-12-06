@@ -4,9 +4,9 @@
 
 // -------------------------------------  Events --------------------------------------------------------------
 
-struct Events : bbObj {
+struct Event : bbObj {
 	std::string EventName;
-	bbRef<Rooms> room;
+	bbRef<Room> room;
 
 	float EventState = 0.0f, EventState2 = 0.0f, EventState3 = 0.0f;
 	int SoundCHN = 0, SoundCHN2 = 0;
@@ -18,10 +18,10 @@ struct Events : bbObj {
 	int img = 0;
 };
 
-bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, float prob = 0.0f);
+bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, float prob = 0.0f);
 void InitEvents();
 void UpdateEvents();
 void UpdateDimension1499();
 void UpdateEndings();
-void RemoveEvent(bbRef<Events> e);
+void RemoveEvent(bbRef<Event> e);
 void QuickLoadEvents();

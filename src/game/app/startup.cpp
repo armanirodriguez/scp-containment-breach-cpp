@@ -555,12 +555,12 @@ void LoadEntities() {
 void InitNewGame() {
 	CatchErrors("Uncaught (InitNewGame)");
 	int i = 0;
-	bbRef<Decals> de;
-	bbRef<Doors> d;
-	bbRef<Items> it;
-	bbRef<Rooms> r;
-	bbRef<SecurityCams> sc;
-	bbRef<Events> e;
+	bbRef<Decal> de;
+	bbRef<Door> d;
+	bbRef<Item> it;
+	bbRef<Room> r;
+	bbRef<SecurityCam> sc;
+	bbRef<Event> e;
 
 	DrawLoading(45);
 
@@ -586,7 +586,7 @@ void InitNewGame() {
 	Curr106 = CreateNPC(NPCtypeOldMan, 0.0f, -30.0f, 0.0f);
 	Curr106->State = float(70 * 60 * Rand(12, 17));
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		EntityParent(d->obj, 0);
 		if (d->obj2 != 0) EntityParent(d->obj2, 0);
 		if (d->frameobj != 0) EntityParent(d->frameobj, 0);
@@ -599,23 +599,23 @@ void InitNewGame() {
 		}
 	}
 
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		EntityType(it->collider, HIT_ITEM);
 		EntityParent(it->collider, 0);
 	}
 
 	DrawLoading(80);
-	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 		sc->angle = EntityYaw(sc->obj) + sc->angle;
 		EntityParent(sc->obj, 0);
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		for (i = 0; i <= MaxRoomLights; i++) {
 			if (r->Lights[i] != 0) EntityParent(r->Lights[i], 0);
 		}
 
-		if (!r->RoomTemplate->DisableDecals) {
+		if (!r->roomTemplate->DisableDecals) {
 			if (Rand(4) == 1) {
 				float tmp = Rnd(-2.0f, 2.0f);
 				float tmp2 = Rnd(-2.0f, 2.0f);
@@ -638,7 +638,7 @@ void InitNewGame() {
 			}
 		}
 
-		if (r->RoomTemplate->Name == "start" && IntroEnabled == 0) {
+		if (r->roomTemplate->Name == "start" && IntroEnabled == 0) {
 			PositionEntity(Collider, EntityX(r->obj) + 3584.0f * RoomScale, 704.0f * RoomScale, EntityZ(r->obj) + 1024.0f * RoomScale);
 			PlayerRoom = r;
 			it = CreateItem("Class D Orientation Leaflet", "paper", 1.0f, 1.0f, 1.0f);
@@ -659,19 +659,19 @@ void InitNewGame() {
 			EntityType(it->collider, HIT_ITEM);
 			EntityParent(it->collider, 0);
 			ItemAmount++;
-		} else if (int(r->RoomTemplate->Name == "173") & IntroEnabled) {
+		} else if (int(r->roomTemplate->Name == "173") & IntroEnabled) {
 			PositionEntity(Collider, EntityX(r->obj), 1.0f, EntityZ(r->obj));
 			PlayerRoom = r;
 		}
 	}
 
-	bbRef<RoomTemplates> rt;
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	bbRef<RoomTemplate> rt;
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		FreeEntity(rt->obj);
 	}
 
-	bbRef<TempWayPoints> tw;
-	for (tw = bbFirst<TempWayPoints>(); tw != nullptr; tw = bbAfter(tw)) {
+	bbRef<TempWayPoint> tw;
+	for (tw = bbFirst<TempWayPoint>(); tw != nullptr; tw = bbAfter(tw)) {
 		bbDelete(tw);
 	}
 
@@ -681,7 +681,7 @@ void InitNewGame() {
 
 	if (SelectedMap == "") InitEvents();
 
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "room2nuke") {
 			e->EventState = 1.0f;
 			DebugLog("room2nuke");
@@ -737,14 +737,14 @@ void InitLoadGame() {
 	float x = 0.0f, z = 0.0f;
 	bbRef<Chunk> ch;
 	CatchErrors("Uncaught (InitLoadGame)");
-	bbRef<Doors> d;
-	bbRef<SecurityCams> sc;
-	bbRef<RoomTemplates> rt;
-	bbRef<Events> e;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<RoomTemplate> rt;
+	bbRef<Event> e;
 
 	DrawLoading(80);
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		EntityParent(d->obj, 0);
 		if (d->obj2 != 0) EntityParent(d->obj2, 0);
 		if (d->frameobj != 0) EntityParent(d->frameobj, 0);
@@ -752,7 +752,7 @@ void InitLoadGame() {
 		if (d->buttons[1] != 0) EntityParent(d->buttons[1], 0);
 	}
 
-	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 		sc->angle = EntityYaw(sc->obj) + sc->angle;
 		EntityParent(sc->obj, 0);
 	}
@@ -772,7 +772,7 @@ void InitLoadGame() {
 	BlinkTimer = BLINKFREQ;
 	Stamina = 100.0f;
 
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		if (rt->obj != 0) {
 			FreeEntity(rt->obj);
 			rt->obj = 0;
@@ -781,7 +781,7 @@ void InitLoadGame() {
 
 	DropSpeed = 0.0f;
 
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		// Loading the necessary stuff for dimension1499, but this will only be done if the player is in this dimension already
 		if (e->EventName == "dimension1499") {
 			if (bbEq(e->EventState, 2.0f)) {

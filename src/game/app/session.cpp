@@ -1,24 +1,24 @@
 #include "game.h"
 
 void NullGame(int playbuttonsfx) {
-	bbRef<Props> pr;
-	bbRef<Decals> de;
-	bbRef<NPCs> n;
-	bbRef<SecurityCams> sc;
-	bbRef<Emitters> em;
-	bbRef<Particles> p;
-	bbRef<RoomTemplates> rt;
+	bbRef<Prop> pr;
+	bbRef<Decal> de;
+	bbRef<Npc> n;
+	bbRef<SecurityCam> sc;
+	bbRef<Emitter> em;
+	bbRef<Particle> p;
+	bbRef<RoomTemplate> rt;
 	CatchErrors("Uncaught (NullGame)");
 	int i = 0, x = 0, y = 0, lvl = 0;
-	bbRef<ItemTemplates> itt;
-	bbRef<Screens> s;
-	bbRef<LightTemplates> lt;
-	bbRef<Doors> d;
-	bbRef<Materials> m_;
-	bbRef<WayPoints> wp;
-	bbRef<TempWayPoints> twp;
-	bbRef<Rooms> r;
-	bbRef<Items> it;
+	bbRef<ItemTemplate> itt;
+	bbRef<Screen> s;
+	bbRef<LightTemplate> lt;
+	bbRef<Door> d;
+	bbRef<Material> m_;
+	bbRef<WayPoint> wp;
+	bbRef<TempWayPoint> twp;
+	bbRef<Room> r;
+	bbRef<Item> it;
 
 	KillSounds();
 	if (playbuttonsfx) PlaySound_Strict(ButtonSFX);
@@ -57,7 +57,7 @@ void NullGame(int playbuttonsfx) {
 		}
 	}
 
-	for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 		itt->found = 0;
 	}
 
@@ -120,7 +120,7 @@ void NullGame(int playbuttonsfx) {
 		MTFroomState[i] = 0;
 	}
 
-	for (s = bbFirst<Screens>(); s != nullptr; s = bbAfter(s)) {
+	for (s = bbFirst<Screen>(); s != nullptr; s = bbAfter(s)) {
 		if (s->img != 0) {
 			FreeImage(s->img);
 			s->img = 0;
@@ -173,49 +173,49 @@ void NullGame(int playbuttonsfx) {
 
 	ClosestButton = 0;
 
-	for (d = bbFirst<Doors>(); d != nullptr; d = bbAfter(d)) {
+	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
 		bbDelete(d);
 	}
 
 	// ClearWorld
 
-	for (lt = bbFirst<LightTemplates>(); lt != nullptr; lt = bbAfter(lt)) {
+	for (lt = bbFirst<LightTemplate>(); lt != nullptr; lt = bbAfter(lt)) {
 		bbDelete(lt);
 	}
 
-	for (m_ = bbFirst<Materials>(); m_ != nullptr; m_ = bbAfter(m_)) {
+	for (m_ = bbFirst<Material>(); m_ != nullptr; m_ = bbAfter(m_)) {
 		bbDelete(m_);
 	}
 
-	for (wp = bbFirst<WayPoints>(); wp != nullptr; wp = bbAfter(wp)) {
+	for (wp = bbFirst<WayPoint>(); wp != nullptr; wp = bbAfter(wp)) {
 		bbDelete(wp);
 	}
 
-	for (twp = bbFirst<TempWayPoints>(); twp != nullptr; twp = bbAfter(twp)) {
+	for (twp = bbFirst<TempWayPoint>(); twp != nullptr; twp = bbAfter(twp)) {
 		bbDelete(twp);
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		bbDelete(r);
 	}
 
-	for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 		bbDelete(itt);
 	}
 
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		bbDelete(it);
 	}
 
-	for (pr = bbFirst<Props>(); pr != nullptr; pr = bbAfter(pr)) {
+	for (pr = bbFirst<Prop>(); pr != nullptr; pr = bbAfter(pr)) {
 		bbDelete(pr);
 	}
 
-	for (de = bbFirst<Decals>(); de != nullptr; de = bbAfter(de)) {
+	for (de = bbFirst<Decal>(); de != nullptr; de = bbAfter(de)) {
 		bbDelete(de);
 	}
 
-	for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		bbDelete(n);
 	}
 	Curr173 = nullptr;
@@ -227,26 +227,26 @@ void NullGame(int playbuttonsfx) {
 	ForestNPC = 0;
 	ForestNPCTex = 0;
 
-	bbRef<Events> e;
-	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	bbRef<Event> e;
+	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->Sound != 0) FreeSound_Strict(e->Sound);
 		if (e->Sound2 != 0) FreeSound_Strict(e->Sound2);
 		bbDelete(e);
 	}
 
-	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 		bbDelete(sc);
 	}
 
-	for (em = bbFirst<Emitters>(); em != nullptr; em = bbAfter(em)) {
+	for (em = bbFirst<Emitter>(); em != nullptr; em = bbAfter(em)) {
 		bbDelete(em);
 	}
 
-	for (p = bbFirst<Particles>(); p != nullptr; p = bbAfter(p)) {
+	for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
 		bbDelete(p);
 	}
 
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		rt->obj = 0;
 	}
 

@@ -4,7 +4,7 @@
 
 void MovePlayer() {
 	int tempchn = 0, pvt = 0;
-	bbRef<Decals> de;
+	bbRef<Decal> de;
 	CatchErrors("Uncaught (MovePlayer)");
 	float Sprint = 1.0f, Speed = 0.018f;
 	int i = 0;
@@ -49,7 +49,7 @@ void MovePlayer() {
 
 	float temp = 0.0f;
 
-	if (PlayerRoom->RoomTemplate->Name != "pocketdimension") {
+	if (PlayerRoom->roomTemplate->Name != "pocketdimension") {
 		if (KeyDown(KEY_SPRINT)) {
 			if (Stamina < 5.0f) {
 				temp = 0.0f;
@@ -100,7 +100,7 @@ void MovePlayer() {
 				if (Stamina <= 0.0f) Stamina = -20.0f;
 			}
 
-			if (PlayerRoom->RoomTemplate->Name == "pocketdimension") {
+			if (PlayerRoom->roomTemplate->Name == "pocketdimension") {
 				if ((EntityY(Collider) < 2000.0f * RoomScale) | (EntityY(Collider) > 2608.0f * RoomScale)) {
 					Stamina = 0.0f;
 					Speed = 0.015f;
@@ -405,7 +405,7 @@ void MouseLook() {
 		float tmp = Rnd(-CameraShake, CameraShake);
 		RotateEntity(Camera, WrapAngle(user_camera_pitch + Rnd(-CameraShake, CameraShake)), WrapAngle(EntityYaw(Collider) + tmp), roll); // Pitch the user;s camera up And down.
 
-		if (PlayerRoom->RoomTemplate->Name == "pocketdimension") {
+		if (PlayerRoom->roomTemplate->Name == "pocketdimension") {
 			if ((EntityY(Collider) < 2000.0f * RoomScale) | (EntityY(Collider) > 2608.0f * RoomScale)) {
 				RotateEntity(Camera, WrapAngle(EntityPitch(Camera)), WrapAngle(EntityYaw(Camera)), roll + WrapAngle(Sin(float(MilliSecs2()) / 150.0f) * 30.0f)); // Pitch the user;s camera up And down.
 			}
@@ -459,7 +459,7 @@ void MouseLook() {
 				MoveEntity(pvt, 0.0f, tmp5, Rnd(0.5f, 1.0f));
 			}
 
-			bbRef<Particles> p = CreateParticle(EntityX(pvt), EntityY(pvt), EntityZ(pvt), 2, 0.002f, 0.0f, 300);
+			bbRef<Particle> p = CreateParticle(EntityX(pvt), EntityY(pvt), EntityZ(pvt), 2, 0.002f, 0.0f, 300);
 			p->speed = 0.001f;
 			float tmp6 = Rnd(360.0f);
 			RotateEntity(p->pvt, Rnd(-20.0f, 20.0f), tmp6, 0.0f);

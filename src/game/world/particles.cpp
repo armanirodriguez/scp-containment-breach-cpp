@@ -3,9 +3,9 @@
 
 bbArray<int> ParticleTextures;
 
-bbRef<Particles> CreateParticle(float x, float y, float z, int image, float size, float gravity, int lifetime) {
+bbRef<Particle> CreateParticle(float x, float y, float z, int image, float size, float gravity, int lifetime) {
 	int BLEND_ADD = 0;
-	bbRef<Particles> p = bbNew<Particles>();
+	bbRef<Particle> p = bbNew<Particle>();
 	p->lifetime = float(lifetime);
 
 	p->obj = CreateSprite();
@@ -48,8 +48,8 @@ bbRef<Particles> CreateParticle(float x, float y, float z, int image, float size
 }
 
 void UpdateParticles() {
-	bbRef<Particles> p;
-	for (p = bbFirst<Particles>(); p != nullptr; p = bbAfter(p)) {
+	bbRef<Particle> p;
+	for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
 		MoveEntity(p->pvt, 0.0f, 0.0f, p->speed * FPSfactor);
 		if (bbNe(p->gravity, 0.0f)) p->yspeed -= p->gravity * FPSfactor;
 		TranslateEntity(p->pvt, 0.0f, p->yspeed * FPSfactor, 0.0f, 1);
@@ -75,7 +75,7 @@ void UpdateParticles() {
 	}
 }
 
-void RemoveParticle(bbRef<Particles> p) {
+void RemoveParticle(bbRef<Particle> p) {
 	FreeEntity(p->obj);
 	FreeEntity(p->pvt);
 	bbDelete(p);
@@ -86,12 +86,12 @@ int HissSFX;
 float SmokeDelay;
 
 void UpdateEmitters() {
-	bbRef<Emitters> e;
+	bbRef<Emitter> e;
 	InSmoke = 0;
-	for (e = bbFirst<Emitters>(); e != nullptr; e = bbAfter(e)) {
-		if (FPSfactor > 0.0f && (PlayerRoom == e->Room || e->Room->dist < 8.0f)) {
+	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+		if (FPSfactor > 0.0f && (PlayerRoom == e->room || e->room->dist < 8.0f)) {
 			// If ParticleAmount = 2 Or SmokeDelay#=0.0
-			bbRef<Particles> p = CreateParticle(EntityX(e->Obj, 1), EntityY(e->Obj, 1), EntityZ(e->Obj, 1), Rand(e->MinImage, e->MaxImage), e->Size, e->Gravity, e->LifeTime);
+			bbRef<Particle> p = CreateParticle(EntityX(e->Obj, 1), EntityY(e->Obj, 1), EntityZ(e->Obj, 1), Rand(e->MinImage, e->MaxImage), e->Size, e->Gravity, e->LifeTime);
 			p->speed = e->Speed;
 			RotateEntity(p->pvt, EntityPitch(e->Obj, 1), EntityYaw(e->Obj, 1), EntityRoll(e->Obj, 1), 1);
 			float tmp = Rnd(-e->RandAngle, e->RandAngle);
@@ -144,9 +144,9 @@ void UpdateEmitters() {
 	}
 }
 
-bbRef<Emitters> CreateEmitter(float x, float y, float z, int emittertype) {
-	bbRef<Rooms> r;
-	bbRef<Emitters> e = bbNew<Emitters>();
+bbRef<Emitter> CreateEmitter(float x, float y, float z, int emittertype) {
+	bbRef<Room> r;
+	bbRef<Emitter> e = bbNew<Emitter>();
 
 	e->Obj = CreatePivot();
 	NameEntity(e->Obj, "Emitter1");
@@ -178,17 +178,17 @@ bbRef<Emitters> CreateEmitter(float x, float y, float z, int emittertype) {
 		}
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		if ((bbAbs(EntityX(e->Obj) - EntityX(r->obj)) < 4.0f) & (bbAbs(EntityZ(e->Obj) - EntityZ(r->obj)) < 4.0f)) {
-			e->Room = r;
+			e->room = r;
 		}
 	}
 
 	return e;
 }
 
-bbRef<DevilEmitters> CreateDevilEmitter(float x, float y, float z, bbRef<Rooms> room, int particleID, float maxTime) {
-	bbRef<DevilEmitters> dem = bbNew<DevilEmitters>();
+bbRef<DevilEmitter> CreateDevilEmitter(float x, float y, float z, bbRef<Room> room, int particleID, float maxTime) {
+	bbRef<DevilEmitter> dem = bbNew<DevilEmitter>();
 
 	dem->obj = CreatePivot();
 	NameEntity(dem->obj, "Emitter2");
@@ -205,10 +205,10 @@ bbRef<DevilEmitters> CreateDevilEmitter(float x, float y, float z, bbRef<Rooms> 
 }
 
 void UpdateDevilEmitters() {
-	bbRef<DevilEmitters> dem;
+	bbRef<DevilEmitter> dem;
 	int InSmoke_ = 0;
 
-	for (dem = bbFirst<DevilEmitters>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
 		if (FPSfactor > 0.0f && (PlayerRoom == dem->room || dem->room->dist < 8.0f)) {
 			if (bbEq(dem->timer, 0.0f)) {
 				SetEmitter(dem->obj, ParticleEffect[dem->particleID]);
@@ -254,7 +254,7 @@ void UpdateDevilEmitters() {
 }
 
 void DeleteDevilEmitters() {
-	bbDeleteEach<DevilEmitters>();
+	bbDeleteEach<DevilEmitter>();
 }
 
 

@@ -3,16 +3,16 @@
 // -------------------------------------------------------------------------------------------------------
 
 bbArray<int> GorePics;
-bbRef<SecurityCams> SelectedMonitor;
-bbRef<SecurityCams> CoffinCam;
+bbRef<SecurityCam> SelectedMonitor;
+bbRef<SecurityCam> CoffinCam;
 
 bbVec<int, 3> ScreenTexs;
 
 int CurrRoom2slRenderCam;
 int Room2slCam;
 
-bbRef<SecurityCams> CreateSecurityCam(float x, float y, float z, bbRef<Rooms> r, int screen) {
-	bbRef<SecurityCams> sc = bbNew<SecurityCams>();
+bbRef<SecurityCam> CreateSecurityCam(float x, float y, float z, bbRef<Room> r, int screen) {
+	bbRef<SecurityCam> sc = bbNew<SecurityCam>();
 
 	sc->obj = CopyEntity(CamBaseOBJ);
 	ScaleEntity(sc->obj, 0.0015f, 0.0015f, 0.0015f);
@@ -21,7 +21,7 @@ bbRef<SecurityCams> CreateSecurityCam(float x, float y, float z, bbRef<Rooms> r,
 
 	sc->room = r;
 
-	sc->Screen = screen;
+	sc->screen = screen;
 	if (screen) {
 		sc->AllowSaving = 1;
 
@@ -64,14 +64,14 @@ bbRef<SecurityCams> CreateSecurityCam(float x, float y, float z, bbRef<Rooms> r,
 
 void UpdateSecurityCams() {
 	CatchErrors("Uncaught (UpdateSecurityCams)");
-	bbRef<SecurityCams> sc;
+	bbRef<SecurityCam> sc;
 
 	// coffineffect = 0, not affected by 895
 	// coffineffect = 1, constantly affected by 895
 	// coffineffect = 2, 079 can broadcast 895 feed on this screen
 	// coffineffect = 3, 079 broadcasting 895 feed
 
-	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
 		int close = 0;
 		if (sc->room == nullptr) {
 			HideEntity(sc->Cam);
@@ -83,7 +83,7 @@ void UpdateSecurityCams() {
 			}
 
 			if (sc->room != nullptr) {
-				if (sc->room->RoomTemplate->Name == "room2sl") sc->CoffinEffect = 0;
+				if (sc->room->roomTemplate->Name == "room2sl") sc->CoffinEffect = 0;
 			}
 
 			if (close || sc == CoffinCam) {
@@ -139,7 +139,7 @@ void UpdateSecurityCams() {
 			}
 
 			if (close == 1) {
-				if (sc->Screen) {
+				if (sc->screen) {
 					sc->State += FPSfactor;
 
 					if (int(BlinkTimer > -5.0f) & EntityInView(sc->ScrObj, Camera)) {
@@ -310,7 +310,7 @@ void UpdateSecurityCams() {
 
 			if (sc != nullptr) {
 				if (sc->room != nullptr) {
-					CatchErrors("UpdateSecurityCameras (" + sc->room->RoomTemplate->Name + ")");
+					CatchErrors("UpdateSecurityCameras (" + sc->room->roomTemplate->Name + ")");
 				} else {
 					CatchErrors("UpdateSecurityCameras (screen has no room)");
 				}
@@ -324,13 +324,13 @@ void UpdateSecurityCams() {
 }
 
 void UpdateMonitorSaving() {
-	bbRef<SecurityCams> sc;
+	bbRef<SecurityCam> sc;
 	int close = 0;
 
 	if (SelectedDifficulty->saveType != SAVEONSCREENS) return;
 
-	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
-		if (sc->AllowSaving & sc->Screen) {
+	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
+		if (sc->AllowSaving & sc->screen) {
 			close = 0;
 			if (sc->room->dist < 6.0f || PlayerRoom == sc->room) {
 				close = 1;
@@ -367,12 +367,12 @@ void UpdateMonitorSaving() {
 	}
 }
 
-int ValidRoom2slCamRoom(bbRef<Rooms> r) {
+int ValidRoom2slCamRoom(bbRef<Room> r) {
 	if (r == nullptr) {
 		return 0;
 	}
 
-	std::string RN = r->RoomTemplate->Name;
+	std::string RN = r->roomTemplate->Name;
 
 	if (RN == "room2closets") return 1;
 	if (RN == "room1archive") return 1;
@@ -388,7 +388,7 @@ int ValidRoom2slCamRoom(bbRef<Rooms> r) {
 	return 0;
 }
 
-void FindAndDeleteFakeMonitor(bbRef<Rooms> r, float x, float y, float z, int Amount) {
+void FindAndDeleteFakeMonitor(bbRef<Room> r, float x, float y, float z, int Amount) {
 	int i = 0;
 
 	for (i = 0; i <= Amount; i++) {

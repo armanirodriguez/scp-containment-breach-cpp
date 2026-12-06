@@ -8,7 +8,7 @@ bbArray<std::string> MapRoom;
 
 void CreateMap() {
 	int yhallways = 0, tempheight = 0, placed = 0, temp2 = 0;
-	bbRef<Rooms> r2;
+	bbRef<Room> r2;
 	DebugLog("Generating a map using the seed " + RandomSeed);
 
 	I_Zone->Transition[0] = 13;
@@ -452,7 +452,7 @@ void CreateMap() {
 	// ----------------------- luodaan kartta --------------------------------
 
 	temp = 0;
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 	float spacing = 8.0f;
 	for (y = MapHeight - 1; y >= 1; y--) {
 		// zone% = GetZone(y)
@@ -593,7 +593,7 @@ void CreateMap() {
 	r = CreateRoom(0, ROOM1, 8.0f, 800.0f, 0.0f, "dimension1499");
 	MapRoomID(ROOM1)++;
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		PreventRoomOverlap(r);
 	}
 
@@ -652,7 +652,7 @@ void CreateMap() {
 		}
 	}
 
-	bbRef<Doors> d;
+	bbRef<Door> d;
 	int shouldSpawnDoor = 0;
 	for (y = MapHeight; y >= 0; y--) {
 		if (y < I_Zone->Transition[1] - 1) {
@@ -671,11 +671,11 @@ void CreateMap() {
 					temp = 0;
 				}
 
-				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 					r->angle = bbInt(WrapAngle(float(r->angle)));
 					if (bbInt(r->x / 8.0f) == x && bbInt(r->z / 8.0f) == y) {
 						shouldSpawnDoor = 0;
-						switch (r->RoomTemplate->Shape) {
+						switch (r->roomTemplate->Shape) {
 							case ROOM1: {
 								if (r->angle == 90) {
 									shouldSpawnDoor = 1;
@@ -714,7 +714,7 @@ void CreateMap() {
 						}
 
 						shouldSpawnDoor = 0;
-						switch (r->RoomTemplate->Shape) {
+						switch (r->roomTemplate->Shape) {
 							case ROOM1: {
 								if (r->angle == 180) {
 									shouldSpawnDoor = 1;
@@ -759,7 +759,7 @@ void CreateMap() {
 		}
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		// If r\angle >= 360
 		//    r\angle = r\angle-360
 		// EndIf
@@ -768,7 +768,7 @@ void CreateMap() {
 		r->Adjacent[1] = nullptr;
 		r->Adjacent[2] = nullptr;
 		r->Adjacent[3] = nullptr;
-		for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 			if (r != r2) {
 				if (bbEq(r2->z, r->z)) {
 					if (bbEq(r2->x, r->x + 8.0f)) {

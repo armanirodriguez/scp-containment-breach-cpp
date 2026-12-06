@@ -19,10 +19,10 @@ void CreateConsoleMsg(std::string txt, int r, int g, int b, int isCommand) {
 void UpdateConsole() {
 	int inBar = 0, inBox = 0, mouseScroll = 0, c = 0, sf = 0, b = 0, t = 0;
 	std::string texname, args, StrTemp2, StrTemp3;
-	bbRef<ItemTemplates> itt;
-	bbRef<NPCs> n;
+	bbRef<ItemTemplate> itt;
+	bbRef<Npc> n;
 	bbRef<Sound> snd;
-	bbRef<Events> e;
+	bbRef<Event> e;
 
 	if (CanOpenConsole == 0) {
 		ConsoleOpen = 0;
@@ -41,9 +41,9 @@ void UpdateConsole() {
 		int x = 0, y = bbInt(float(GraphicHeight) - 300.0f * MenuScale), width = GraphicWidth, height = bbInt(300.0f * MenuScale - 30.0f * MenuScale);
 		std::string StrTemp;
 		int temp = 0, i = 0;
-		bbRef<Events> ev;
-		bbRef<Rooms> r;
-		bbRef<Items> it;
+		bbRef<Event> ev;
+		bbRef<Room> r;
+		bbRef<Item> it;
 
 		DrawFrame(x, y, width, bbInt(float(height) + 30.0f * MenuScale));
 
@@ -394,8 +394,8 @@ void UpdateConsole() {
 				CreateConsoleMsg("    - collider: " + bbStr(EntityPitch(Collider)) + ", " + bbStr(EntityYaw(Collider)) + ", " + bbStr(EntityRoll(Collider)));
 				CreateConsoleMsg("    - camera: " + bbStr(EntityPitch(Camera)) + ", " + bbStr(EntityYaw(Camera)) + ", " + bbStr(EntityRoll(Camera)));
 
-				CreateConsoleMsg("Room: " + PlayerRoom->RoomTemplate->Name);
-				for (ev = bbFirst<Events>(); ev != nullptr; ev = bbAfter(ev)) {
+				CreateConsoleMsg("Room: " + PlayerRoom->roomTemplate->Name);
+				for (ev = bbFirst<Event>(); ev != nullptr; ev = bbAfter(ev)) {
 					if (ev->room == PlayerRoom) {
 						CreateConsoleMsg("Room event: " + ev->EventName);
 						CreateConsoleMsg("-    state: " + bbStr(ev->EventState));
@@ -465,14 +465,14 @@ void UpdateConsole() {
 					StrTemp = "room2offices";
 				}
 
-				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-					if (r->RoomTemplate->Name == StrTemp) {
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+					if (r->roomTemplate->Name == StrTemp) {
 						// PositionEntity (Collider, EntityX(r\obj), 0.7, EntityZ(r\obj))
 						PositionEntity(Collider, EntityX(r->obj), EntityY(r->obj) + 0.7f, EntityZ(r->obj));
 						ResetEntity(Collider);
 						UpdateDoors();
 						UpdateRooms();
-						for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+						for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 							it->disttimer = 0.0f;
 						}
 						PlayerRoom = r;
@@ -480,11 +480,11 @@ void UpdateConsole() {
 					}
 				}
 
-				if (PlayerRoom->RoomTemplate->Name != StrTemp) CreateConsoleMsg("Room not found.", 255, 150, 0);
+				if (PlayerRoom->roomTemplate->Name != StrTemp) CreateConsoleMsg("Room not found.", 255, 150, 0);
 			} else if (sel == "spawnitem") {
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				temp = 0;
-				for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+				for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 					if (Lower(itt->name) == StrTemp) {
 						temp = 1;
 						CreateConsoleMsg(itt->name + " spawned.");
@@ -538,7 +538,7 @@ void UpdateConsole() {
 				CreateConsoleMsg("Idle: " + bbStr(Curr106->Idle));
 				CreateConsoleMsg("State: " + bbStr(Curr106->State));
 			} else if (sel == "reset096") {
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtype096) {
 						n->State = 0.0f;
 						StopStream_Strict(n->SoundChn);
@@ -666,7 +666,7 @@ void UpdateConsole() {
 				ShowFPS = !ShowFPS;
 				CreateConsoleMsg("ShowFPS: " + bbStr(ShowFPS));
 			} else if (sel == "096state") {
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtype096) {
 						CreateConsoleMsg("SCP-096");
 						CreateConsoleMsg("Position: " + bbStr(EntityX(n->obj)) + ", " + bbStr(EntityY(n->obj)) + ", " + bbStr(EntityZ(n->obj)));
@@ -700,7 +700,7 @@ void UpdateConsole() {
 					}
 				}
 
-				for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 					if (e->EventName == "alarm") {
 						if (e->room->NPC[0] != nullptr) RemoveNPC(e->room->NPC[0]);
 						if (e->room->NPC[1] != nullptr) RemoveNPC(e->room->NPC[1]);
@@ -763,7 +763,7 @@ void UpdateConsole() {
 				Curr106->State = 200000.0f;
 				Contained106 = 1;
 			} else if (sel == "toggle_warhead_lever") {
-				for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 					if (e->EventName == "room2nuke") {
 						e->EventState = float(bbEq(e->EventState, 0.0f));
 						break;
@@ -773,7 +773,7 @@ void UpdateConsole() {
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "a") {
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "gateaentrance") {
 							e->EventState3 = 1.0f;
 							e->room->RoomDoors[1]->open = 1;
@@ -782,7 +782,7 @@ void UpdateConsole() {
 					}
 					CreateConsoleMsg("Gate A is now unlocked.");
 				} else if (StrTemp == "b") {
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "exit1") {
 							e->EventState3 = 1.0f;
 							e->room->RoomDoors[4]->open = 1;
@@ -791,7 +791,7 @@ void UpdateConsole() {
 					}
 					CreateConsoleMsg("Gate B is now unlocked.");
 				} else {
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "gateaentrance") {
 							e->EventState3 = 1.0f;
 							e->room->RoomDoors[1]->open = 1;
@@ -856,7 +856,7 @@ void UpdateConsole() {
 					if (MusicCHN != 0) StopChannel(MusicCHN);
 				}
 			} else if (sel == "tp") {
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtypeMTF) {
 						if (n->MTFLeader == nullptr) {
 							PositionEntity(Collider, EntityX(n->Collider), EntityY(n->Collider) + 5.0f, EntityZ(n->Collider));
@@ -917,7 +917,7 @@ void UpdateConsole() {
 				if (StrTemp == "" || StrTemp2 == "" || StrTemp3 == "") {
 					CreateConsoleMsg("Too few parameters. This command requires 3.", 255, 150, 0);
 				} else {
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->room == PlayerRoom) {
 							if (Lower(StrTemp) != "keep") {
 								e->EventState = bbFloat(StrTemp);

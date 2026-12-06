@@ -45,13 +45,13 @@
 
 void DrawGUI() {
 	int width = 0, height = 0, offset = 0, pvt = 0, c = 0, ri = 0, x1 = 0, y1 = 0, x3 = 0, y3 = 0;
-	bbRef<Events> ev;
-	bbRef<NPCs> npc, np;
+	bbRef<Event> ev;
+	bbRef<Npc> npc, np;
 	bbRef<Chunk> ch;
 	float projY = 0.0f, scale = 0.0f, dist = 0.0f;
-	bbRef<Items> added, a_it;
+	bbRef<Item> added, a_it;
 	std::string b, b2, IN;
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 	CatchErrors("Uncaught (DrawGUI)");
 
 	int temp = 0, x = 0, y = 0, z = 0, i = 0;
@@ -60,8 +60,8 @@ void DrawGUI() {
 	int n = 0, xtemp = 0, ytemp = 0;
 	std::string strtemp;
 
-	bbRef<Events> e;
-	bbRef<Items> it;
+	bbRef<Event> e;
+	bbRef<Item> it;
 
 	if (MenuOpen || ConsoleOpen || SelectedDoor != nullptr || InvOpen || OtherOpen != nullptr || EndingTimer < 0.0f) {
 		ShowPointer();
@@ -69,8 +69,8 @@ void DrawGUI() {
 		HidePointer();
 	}
 
-	if (PlayerRoom->RoomTemplate->Name == "pocketdimension") {
-		for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+	if (PlayerRoom->roomTemplate->Name == "pocketdimension") {
+		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 			if (e->room == PlayerRoom) {
 				if (bbFloat(e->EventStr) < 1000.0f) {
 					if (e->EventState > 600.0f) {
@@ -254,8 +254,8 @@ void DrawGUI() {
 			AAText(x - 50, 70, "Camera Position: (" + f2s(EntityX(Camera), 3) + ", " + f2s(EntityY(Camera), 3) + ", " + f2s(EntityZ(Camera), 3) + ")");
 			AAText(x - 50, 100, "Player Rotation: (" + f2s(EntityPitch(Collider), 3) + ", " + f2s(EntityYaw(Collider), 3) + ", " + f2s(EntityRoll(Collider), 3) + ")");
 			AAText(x - 50, 120, "Camera Rotation: (" + f2s(EntityPitch(Camera), 3) + ", " + f2s(EntityYaw(Camera), 3) + ", " + f2s(EntityRoll(Camera), 3) + ")");
-			AAText(x - 50, 150, "Room: " + PlayerRoom->RoomTemplate->Name);
-			for (ev = bbFirst<Events>(); ev != nullptr; ev = bbAfter(ev)) {
+			AAText(x - 50, 150, "Room: " + PlayerRoom->roomTemplate->Name);
+			for (ev = bbFirst<Event>(); ev != nullptr; ev = bbAfter(ev)) {
 				if (ev->room == PlayerRoom) {
 					AAText(x - 50, 170, "Room event: " + ev->EventName);
 					AAText(x - 50, 190, "state: " + bbStr(ev->EventState));
@@ -283,7 +283,7 @@ void DrawGUI() {
 				AAText(x - 50, 510, "SCP - 106 State: " + bbStr(Curr106->State));
 			}
 			offset = 0;
-			for (npc = bbFirst<NPCs>(); npc != nullptr; npc = bbAfter(npc)) {
+			for (npc = bbFirst<Npc>(); npc != nullptr; npc = bbAfter(npc)) {
 				if (npc->NPCtype == NPCtype096) {
 					AAText(x - 50, 530, "SCP - 096 Position: (" + f2s(EntityX(npc->obj), 3) + ", " + f2s(EntityY(npc->obj), 3) + ", " + f2s(EntityZ(npc->obj), 3) + ")");
 					AAText(x - 50, 550, "SCP - 096 Idle: " + bbStr(npc->Idle));
@@ -297,7 +297,7 @@ void DrawGUI() {
 					offset++;
 				}
 			}
-			if (PlayerRoom->RoomTemplate->Name == "dimension1499") {
+			if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 				AAText(x + 350, 50, "Current Chunk X/Z: (" + bbStr(bbInt((EntityX(Collider) + 20.0f) / 40.0f)) + ", " + bbStr(bbInt((EntityZ(Collider) + 20.0f) / 40.0f)) + ")");
 				int CH_Amount = 0;
 				for (ch = bbFirst<Chunk>(); ch != nullptr; ch = bbAfter(ch)) {
@@ -528,7 +528,7 @@ void DrawGUI() {
 	}
 
 	int spacing = 0;
-	bbRef<Items> PrevOtherOpen;
+	bbRef<Item> PrevOtherOpen;
 
 	int OtherSize = 0, OtherAmount = 0;
 
@@ -539,13 +539,13 @@ void DrawGUI() {
 	int closedInv = 0;
 
 	if (OtherOpen != nullptr) {
-		if (PlayerRoom->RoomTemplate->Name == "gatea") {
+		if (PlayerRoom->roomTemplate->Name == "gatea") {
 			HideEntity(Fog);
 			CameraFogRange(Camera, 5.0f, 30.0f);
 			CameraFogColor(Camera, 200.0f, 200.0f, 200.0f);
 			CameraClsColor(Camera, 200.0f, 200.0f, 200.0f);
 			CameraRange(Camera, 0.05f, 30.0f);
-		} else if ((PlayerRoom->RoomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) {
+		} else if ((PlayerRoom->roomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) {
 			HideEntity(Fog);
 			CameraFogRange(Camera, 5.0f, 45.0f);
 			CameraFogColor(Camera, 200.0f, 200.0f, 200.0f);
@@ -747,13 +747,13 @@ void DrawGUI() {
 		}
 
 	} else if (InvOpen) {
-		if (PlayerRoom->RoomTemplate->Name == "gatea") {
+		if (PlayerRoom->roomTemplate->Name == "gatea") {
 			HideEntity(Fog);
 			CameraFogRange(Camera, 5.0f, 30.0f);
 			CameraFogColor(Camera, 200.0f, 200.0f, 200.0f);
 			CameraClsColor(Camera, 200.0f, 200.0f, 200.0f);
 			CameraRange(Camera, 0.05f, 30.0f);
-		} else if ((PlayerRoom->RoomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) {
+		} else if ((PlayerRoom->roomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) {
 			HideEntity(Fog);
 			CameraFogRange(Camera, 5.0f, 45.0f);
 			CameraFogColor(Camera, 200.0f, 200.0f, 200.0f);
@@ -1174,7 +1174,7 @@ void DrawGUI() {
 				SelectedItem = nullptr;
 			} else if (SelectedItem->itemtemplate->tempname == "1123") {
 				if (!(Wearing714 == 1)) {
-					if (PlayerRoom->RoomTemplate->Name != "room1123") {
+					if (PlayerRoom->roomTemplate->Name != "room1123") {
 						ShowEntity(Light);
 						LightFlash = 7.0f;
 						PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Touch.ogg"));
@@ -1185,7 +1185,7 @@ void DrawGUI() {
 						Kill();
 						return;
 					}
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "room1123") {
 							if (bbEq(e->EventState, 0.0f)) {
 								ShowEntity(Light);
@@ -1265,14 +1265,14 @@ void DrawGUI() {
 						}
 						case 5: {
 							BlinkTimer = -10.0f;
-							std::string roomname = PlayerRoom->RoomTemplate->Name;
+							std::string roomname = PlayerRoom->roomTemplate->Name;
 							if (int(roomname == "dimension1499" || roomname == "gatea") | ((roomname == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale))) {
 								Injuries = 2.5f;
 								Msg = "You started bleeding heavily.";
 								MsgTimer = 490.0f;
 							} else {
-								for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-									if (r->RoomTemplate->Name == "pocketdimension") {
+								for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+									if (r->roomTemplate->Name == "pocketdimension") {
 										PositionEntity(Collider, EntityX(r->obj), 0.8f, EntityZ(r->obj));
 										ResetEntity(Collider);
 										UpdateDoors();
@@ -1616,7 +1616,7 @@ void DrawGUI() {
 				DrawImage(SelectedItem->itemtemplate->img, x, y);
 
 				if (SelectedItem->state > 0.0f) {
-					if (PlayerRoom->RoomTemplate->Name == "pocketdimension" || CoffinDistance < 4.0f) {
+					if (PlayerRoom->roomTemplate->Name == "pocketdimension" || CoffinDistance < 4.0f) {
 						ResumeChannel(RadioCHN(5));
 						if (ChannelPlaying(RadioCHN(5)) == 0) RadioCHN(5) = PlaySound_Strict(RadioStatic);
 					} else {
@@ -2138,10 +2138,10 @@ void DrawGUI() {
 				AASetFont(Font3);
 
 				int NavWorks = 1;
-				if (PlayerRoom->RoomTemplate->Name == "pocketdimension" || PlayerRoom->RoomTemplate->Name == "dimension1499") {
+				if (PlayerRoom->roomTemplate->Name == "pocketdimension" || PlayerRoom->roomTemplate->Name == "dimension1499") {
 					NavWorks = 0;
-				} else if (PlayerRoom->RoomTemplate->Name == "room860") {
-					for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+				} else if (PlayerRoom->roomTemplate->Name == "room860") {
+					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 						if (e->EventName == "room860") {
 							if (bbEq(e->EventState, 1.0f)) {
 								NavWorks = 0;
@@ -2158,7 +2158,7 @@ void DrawGUI() {
 						AAText(x, y + (height >> 1) - 60, "LOCATION UNKNOWN", 1);
 					}
 				} else {
-					if ((SelectedItem->state > 0.0f) & (Rnd(CoffinDistance + 15.0f) > 1.0f || PlayerRoom->RoomTemplate->Name != "coffin")) {
+					if ((SelectedItem->state > 0.0f) & (Rnd(CoffinDistance + 15.0f) > 1.0f || PlayerRoom->roomTemplate->Name != "coffin")) {
 						PlayerX = bbInt(Floor((EntityX(PlayerRoom->obj) + 8.0f) / 8.0f + 0.5f));
 						PlayerZ = bbInt(Floor((EntityZ(PlayerRoom->obj) + 8.0f) / 8.0f + 0.5f));
 
@@ -2270,7 +2270,7 @@ void DrawGUI() {
 									SCPs_found++;
 								}
 							}
-							for (np = bbFirst<NPCs>(); np != nullptr; np = bbAfter(np)) {
+							for (np = bbFirst<Npc>(); np != nullptr; np = bbAfter(np)) {
 								if (np->NPCtype == NPCtype049) {
 									dist = EntityDistance(Camera, np->obj);
 									if (dist < 8.0f * 4.0f) {
@@ -2284,7 +2284,7 @@ void DrawGUI() {
 									break;
 								}
 							}
-							if (PlayerRoom->RoomTemplate->Name == "coffin") {
+							if (PlayerRoom->roomTemplate->Name == "coffin") {
 								if (CoffinDistance < 8.0f) {
 									dist = Rnd(4.0f, 8.0f);
 									Color(100, 0, 0);
@@ -2367,8 +2367,8 @@ void DrawGUI() {
 						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
-						for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-							if (r->RoomTemplate->Name == "dimension1499") {
+						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+							if (r->roomTemplate->Name == "dimension1499") {
 								BlinkTimer = -1.0f;
 								NTF_1499PrevRoom = PlayerRoom;
 								NTF_1499PrevX = EntityX(Collider);
@@ -2384,7 +2384,7 @@ void DrawGUI() {
 								ResetEntity(Collider);
 								UpdateDoors();
 								UpdateRooms();
-								for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+								for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 									it->disttimer = 0.0f;
 								}
 								PlayerRoom = r;
@@ -2397,7 +2397,7 @@ void DrawGUI() {
 										SetStreamVolume_Strict(Curr096->SoundChn, 0.0f);
 									}
 								}
-								for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
+								for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 									if (e->EventName == "dimension1499") {
 										if (EntityDistance(e->room->obj, Collider) > 8300.0f * RoomScale) {
 											if (e->EventState2 < 5.0f) {
@@ -2520,7 +2520,7 @@ void DrawGUI() {
 				if (SelectedItem->itemtemplate->img != 0) {
 					IN = SelectedItem->itemtemplate->tempname;
 					if (IN == "paper" || IN == "badge" || IN == "oldpaper" || IN == "ticket") {
-						for (a_it = bbFirst<Items>(); a_it != nullptr; a_it = bbAfter(a_it)) {
+						for (a_it = bbFirst<Item>(); a_it != nullptr; a_it = bbAfter(a_it)) {
 							if (a_it != SelectedItem) {
 								std::string IN2 = a_it->itemtemplate->tempname;
 								if (IN2 == "paper" || IN2 == "badge" || IN2 == "oldpaper" || IN2 == "ticket") {
@@ -2577,7 +2577,7 @@ void DrawGUI() {
 		}
 	}
 
-	for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 		if (it != SelectedItem) {
 			if (it->itemtemplate->tempname == "firstaid" || it->itemtemplate->tempname == "finefirstaid" || it->itemtemplate->tempname == "firstaid2" || it->itemtemplate->tempname == "vest" || it->itemtemplate->tempname == "finevest" || it->itemtemplate->tempname == "hazmatsuit" || it->itemtemplate->tempname == "hazmatsuit2" || it->itemtemplate->tempname == "hazmatsuit3" || it->itemtemplate->tempname == "scp1499" || it->itemtemplate->tempname == "super1499") {
 				it->state = 0.0f;

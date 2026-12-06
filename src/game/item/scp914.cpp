@@ -1,14 +1,14 @@
 #include "game.h"
 
-void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
-	bbRef<Decals> d;
-	bbRef<NPCs> n;
+void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
+	bbRef<Decal> d;
+	bbRef<Npc> n;
 	int i = 0, CurrAchvAmount = 0;
-	bbRef<Items> it, it3;
+	bbRef<Item> it, it3;
 
 	RefinedItems++;
 
-	bbRef<Items> it2;
+	bbRef<Item> it2;
 	if (item->itemtemplate->name == "Gas Mask" || item->itemtemplate->name == "Heavy Gas Mask") {
 		if (setting == "rough" || setting == "coarse") {
 			d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -114,7 +114,7 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			RemoveItem(item);
 		} else if (setting == "1:1" || setting == "fine" || setting == "very fine") {
 			it2 = nullptr;
-			for (it = bbFirst<Items>(); it != nullptr; it = bbAfter(it)) {
+			for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
 				if (it != item && it->collider != 0 && it->Picked == 0) {
 					if (Distance(EntityX(it->collider, 1), EntityZ(it->collider, 1), EntityX(item->collider, 1), EntityZ(item->collider, 1)) < 180.0f * RoomScale) {
 						it2 = it;
@@ -395,7 +395,7 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			ScaleSprite(d->obj, d->Size, d->Size);
 		} else if (setting == "coarse") {
 			it2 = CreateItem("Quarter", "25ct", x, y, z);
-			bbRef<Items> it4, it5;
+			bbRef<Item> it4, it5;
 			it3 = CreateItem("Quarter", "25ct", x, y, z);
 			it4 = CreateItem("Quarter", "25ct", x, y, z);
 			it5 = CreateItem("Quarter", "25ct", x, y, z);
@@ -441,7 +441,7 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 	} else if (item->itemtemplate->name == "SCP-513") {
 		if (setting == "rough" || setting == "coarse") {
 			PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\914Refine.ogg"));
-			for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+			for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 				if (n->NPCtype == NPCtype5131) RemoveNPC(n);
 			}
 			d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -564,7 +564,7 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			RemoveItem(item);
 		} else if (setting == "fine") {
 			int no427Spawn = 0;
-			for (it3 = bbFirst<Items>(); it3 != nullptr; it3 = bbAfter(it3)) {
+			for (it3 = bbFirst<Item>(); it3 != nullptr; it3 = bbAfter(it3)) {
 				if (it3->itemtemplate->tempname == "scp427") {
 					no427Spawn = 1;
 					break;

@@ -83,7 +83,7 @@ int CanSave;
 
 int CursorIMG;
 
-bbRef<LoadingScreens> SelectedLoadingScreen;
+bbRef<LoadingScreen> SelectedLoadingScreen;
 int LoadingScreenAmount, LoadingScreenText;
 int LoadingBack;
 
@@ -160,7 +160,7 @@ int Crouch;
 float CrouchState;
 
 int PlayerZone;
-bbRef<Rooms> PlayerRoom;
+bbRef<Room> PlayerRoom;
 
 int GrabbedEntity;
 
@@ -188,7 +188,7 @@ int SoundTransmission;
 int MainMenuOpen, MenuOpen;
 float StopHidingTimer;
 int InvOpen;
-bbRef<Items> OtherOpen;
+bbRef<Item> OtherOpen;
 
 std::string SelectedEnding;
 int EndingScreen;
@@ -206,7 +206,7 @@ int DrawHandIcon;
 bbArray<int> DrawArrowIcon;
 
 float MTFtimer;
-bbVec<bbRef<Rooms>, 11> MTFrooms;
+bbVec<bbRef<Room>, 11> MTFrooms;
 bbVec<int, 11> MTFroomState;
 
 bbArray<float> RadioState;
@@ -412,7 +412,7 @@ bbArray<std::string> UserTrackName;
 float NTF_1499PrevX;
 float NTF_1499PrevY;
 float NTF_1499PrevZ;
-bbRef<Rooms> NTF_1499PrevRoom;
+bbRef<Room> NTF_1499PrevRoom;
 float NTF_1499X;
 float NTF_1499Y;
 float NTF_1499Z;
@@ -478,8 +478,8 @@ std::string Input294;
 // -------------------------------------  Doors --------------------------------------------------------------
 
 int ClosestButton;
-bbRef<Doors> ClosestDoor;
-bbRef<Doors> SelectedDoor;
+bbRef<Door> ClosestDoor;
+bbRef<Door> SelectedDoor;
 float UpdateDoorsTimer;
 int DoorTempID;
 
@@ -537,7 +537,7 @@ float Input_ResetTime;
 
 bbRef<SCP427> I_427;
 
-bbRef<MapZones> I_Zone;
+bbRef<MapZone> I_Zone;
 
 // ----------------------------------------------------------------------------------------------------------------------------------------------------
 // ----------------------------------------------------------------------------------------------------------------------------------------------------

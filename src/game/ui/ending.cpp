@@ -17,8 +17,8 @@ void DrawEnding() {
 	if (!UsedConsole) GiveAchievement(AchvConsole);
 	if (SelectedDifficulty->name == "Keter") GiveAchievement(AchvKeter);
 	int x = 0, y = 0, width = 0, height = 0, temp = 0;
-	bbRef<ItemTemplates> itt;
-	bbRef<Rooms> r;
+	bbRef<ItemTemplate> itt;
+	bbRef<Room> r;
 
 	if (std::string sel = Lower(SelectedEnding); sel == "b2" || sel == "a1") {
 		ClsColor(bbInt(Max(255.0f + EndingTimer * 2.8f, 0.0f)), bbInt(Max(255.0f + EndingTimer * 2.8f, 0.0f)), bbInt(Max(255.0f + EndingTimer * 2.8f, 0.0f)));
@@ -96,13 +96,13 @@ void DrawEnding() {
 					y = bbInt(float(y) + 122.0f * MenuScale);
 
 					int roomamount = 0, roomsfound = 0;
-					for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+					for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 						roomamount++;
 						roomsfound += r->found;
 					}
 
 					int docamount = 0, docsfound = 0;
-					for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
+					for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
 						if (itt->tempname == "paper") {
 							docamount++;
 							docsfound += itt->found;

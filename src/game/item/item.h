@@ -6,7 +6,7 @@ constexpr int MaxItemAmount = 10;
 
 // ---- Items.bb
 
-struct ItemTemplates : bbObj {
+struct ItemTemplate : bbObj {
 	std::string name;
 	std::string tempname;
 
@@ -29,10 +29,10 @@ struct ItemTemplates : bbObj {
 	std::string texpath;
 };
 
-struct Items : bbObj {
+struct Item : bbObj {
 	std::string name;
 	int collider = 0, model = 0;
-	bbRef<ItemTemplates> itemtemplate;
+	bbRef<ItemTemplate> itemtemplate;
 	float DropSpeed = 0.0f;
 
 	int r = 0, g = 0, b = 0;
@@ -51,30 +51,30 @@ struct Items : bbObj {
 	int invimg = 0;
 	int WontColl = 0; // Blitz3D ignores the Field initialiser "= 0"
 	float xspeed = 0.0f, zspeed = 0.0f;
-	bbVec<bbRef<Items>, 21> SecondInv;
+	bbVec<bbRef<Item>, 21> SecondInv;
 	int ID = 0;
 	int invSlots = 0;
 };
 
 extern int BurntNote;
 extern int ItemAmount;
-extern bbArray<bbRef<Items>> Inventory;
+extern bbArray<bbRef<Item>> Inventory;
 extern int InvSelect;
-extern bbRef<Items> SelectedItem;
-extern bbRef<Items> ClosestItem;
+extern bbRef<Item> SelectedItem;
+extern bbRef<Item> ClosestItem;
 extern int LastItemID;
 
-bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath = "", std::string invimgpath2 = "", int Anim = 0, int texflags = 9);
+bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath = "", std::string invimgpath2 = "", int Anim = 0, int texflags = 9);
 void InitItemTemplates();
-bbRef<Items> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r = 0, int g = 0, int b = 0, float a = 1.0f, int invSlots = 0);
-void RemoveItem(bbRef<Items> i);
+bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r = 0, int g = 0, int b = 0, float a = 1.0f, int invSlots = 0);
+void RemoveItem(bbRef<Item> i);
 void UnwearMissingItems();
 void UpdateItems();
-void PickItem(bbRef<Items> item);
-void DropItem(bbRef<Items> item, int playdropsound = 1);
+void PickItem(bbRef<Item> item);
+void DropItem(bbRef<Item> item, int playdropsound = 1);
 void Update294();
 void bbInclude_Items();
-void Use914(bbRef<Items> item, std::string setting, float x, float y, float z);
+void Use914(bbRef<Item> item, std::string setting, float x, float y, float z);
 void Use294();
-int IsItemGoodFor1162(bbRef<ItemTemplates> itt);
+int IsItemGoodFor1162(bbRef<ItemTemplate> itt);
 int CanUseItem(int canUseWithHazmat, int canUseWithGasMask, int canUseWithEyewear);

@@ -1,28 +1,28 @@
 #include "game.h"
 
-void FillRoom(bbRef<Rooms> r) {
-	bbRef<Emitters> em;
+void FillRoom(bbRef<Room> r) {
+	bbRef<Emitter> em;
 	int Glasstex = 0, n = 0, temp = 0, tex = 0, chance_ = 0, temp3 = 0, msh = 0, tempint = 0, sf = 0, b = 0, t = 0, terrain = 0, entity = 0, newlt = 0;
 	float x = 0.0f, z = 0.0f, dz = 0.0f, y = 0.0f, angle = 0.0f, scale = 0.0f;
-	bbRef<WayPoints> w, w2;
+	bbRef<WayPoint> w, w2;
 	std::string tempstr, tempstr2, texname;
-	bbRef<LightTemplates> lt;
-	bbRef<TempScreens> ts;
-	bbRef<TempWayPoints> tw;
+	bbRef<LightTemplate> lt;
+	bbRef<TempScreen> ts;
+	bbRef<TempWayPoint> tw;
 	CatchErrors("Uncaught (FillRoom)");
-	bbRef<Doors> d, d2;
-	bbRef<SecurityCams> sc;
-	bbRef<Decals> de;
-	bbRef<Rooms> r2;
-	bbRef<SecurityCams> sc2;
-	bbRef<Items> it;
+	bbRef<Door> d, d2;
+	bbRef<SecurityCam> sc;
+	bbRef<Decal> de;
+	bbRef<Room> r2;
+	bbRef<SecurityCam> sc2;
+	bbRef<Item> it;
 	int i = 0;
 	int xtemp = 0, ytemp = 0, ztemp = 0;
 
 	int t1 = 0; // , Bump
 
 	do { // flat else-if chain
-		if (r->RoomTemplate->Name == "room860") {
+		if (r->roomTemplate->Name == "room860") {
 			// the wooden door
 			r->Objects[2] = LoadMesh_Strict("GFX\\map\\forest\\door_frame.b3d");
 			PositionEntity(r->Objects[2], r->x + 184.0f * RoomScale, 0.0f, r->z, 1);
@@ -105,7 +105,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "lockroom") {
+		if (r->roomTemplate->Name == "lockroom") {
 			d = CreateDoor(r->zone, r->x - 736.0f * RoomScale, 0.0f, r->z - 104.0f * RoomScale, 0.0f, r, 1);
 			d->timer = 70 * 5;
 			d->AutoClose = 0;
@@ -183,7 +183,7 @@ void FillRoom(bbRef<Rooms> r) {
 			// dem\isDeconGas = True
 			break;
 		}
-		if (r->RoomTemplate->Name == "lockroom2") {
+		if (r->roomTemplate->Name == "lockroom2") {
 			for (i = 0; i <= 5; i++) {
 				float tmp = Rnd(0.0f, 0.001f);
 				float tmp2 = Rnd(-392.0f, 520.0f);
@@ -229,7 +229,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(sc->ScrObj, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "gatea") {
+		if (r->roomTemplate->Name == "gatea") {
 			r->RoomDoors[2] = CreateDoor(r->zone, r->x - 4064.0f * RoomScale, r->y - 1280.0f * RoomScale, r->z + 3952.0f * RoomScale, 0.0f, r, 0);
 			r->RoomDoors[2]->AutoClose = 0;
 			r->RoomDoors[2]->open = 0;
@@ -268,11 +268,11 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(d2->buttons[1], r->x - 1584.0f * RoomScale, EntityY(d2->buttons[0], 1), r->z + 4232.0f * RoomScale, 1);
 			RotateEntity(d2->buttons[1], 0.0f, 90.0f, 0.0f, 1);
 
-			for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
-				if (r2->RoomTemplate->Name == "exit1") {
+			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+				if (r2->roomTemplate->Name == "exit1") {
 					r->Objects[1] = r2->Objects[1];
 					r->Objects[2] = r2->Objects[2];
-				} else if (r2->RoomTemplate->Name == "gateaentrance") {
+				} else if (r2->roomTemplate->Name == "gateaentrance") {
 					// ylempi hissi
 					r->RoomDoors[1] = CreateDoor(0, r->x + 1544.0f * RoomScale, r->y, r->z - 64.0f * RoomScale, 90.0f, r, 0, 3);
 					r->RoomDoors[1]->AutoClose = 0;
@@ -348,7 +348,7 @@ void FillRoom(bbRef<Rooms> r) {
 
 			break;
 		}
-		if (r->RoomTemplate->Name == "gateaentrance") {
+		if (r->roomTemplate->Name == "gateaentrance") {
 			// alempi hissi
 			r->RoomDoors[0] = CreateDoor(0, r->x + 744.0f * RoomScale, 0.0f, r->z + 512.0f * RoomScale, 90.0f, r, 1, 3);
 			r->RoomDoors[0]->AutoClose = 0;
@@ -369,7 +369,7 @@ void FillRoom(bbRef<Rooms> r) {
 
 			break;
 		}
-		if (r->RoomTemplate->Name == "exit1") {
+		if (r->roomTemplate->Name == "exit1") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x + 4356.0f * RoomScale, 9767.0f * RoomScale, r->z + 2588.0f * RoomScale, 1);
 
@@ -479,7 +479,7 @@ void FillRoom(bbRef<Rooms> r) {
 
 			break;
 		}
-		if (r->RoomTemplate->Name == "roompj") {
+		if (r->roomTemplate->Name == "roompj") {
 			it = CreateItem("Document SCP-372", "paper", r->x + 800.0f * RoomScale, r->y + 176.0f * RoomScale, r->z + 1108.0f * RoomScale);
 			RotateEntity(it->collider, 0.0f, float(r->angle), 0.0f);
 			EntityParent(it->collider, r->obj);
@@ -499,7 +499,7 @@ void FillRoom(bbRef<Rooms> r) {
 			TurnEntity(d->buttons[0], 0.0f, 90.0f, 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room079") {
+		if (r->roomTemplate->Name == "room079") {
 			d = CreateDoor(r->zone, r->x, -448.0f * RoomScale, r->z + 1136.0f * RoomScale, 0.0f, r, 0, 1, 4);
 			d->dir = 1;
 			d->AutoClose = 0;
@@ -545,7 +545,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(de->obj, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "checkpoint1") {
+		if (r->roomTemplate->Name == "checkpoint1") {
 			r->RoomDoors[0] = CreateDoor(0, r->x + 48.0f * RoomScale, 0.0f, r->z - 128.0f * RoomScale, 0.0f, r, 0, 0, 3);
 			PositionEntity(r->RoomDoors[0]->buttons[0], r->x - 152.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[0], 1), r->z - 352.0f * RoomScale, 1);
 			PositionEntity(r->RoomDoors[0]->buttons[1], r->x - 152.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[1], 1), r->z + 96.0f * RoomScale, 1);
@@ -585,7 +585,7 @@ void FillRoom(bbRef<Rooms> r) {
 			}
 			break;
 		}
-		if (r->RoomTemplate->Name == "checkpoint2") {
+		if (r->roomTemplate->Name == "checkpoint2") {
 			r->RoomDoors[0] = CreateDoor(0, r->x - 48.0f * RoomScale, 0.0f, r->z + 128.0f * RoomScale, 0.0f, r, 0, 0, 5);
 			PositionEntity(r->RoomDoors[0]->buttons[0], r->x + 152.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[0], 1), r->z - 96.0f * RoomScale, 1);
 			PositionEntity(r->RoomDoors[0]->buttons[1], r->x + 152.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[1], 1), r->z + 352.0f * RoomScale, 1);
@@ -620,7 +620,7 @@ void FillRoom(bbRef<Rooms> r) {
 			}
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2pit") {
+		if (r->roomTemplate->Name == "room2pit") {
 			i = 0;
 			for (xtemp = -1; xtemp <= 1; xtemp += 2) {
 				for (ztemp = -1; ztemp <= 1; ztemp++) {
@@ -650,7 +650,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[7], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2testroom2") {
+		if (r->roomTemplate->Name == "room2testroom2") {
 			r->Objects[0] = CreatePivot();
 			PositionEntity(r->Objects[0], r->x - 640.0f * RoomScale, 0.5f, r->z - 912.0f * RoomScale);
 			EntityParent(r->Objects[0], r->obj);
@@ -692,14 +692,14 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3tunnel") {
+		if (r->roomTemplate->Name == "room3tunnel") {
 
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x - 190.0f * RoomScale, 4.0f * RoomScale, r->z + 190.0f * RoomScale, 1);
 
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2toilets") {
+		if (r->roomTemplate->Name == "room2toilets") {
 			r->Objects[0] = CreatePivot();
 			PositionEntity(r->Objects[0], r->x + 1040.0f * RoomScale, 192.0f * RoomScale, r->z);
 			EntityParent(r->Objects[0], r->obj);
@@ -714,7 +714,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[2], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2storage") {
+		if (r->roomTemplate->Name == "room2storage") {
 			r->RoomDoors[0] = CreateDoor(r->zone, r->x - 1288.0f * RoomScale, 0.0f, r->z, 270.0f, r);
 			r->RoomDoors[1] = CreateDoor(r->zone, r->x - 760.0f * RoomScale, 0.0f, r->z, 270.0f, r);
 			r->RoomDoors[2] = CreateDoor(r->zone, r->x - 264.0f * RoomScale, 0.0f, r->z, 270.0f, r);
@@ -743,7 +743,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2sroom") {
+		if (r->roomTemplate->Name == "room2sroom") {
 			d = CreateDoor(r->zone, r->x + 1440.0f * RoomScale, 224.0f * RoomScale, r->z + 32.0f * RoomScale, 90.0f, r, 0, 0, 4);
 			d->AutoClose = 0;
 			d->open = 0;
@@ -765,7 +765,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2shaft") {
+		if (r->roomTemplate->Name == "room2shaft") {
 			d = CreateDoor(r->zone, r->x + 1552.0f * RoomScale, r->y, r->z + 552.0f * RoomScale, 0.0f, r, 0, 0);
 			PositionEntity(d->buttons[0], EntityX(d->buttons[0], 1), EntityY(d->buttons[0], 1), r->z + 518.0f * RoomScale, 1);
 			PositionEntity(d->buttons[1], EntityX(d->buttons[1], 1), EntityY(d->buttons[1], 1), r->z + 575.0f * RoomScale, 1);
@@ -807,7 +807,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[2], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2poffices") {
+		if (r->roomTemplate->Name == "room2poffices") {
 			d = CreateDoor(r->zone, r->x + 240.0f * RoomScale, 0.0f, r->z + 448.0f * RoomScale, 90.0f, r, 0, 0, 0, bbStr(AccessCode));
 			PositionEntity(d->buttons[0], r->x + 248.0f * RoomScale, EntityY(d->buttons[0], 1), EntityZ(d->buttons[0], 1), 1);
 			PositionEntity(d->buttons[1], r->x + 232.0f * RoomScale, EntityY(d->buttons[1], 1), EntityZ(d->buttons[1], 1), 1);
@@ -842,7 +842,7 @@ void FillRoom(bbRef<Rooms> r) {
 			RotateEntity(it->collider, 0.0f, 90.0f, 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2poffices2") {
+		if (r->roomTemplate->Name == "room2poffices2") {
 			d = CreateDoor(r->zone, r->x + 240.0f * RoomScale, 0.0f, r->z + 48.0f * RoomScale, 270.0f, r, 0, 0, 3);
 			PositionEntity(d->buttons[0], r->x + 224.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 176.0f * RoomScale, 1);
 			PositionEntity(d->buttons[1], r->x + 256.0f * RoomScale, EntityY(d->buttons[1], 1), EntityZ(d->buttons[1], 1), 1);
@@ -880,7 +880,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2elevator") {
+		if (r->roomTemplate->Name == "room2elevator") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x + 888.0f * RoomScale, 240.0f * RoomScale, r->z, 1);
 
@@ -895,7 +895,7 @@ void FillRoom(bbRef<Rooms> r) {
 			r->RoomDoors[0]->locked = 1;
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2cafeteria") {
+		if (r->roomTemplate->Name == "room2cafeteria") {
 			// scp-294
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x + 1847.0f * RoomScale, -240.0f * RoomScale, r->z - 321.0f * RoomScale, 1);
@@ -920,7 +920,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2nuke") {
+		if (r->roomTemplate->Name == "room2nuke") {
 			// "tuulikaapin" ovi
 			d = CreateDoor(r->zone, r->x + 576.0f * RoomScale, 0.0f, r->z + 152.0f * RoomScale, 90.0f, r, 0, 0, 5);
 			d->AutoClose = 0;
@@ -990,7 +990,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[6], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2tunnel") {
+		if (r->roomTemplate->Name == "room2tunnel") {
 			r->Objects[0] = CreatePivot();
 			PositionEntity(r->Objects[0], r->x + 2640.0f * RoomScale, -2496.0f * RoomScale, r->z + 400.0f * RoomScale);
 			EntityParent(r->Objects[0], r->obj);
@@ -1034,7 +1034,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "008") {
+		if (r->roomTemplate->Name == "008") {
 			// the container
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x + 292.0f * RoomScale, 130.0f * RoomScale, r->z + 516.0f * RoomScale, 1);
@@ -1122,7 +1122,7 @@ void FillRoom(bbRef<Rooms> r) {
 			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room035") {
+		if (r->roomTemplate->Name == "room035") {
 			d = CreateDoor(r->zone, r->x - 296.0f * RoomScale, 0.0f, r->z - 672.0f * RoomScale, 180.0f, r, 1, 0, 5);
 			d->AutoClose = 0;
 			d->locked = 1;
@@ -1217,7 +1217,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room513") {
+		if (r->roomTemplate->Name == "room513") {
 			d = CreateDoor(r->zone, r->x - 704.0f * RoomScale, 0.0f, r->z + 304.0f * RoomScale, 0.0f, r, 0, 0, 2);
 			d->AutoClose = 0; // : d\buttons[0] = False
 			PositionEntity(d->buttons[0], EntityX(d->buttons[0], 1), EntityY(d->buttons[0], 1), r->z + 288.0f * RoomScale, 1);
@@ -1236,7 +1236,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room966") {
+		if (r->roomTemplate->Name == "room966") {
 			d = CreateDoor(r->zone, r->x - 400.0f * RoomScale, 0.0f, r->z, -90.0f, r, 0, 0, 3);
 			d = CreateDoor(r->zone, r->x, 0.0f, r->z - 480.0f * RoomScale, 180.0f, r, 0, 0, 3);
 			// : d\buttons[0] = False
@@ -1267,7 +1267,7 @@ void FillRoom(bbRef<Rooms> r) {
 
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3storage") {
+		if (r->roomTemplate->Name == "room3storage") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x, 240.0f * RoomScale, r->z + 752.0f * RoomScale, 1);
 
@@ -1361,7 +1361,7 @@ void FillRoom(bbRef<Rooms> r) {
 			em = CreateEmitter(r->x + 5218.0f * RoomScale, -5584.0f * RoomScale, r->z - 600.0f * RoomScale, 0);
 			TurnEntity(em->Obj, 20.0f, -100.0f, 0.0f, 1);
 			EntityParent(em->Obj, r->obj);
-			em->Room = r;
+			em->room = r;
 			em->RandAngle = 15.0f;
 			em->Speed = 0.03f;
 			em->SizeChange = 0.01f;
@@ -1460,7 +1460,7 @@ void FillRoom(bbRef<Rooms> r) {
 			}
 			break;
 		}
-		if (r->RoomTemplate->Name == "room049") {
+		if (r->roomTemplate->Name == "room049") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x + 640.0f * RoomScale, 240.0f * RoomScale, r->z + 656.0f * RoomScale, 1);
 
@@ -1596,10 +1596,10 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[12], r->x - 2666.0f * RoomScale, r->y - 3516.0f * RoomScale, r->z - 1792.0f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2_2") {
-			for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		if (r->roomTemplate->Name == "room2_2") {
+			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 				if (r2 != r) {
-					if (r2->RoomTemplate->Name == "room2_2") {
+					if (r2->roomTemplate->Name == "room2_2") {
 						r->Objects[0] = CopyEntity(r2->Objects[0]); // don't load the mesh again
 						break;
 					}
@@ -1611,7 +1611,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[0], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room012") {
+		if (r->roomTemplate->Name == "room012") {
 			d = CreateDoor(r->zone, r->x + 264.0f * RoomScale, 0.0f, r->z + 672.0f * RoomScale, 270.0f, r, 0, 0, 3);
 			PositionEntity(d->buttons[0], r->x + 224.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 540.0f * RoomScale, 1);
 			PositionEntity(d->buttons[1], r->x + 304.0f * RoomScale, EntityY(d->buttons[1], 1), r->z + 840.0f * RoomScale, 1);
@@ -1674,7 +1674,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(de->obj, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "tunnel2") {
+		if (r->roomTemplate->Name == "tunnel2") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x, 544.0f * RoomScale, r->z + 512.0f * RoomScale, 1);
 
@@ -1682,7 +1682,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[1], r->x, 544.0f * RoomScale, r->z - 512.0f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2pipes") {
+		if (r->roomTemplate->Name == "room2pipes") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x + 368.0f * RoomScale, 0.0f, r->z, 1);
 
@@ -1696,7 +1696,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[3], r->x - 224.0f * RoomScale + 0.005f, 192.0f * RoomScale, r->z, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3pit") {
+		if (r->roomTemplate->Name == "room3pit") {
 			em = CreateEmitter(r->x + 512.0f * RoomScale, -76.0f * RoomScale, r->z - 688.0f * RoomScale, 0);
 			TurnEntity(em->Obj, -90.0f, 0.0f, 0.0f);
 			EntityParent(em->Obj, r->obj);
@@ -1717,7 +1717,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[0], r->x + 704.0f * RoomScale, 112.0f * RoomScale, r->z - 416.0f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2servers") {
+		if (r->roomTemplate->Name == "room2servers") {
 			d = CreateDoor(0, r->x, 0.0f, r->z, 0.0f, r, 0, 2, 0);
 			d->locked = 1;
 
@@ -1788,7 +1788,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[9], r->x - 848.0f * RoomScale, 0.5f, r->z + 576.0f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3servers") {
+		if (r->roomTemplate->Name == "room3servers") {
 			it = CreateItem("9V Battery", "bat", r->x - 132.0f * RoomScale, r->y - 368.0f * RoomScale, r->z - 648.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 			if (Rand(2) == 1) {
@@ -1820,7 +1820,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[3], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3servers2") {
+		if (r->roomTemplate->Name == "room3servers2") {
 			r->Objects[0] = CreatePivot(r->obj);
 			PositionEntity(r->Objects[0], r->x - 504.0f * RoomScale, -512.0f * RoomScale, r->z + 271.0f * RoomScale, 1);
 			r->Objects[1] = CreatePivot(r->obj);
@@ -1836,7 +1836,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "testroom") {
+		if (r->roomTemplate->Name == "testroom") {
 			for (xtemp = 0; xtemp <= 1; xtemp++) {
 				for (ztemp = -1; ztemp <= 1; ztemp++) {
 					r->Objects[xtemp * 3 + (ztemp + 1)] = CreatePivot();
@@ -1860,7 +1860,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2closets") {
+		if (r->roomTemplate->Name == "room2closets") {
 			it = CreateItem("Document SCP-1048", "paper", r->x + 736.0f * RoomScale, r->y + 176.0f * RoomScale, r->z + 736.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 
@@ -1881,7 +1881,7 @@ void FillRoom(bbRef<Rooms> r) {
 			it = CreateItem("Level 1 Key Card", "key1", r->x + 736.0f * RoomScale, r->y + 240.0f * RoomScale, r->z + 752.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 
-			bbRef<Items> clipboard = CreateItem("Clipboard", "clipboard", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
+			bbRef<Item> clipboard = CreateItem("Clipboard", "clipboard", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
 			EntityParent(clipboard->collider, r->obj);
 
 			it = CreateItem("Incident Report SCP-1048-A", "paper", r->x + 736.0f * RoomScale, r->y + 224.0f * RoomScale, r->z - 480.0f * RoomScale);
@@ -1907,7 +1907,7 @@ void FillRoom(bbRef<Rooms> r) {
 			// sc\FollowPlayer = True
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2offices") {
+		if (r->roomTemplate->Name == "room2offices") {
 			it = CreateItem("Document SCP-106", "paper", r->x + 404.0f * RoomScale, r->y + 145.0f * RoomScale, r->z + 559.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 
@@ -1929,7 +1929,7 @@ void FillRoom(bbRef<Rooms> r) {
 			w2->dist[0] = w->dist[0];
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2offices2") {
+		if (r->roomTemplate->Name == "room2offices2") {
 			it = CreateItem("Level 1 Key Card", "key1", r->x - 368.0f * RoomScale, r->y - 48.0f * RoomScale, r->z + 80.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 
@@ -1964,7 +1964,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[0], EntityX(r->Objects[temp], 1), EntityY(r->Objects[temp], 1), EntityZ(r->Objects[temp], 1), 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2offices3") {
+		if (r->roomTemplate->Name == "room2offices3") {
 			if (Rand(2) == 1) {
 				it = CreateItem("Mobile Task Forces", "paper", r->x + 744.0f * RoomScale, r->y + 240.0f * RoomScale, r->z + 944.0f * RoomScale);
 				EntityParent(it->collider, r->obj);
@@ -2005,7 +2005,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->RoomDoors[0]->buttons[1], EntityX(r->RoomDoors[0]->buttons[1], 1), EntityY(r->RoomDoors[0]->buttons[1], 1), r->z + 161.0f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "start") {
+		if (r->roomTemplate->Name == "start") {
 			// the containment doors
 			r->RoomDoors[1] = CreateDoor(r->zone, r->x + 4000.0f * RoomScale, 384.0f * RoomScale, r->z + 1696.0f * RoomScale, 90.0f, r, 1, 1);
 			r->RoomDoors[1]->locked = 0;
@@ -2098,7 +2098,7 @@ void FillRoom(bbRef<Rooms> r) {
 			CreateDevilEmitter(r->x + 3384.0f * RoomScale, r->y + 510.0f * RoomScale, r->z + 2400.0f * RoomScale, r, 1, 4.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2scps") {
+		if (r->roomTemplate->Name == "room2scps") {
 			d = CreateDoor(r->zone, r->x + 264.0f * RoomScale, 0.0f, r->z, 90.0f, r, 1, 0, 3);
 			d->AutoClose = 0;
 			d->open = 0;
@@ -2258,7 +2258,7 @@ void FillRoom(bbRef<Rooms> r) {
 			}
 			break;
 		}
-		if (r->RoomTemplate->Name == "room205") {
+		if (r->roomTemplate->Name == "room205") {
 			// d.Doors = CreateDoor(r\zone, r\x + 128.0 * RoomScale, 0, r\z + 640.0 *RoomScale, 90, r, True, False, 3)
 			// d\AutoClose = False : d\open = False
 			r->RoomDoors[1] = CreateDoor(r->zone, r->x + 128.0f * RoomScale, 0.0f, r->z + 640.0f * RoomScale, 90.0f, r, 1, 0, 3);
@@ -2304,7 +2304,7 @@ void FillRoom(bbRef<Rooms> r) {
 
 			break;
 		}
-		if (r->RoomTemplate->Name == "endroom") {
+		if (r->roomTemplate->Name == "endroom") {
 			r->RoomDoors[0] = CreateDoor(r->zone, r->x, 0.0f, r->z + 1136.0f * RoomScale, 0.0f, r, 0, 1, 6);
 			r->RoomDoors[0]->AutoClose = 0;
 			r->RoomDoors[0]->open = 0;
@@ -2314,14 +2314,14 @@ void FillRoom(bbRef<Rooms> r) {
 			r->RoomDoors[0]->buttons[1] = 0;
 			break;
 		}
-		if (r->RoomTemplate->Name == "endroomc") {
+		if (r->roomTemplate->Name == "endroomc") {
 			d = CreateDoor(r->zone, r->x + 1024.0f * RoomScale, 0.0f, r->z, 0.0f, r, 0, 2, 0, "");
 			d->open = 0;
 			d->AutoClose = 0;
 			d->locked = 1;
 			break;
 		}
-		if (r->RoomTemplate->Name == "coffin") {
+		if (r->roomTemplate->Name == "coffin") {
 			d = CreateDoor(r->zone, r->x, 0.0f, r->z - 448.0f * RoomScale, 0.0f, r, 0, 1, 2);
 			d->AutoClose = 0;
 			d->open = 0;
@@ -2378,7 +2378,7 @@ void FillRoom(bbRef<Rooms> r) {
 			// EntityParent de\obj, r\obj
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2tesla" || r->RoomTemplate->Name == "room2tesla_lcz" || r->RoomTemplate->Name == "room2tesla_hcz") {
+		if (r->roomTemplate->Name == "room2tesla" || r->roomTemplate->Name == "room2tesla_lcz" || r->roomTemplate->Name == "room2tesla_hcz") {
 			r->Objects[0] = CreatePivot();
 			PositionEntity(r->Objects[0], r->x - 114.0f * RoomScale, 0.0f, r->z);
 			EntityParent(r->Objects[0], r->obj);
@@ -2426,9 +2426,9 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[6], r->x, 0.0f, r->z + 800.0f * RoomScale);
 			EntityParent(r->Objects[6], r->obj);
 
-			for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
+			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 				if (r2 != r) {
-					if (r2->RoomTemplate->Name == "room2tesla" || r2->RoomTemplate->Name == "room2tesla_lcz" || r2->RoomTemplate->Name == "room2tesla_hcz") {
+					if (r2->roomTemplate->Name == "room2tesla" || r2->roomTemplate->Name == "room2tesla_lcz" || r2->roomTemplate->Name == "room2tesla_hcz") {
 						r->Objects[7] = CopyEntity(r2->Objects[7], r->obj); // don't load the mesh again
 						break;
 					}
@@ -2437,7 +2437,7 @@ void FillRoom(bbRef<Rooms> r) {
 			if (r->Objects[7] == 0) r->Objects[7] = LoadMesh_Strict("GFX\\map\\room2tesla_caution.b3d", r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2doors") {
+		if (r->roomTemplate->Name == "room2doors") {
 			d = CreateDoor(r->zone, r->x, 0.0f, r->z + 528.0f * RoomScale, 0.0f, r, 1);
 			d->AutoClose = 0; // : d\buttons[0] = False
 			PositionEntity(d->buttons[0], r->x - 832.0f * RoomScale, 0.7f, r->z + 160.0f * RoomScale, 1);
@@ -2462,7 +2462,7 @@ void FillRoom(bbRef<Rooms> r) {
 			d2->open = 1;
 			break;
 		}
-		if (r->RoomTemplate->Name == "914") {
+		if (r->roomTemplate->Name == "914") {
 			// d = CreateDoor(r\zone, r\x, 0, r\z - 368.0 * RoomScale, 0, r, False, True, 2)
 			// d\dir = 1 : d\AutoClose = False : d\open = False
 			// PositionEntity (d\buttons[0], r\x - 496.0 * RoomScale, 0.7, r\z - 272.0 * RoomScale, True)
@@ -2527,7 +2527,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "173") {
+		if (r->roomTemplate->Name == "173") {
 			r->Objects[0] = CreatePivot();
 			PositionEntity(r->Objects[0], EntityX(r->obj) + 40.0f * RoomScale, 460.0f * RoomScale, EntityZ(r->obj) + 1072.0f * RoomScale);
 			r->Objects[1] = CreatePivot();
@@ -2685,7 +2685,7 @@ void FillRoom(bbRef<Rooms> r) {
 			r->Objects[10] = LoadMesh_Strict("GFX\\map\\intro_labels.b3d", r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2ccont") {
+		if (r->roomTemplate->Name == "room2ccont") {
 			d = CreateDoor(r->zone, r->x + 64.0f * RoomScale, 0.0f, r->z + 368.0f * RoomScale, 180.0f, r, 0, 0, 2);
 			d->AutoClose = 0;
 			d->open = 0;
@@ -2718,7 +2718,7 @@ void FillRoom(bbRef<Rooms> r) {
 			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room106") {
+		if (r->roomTemplate->Name == "room106") {
 			it = CreateItem("Level 5 Key Card", "key5", r->x - 752.0f * RoomScale, r->y - 592.0f * RoomScale, r->z + 3026.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 
@@ -2833,7 +2833,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[10], r->x, r->y, r->z - 720.0f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room1archive") {
+		if (r->roomTemplate->Name == "room1archive") {
 			for (xtemp = 0; xtemp <= 1; xtemp++) {
 				for (ytemp = 0; ytemp <= 2; ytemp++) {
 					for (ztemp = 0; ztemp <= 2; ztemp++) {
@@ -2916,7 +2916,7 @@ void FillRoom(bbRef<Rooms> r) {
 			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2test1074") {
+		if (r->roomTemplate->Name == "room2test1074") {
 			r->RoomDoors[0] = CreateDoor(r->zone, r->x, r->y, r->z, 0.0f, r, 0, 0, 0, "");
 			r->RoomDoors[0]->locked = 1;
 			r->RoomDoors[1] = CreateDoor(r->zone, r->x + 336.0f * RoomScale, r->y, r->z + 671.0f * RoomScale, 90.0f, r, 1, 0, 3);
@@ -2959,7 +2959,7 @@ void FillRoom(bbRef<Rooms> r) {
 			}
 			break;
 		}
-		if (r->RoomTemplate->Name == "room1123") {
+		if (r->roomTemplate->Name == "room1123") {
 			it = CreateItem("Document SCP-1123", "paper", r->x + 511.0f * RoomScale, r->y + 125.0f * RoomScale, r->z - 936.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
 
@@ -3045,7 +3045,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityAlpha(r->Objects[14], 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "pocketdimension") {
+		if (r->roomTemplate->Name == "pocketdimension") {
 			int hallway = LoadMesh_Strict("GFX\\map\\pocketdimension2.b3d"); // the tunnels in the first room
 			r->Objects[8] = LoadMesh_Strict("GFX\\map\\pocketdimension3.b3d"); // the room with the throne, moving pillars etc
 			r->Objects[9] = LoadMesh_Strict("GFX\\map\\pocketdimension4.b3d"); // the flying pillar
@@ -3215,7 +3215,7 @@ void FillRoom(bbRef<Rooms> r) {
 			FreeEntity(hallway);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3z3") {
+		if (r->roomTemplate->Name == "room3z3") {
 			sc = CreateSecurityCam(r->x - 320.0f * RoomScale, r->y + 384.0f * RoomScale, r->z + 512.25f * RoomScale, r);
 			sc->angle = 225.0f;
 			sc->turn = 45.0f;
@@ -3223,12 +3223,12 @@ void FillRoom(bbRef<Rooms> r) {
 			// sc\FollowPlayer = True
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2_3" || r->RoomTemplate->Name == "room3_3") {
+		if (r->roomTemplate->Name == "room2_3" || r->roomTemplate->Name == "room3_3") {
 			w = CreateWaypoint(r->x, r->y + 66.0f * RoomScale, r->z, nullptr, r);
 			// New rooms (in SCP:CB 1.3) - ENDSHN
 			break;
 		}
-		if (r->RoomTemplate->Name == "room1lifts") {
+		if (r->roomTemplate->Name == "room1lifts") {
 			r->Objects[0] = CreateButton(r->x + 96.0f * RoomScale, r->y + 160.0f * RoomScale, r->z + 64.0f * RoomScale, 0.0f, 0.0f, 0.0f);
 			EntityParent(r->Objects[0], r->obj);
 			r->Objects[1] = CreateButton(r->x - 96.0f * RoomScale, r->y + 160.0f * RoomScale, r->z + 64.0f * RoomScale, 0.0f, 0.0f, 0.0f);
@@ -3244,7 +3244,7 @@ void FillRoom(bbRef<Rooms> r) {
 			w = CreateWaypoint(r->x, r->y + 66.0f * RoomScale, r->z, nullptr, r);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2servers2") {
+		if (r->roomTemplate->Name == "room2servers2") {
 			d = CreateDoor(r->zone, r->x + 264.0f * RoomScale, 0.0f, r->z + 672.0f * RoomScale, 270.0f, r, 0, 0, 3);
 			PositionEntity(d->buttons[0], r->x + 224.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 510.0f * RoomScale, 1);
 			PositionEntity(d->buttons[1], r->x + 304.0f * RoomScale, EntityY(d->buttons[1], 1), r->z + 840.0f * RoomScale, 1);
@@ -3259,8 +3259,8 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2gw" || r->RoomTemplate->Name == "room2gw_b") {
-			if (r->RoomTemplate->Name == "room2gw_b") {
+		if (r->roomTemplate->Name == "room2gw" || r->roomTemplate->Name == "room2gw_b") {
+			if (r->roomTemplate->Name == "room2gw_b") {
 				r->Objects[2] = CreatePivot(r->obj);
 				PositionEntity(r->Objects[2], r->x - 156.825f * RoomScale, -37.3458f * RoomScale, r->z + 121.364f * RoomScale, 1);
 
@@ -3294,9 +3294,9 @@ void FillRoom(bbRef<Rooms> r) {
 			r->RoomDoors[1]->locked = 1;
 			r->RoomDoors[1]->MTFClose = 0;
 
-			for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
+			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 				if (r2 != r) {
-					if (r2->RoomTemplate->Name == "room2gw" || r2->RoomTemplate->Name == "room2gw_b") {
+					if (r2->roomTemplate->Name == "room2gw" || r2->roomTemplate->Name == "room2gw_b") {
 						r->Objects[3] = CopyEntity(r2->Objects[3], r->obj); // don't load the mesh again
 						break;
 					}
@@ -3305,7 +3305,7 @@ void FillRoom(bbRef<Rooms> r) {
 			if (r->Objects[3] == 0) r->Objects[3] = LoadMesh_Strict("GFX\\map\\room2gw_pipes.b3d", r->obj);
 			EntityPickMode(r->Objects[3], 2);
 
-			if (r->RoomTemplate->Name == "room2gw") {
+			if (r->roomTemplate->Name == "room2gw") {
 				r->Objects[0] = CreatePivot();
 				// PositionEntity r\Objects[0],r\x-48.0*RoomScale,128.0*RoomScale,r\z+320.0*RoomScale
 				PositionEntity(r->Objects[0], r->x + 344.0f * RoomScale, 128.0f * RoomScale, r->z);
@@ -3337,7 +3337,7 @@ void FillRoom(bbRef<Rooms> r) {
 			}
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3gw") {
+		if (r->roomTemplate->Name == "room3gw") {
 			d = CreateDoor(r->zone, r->x - 728.0f * RoomScale, 0.0f, r->z - 458.0f * RoomScale, 0.0f, r, 0, 0, 3);
 			d->AutoClose = 0;
 			d->open = 0;
@@ -3372,9 +3372,9 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[0], r->x - 48.0f * RoomScale, 128.0f * RoomScale, r->z + 320.0f * RoomScale);
 			EntityParent(r->Objects[0], r->obj);
 
-			for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
+			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 				if (r2 != r) {
-					if (r2->RoomTemplate->Name == "room3gw") {
+					if (r2->roomTemplate->Name == "room3gw") {
 						r->Objects[3] = CopyEntity(r2->Objects[3], r->obj); // don't load the mesh again
 						break;
 					}
@@ -3384,7 +3384,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityPickMode(r->Objects[3], 2);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room1162") {
+		if (r->roomTemplate->Name == "room1162") {
 			d = CreateDoor(r->zone, r->x + 248.0f * RoomScale, 0.0f, r->z - 736.0f * RoomScale, 90.0f, r, 0, 0, 2);
 			r->Objects[0] = CreatePivot();
 			PositionEntity(r->Objects[0], r->x + 1012.0f * RoomScale, r->y + 128.0f * RoomScale, r->z - 640.0f * RoomScale);
@@ -3399,7 +3399,7 @@ void FillRoom(bbRef<Rooms> r) {
 			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2scps2") {
+		if (r->roomTemplate->Name == "room2scps2") {
 			r->RoomDoors[0] = CreateDoor(r->zone, r->x + 288.0f * RoomScale, r->y, r->z + 576.0f * RoomScale, 90.0f, r, 0, 0, 3);
 			r->RoomDoors[0]->open = 0;
 			r->RoomDoors[0]->locked = 1;
@@ -3435,7 +3435,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(sc->obj, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3offices") {
+		if (r->roomTemplate->Name == "room3offices") {
 			d = CreateDoor(r->zone, r->x + 736.0f * RoomScale, 0.0f, r->z + 240.0f * RoomScale, 0.0f, r, 0, 0, 3);
 			PositionEntity(d->buttons[0], r->x + 892.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 224.0f * RoomScale, 1);
 			PositionEntity(d->buttons[1], r->x + 892.0f * RoomScale, EntityY(d->buttons[1], 1), r->z + 255.0f * RoomScale, 1);
@@ -3448,7 +3448,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityAlpha(r->Objects[0], 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2offices4") {
+		if (r->roomTemplate->Name == "room2offices4") {
 			d = CreateDoor(0, r->x - 240.0f * RoomScale, 0.0f, r->z, 90.0f, r, 0);
 			PositionEntity(d->buttons[0], r->x - 230.0f * RoomScale, EntityY(d->buttons[0], 1), EntityZ(d->buttons[0], 1), 1);
 			PositionEntity(d->buttons[1], r->x - 250.0f * RoomScale, EntityY(d->buttons[1], 1), EntityZ(d->buttons[1], 1), 1);
@@ -3459,7 +3459,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2sl") {
+		if (r->roomTemplate->Name == "room2sl") {
 			scale = RoomScale * 4.5f * 0.4f;
 			int screen = 0;
 
@@ -3640,15 +3640,15 @@ void FillRoom(bbRef<Rooms> r) {
 			//			RotateEntity r\Objects[21],8.6,-150.0,-5.0
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2_4") {
+		if (r->roomTemplate->Name == "room2_4") {
 			r->Objects[6] = CreatePivot();
 			PositionEntity(r->Objects[6], r->x + 640.0f * RoomScale, 8.0f * RoomScale, r->z - 896.0f * RoomScale);
 			EntityParent(r->Objects[6], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room3z2") {
-			for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
-				if (r2->RoomTemplate->Name == r->RoomTemplate->Name && r2 != r) {
+		if (r->roomTemplate->Name == "room3z2") {
+			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+				if (r2->roomTemplate->Name == r->roomTemplate->Name && r2 != r) {
 					r->Objects[0] = CopyEntity(r2->Objects[0], r->obj);
 					break;
 				}
@@ -3659,7 +3659,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityAlpha(r->Objects[0], 0.0f);
 			break;
 		}
-		if (r->RoomTemplate->Name == "lockroom3") {
+		if (r->roomTemplate->Name == "lockroom3") {
 			d = CreateDoor(r->zone, r->x - 736.0f * RoomScale, 0.0f, r->z - 104.0f * RoomScale, 0.0f, r, 1);
 			d->timer = 70 * 5;
 			d->AutoClose = 0;
@@ -3703,7 +3703,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(r->Objects[1], r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "medibay") {
+		if (r->roomTemplate->Name == "medibay") {
 			r->Objects[0] = LoadMesh_Strict("GFX\\map\\medibay_props.b3d", r->obj);
 			EntityType(r->Objects[0], HIT_MAP);
 			EntityPickMode(r->Objects[0], 2);
@@ -3725,7 +3725,7 @@ void FillRoom(bbRef<Rooms> r) {
 			PositionEntity(r->Objects[3], r->x - 820.0f * RoomScale, r->y, r->z - 318.399f * RoomScale, 1);
 			break;
 		}
-		if (r->RoomTemplate->Name == "room2cpit") {
+		if (r->roomTemplate->Name == "room2cpit") {
 			em = CreateEmitter(r->x + 512.0f * RoomScale, -76.0f * RoomScale, r->z - 688.0f * RoomScale, 0);
 			TurnEntity(em->Obj, -90.0f, 0.0f, 0.0f);
 			EntityParent(em->Obj, r->obj);
@@ -3746,7 +3746,7 @@ void FillRoom(bbRef<Rooms> r) {
 			EntityParent(it->collider, r->obj);
 			break;
 		}
-		if (r->RoomTemplate->Name == "dimension1499") {
+		if (r->roomTemplate->Name == "dimension1499") {
 			r->Levers[1] = LoadMesh_Strict("GFX\\map\\dimension1499\\1499object0_cull.b3d", r->obj);
 			EntityType(r->Levers[1], HIT_MAP);
 			EntityAlpha(r->Levers[1], 0.0f);
@@ -3758,8 +3758,8 @@ void FillRoom(bbRef<Rooms> r) {
 		}
 	} while (0);
 
-	for (lt = bbFirst<LightTemplates>(); lt != nullptr; lt = bbAfter(lt)) {
-		if (lt->roomtemplate == r->RoomTemplate) {
+	for (lt = bbFirst<LightTemplate>(); lt != nullptr; lt = bbAfter(lt)) {
+		if (lt->roomtemplate == r->roomTemplate) {
 			newlt = AddLight(r, r->x + lt->x, r->y + lt->y, r->z + lt->z, lt->ltype, lt->range, lt->r, lt->g, lt->b);
 			if (newlt != 0) {
 				if (lt->ltype == 3) {
@@ -3770,38 +3770,38 @@ void FillRoom(bbRef<Rooms> r) {
 		}
 	}
 
-	for (ts = bbFirst<TempScreens>(); ts != nullptr; ts = bbAfter(ts)) {
-		if (ts->roomtemplate == r->RoomTemplate) {
+	for (ts = bbFirst<TempScreen>(); ts != nullptr; ts = bbAfter(ts)) {
+		if (ts->roomtemplate == r->roomTemplate) {
 			CreateScreen(r->x + ts->x, r->y + ts->y, r->z + ts->z, ts->imgpath, r);
 		}
 	}
 
-	for (tw = bbFirst<TempWayPoints>(); tw != nullptr; tw = bbAfter(tw)) {
-		if (tw->roomtemplate == r->RoomTemplate) {
+	for (tw = bbFirst<TempWayPoint>(); tw != nullptr; tw = bbAfter(tw)) {
+		if (tw->roomtemplate == r->roomTemplate) {
 			CreateWaypoint(r->x + tw->x, r->y + tw->y, r->z + tw->z, nullptr, r);
 		}
 	}
 
-	if (r->RoomTemplate->TempTriggerboxAmount > 0) {
-		r->TriggerboxAmount = r->RoomTemplate->TempTriggerboxAmount;
+	if (r->roomTemplate->TempTriggerboxAmount > 0) {
+		r->TriggerboxAmount = r->roomTemplate->TempTriggerboxAmount;
 		for (i = 0; i <= r->TriggerboxAmount - 1; i++) {
-			r->Triggerbox[i] = CopyEntity(r->RoomTemplate->TempTriggerbox[i], r->obj);
-			r->TriggerboxName[i] = r->RoomTemplate->TempTriggerboxName[i];
+			r->Triggerbox[i] = CopyEntity(r->roomTemplate->TempTriggerbox[i], r->obj);
+			r->TriggerboxName[i] = r->roomTemplate->TempTriggerboxName[i];
 			DebugLog("Triggerbox found: " + bbStr(i));
 			DebugLog("Triggerbox " + bbStr(i) + " name: " + r->TriggerboxName[i]);
 		}
 	}
 
 	for (i = 0; i <= MaxRoomEmitters - 1; i++) {
-		if (r->RoomTemplate->TempSoundEmitter[i] != 0) {
+		if (r->roomTemplate->TempSoundEmitter[i] != 0) {
 			r->SoundEmitterObj[i] = CreatePivot(r->obj);
-			PositionEntity(r->SoundEmitterObj[i], r->x + r->RoomTemplate->TempSoundEmitterX[i], r->y + r->RoomTemplate->TempSoundEmitterY[i], r->z + r->RoomTemplate->TempSoundEmitterZ[i], 1);
+			PositionEntity(r->SoundEmitterObj[i], r->x + r->roomTemplate->TempSoundEmitterX[i], r->y + r->roomTemplate->TempSoundEmitterY[i], r->z + r->roomTemplate->TempSoundEmitterZ[i], 1);
 			EntityParent(r->SoundEmitterObj[i], r->obj);
 
-			r->SoundEmitter[i] = r->RoomTemplate->TempSoundEmitter[i];
-			r->SoundEmitterRange[i] = r->RoomTemplate->TempSoundEmitterRange[i];
+			r->SoundEmitter[i] = r->roomTemplate->TempSoundEmitter[i];
+			r->SoundEmitterRange[i] = r->roomTemplate->TempSoundEmitterRange[i];
 		}
 	}
 
-	CatchErrors("FillRoom (" + r->RoomTemplate->Name + ")");
+	CatchErrors("FillRoom (" + r->roomTemplate->Name + ")");
 }

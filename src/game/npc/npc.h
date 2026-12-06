@@ -25,7 +25,7 @@ constexpr int NPCtypeClerk = 22;
 
 // ---- NPCs.bb
 
-struct NPCs : bbObj {
+struct Npc : bbObj {
 	int obj = 0, obj2 = 0, obj3 = 0, obj4 = 0, Collider = 0;
 	int NPCtype = 0, ID = 0;
 	float DropSpeed = 0.0f;
@@ -54,11 +54,11 @@ struct NPCs : bbObj {
 
 	float PrevX = 0.0f, PrevY = 0.0f, PrevZ = 0.0f;
 
-	bbRef<NPCs> Target;
+	bbRef<Npc> Target;
 	int TargetID = 0;
 	float EnemyX = 0.0f, EnemyY = 0.0f, EnemyZ = 0.0f;
 
-	bbVec<bbRef<WayPoints>, 21> Path;
+	bbVec<bbRef<WayPoint>, 21> Path;
 	int PathStatus = 0;
 	float PathTimer = 0.0f;
 	int PathLocation = 0;
@@ -70,7 +70,7 @@ struct NPCs : bbObj {
 	float MaxGravity = 0.0f; // Blitz3D ignores the Field initialiser "= 0.2f"
 
 	int MTFVariant = 0;
-	bbRef<NPCs> MTFLeader;
+	bbRef<Npc> MTFLeader;
 	int IsDead = 0;
 	float BlinkTimer = 0.0f; // Blitz3D ignores the Field initialiser "= 1.0f"
 	int IgnorePlayer = 0;
@@ -98,37 +98,37 @@ struct NPCs : bbObj {
 	float SeenTimer = 0.0f; // SCP-939 and MTF units: ticks left of their last-seen countdown (saved as LastSeen)
 };
 
-extern bbRef<NPCs> Curr173;
-extern bbRef<NPCs> Curr106;
-extern bbRef<NPCs> Curr096;
-extern bbRef<NPCs> Curr5131;
+extern bbRef<Npc> Curr173;
+extern bbRef<Npc> Curr106;
+extern bbRef<Npc> Curr096;
+extern bbRef<Npc> Curr5131;
 
-bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z);
-void RemoveNPC(bbRef<NPCs> n);
+bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z);
+void RemoveNPC(bbRef<Npc> n);
 void UpdateNPCs();
-void TeleportCloser(bbRef<NPCs> n);
-int OtherNPCSeesMeNPC(bbRef<NPCs> me, bbRef<NPCs> other);
-int MeNPCSeesPlayer(bbRef<NPCs> me, int disablesoundoncrouch = 0);
-void TeleportMTFGroup(bbRef<NPCs> n);
-void UpdateMTFUnit(bbRef<NPCs> n);
+void TeleportCloser(bbRef<Npc> n);
+int OtherNPCSeesMeNPC(bbRef<Npc> me, bbRef<Npc> other);
+int MeNPCSeesPlayer(bbRef<Npc> me, int disablesoundoncrouch = 0);
+void TeleportMTFGroup(bbRef<Npc> n);
+void UpdateMTFUnit(bbRef<Npc> n);
 void Shoot(float x, float y, float z, float hitProb = 1.0f, int particles = 1, int instaKill = 0);
-void PlayMTFSound(int sound, bbRef<NPCs> n);
+void PlayMTFSound(int sound, bbRef<Npc> n);
 void MoveToPocketDimension();
 int FindFreeNPCID();
-void ForceSetNPCID(bbRef<NPCs> n, int newID);
-int Find860Angle(bbRef<NPCs> n, bbRef<Forest> fr);
+void ForceSetNPCID(bbRef<Npc> n, int newID);
+int Find860Angle(bbRef<Npc> n, bbRef<Forest> fr);
 void Console_SpawnNPC(std::string c_input, std::string c_state = "");
 void ManipulateNPCBones();
 std::string GetNPCManipulationValue(std::string NPC, std::string bone, std::string section, int valuetype = 0);
 int ChangeAngleValueForCorrectBoneAssigning(float value);
-void NPCSpeedChange(bbRef<NPCs> n);
+void NPCSpeedChange(bbRef<Npc> n);
 int PlayerInReachableRoom(int canSpawnIn049Chamber = 0);
-int CheckForNPCInFacility(bbRef<NPCs> n);
-void FindNextElevator(bbRef<NPCs> n);
-void GoToElevator(bbRef<NPCs> n);
-void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed);
-void ChangeNPCTextureID(bbRef<NPCs> n, int textureid);
-void AnimateNPC(bbRef<NPCs> n, float start, float quit, float speed, int loop = 1);
-void SetNPCFrame(bbRef<NPCs> n, float frame);
+int CheckForNPCInFacility(bbRef<Npc> n);
+void FindNextElevator(bbRef<Npc> n);
+void GoToElevator(bbRef<Npc> n);
+void FinishWalking(bbRef<Npc> n, float startframe, float endframe, float speed);
+void ChangeNPCTextureID(bbRef<Npc> n, int textureid);
+void AnimateNPC(bbRef<Npc> n, float start, float quit, float speed, int loop = 1);
+void SetNPCFrame(bbRef<Npc> n, float frame);
 float Animate2(int entity, float curr, int start, int quit, float speed, int loop = 1);
 int UpdateMTF();

@@ -1,6 +1,6 @@
 #include "game.h"
 
-bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, float prob) {
+bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, float prob) {
 	// roomname = the name of the room(s) you want the event to be assigned to
 
 	// the id-variable determines which of the rooms the event is assigned to,
@@ -12,14 +12,14 @@ bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, f
 	// the id-variable is ignored if prob <> 0.0
 
 	int i = 0, temp = 0;
-	bbRef<Events> e, e2;
-	bbRef<Rooms> r;
+	bbRef<Event> e, e2;
+	bbRef<Room> r;
 
 	if (bbEq(prob, 0.0f)) {
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-			if (roomname == "" || roomname == r->RoomTemplate->Name) {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+			if (roomname == "" || roomname == r->roomTemplate->Name) {
 				temp = 0;
-				for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 					if (e2->room == r) {
 						temp = 1;
 						break;
@@ -28,7 +28,7 @@ bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, f
 
 				i++;
 				if (i >= id && temp == 0) {
-					e = bbNew<Events>();
+					e = bbNew<Event>();
 					e->EventName = eventname;
 					e->room = r;
 					return e;
@@ -36,10 +36,10 @@ bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, f
 			}
 		}
 	} else {
-		for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
-			if (roomname == "" || roomname == r->RoomTemplate->Name) {
+		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+			if (roomname == "" || roomname == r->roomTemplate->Name) {
 				temp = 0;
-				for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
 					if (e2->room == r) {
 						temp = 1;
 						break;
@@ -47,7 +47,7 @@ bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, f
 				}
 
 				if (Rnd(0.0f, 1.0f) < prob && temp == 0) {
-					e = bbNew<Events>();
+					e = bbNew<Event>();
 					e->EventName = eventname;
 					e->room = r;
 				}
@@ -59,7 +59,7 @@ bbRef<Events> CreateEvent(std::string eventname, std::string roomname, int id, f
 }
 
 void InitEvents() {
-	bbRef<Events> e;
+	bbRef<Event> e;
 
 	CreateEvent("173", "173", 0);
 	CreateEvent("alarm", "start", 0);
@@ -252,7 +252,7 @@ void InitEvents() {
 	CreateEvent("room1archive", "room1archive", 0, 1.0f);
 }
 
-void RemoveEvent(bbRef<Events> e) {
+void RemoveEvent(bbRef<Event> e) {
 	if (e->Sound != 0) FreeSound_Strict(e->Sound);
 	if (e->Sound2 != 0) FreeSound_Strict(e->Sound2);
 	if (e->img != 0) FreeImage(e->img);
@@ -267,13 +267,13 @@ void QuickLoadEvents() {
 		return;
 	}
 
-	bbRef<Events> e = QuickLoad_CurrEvent;
+	bbRef<Event> e = QuickLoad_CurrEvent;
 
-	bbRef<Rooms> r;
-	bbRef<SecurityCams> sc, sc2;
+	bbRef<Room> r;
+	bbRef<SecurityCam> sc, sc2;
 	float scale = 0.0f;
 	int pvt = 0;
-	bbRef<NPCs> n;
+	bbRef<Npc> n;
 	int tex = 0, i = 0;
 	float x = 0.0f, z = 0.0f;
 
@@ -293,7 +293,7 @@ void QuickLoadEvents() {
 				// For SCP-049
 				int skip = 0;
 				if (e->room->NPC[0] == nullptr) {
-					for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 						if (n->NPCtype == NPCtype049) {
 							// e\room\NPC[0] = n
 							skip = 1;
@@ -399,7 +399,7 @@ void QuickLoadEvents() {
 				QuickLoadPercent = 60;
 				e->EventStr = "load2";
 			} else if (e->EventStr == "load2") {
-				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtype049) {
 						e->room->NPC[0] = n;
 						e->room->NPC[0]->State = 2.0f;

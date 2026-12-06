@@ -2,8 +2,8 @@
 
 int RoomTempID;
 
-bbRef<RoomTemplates> CreateRoomTemplate(std::string meshpath) {
-	bbRef<RoomTemplates> rt = bbNew<RoomTemplates>();
+bbRef<RoomTemplate> CreateRoomTemplate(std::string meshpath) {
+	bbRef<RoomTemplate> rt = bbNew<RoomTemplate>();
 
 	rt->objPath = meshpath;
 
@@ -17,7 +17,7 @@ void LoadRoomTemplates(std::string file) {
 	CatchErrors("Uncaught (LoadRoomTemplates)");
 	std::string TemporaryString;
 	int i = 0;
-	bbRef<RoomTemplates> rt = nullptr;
+	bbRef<RoomTemplate> rt = nullptr;
 	std::string StrTemp = "";
 
 	int f = OpenFile(file);
@@ -72,7 +72,7 @@ void LoadRoomTemplates(std::string file) {
 	CatchErrors("LoadRoomTemplates");
 }
 
-void LoadRoomMesh(bbRef<RoomTemplates> rt) {
+void LoadRoomMesh(bbRef<RoomTemplate> rt) {
 	int mapfile = 0;
 
 	if (Instr(rt->objPath, ".rmesh") != 0) { // file is roommesh
@@ -93,15 +93,15 @@ void LoadRoomMesh(bbRef<RoomTemplates> rt) {
 }
 
 void LoadRoomMeshes() {
-	bbRef<RoomTemplates> rt;
+	bbRef<RoomTemplate> rt;
 	int mapfile = 0;
 	int temp = 0;
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		temp++;
 	}
 
 	int i = 0;
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		if (Instr(rt->objPath, ".rmesh") != 0) { // file is roommesh
 			rt->obj = LoadRMesh(rt->objPath, rt);
 		} else { // file is b3d
@@ -135,7 +135,7 @@ float PrevSecondaryLightOn;
 int RemoteDoorOn;
 int Contained106;
 
-void UpdateGrid(bbRef<Grids> grid) {
+void UpdateGrid(bbRef<Grid> grid) {
 	// local variables
 	int tx = 0, ty = 0;
 	for (tx = 0; tx <= gridsz - 1; tx++) {
@@ -156,13 +156,13 @@ void UpdateGrid(bbRef<Grids> grid) {
 	}
 }
 
-void PlaceGrid_MapCreator(bbRef<Rooms> r) {
-	bbRef<WayPoints> wayp;
+void PlaceGrid_MapCreator(bbRef<Room> r) {
+	bbRef<WayPoint> wayp;
 	int dist = 0;
 	int x = 0, y = 0, i = 0;
 	bbVec<int, 7> Meshes;
-	bbRef<Doors> dr;
-	bbRef<Items> it;
+	bbRef<Door> dr;
+	bbRef<Item> it;
 
 	for (i = 0; i <= 6; i++) {
 		Meshes[i] = CopyEntity(OBJTunnel(i));
@@ -326,11 +326,11 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 	}
 }
 
-bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std::string name) {
+bbRef<Room> CreateRoom(int zone, int roomshape, float x, float y, float z, std::string name) {
 	int i = 0;
 	CatchErrors("Uncaught (CreateRoom)");
-	bbRef<Rooms> r = bbNew<Rooms>();
-	bbRef<RoomTemplates> rt;
+	bbRef<Room> r = bbNew<Room>();
+	bbRef<RoomTemplate> rt;
 
 	r->zone = zone;
 
@@ -340,9 +340,9 @@ bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std:
 
 	if (name != "") {
 		name = Lower(name);
-		for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+		for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 			if (rt->Name == name) {
-				r->RoomTemplate = rt;
+				r->roomTemplate = rt;
 
 				if (rt->obj == 0) LoadRoomMesh(rt);
 
@@ -354,7 +354,7 @@ bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std:
 				PositionEntity(r->obj, x, y, z);
 				FillRoom(r);
 
-				if (r->RoomTemplate->UseLightCones) {
+				if (r->roomTemplate->UseLightCones) {
 					AddLightCones(r);
 				}
 
@@ -365,7 +365,7 @@ bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std:
 	}
 
 	int temp = 0;
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		for (i = 0; i <= 4; i++) {
 			if (rt->zone[i] == zone) {
 				if (rt->Shape == roomshape) {
@@ -378,12 +378,12 @@ bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std:
 
 	int RandomRoom = Rand(temp);
 	temp = 0;
-	for (rt = bbFirst<RoomTemplates>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
 		for (i = 0; i <= 4; i++) {
 			if (rt->zone[i] == zone && rt->Shape == roomshape) {
 				temp += rt->Commonness;
 				if (RandomRoom > temp - rt->Commonness && RandomRoom <= temp) {
-					r->RoomTemplate = rt;
+					r->roomTemplate = rt;
 
 					if (rt->obj == 0) LoadRoomMesh(rt);
 
@@ -395,7 +395,7 @@ bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std:
 					PositionEntity(r->obj, x, y, z);
 					FillRoom(r);
 
-					if (r->RoomTemplate->UseLightCones) {
+					if (r->roomTemplate->UseLightCones) {
 						AddLightCones(r);
 					}
 
@@ -414,7 +414,7 @@ void UpdateRooms() {
 	CatchErrors("Uncaught (UpdateRooms)");
 	float dist = 0.0f;
 	int i = 0, j = 0;
-	bbRef<Rooms> r;
+	bbRef<Room> r;
 
 	float x = 0.0f, z = 0.0f;
 	int hide = 1;
@@ -463,7 +463,7 @@ void UpdateRooms() {
 		}
 	}
 
-	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		x = bbAbs(r->x - EntityX(Collider, 1));
 		z = bbAbs(r->z - EntityZ(Collider, 1));
 		r->dist = Max(x, z);
@@ -569,7 +569,7 @@ void UpdateRooms() {
 	CatchErrors("UpdateErrors");
 }
 
-int IsRoomAdjacent(bbRef<Rooms> this_, bbRef<Rooms> that) {
+int IsRoomAdjacent(bbRef<Room> this_, bbRef<Room> that) {
 	int i = 0;
 	if (this_ == nullptr) return 0;
 	if (this_ == that) return 1;
@@ -635,7 +635,7 @@ int UpdateLever(int obj, int locked) {
 	return 0;
 }
 
-void CalculateRoomTemplateExtents(bbRef<RoomTemplates> r) {
+void CalculateRoomTemplateExtents(bbRef<RoomTemplate> r) {
 	if (r->DisableOverlapCheck) return;
 
 	GetMeshExtents(GetChild(r->obj, 2));
@@ -649,20 +649,20 @@ void CalculateRoomTemplateExtents(bbRef<RoomTemplates> r) {
 	DebugLog("roomtemplateextents: " + bbStr(r->MinX) + ", " + bbStr(r->MinY) + ", " + bbStr(r->MinZ) + ", " + bbStr(r->MaxX) + ", " + bbStr(r->MaxY) + ", " + bbStr(r->MaxZ));
 }
 
-void CalculateRoomExtents(bbRef<Rooms> r) {
-	if (r->RoomTemplate->DisableOverlapCheck) return;
+void CalculateRoomExtents(bbRef<Room> r) {
+	if (r->roomTemplate->DisableOverlapCheck) return;
 
 	// shrink the extents slightly - we don't care if the overlap is smaller than the thickness of the walls
 	float shrinkAmount = 0.05f;
 
 	// convert from the rooms local space to world space
-	TFormVector(r->RoomTemplate->MinX, r->RoomTemplate->MinY, r->RoomTemplate->MinZ, r->obj, 0);
+	TFormVector(r->roomTemplate->MinX, r->roomTemplate->MinY, r->roomTemplate->MinZ, r->obj, 0);
 	r->MinX = TFormedX() + shrinkAmount + r->x;
 	r->MinY = TFormedY() + shrinkAmount;
 	r->MinZ = TFormedZ() + shrinkAmount + r->z;
 
 	// convert from the rooms local space to world space
-	TFormVector(r->RoomTemplate->MaxX, r->RoomTemplate->MaxY, r->RoomTemplate->MaxZ, r->obj, 0);
+	TFormVector(r->roomTemplate->MaxX, r->roomTemplate->MaxY, r->roomTemplate->MaxZ, r->obj, 0);
 	r->MaxX = TFormedX() - shrinkAmount + r->x;
 	r->MaxY = TFormedY() - shrinkAmount;
 	r->MaxZ = TFormedZ() - shrinkAmount + r->z;
@@ -681,26 +681,26 @@ void CalculateRoomExtents(bbRef<Rooms> r) {
 	DebugLog("roomextents: " + bbStr(r->MinX) + ", " + bbStr(r->MinY) + ", " + bbStr(r->MinZ) + ", " + bbStr(r->MaxX) + ", " + bbStr(r->MaxY) + ", " + bbStr(r->MaxZ));
 }
 
-int CheckRoomOverlap(bbRef<Rooms> r1, bbRef<Rooms> r2) {
+int CheckRoomOverlap(bbRef<Room> r1, bbRef<Room> r2) {
 	if (r1->MaxX <= r2->MinX || r1->MaxY <= r2->MinY || r1->MaxZ <= r2->MinZ) return 0;
 	if (r1->MinX >= r2->MaxX || r1->MinY >= r2->MaxY || r1->MinZ >= r2->MaxZ) return 0;
 
 	return 1;
 }
 
-int PreventRoomOverlap(bbRef<Rooms> r) {
-	if (r->RoomTemplate->DisableOverlapCheck) return 0;
+int PreventRoomOverlap(bbRef<Room> r) {
+	if (r->roomTemplate->DisableOverlapCheck) return 0;
 
-	bbRef<Rooms> r2, r3;
+	bbRef<Room> r2, r3;
 
 	int isIntersecting = 0;
 
 	// Just skip it when it would try to check for the checkpoints
-	if (r->RoomTemplate->Name == "checkpoint1" || r->RoomTemplate->Name == "checkpoint2" || r->RoomTemplate->Name == "start") return 1;
+	if (r->roomTemplate->Name == "checkpoint1" || r->roomTemplate->Name == "checkpoint2" || r->roomTemplate->Name == "start") return 1;
 
 	// First, check if the room is actually intersecting at all
-	for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
-		if (r2 != r && !r2->RoomTemplate->DisableOverlapCheck) {
+	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		if (r2 != r && !r2->roomTemplate->DisableOverlapCheck) {
 			if (CheckRoomOverlap(r, r2)) {
 				isIntersecting = 1;
 				break;
@@ -717,14 +717,14 @@ int PreventRoomOverlap(bbRef<Rooms> r) {
 	isIntersecting = 0;
 	int x = bbInt(r->x / 8.0f);
 	int y = bbInt(r->z / 8.0f);
-	if (r->RoomTemplate->Shape == ROOM2) {
+	if (r->roomTemplate->Shape == ROOM2) {
 		// Room is a ROOM2, let's check if turning it 180 degrees fixes the overlapping issue
 		r->angle += 180;
 		RotateEntity(r->obj, 0.0f, float(r->angle), 0.0f);
 		CalculateRoomExtents(r);
 
-		for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
-			if (r2 != r && !r2->RoomTemplate->DisableOverlapCheck) {
+		for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+			if (r2 != r && !r2->roomTemplate->DisableOverlapCheck) {
 				if (CheckRoomOverlap(r, r2)) {
 					// didn't work -> rotate the room back and move to the next step
 					isIntersecting = 1;
@@ -741,16 +741,16 @@ int PreventRoomOverlap(bbRef<Rooms> r) {
 
 	// room is ROOM2 and was able to be turned by 180 degrees
 	if (!isIntersecting) {
-		DebugLog("ROOM2 turning succesful! " + r->RoomTemplate->Name);
+		DebugLog("ROOM2 turning succesful! " + r->roomTemplate->Name);
 		return 1;
 	}
 
 	// Room is either not a ROOM2 or the ROOM2 is still intersecting, now trying to swap the room with another of the same type
 	isIntersecting = 1;
 	int temp2 = 0, x2 = 0, y2 = 0, rot = 0, rot2 = 0;
-	for (r2 = bbFirst<Rooms>(); r2 != nullptr; r2 = bbAfter(r2)) {
-		if (r2 != r && !r2->RoomTemplate->DisableOverlapCheck) {
-			if (r->RoomTemplate->Shape == r2->RoomTemplate->Shape && r->zone == r2->zone && (r2->RoomTemplate->Name != "checkpoint1" && r2->RoomTemplate->Name != "checkpoint2" && r2->RoomTemplate->Name != "start")) {
+	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		if (r2 != r && !r2->roomTemplate->DisableOverlapCheck) {
+			if (r->roomTemplate->Shape == r2->roomTemplate->Shape && r->zone == r2->zone && (r2->roomTemplate->Name != "checkpoint1" && r2->roomTemplate->Name != "checkpoint2" && r2->roomTemplate->Name != "start")) {
 				x = bbInt(r->x / 8.0f);
 				y = bbInt(r->z / 8.0f);
 				rot = r->angle;
@@ -776,8 +776,8 @@ int PreventRoomOverlap(bbRef<Rooms> r) {
 				CalculateRoomExtents(r2);
 
 				// make sure neither room overlaps with anything after the swap
-				for (r3 = bbFirst<Rooms>(); r3 != nullptr; r3 = bbAfter(r3)) {
-					if (!r3->RoomTemplate->DisableOverlapCheck) {
+				for (r3 = bbFirst<Room>(); r3 != nullptr; r3 = bbAfter(r3)) {
+					if (!r3->roomTemplate->DisableOverlapCheck) {
 						if (r3 != r) {
 							if (CheckRoomOverlap(r, r3)) {
 								isIntersecting = 1;
@@ -817,11 +817,11 @@ int PreventRoomOverlap(bbRef<Rooms> r) {
 
 	// room was able to the placed in a different spot
 	if (!isIntersecting) {
-		DebugLog("Room re-placing successful! " + r->RoomTemplate->Name);
+		DebugLog("Room re-placing successful! " + r->roomTemplate->Name);
 		return 1;
 	}
 
-	DebugLog("Couldn't fix overlap issue for room " + r->RoomTemplate->Name);
+	DebugLog("Couldn't fix overlap issue for room " + r->roomTemplate->Name);
 	return 0;
 }
 

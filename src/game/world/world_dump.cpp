@@ -41,8 +41,8 @@ void dumpWorld(std::string_view cause) {
 	out << std::format("== {} seed={}\n", cause, RandomSeed);
 
 	int index = 0;
-	for (Rooms *r = firstLive<Rooms>(); r; r = nextLive(r), index++) {
-		const RoomTemplates *rt = static_cast<RoomTemplates *>(r->RoomTemplate.live());
+	for (Room *r = firstLive<Room>(); r; r = nextLive(r), index++) {
+		const RoomTemplate *rt = static_cast<RoomTemplate *>(r->roomTemplate.live());
 		out << std::format("room {} {} x={} z={} angle={} zone={}\n", index, rt ? rt->Name : "(no template)", r->x, r->z, r->angle, r->zone);
 	}
 
@@ -57,23 +57,23 @@ void dumpWorld(std::string_view cause) {
 	}
 
 	index = 0;
-	for (Events *e = firstLive<Events>(); e; e = nextLive(e), index++) {
+	for (Event *e = firstLive<Event>(); e; e = nextLive(e), index++) {
 		int room = -1; // the place of the event's room in the room list above
 		int at = 0;
-		for (Rooms *r = firstLive<Rooms>(); r; r = nextLive(r), at++) {
+		for (Room *r = firstLive<Room>(); r; r = nextLive(r), at++) {
 			if (r == e->room.live()) room = at;
 		}
 		out << std::format("event {} {} room={} state={} {} {} str={}\n", index, e->EventName, room, e->EventState, e->EventState2, e->EventState3, e->EventStr);
 	}
 
 	index = 0;
-	for (Items *it = firstLive<Items>(); it; it = nextLive(it), index++) {
-		const ItemTemplates *itt = static_cast<ItemTemplates *>(it->itemtemplate.live());
+	for (Item *it = firstLive<Item>(); it; it = nextLive(it), index++) {
+		const ItemTemplate *itt = static_cast<ItemTemplate *>(it->itemtemplate.live());
 		out << std::format("item {} {} [{}] at {}\n", index, it->name, itt ? itt->tempname : "(no template)", position(it->collider));
 	}
 
 	index = 0;
-	for (NPCs *n = firstLive<NPCs>(); n; n = nextLive(n), index++) {
+	for (Npc *n = firstLive<Npc>(); n; n = nextLive(n), index++) {
 		out << std::format("npc {} type={} at {} state={}\n", index, n->NPCtype, position(n->Collider), n->State);
 	}
 }
