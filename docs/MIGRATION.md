@@ -538,7 +538,7 @@ First commit: a combine-matrix scenario (each battery or document onto each devi
 
 *Size: M (about 600 lines). Risk: Low-medium. Depends on: M35.*
 
-**Status:** pending.
+**Status:** done (d4ec364 adds the `mods` segment at the end of the console scenario; 8dc7ef9 the manager, the setter and the command), before M35, in a lane of its own. src/game/mod/mod_manager.h documents the formats: mod.ini `[mod]` name, version and `requires` (ids separated by commas); load_order.txt with `-id`, blank lines and `;` comments. Ids compare case-insensitively and the alphabetical order uses _stricmp, as the engine's scan. `scanMods(root)` returns a `ModList` (the active mods in priority order, the disabled ones with their reasons, and the log lines); `startMods(Game &)`, called first thing in bbMain, scans "mods", stores the list in `Game::mods`, calls `bbSetModOrder` and writes each log line to DebugLog and to the console. A requirement cycle disables every mod in it, a missing or disabled requirement disables the mod transitively, an unknown id in load_order.txt is ignored with a log line, and a required mod of higher priority than its user gives a warning. Both the manager and the engine's per-call scan skip directories whose names start with a dot. The `mods` command prints "No mods are installed." when there are none; help pages 1-3 are unchanged.
 
 **Changes.** mod/mod_manager.cpp:
 - scans mods/<id>/ and reads mod.ini ([mod] name, version, requires);

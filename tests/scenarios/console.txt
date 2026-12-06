@@ -613,4 +613,13 @@ frames 5
 wait 6000
 log C10 dead
 shot console_05_dead.png
+log C11 mods
+key 61 tap
+frames 3
+text mods
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
 quit

@@ -306,6 +306,8 @@ void bbMain() {
 	int temp = 0;
 	int i = 0;
 
+	startMods(game()); // first: from here on the engine overlays the active mods only, in their order
+
 	bbRestore(bbData);
 	bbInclude_FMod();
 
