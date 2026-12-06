@@ -233,7 +233,7 @@ Only game.h remains at the top of src/game.
 
 *Size: L (about 1.5k lines). Risk: Low. Depends on: M13.*
 
-**Status:** done (3f98ce1 for the move; 76f3435 before it for the two locals, 077603b after it for game(), 258caf5 for tools/refactor/evalorder.py). The text below says what was done. The first plan had one commit, a header app/game.h, twelve sub-structs with Input, World and Music among them, and `tokdiff same` as the proof. Decided on the way:
+**Status:** done (3f98ce1 for the move; 76f3435 before it for the two locals, 077603b after it for game(), 258caf5 for tools/refactor/evalorder.py, corrected after the review by 6988ba2 and 38629b9). The text below says what was done. The first plan had one commit, a header app/game.h, twelve sub-structs with Input, World and Music among them, and `tokdiff same` as the proof. Decided on the way:
 - Files and type names: app/game_state.h and .cpp, and InputState, MusicState and WorldState, for the reasons in ARCHITECTURE.md 6.1. app/globals.h and .cpp are gone.
 - Display is a 13th sub-struct. The members per sub-struct: options 53, clock 10, input 18, player 76, hud 39, world 97, assets 80, sfx 68, music 22, console 10, menu 45, saves 12, display 28.
 - Owners: 323 globals by the anchors of ARCHITECTURE.md 6.1, 131 by hand, 94 by the vote of the functions that mention the global and 10, on a near tie, by the functions that write it. By hand against the vote: the cheat flags and the player's condition are in Player, the three fog values and the difficulty in WorldState, ErrorFile and ErrorFileInd in Hud, the effect channels in Sfx. Five globals that no function mentions moved like the others: InvSelect, UpdaterFont, TempSoundCHN, NuclearSirenSFX and CurrRoom2slRenderCam.
