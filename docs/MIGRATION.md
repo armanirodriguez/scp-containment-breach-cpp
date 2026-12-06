@@ -129,7 +129,7 @@ Switch on the lint's format check.
 
 *Size: L (about 5k lines moved). Risk: Low. Depends on: M08.*
 
-**Status:** pending.
+**Status:** done (7752db5; 2b6c939 first renames StrictLoads.cpp to audio/sound.cpp with git mv, so that its history follows). The header that declares a function decided its file: ResizeImage2 and Create3DIcon went to app/render.cpp too, and f2s, GenerateSeedNumber, the mesh helpers (MakeCollBox, GetMeshExtents, EntityScaleX/Y/Z) and RotateEntity90DegreeAngles to core/math.cpp; blur is in Dreamfilter.cpp (M12) and the gamma code is part of bbMain (M10). Main.cpp keeps its global variable definitions and its file statics, whose only user is bbMain, for M10; the CMake glob was recursive already.
 
 **Changes.** Move whole functions, unchanged, into new files:
 - core/math.cpp: CurveValue, WrapAngle, Piece and the other helpers
@@ -151,7 +151,7 @@ File statics move with their only user. The game's CMake glob becomes recursive.
 
 *Size: L (about 7k lines moved). Risk: Low. Depends on: M09.*
 
-**Status:** pending.
+**Status:** done (747ca58; 8463660 first renames bbentry.cpp to app/main.cpp with git mv). Where the step text and ARCHITECTURE 3 differ, the files follow ARCHITECTURE: Kill is in player/death.cpp, the ending and credits screens are in ui/ending.cpp, SaveOptionsINI is in app/options.cpp, and app/main.cpp holds only main() (game_tests links every object of scpcb_game and has a main of its own), so bbMain, bbData, MilliSecs2 and the file statics are in app/app.cpp. The global variable definitions stay together in app/globals.cpp until M14, Update294 stays in Items.cpp for M12, and eleven functions whose home another lane of M09-M12 creates wait next to it in `*_parked_a.cpp` files for the merge.
 
 **Changes.** Move whole functions, unchanged:
 - player/movement.cpp: MovePlayer, MouseLook, Kill
