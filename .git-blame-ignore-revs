@@ -1,0 +1,7 @@
+# Commits that only reformat or mass-rename. To make git blame skip them, run once:
+#     git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# M06: format src/game with clang-format
+1609ed4b668223a04a098057d12f8a9b65b37a85
+# M06: delete the translator markers
+5e71326dbaa15ccbe2aa00f36502ca8bff76db6c

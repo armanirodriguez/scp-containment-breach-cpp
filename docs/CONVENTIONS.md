@@ -25,7 +25,7 @@ These rules apply to src/, tests/game/ and tools/. engine/ keeps its own style a
 - There is no column limit: clang-format never re-wraps a line. This keeps translated code diffable. Wrap new code by hand at about 120 columns.
 - Short `if` and loop bodies may stay on one line. A `case` label gets its own line.
 - The lint checks formatting of src/ and tests/game/. Run `clang-format -i <files>` before committing.
-- Commits that only reformat or mass-rename go into .git-blame-ignore-revs.
+- Commits that only reformat or mass-rename go into .git-blame-ignore-revs. Run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once in your clone, and `git blame` skips them.
 
 ## 3. Language
 
