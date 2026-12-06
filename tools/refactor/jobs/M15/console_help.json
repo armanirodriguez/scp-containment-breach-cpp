@@ -1,0 +1,23 @@
+{
+ "source": {
+  "file": "src/game/ui/console.cpp",
+  "function": "UpdateConsole",
+  "key": "sel2"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(Game &g)",
+  "params": ["g"],
+  "prefix": "help",
+  "names": {"1": "helpPage1", "2": "helpPage2", "3": "helpPage3"},
+  "file": "src/content/console/commands.cpp"
+ },
+ "subst": {},
+ "replacement": "if (const ConsoleCommand *page = g.reg.console.find(Lower(StrTemp)); page != nullptr && page->help) {\n\tpage->help(g);\n}",
+ "register": {
+  "file": "src/content/console/commands.cpp",
+  "function": "registerHelp",
+  "line": "setHelp(reg, \"KEY\", NAME);",
+  "alias": "setHelp(reg, \"ALIAS\", NAME);"
+ }
+}
