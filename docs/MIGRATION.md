@@ -129,7 +129,7 @@ Switch on the lint's format check.
 
 *Size: L (about 5k lines moved). Risk: Low. Depends on: M08.*
 
-**Status:** pending.
+**Status:** done (7752db5; 2b6c939 first renames StrictLoads.cpp to audio/sound.cpp with git mv, so that its history follows). The header that declares a function decided its file: ResizeImage2 and Create3DIcon went to app/render.cpp too, and f2s, GenerateSeedNumber, the mesh helpers (MakeCollBox, GetMeshExtents, EntityScaleX/Y/Z) and RotateEntity90DegreeAngles to core/math.cpp; blur is in Dreamfilter.cpp (M12) and the gamma code is part of bbMain (M10). Main.cpp keeps its global variable definitions and its file statics, whose only user is bbMain, for M10; the CMake glob was recursive already.
 
 **Changes.** Move whole functions, unchanged, into new files:
 - core/math.cpp: CurveValue, WrapAngle, Piece and the other helpers
