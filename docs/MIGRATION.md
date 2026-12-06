@@ -64,7 +64,7 @@ Write floats as round-trip std::format text. The dump code reads only live objec
 
 *Size: M (about 400 lines). Risk: Low. Depends on: M02.*
 
-**Status:** done (9feed04 for the build split and game_tests, 15b304d for the lint). The harness is a `check()` function, not a macro. The lint reads C++ with the tokenizer and chunker of tokdiff.py, which therefore came first (1a344fe). Its baseline is 571 globals and no statement with two Rand/Rnd calls: the translator already gave each call its own statement.
+**Status:** done (9feed04 for the build split and game_tests, 15b304d for the lint). The harness is a `check()` function, not a macro. The lint reads C++ with the tokenizer and chunker of tokdiff.py, which therefore came first (1a344fe). Its baseline is 571 globals and no statement with two Rand/Rnd calls: the translator already gave each call its own statement. The lint counts neither constants nor references: a reference holds no state, so the legacy aliases of M14 are not globals to it. M14 therefore lowers the baseline to `gGame` and the caches, and M44-M48 leave it there.
 
 **Changes.** CMakeLists.txt:
 - scpcb_game: an OBJECT library from src/game (recursive glob, later also src/content) minus bbentry.cpp.
@@ -235,7 +235,7 @@ Only game.h remains at the top of src/game.
 
 **Status:** pending.
 
-**Changes.** app/game.h: the sub-structs Options, Clock, Input, Player, Hud, World, Assets, Sfx, Music, ConsoleState, MenuState and SaveState. They hold every global with the same type and a camelCase member name. Each global goes to the sub-struct of its main user, following the cross-file usage table, and each member's comment names its old global. Also `extern Game gGame;` and `game()`, defined in app/game.cpp. File statics that are game state (CheckFPS, ElapsedLoops, FPS, ElapsedTime, ErrorFileInd ...) move in as well. app/legacy_globals.h, included by game.h, adds one line per global: `inline T &OldName = gGame.sub.member;`. Delete the old definitions and externs. Lower the lint baseline to the remaining caches.
+**Changes.** app/game.h: the sub-structs Options, Clock, Input, Player, Hud, World, Assets, Sfx, Music, ConsoleState, MenuState and SaveState. They hold every global with the same type and a camelCase member name. Each global goes to the sub-struct of its main user, following the cross-file usage table, and each member's comment names its old global. Also `extern Game gGame;` and `game()`, defined in app/game.cpp. File statics that are game state (CheckFPS, ElapsedLoops, FPS, ElapsedTime, ErrorFileInd ...) move in as well. app/legacy_globals.h, included by game.h, adds one line per global: `inline T &OldName = gGame.sub.member;`. Delete the old definitions and externs. Lower the lint baseline to `gGame` and the remaining caches: the lint does not count the alias references.
 
 **Keeps.** Same types, dimensions and zero values. The references are constant-initialised, and name lookup and shadowing are unchanged. No use site is edited.
 
@@ -696,11 +696,11 @@ First check on a sample that MSVC reports one C4996 per use with columns. If it 
 
 **Status:** pending.
 
-**Changes.** Run rewrite_uses.py on the remaining aliases and delete app/legacy_globals.h. The lint baseline drops to the caches only. Mark the ModApi as stable in ARCHITECTURE.md.
+**Changes.** Run rewrite_uses.py on the remaining aliases and delete app/legacy_globals.h. The lint baseline has been at `gGame` and the caches since M14, because the lint does not count the aliases. Mark the ModApi as stable in ARCHITECTURE.md.
 
 **Keeps.** As M44.
 
-**Accept.** Standard gate. The lint shows no mutable globals except the listed caches.
+**Accept.** Standard gate. The lint shows no mutable globals except `gGame` and the listed caches.
 
 ## M49 Naming pass and enums
 

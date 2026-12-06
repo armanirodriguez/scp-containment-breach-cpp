@@ -14,9 +14,10 @@ CHECKS
 
 globals   The number of mutable namespace-scope variables in src/ must not exceed the "globals" line of the
           baseline. Counted: every name that a variable definition declares outside functions and classes
-          unless the object is const or constexpr, with or without inline or extern. A reference counts: it
-          is another name for mutable state. State belongs in Game (docs/ARCHITECTURE.md 6), so this number
-          may only fall. Lower the baseline when it does.
+          unless the object is const or constexpr, with or without inline or extern. A reference does not
+          count: it holds no state, and what it names is counted where it is defined or lives in Game. So
+          the legacy aliases of M14 ("inline T &OldName = gGame.sub.member;") are not counted. State belongs
+          in Game (docs/ARCHITECTURE.md 6), so this number may only fall. Lower the baseline when it does.
 rand      No statement in src/ with two or more Rand/Rnd calls, apart from those in the baseline. C++ does not
           fix the order in which the calls of one expression run, and the order of the random stream is part
           of the game (docs/CONVENTIONS.md 4.4 and 4.5). The lint does not try to prove that two calls are
@@ -119,6 +120,17 @@ def _const(c):
     return len(bare) < len(c.tokens) and tokdiff.chunk(bare, c.file)[0].const
 
 
+def _reference(c, name):
+    """True if a variable chunk declares the name as a reference: the name stands directly behind "&" or "&&",
+    before any initialiser. In doubt the answer is no, and the name counts."""
+    for prev, t in zip(c.tokens, c.tokens[1:]):
+        if t.text in ('=', '{'):
+            break
+        if t.kind == tokdiff.IDENT and t.text == name:
+            return prev.text in ('&', '&&')
+    return False
+
+
 class Scan:
     """What the checks need to know about the src/ of a repository: globals (the mutable namespace-scope
     variables as "file:line name"), rand ({hash: [(file, line, text), ...]} of the statements with two or more
@@ -135,7 +147,8 @@ class Scan:
         for c, _ in tokdiff._flat(tree.chunks):
             # A "declaration" that is still one may be a variable with an initialiser in parentheses: it counts.
             if c.kind in ('variable', 'declaration') and not _const(c):
-                self.globals += ['src/%s:%d %s' % (c.file, c.line, name) for name in c.names]
+                self.globals += ['src/%s:%d %s' % (c.file, c.line, name) for name in c.names
+                                 if not _reference(c, name)]
             if c.inner:                             # a conditional block: its branches follow as chunks
                 continue
             for line, text in random_statements(c.tokens):
@@ -246,7 +259,11 @@ def selftest():
                  ('inline constexpr int a = 1;', 0),
                  ('inline const std::string a = "x";', 0),
                  ('extern const int a = 1;', 0),
-                 ('extern int a;', 0))
+                 ('extern int a;', 0),
+                 ('inline float &a = gGame.clock.fpsFactor;', 0),
+                 ('const Foo &a = b;', 0),
+                 ('Foo &&a = make();', 0),
+                 ('int a = b & c, c = 0;', 2))              # this "&" is in an initialiser
         for text, want in cases:
             write(os.path.join(decl, 'src', 'a.h'), text + '\n')
             assert len(Scan(decl).globals) == want, text
