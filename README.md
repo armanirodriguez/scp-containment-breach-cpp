@@ -145,7 +145,7 @@ Some of them open a window. They drive it with scripted input and do not take th
 Three more cover the game's code and open no window. The last two are Python scripts and are registered only if CMake finds Python 3:
 
 - `game_tests`: unit tests of the game, in `tests/game/`, linked with the game's objects.
-- `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates.
+- `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates. It also fails when clang-format would change a file in `src/` or `tests/game/`; where clang-format is not installed, it says so and skips that check.
 - `tokdiff_test`: the tests of `tools/refactor/tokdiff.py`, which proves that a refactoring commit only reformatted, moved or renamed code.
 
 For scripted runs of the game itself:

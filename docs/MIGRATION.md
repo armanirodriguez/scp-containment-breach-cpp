@@ -84,7 +84,7 @@ tools/lint.py, registered as a ctest, with three checks:
 
 *Size: M (about 400 lines of tool; mechanical churn). Risk: Low. Depends on: M05.*
 
-**Status:** pending. tools/refactor/tokdiff.py and its tests are in (1a344fe, the ctest `tokdiff_test`); its docstring lists the commands, which are more than the modes below. The three formatting commits remain, and so does switching on the lint's format check (`FORMAT_CHECK` in tools/lint.py).
+**Status:** done (1a344fe for tokdiff and its tests, the ctest `tokdiff_test`; 1609ed4 for the formatting; 5e71326 for the markers and the lint's format check; 3bd4584 for .git-blame-ignore-revs). The docstring of tokdiff.py lists its commands, which are more than the modes below. The marker commit also deleted eight `// [End block]` lines, the same marker with a small b; its message has the five regular expressions. The lint's format check is always on: `FORMAT_CHECK` and `--format` are gone from tools/lint.py.
 
 **Changes.** tools/refactor/tokdiff.py: a C++ tokenizer that handles strings, character literals, raw strings, comments and preprocessor lines. Modes:
 - `same`: identical token streams, with comments optionally ignored.

@@ -102,7 +102,7 @@ The game's behaviour depends on these. A refactor commit never changes them. Eac
 - Comments explain why. Every surprising behaviour that is kept on purpose gets a short reason, for example `// Blitz And: both sides are evaluated`.
 - `// BUG:` marks a bug that was found but is not fixed in this commit. Say what the player would notice.
 - `// BUG?:` marks something that might be a bug or might be an intended quirk. It is listed for a human decision.
-- The translator markers (`[Block]`, `[End Block]` and the editor trailers) are removed in M06. Do not add new ones.
+- The translator markers (`[Block]`, `[End Block]` and the editor trailers) were removed in M06. Do not add new ones.
 
 ## 8. Adding content
 

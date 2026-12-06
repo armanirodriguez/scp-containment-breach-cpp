@@ -94,7 +94,7 @@ Namespaces:
 | `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists (M05): bbentry.cpp, scpcb_game, bbengine and scpcb.rc |
 | `game_tests` | ctest: tests/game/*.cpp linked with scpcb_game. Unit tests need no window; tests that need the engine run inside `bbRun` under BB_AUTOMATION. | exists (M05): the harness (check.h, main.cpp) and a first test of the math helpers |
 | engine tests | one exe per tests/*.cpp, as today | exists |
-| `lint` | ctest running tools/lint.py | exists (M05); its format check is switched on in M06 |
+| `lint` | ctest running tools/lint.py | exists (M05); its format check is on since M06 |
 | `tokdiff_test` | ctest running tools/refactor/test_tokdiff.py, the tests of the proof tool | exists (M06) |
 | source mods | the `SCPCB_SOURCE_MODS` option compiles mod sources into the exe (section 15.6) | M40 |
 
@@ -565,7 +565,7 @@ Time:
 6. **lint** (ctest, done in M05; tools/lint_baseline.txt holds what it tolerates):
    - the count of mutable namespace-scope variables may only fall;
    - no new statement with two or more Rand/Rnd calls (it counts calls and does not try to prove sequencing);
-   - clang-format is clean in src/ and tests/game/ (switched on in M06).
+   - clang-format is clean in src/ and tests/game/ (on since M06).
 7. **The example mod** (M40) has its own scenario and goldens.
 
 ## 15. Modding
