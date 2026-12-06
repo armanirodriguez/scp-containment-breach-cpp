@@ -124,12 +124,18 @@ def _const(c):
 
 def _reference(c, name):
     """True if a variable chunk declares the name as a reference: the name stands directly behind "&" or "&&",
-    before any initialiser. In doubt the answer is no, and the name counts."""
-    for prev, t in zip(c.tokens, c.tokens[1:]):
-        if t.text in ('=', '{'):
-            break
-        if t.kind == tokdiff.IDENT and t.text == name:
-            return prev.text in ('&', '&&')
+    before any initialiser. Template arguments are not looked at: the "&g" of "std::function<void(Game &g)> g;"
+    is a parameter of the type. In doubt the answer is no, and the name counts."""
+    toks, i = c.tokens, 1
+    try:
+        while i < len(toks) and toks[i].text not in ('=', '{'):
+            if toks[i].text == '<':
+                i = tokdiff._angle_close(toks, i, len(toks))
+            elif toks[i].kind == tokdiff.IDENT and toks[i].text == name:
+                return toks[i - 1].text in ('&', '&&')
+            i += 1
+    except tokdiff.ChunkError:                      # a "<" that is not closed: not a template bracket
+        pass
     return False
 
 
@@ -265,6 +271,9 @@ def selftest():
                  ('inline float &a = gGame.clock.fpsFactor;', 0),
                  ('const Foo &a = b;', 0),
                  ('Foo &&a = make();', 0),
+                 ('std::function<void(Game &a)> a;', 1),    # this "&a" is a parameter of the type
+                 ('std::map<int, void (*)(Foo &a)> a;', 1),
+                 ('std::function<void(Game &a)> &a = b;', 0),
                  ('int a = b & c, c = 0;', 2))              # this "&" is in an initialiser
         for text, want in cases:
             write(os.path.join(decl, 'src', 'a.h'), text + '\n')
