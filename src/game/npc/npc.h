@@ -1,0 +1,134 @@
+#pragma once
+
+// ---- NPCs.bb
+constexpr int NPCtype173 = 1;
+constexpr int NPCtypeOldMan = 2;
+constexpr int NPCtypeGuard = 3;
+constexpr int NPCtypeD = 4;
+constexpr int NPCtype372 = 6;
+constexpr int NPCtypeApache = 7;
+constexpr int NPCtypeMTF = 8;
+constexpr int NPCtype096 = 9;
+constexpr int NPCtype049 = 10;
+constexpr int NPCtypeZombie = 11;
+constexpr int NPCtype5131 = 12;
+constexpr int NPCtypeTentacle = 13;
+constexpr int NPCtype860 = 14;
+constexpr int NPCtype939 = 15;
+constexpr int NPCtype066 = 16;
+constexpr int NPCtypePdPlane = 17;
+constexpr int NPCtype966 = 18;
+constexpr int NPCtype1048a = 19;
+constexpr int NPCtype1499 = 20;
+constexpr int NPCtype008 = 21;
+constexpr int NPCtypeClerk = 22;
+
+// ---- NPCs.bb
+
+struct NPCs : bbObj {
+	int obj = 0, obj2 = 0, obj3 = 0, obj4 = 0, Collider = 0;
+	int NPCtype = 0, ID = 0;
+	float DropSpeed = 0.0f;
+	int Gravity = 0;
+	float State = 0.0f, State2 = 0.0f, State3 = 0.0f;
+	int PrevState = 0;
+	int MakingNoise = 0;
+
+	float Frame = 0.0f;
+
+	float Angle = 0.0f;
+	int Sound = 0, SoundChn = 0;
+	float SoundTimer = 0.0f;
+	int Sound2 = 0, SoundChn2 = 0;
+
+	float Speed = 0.0f, CurrSpeed = 0.0f;
+
+	std::string texture;
+
+	float Idle = 0.0f;
+
+	float Reload = 0.0f;
+
+	int LastSeen = 0;
+	float LastDist = 0.0f;
+
+	float PrevX = 0.0f, PrevY = 0.0f, PrevZ = 0.0f;
+
+	bbRef<NPCs> Target;
+	int TargetID = 0;
+	float EnemyX = 0.0f, EnemyY = 0.0f, EnemyZ = 0.0f;
+
+	bbVec<bbRef<WayPoints>, 21> Path;
+	int PathStatus = 0;
+	float PathTimer = 0.0f;
+	int PathLocation = 0;
+
+	float NVX = 0.0f, NVY = 0.0f, NVZ = 0.0f;
+	std::string NVName;
+
+	float GravityMult = 0.0f; // Blitz3D ignores the Field initialiser "= 1.0f"
+	float MaxGravity = 0.0f; // Blitz3D ignores the Field initialiser "= 0.2f"
+
+	int MTFVariant = 0;
+	bbRef<NPCs> MTFLeader;
+	int IsDead = 0;
+	float BlinkTimer = 0.0f; // Blitz3D ignores the Field initialiser "= 1.0f"
+	int IgnorePlayer = 0;
+
+	int ManipulateBone = 0;
+	int ManipulationType = 0;
+	std::string BoneToManipulate;
+	float BonePitch = 0.0f;
+	float BoneYaw = 0.0f;
+	float BoneRoll = 0.0f;
+	std::string NPCNameInSection;
+	int InFacility = 0; // Blitz3D ignores the Field initialiser "= 1"
+	int CanUseElevator = 0; // Blitz3D ignores the Field initialiser "= 0"
+	bbRef<ElevatorObj> CurrElevator;
+	int HP = 0;
+	float PathX = 0.0f, PathZ = 0.0f;
+	std::string Model;
+	float ModelScaleX = 0.0f, ModelScaleY = 0.0f, ModelScaleZ = 0.0f;
+	int HideFromNVG = 0;
+	int TextureID = 0; // Blitz3D ignores the Field initialiser "= -1"
+	float CollRadius = 0.0f;
+	float IdleTimer = 0.0f;
+	int SoundChn_IsStream = 0, SoundChn2_IsStream = 0;
+	float FallingPickDistance = 0.0f;
+	float SeenTimer = 0.0f; // SCP-939 and MTF units: ticks left of their last-seen countdown (saved as LastSeen)
+};
+
+extern bbRef<NPCs> Curr173;
+extern bbRef<NPCs> Curr106;
+extern bbRef<NPCs> Curr096;
+extern bbRef<NPCs> Curr5131;
+
+bbRef<NPCs> CreateNPC(int NPCtype, float x, float y, float z);
+void RemoveNPC(bbRef<NPCs> n);
+void UpdateNPCs();
+void TeleportCloser(bbRef<NPCs> n);
+int OtherNPCSeesMeNPC(bbRef<NPCs> me, bbRef<NPCs> other);
+int MeNPCSeesPlayer(bbRef<NPCs> me, int disablesoundoncrouch = 0);
+void TeleportMTFGroup(bbRef<NPCs> n);
+void UpdateMTFUnit(bbRef<NPCs> n);
+void Shoot(float x, float y, float z, float hitProb = 1.0f, int particles = 1, int instaKill = 0);
+void PlayMTFSound(int sound, bbRef<NPCs> n);
+void MoveToPocketDimension();
+int FindFreeNPCID();
+void ForceSetNPCID(bbRef<NPCs> n, int newID);
+int Find860Angle(bbRef<NPCs> n, bbRef<Forest> fr);
+void Console_SpawnNPC(std::string c_input, std::string c_state = "");
+void ManipulateNPCBones();
+std::string GetNPCManipulationValue(std::string NPC, std::string bone, std::string section, int valuetype = 0);
+int ChangeAngleValueForCorrectBoneAssigning(float value);
+void NPCSpeedChange(bbRef<NPCs> n);
+int PlayerInReachableRoom(int canSpawnIn049Chamber = 0);
+int CheckForNPCInFacility(bbRef<NPCs> n);
+void FindNextElevator(bbRef<NPCs> n);
+void GoToElevator(bbRef<NPCs> n);
+void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed);
+void ChangeNPCTextureID(bbRef<NPCs> n, int textureid);
+void AnimateNPC(bbRef<NPCs> n, float start, float quit, float speed, int loop = 1);
+void SetNPCFrame(bbRef<NPCs> n, float frame);
+float Animate2(int entity, float curr, int start, int quit, float speed, int loop = 1);
+int UpdateMTF();
