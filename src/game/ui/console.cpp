@@ -840,6 +840,13 @@ void UpdateConsole() {
 					StrTemp = "";
 				}
 
+				if (StrTemp != "" && FileType("SFX\\Music\\Custom\\" + StrTemp) != 1) {
+					// v1.3.11 meant to fall back to the normal music when LoadSound_Strict below returned 0, but it never
+					// does (it loads on the first play), so custom music stayed on and wrote two errors every frame.
+					CreateConsoleMsg("Track not found.", 255, 150, 0);
+					StrTemp = ""; // as without a track: custom music off, the normal music plays on
+				}
+
 				if (StrTemp != "") {
 					PlayCustomMusic = 1;
 					if (CustomMusic != 0) {
@@ -850,9 +857,6 @@ void UpdateConsole() {
 					customChn = 0;
 					SwitchMusicStream(66); // with PlayCustomMusic set: the stream stops, as after a fade to silence
 					CustomMusic = LoadSound_Strict("SFX\\Music\\Custom\\" + StrTemp);
-					if (CustomMusic == 0) {
-						PlayCustomMusic = 0;
-					}
 				} else {
 					PlayCustomMusic = 0;
 					if (CustomMusic != 0) {
