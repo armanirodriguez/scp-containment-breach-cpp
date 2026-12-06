@@ -28,8 +28,19 @@ void UpdateMusic() {
 	} else {
 		if (FPSfactor > 0.0f || OptionsMenu == 2) {
 			// CurrMusicVolume = 1.0
-			if (!ChannelPlaying(MusicCHN)) MusicCHN = PlaySound_Strict(CustomMusic);
-			ChannelVolume(MusicCHN, 1.0f * MusicVolume);
+			int &customChn = game().music.customMusicChn;
+			if (!ChannelPlaying(customChn)) customChn = PlaySound_Strict(CustomMusic);
+			ChannelVolume(customChn, 1.0f * MusicVolume);
 		}
 	}
+}
+
+// Stops the music stream at once and leaves what a fade-out to silence (track 66) leaves, so that once no custom
+// music plays, UpdateMusic fades the track that is due in from its start.
+void StopMusicStream() {
+	if (NowPlaying < 66) StopStream_Strict(MusicCHN);
+	NowPlaying = 66;
+	MusicCHN = 0;
+	CurrMusic = 0;
+	CurrMusicVolume = 0.0f;
 }

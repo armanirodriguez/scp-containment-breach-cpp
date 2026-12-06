@@ -513,6 +513,7 @@ struct MusicState {
 	// Global NTF_1499LeaveSFX% = LoadSound_Strict("SFX\SCP\1499\Exit.ogg")
 	int playCustomMusic = 0; // was PlayCustomMusic
 	int customMusic = 0; // was CustomMusic
+	int customMusicChn = 0; // the custom music's channel; v1.3.11 kept it in MusicCHN, which holds the music stream
 	int userTrackCheck = 0; // was UserTrackCheck
 	int userTrackCheck2 = 0; // was UserTrackCheck2
 	int userTrackMusicAmount = 0; // was UserTrackMusicAmount

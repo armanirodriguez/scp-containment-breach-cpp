@@ -831,6 +831,9 @@ void UpdateConsole() {
 				}
 			} else if (sel == "playmusic") {
 				// I think this might be broken since the FMod library streaming was added. -Mark
+				// It was: MusicCHN holds the music stream, not a channel. The custom music now has its own channel,
+				// and the stream stops while it plays (UpdateMusic starts the normal music again afterwards).
+				int &customChn = game().music.customMusicChn;
 				if (Instr(ConsoleInput, " ") != 0) {
 					StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				} else {
@@ -843,7 +846,9 @@ void UpdateConsole() {
 						FreeSound_Strict(CustomMusic);
 						CustomMusic = 0;
 					}
-					if (MusicCHN != 0) StopChannel(MusicCHN);
+					if (customChn != 0) StopChannel(customChn);
+					customChn = 0;
+					StopMusicStream();
 					CustomMusic = LoadSound_Strict("SFX\\Music\\Custom\\" + StrTemp);
 					if (CustomMusic == 0) {
 						PlayCustomMusic = 0;
@@ -854,7 +859,8 @@ void UpdateConsole() {
 						FreeSound_Strict(CustomMusic);
 						CustomMusic = 0;
 					}
-					if (MusicCHN != 0) StopChannel(MusicCHN);
+					if (customChn != 0) StopChannel(customChn);
+					customChn = 0;
 				}
 			} else if (sel == "tp") {
 				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {

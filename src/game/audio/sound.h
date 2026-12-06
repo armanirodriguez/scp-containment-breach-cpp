@@ -19,6 +19,7 @@ int LoopSound2(int SoundHandle, int Chn, int cam, int entity, float range = 10.0
 int LoadTempSound(std::string file);
 int LoadEventSound(bbRef<Event> e, std::string file, int num = 0);
 void UpdateMusic();
+void StopMusicStream();
 void PauseSounds();
 void ResumeSounds();
 void KillSounds();
