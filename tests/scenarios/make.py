@@ -471,7 +471,7 @@ HELP_PAGES = ['', '1', '2', '3', 'asd', 'camerafog', 'gamma', 'noclip', 'fly', '
 def console():
     # every command, alias and help page of UpdateConsole (ui/console.cpp), on seed path1. Toggles are run back
     # to where they were; kill, suicide and ending are revived in the same console session (the game is paused
-    # while it is open), and the last command lets the player die.
+    # while it is open), and the last kill lets the player die. The mods command (M36) comes after that.
     s = S('console')
     s.menu()
     s.new_game(name='console')
@@ -510,6 +510,7 @@ def console():
     s.con('kill', 'revive', 'suicide', 'undead', 'ending a', 'resurrect', 'godmode on')
     s.add('wait 1000').log('C9 revived')
     s.con('kill').add('wait 6000').log('C10 dead').shot('dead')
+    s.log('C11 mods').con('mods').add('wait 500')   # M36
     s.save()
 
 
