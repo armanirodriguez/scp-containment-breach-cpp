@@ -198,7 +198,7 @@ Main.cpp is gone after this.
 
 *Size: L (about 15k lines moved, in 2 commits if needed). Risk: Low. Depends on: M11.*
 
-**Status:** pending.
+**Status:** done (dda104a for NPCs.cpp, a3e2271 for Menu.cpp, d99d683 for Save.cpp and Items.cpp, c33d5a0 for UpdateEvents.cpp and the small modules). Beyond the list below: npc/mtf.cpp holds TeleportMTFGroup, UpdateMTFUnit and PlayMTFSound, and Shoot is in npc/ai.cpp because UpdateNPCs calls it too; the quick-load display (DrawQuickLoading and its globals) is in ui/loading_screen.cpp and DrawOptionsTooltip in ui/main_menu.cpp; Blitz_Basic_Bank.cpp and Blitz_File_FileName.cpp became core/util.cpp, and the other small files moved whole to world/draw_portals.cpp, world/world_dump.cpp, ui/key_name.cpp, audio/fmod.cpp, audio/sfx.cpp (LoadAllSounds), app/difficulty.cpp, app/dreamfilter.cpp and app/fullscreen_window_fix.cpp. Update294 waits in item/scp294_parked_c.cpp for item/scp294.cpp, which M10 creates in another worktree.
 
 **Changes.** Move into:
 - npc/npc_system.cpp: CreateNPC, UpdateNPCs, RemoveNPC
