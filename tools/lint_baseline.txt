@@ -1,0 +1,7 @@
+# What tools/lint.py tolerates because it was there before the lint. Entries may only go away.
+# Written by "python tools/lint.py --write-baseline": review the diff before committing it.
+
+# The number of mutable namespace-scope variables in src/.
+globals 571
+
+# Statements with two or more Rand/Rnd calls: hash of the tokens, occurrences, the statement.

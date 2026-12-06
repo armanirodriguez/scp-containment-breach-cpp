@@ -83,9 +83,12 @@ target_link_libraries(game_tests PRIVATE scpcb_game)
 add_test(NAME game_tests COMMAND game_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(game_tests PROPERTIES RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "game_tests: PASS")
 
-# ---- Python tests: the tools of the refactor check themselves. Without Python they are not registered. ----
+# ---- Python tests: the lint of the game sources, and the tests of the refactor's proof tool. ----
+# Without Python they are not registered. The lint first tests itself, then checks src/.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
+  add_test(NAME lint COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/lint.py --selftest)
+  set_tests_properties(lint PROPERTIES PASS_REGULAR_EXPRESSION "lint: PASS")
   add_test(NAME tokdiff_test COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/refactor/test_tokdiff.py)
   set_tests_properties(tokdiff_test PROPERTIES PASS_REGULAR_EXPRESSION "tokdiff_test: PASS")
 endif()
