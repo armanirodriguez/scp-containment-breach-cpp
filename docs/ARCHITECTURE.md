@@ -94,7 +94,7 @@ Namespaces:
 
 File names: no file below src/game has the name of a header that is included by its bare name, which today is game.h. A quoted include looks in the directory of the including file first, so `#include "game.h"` in a .cpp under app/ would find a header app/game.h instead of the umbrella header. That is why struct Game is in app/game_state.h.
 
-*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. Not there yet: core/registry.h, coverage.h and log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/. M15-M31 create src/content.*
+*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. core/registry.h and coverage.h exist since M15. Not there yet: core/log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/. M15-M31 create src/content.*
 
 ## 4. Build targets
 
@@ -148,7 +148,7 @@ Rules:
 - Each type has one destroy function that frees the engine entities it owns (RemoveNPC, RemoveItem, RemoveDoor, RemoveEvent and so on). The struct's comment lists the handles it owns.
 - The lists stay process-global, because there is only ever one world.
 
-*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07 and so far has only the engine includes and the warning pragma; its helpers arrive in M15; loops are converted in M41.*
+*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07; Ref, each, make, destroy and get exist since M15 (tested in game_tests) and nothing uses them yet; loops are converted in M41.*
 
 ## 6. Game state
 
@@ -239,12 +239,12 @@ NullGame resets only some of the state, to specific values. Some values delibera
 namespace core {
 template<class Def> class Registry {        // string key -> Def; iterates in registration order
 public:
-	Def &add(std::string key, Def def);                    // duplicate key: fatal for base content, disables a mod
-	Def &replace(std::string_view key, Def def);           // a mod overrides an entry; position kept; logged
-	void alias(std::string key, std::string_view target);  // a second key for the same entry (coffin and coffin106)
+	Def *add(std::string key, Def def);                    // duplicate key: nullptr; fatal for base content, disables a mod
+	Def *replace(std::string_view key, Def def);           // a mod overrides an entry; position kept; the caller logs; unknown key: nullptr
+	bool alias(std::string key, std::string_view target);  // a second key for the same entry (coffin and coffin106); false on failure
 	[[nodiscard]] const Def *find(std::string_view key) const;
 	auto begin() const; auto end() const;
-	void freeze();                                         // after loading; add or replace after this is a bug
+	void freeze();                                         // after loading; add, replace and alias fail after this
 private:
 	std::deque<Def> defs_;                                 // addresses stay stable
 	std::map<std::string, Def *, std::less<>> byKey_;
@@ -255,13 +255,17 @@ template<class Rule> class OrderedRules {   // the image of an else-if chain who
 public:
 	void append(Rule r);                    // base rules in chain order, or a mod fallback
 	void prepend(Rule r);                   // a mod rule that takes precedence
-	template<class... A> [[nodiscard]] const Rule *first(const A &...args) const;
+	template<class... A> [[nodiscard]] const Rule *first(const A &...args) const;   // the first r with r.matches(args...)
 };
 }
 ```
 
+- A failure is returned, never fatal inside the registry: add() of a taken key and replace() of an unknown key give nullptr, alias() of a taken key or an unknown target gives false, and so do all three after freeze(). Nothing changes when they fail. Base registration treats a failure as fatal; the mod manager disables the mod (CONVENTIONS 6).
+
 - Keys compare exactly, as the chains did. Where a chain normalised its input first (the console lower-cases it), the dispatcher does the same.
 - Lookups happen at dispatch time: per event per frame, per room when it is filled, and so on. Objects do not cache definition pointers, so there is no invariant to maintain when names are assigned or loaded. The cost is a few thousand map lookups per second.
+
+*Status: core/registry.h exists since M15, tested in game_tests; no registry is in use yet.*
 
 ### 7.2 Registration and loading order
 
@@ -300,7 +304,7 @@ void content::registerScp173(Registries &reg) {
 }
 ```
 
-*Status: target. Registry arrives in M15; each registry arrives with its content step.*
+*Status: target. Registry exists since M15 (7.1); Registries in Game and register_base.cpp arrive in M15 part 2; each registry arrives with its content step.*
 
 ### 7.3 Dispatchers, extraction and scratch
 
@@ -575,16 +579,19 @@ Time:
    - It runs in a fresh directory under build/regress with BB_DETERMINISTIC=1: a virtual clock, fixed date and time, and mixed sound without a device.
    - `regress.py check` compares the traces frame by frame (hashes of pixels, sound and 2D text, plus the text itself), then options.ini, everything under Saves/, and worlddump.txt.
    - Goldens are recorded per machine in build/regress/golden and are not in git, because pixel hashes depend on the GPU and the driver.
-   - There are 9 scenarios today: menus, intro, play, mapgen, seeds and extras from make.py, and fixes_main, fixes_npcs and fixes_world, which show the bug fixes of CHANGELOG.md. Steps add scenarios before they touch code that no scenario reaches.
+   - There are 10 scenarios today: menus, intro, play, mapgen, seeds, extras and console (every console command, alias and help page) from make.py, and fixes_main, fixes_npcs and fixes_world, which show the bug fixes of CHANGELOG.md. Steps add scenarios before they touch code that no scenario reaches.
    - It runs four scenarios at once, the slowest first. A full check takes about four minutes.
 2. **The world dump** (done in M02, src/game/world/world_dump.cpp). With BB_DUMPWORLD set, the game appends the rooms, the MapTemp grid, events, items and NPCs to worlddump.txt after every map generation and every load. The `seeds` scenario generates 30 maps, ten seeds on each of the three difficulties, which makes it the fastest detector of a changed random sequence.
-3. **Coverage** (M15). With BB_COVERAGE=<file>, the dispatchers count hits per key:
-   - events while the player is in the event's room;
-   - NPC updates per kind;
-   - room fills;
-   - item uses;
-   - 914 refinements;
-   - console commands.
+3. **Coverage** (since M15, src/game/core/coverage.h). With BB_COVERAGE=<file>, the heads of the chains count hits per kind and key, and the counts are written to the file when the program ends:
+   - `event` for every event update, and `event_inroom` while the player is in the event's room;
+   - `npc` (updates) and `npc_create` per NPC kind;
+   - `room` per room fill;
+   - `item` per frame with an item selected in DrawGUI;
+   - `914` per refinement (item name and setting);
+   - `console` per command;
+   - `quickload` per quick-loaded event.
+
+   regress.py sets BB_COVERAGE in every run; check does not compare the files.
 
    `regress.py coverage` lists the keys that no scenario reaches. A step that moves content either adds a scenario that reaches it (with the teleport, spawn, spawnitem and seteventstate commands) or names the unreached keys in its commit message as proven by token identity only.
 4. **Token proofs.** tools/refactor/tokdiff.py proves a commit identical as a token stream, as a multiset of top-level declarations (for moves), or modulo a rename map. extract.py proves extracted handlers identical modulo its listed substitutions. The report goes into the commit message.
@@ -718,11 +725,11 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 |---|---|---|
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; no src/content yet | M07-M12 (done), M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test and evalorder_test exist | M05 (done), M40 |
-| 5 Object model helpers | bblang only; the Types have their singular names | M13 (done), M15, M41 |
+| 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
 | 6 Game state | struct Game holds the 558 former globals in 13 sub-structs; every use goes through an alias reference of its old name | M14 (done), M35, M44-M48 |
-| 7 Registries and content | chains in giant functions | M15-M32 |
+| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists, unused | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain (app/app.cpp) | M35 |
 | 13 Saving | the translated SaveGame, LoadGame, LoadGameQuick and LoadMap, in save/ | M33, M37 |
-| 14 Oracle and world dump | regress.py with 9 scenarios, world dumps and the seeds scenario | M02 (done), then per step |
+| 14 Oracle and world dump | regress.py with 10 scenarios, world dumps, the seeds scenario and coverage | M02 (done), M15 (coverage), then per step |
 | 15 Modding | file overlay (alphabetical, first wins) | M36-M40 |

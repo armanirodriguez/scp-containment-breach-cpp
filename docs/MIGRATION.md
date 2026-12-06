@@ -259,7 +259,7 @@ Only game.h remains at the top of src/game.
 
 *Size: L (about 1.5k lines moved plus about 600 lines of tool). Risk: Medium: the first use of extract.py. Depends on: M14.*
 
-**Status:** pending.
+**Status:** part 1 done (7e12bac scenario, 6226e0d blitz.h, 127b39b registry.h, e833930 coverage): the console coverage is a scenario of its own, `console`, not an extension of extras; Registry reports a failure to the caller (add and replace return nullptr, alias returns false, also after freeze) instead of ending the program, so 7.1 now shows `Def *add`, `Def *replace` and `bool alias`; OrderedRules asks `rule.matches(args...)`; coverage kinds are event, event_inroom, npc, npc_create, room, item, 914 (name|setting), console and quickload, written at the end of main (not on a crash); `regress.py coverage` reads the key sets from the chains' string literals with the tokdiff tokenizer and the NPCtype constants; after part 1 every console command and alias is hit. Part 2 pending: Registries in Game, src/content/register_base.cpp, extract.py, the console pilot.
 
 **Changes.** Add:
 - core/blitz.h: Ref, each, make, destroy, get.

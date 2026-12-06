@@ -165,14 +165,16 @@ For scripted runs of the game itself:
 python tools\regress.py record            :: before the change: build, then record the golden set
 python tools\regress.py check             :: after the change: build, then compare
 python tools\regress.py check play intro  :: only some scenarios
+python tools\regress.py coverage          :: which keys of the content chains the last runs reached
 ```
 
 The last line of the output is `REGRESS: PASS n/n` or `REGRESS: FAIL k/n <scenarios>`. The exit code is 0 on a pass and 1 on a fail.
 
-There are nine scenarios. A full check takes about four minutes and runs four of them at once; `-j <n>` changes that.
+There are ten scenarios. A full check takes about four minutes and runs four of them at once; `-j <n>` changes that.
 
-- `menus`, `intro`, `play`, `mapgen`, `seeds` and `extras` are written by `python tests\scenarios\make.py`. Edit them there, then record again.
+- `menus`, `intro`, `play`, `mapgen`, `seeds`, `extras` and `console` are written by `python tests\scenarios\make.py`. Edit them there, then record again.
 - `seeds` starts 30 new games, ten on each of the three difficulties, each with its own map seed.
+- `console` types every console command, alias and help page.
 - `fixes_main`, `fixes_npcs` and `fixes_world` show the bug fixes of `CHANGELOG.md`. Each is written by the script of the same name next to it.
 
 How it works:
@@ -180,6 +182,7 @@ How it works:
 - `BB_DETERMINISTIC=1` makes a run repeatable. The clock advances 1/60 s per frame, the date and time are fixed, and sound is mixed on the main thread and not played. Nothing else may depend on the machine or the moment.
 - `BB_TRACE=<file>` writes one line per frame: the frame number and hashes of its pixels, its sound and its 2D text. With `BB_TRACE_TEXT=1` the text itself follows each line. `engine/gx/gxtrace.h` has the format.
 - `BB_DUMPWORLD=1` makes the game append the world to `worlddump.txt` after every map generation and every load: the rooms, the map grid, the events, the items and the NPCs, one per line. A changed random sequence shows there first. `src/game/world/world_dump.cpp` writes it.
+- `BB_COVERAGE=<file>` makes the game count, per kind and key, which branches of its content chains ran (events, events with the player in their room, NPC updates and creations, room fills, the selected item, SCP-914, console commands, quick-loaded events) and write the counts to that file when it ends; `src/game/core/coverage.h` has the details. Each run writes `coverage.txt` in its directory, and `check` does not compare it. `python tools\regress.py coverage` merges the files of the newest run of each scenario and lists per kind the keys that were hit, with counts, and the keys no scenario hit; the full key set is read from the chain's string literals in the source (the NPC kinds from the `NPCtype` constants).
 - A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG.
 - Save files, `options.ini` and `worlddump.txt` must match byte for byte. If a save differs, the first differing fields are shown; for the other two, the first differing lines.
 - The goldens and runs are kept in `build\regress\`, not in git. Pixel hashes depend on the graphics card and driver, so record and check on the same machine.
