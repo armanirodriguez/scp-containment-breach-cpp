@@ -3,11 +3,10 @@
 
 bbArray<std::string> KeyName;
 
-// main-program variables declared by use or inside a block
-int i;
-
 // Top-level statements of KeyName.bb, in program order.
 void bbInclude_KeyName() {
+	int i = 0;
+
 	KeyName.dim(255);
 	KeyName(1) = "Esc";
 	for (i = 2; i <= 10; i++) {

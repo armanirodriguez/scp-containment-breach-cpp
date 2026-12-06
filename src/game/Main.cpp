@@ -11580,20 +11580,21 @@ const bbDataItem bbData[] = {
     0,
     bbDataItem()};
 
-// main-program variables declared by use or inside a block
-static int samefound;
-static int n;
-static int WaitingTime;
-static int prevmousedown1;
-static bbRef<Events> e;
-static std::string RN;
-static float darkA;
-static std::string W;
-static float V;
-static int temp;
-
 // Top-level statements of Main.bb, in program order.
 void bbMain() {
+	// main-program variables declared by use or inside a block
+	int samefound = 0;
+	int n = 0;
+	int WaitingTime = 0;
+	int prevmousedown1 = 0;
+	bbRef<Events> e;
+	std::string RN;
+	float darkA = 0.0f;
+	std::string W;
+	float V = 0.0f;
+	int temp = 0;
+	int i = 0;
+
 	bbRestore(bbData);
 	bbInclude_FMod();
 

@@ -20,7 +20,6 @@ struct MEMORYSTATUS : bbObj {
 };
 
 extern bbArray<std::string> KeyName;
-extern int i;
 extern const bbDataItem bbData[];
 
 void bbInclude_KeyName();

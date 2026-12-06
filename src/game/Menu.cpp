@@ -2756,6 +2756,8 @@ int Button(int x, int y, int width, int height, std::string txt, int disabled) {
 
 // Top-level statements of Menu.bb, in program order.
 void bbInclude_Menu() {
+	int i = 0;
+
 	MenuBack = LoadImage_Strict("GFX\\menu\\back.jpg");
 	MenuText = LoadImage_Strict("GFX\\menu\\scptext.jpg");
 	Menu173 = LoadImage_Strict("GFX\\menu\\173back.jpg");

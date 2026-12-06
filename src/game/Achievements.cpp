@@ -152,6 +152,8 @@ static std::string image;
 
 // Top-level statements of Achievements.bb, in program order.
 void bbInclude_Achievements() {
+	int i = 0;
+
 	Achievements.dim(MAXACHIEVEMENTS);
 	AchvMSGenabled = GetINIInt("options.ini", "options", "achievement popup enabled");
 	AchievementStrings.dim(MAXACHIEVEMENTS);
