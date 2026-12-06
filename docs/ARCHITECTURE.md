@@ -286,10 +286,10 @@ tools/refactor/extract.py moves the branch bodies into src/content verbatim. It 
 - A branch-level `break` becomes `return EventFlow::Next;` (or `return;` in void hooks). A `break` the tool misses fails to compile.
 - `goto bb_exit1` becomes `return EventFlow::StopAll;`.
 - A `return;` that ends DrawGUI from inside an item branch (SCP-1123 and SCP-1499) becomes `return UseResult::EndHud;`.
-- The three unreachable `return;` statements that directly follow a `break;` in UpdateEvents (lines 2357, 2399 and 2496 of the original file) are dropped.
+- The three unreachable `return;` statements that directly follow a `break;` in UpdateEvents (event/update_events.cpp:2323, 2365 and 2475) are dropped.
 - A Use914 body gets `return it2;` appended. Use914 has no early returns.
 
-The giant functions declare their locals once per call (event/update_events.cpp:5-31, npc/npc_system.cpp:608-624, world/fill_room.cpp:4-22, DrawGUI, UpdateConsole). In the loops, a value can flow from one object's branch into the next object's.
+The giant functions declare their locals once per call (event/update_events.cpp:5-31, npc/npc_system.cpp:608-625, world/fill_room.cpp:4-22, DrawGUI, UpdateConsole). In the loops, a value can flow from one object's branch into the next object's.
 
 To keep that exact, each dispatcher declares a scratch struct where the locals were declared, zero-initialised once per call as before, and passes it by reference. An extracted handler binds the names it uses, so the body text stays identical:
 

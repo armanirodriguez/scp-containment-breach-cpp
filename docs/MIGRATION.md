@@ -270,7 +270,7 @@ Pilot extraction: the `sel ==` chain of UpdateConsole becomes content/console/co
 
 **Status:** pending.
 
-**Changes.** The Achv* constants (game.h:55 on) become enum class Achv with the same values. Add an AchievementDef registry loaded from achievementstrings.ini in index order. GiveAchievement takes Achv; call sites are fixed as the compiler reports them. The arrays Achievements, AchievementStrings, AchievementDescs and AchvIMG move into the registry and the player state. MAXACHIEVEMENTS stays 37 (kBaseAchievementCount) for every base use: the keycard odds in Use914, the end screen, the menu pages and the save bytes.
+**Changes.** The Achv* constants (ui/achievements.h:6 on) become enum class Achv with the same values. Add an AchievementDef registry loaded from achievementstrings.ini in index order. GiveAchievement takes Achv; call sites are fixed as the compiler reports them. The arrays Achievements, AchievementStrings, AchievementDescs and AchvIMG move into the registry and the player state. MAXACHIEVEMENTS stays 37 (kBaseAchievementCount) for every base use: the keycard odds in Use914, the end screen, the menu pages and the save bytes.
 
 **Keeps.** Same indexes, the same ini reads and image loads in the same order, and the same 37 save bytes.
 
@@ -299,7 +299,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 **Status:** pending.
 
-**Changes.** The UpdateNPCs cases for 173, 106, 096, 049, 049-2 and Guard (about 2.1k lines) become update hooks in their content/npcs files. NpcScratch is declared in UpdateNPCs where the locals were (npc/npc_system.cpp:608-624). The dispatcher keeps InFacility, the gravity tail, the per-NPC CatchErrors and the MTF camera tail. Before extracting, use coverage to find kinds that no scenario updates near the player, and add spawn scenarios for them.
+**Changes.** The UpdateNPCs cases for 173, 106, 096, 049, 049-2 and Guard (about 2.1k lines) become update hooks in their content/npcs files. NpcScratch is declared in UpdateNPCs where the locals were (npc/npc_system.cpp:608-625). The dispatcher keeps InFacility, the gravity tail, the per-NPC CatchErrors and the MTF camera tail. Before extracting, use coverage to find kinds that no scenario updates near the player, and add spawn scenarios for them.
 
 **Keeps.** A case-level break becomes a return; breaks of nested switches are untouched. There is no return or goto inside the loop (checked). The handler receives the loop variable itself as Ref<Npc>&.
 
