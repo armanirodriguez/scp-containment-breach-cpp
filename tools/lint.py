@@ -284,17 +284,18 @@ def selftest():
             tokens = tokdiff.code(tokdiff.lex(('void f() { %s\n}' % text).encode(), 'case')[0])
             assert len(list(random_statements(tokens))) == want, text
 
-        # A baseline entry is the hash of a statement's tokens: the statement may move and be reformatted,
-        # but a second copy of it is new.
+        # A baseline entry is the hash of a statement's tokens: the statement may move to another file and be
+        # reformatted, but a second copy of it is new.
         tiny = os.path.join(tmp, 'tiny')
         once = 'void a() {\n\tx = Rand(1) + Rand(2);\n}\n'
         moved = 'void b() {\n\tswitch (y) {\n\t\tcase 1: x = Rand( 1 )\n\t\t\t+ Rand( 2 );\n\t}\n}\n'
         write(os.path.join(tiny, 'src', 'a.cpp'), once)
         allowed = Counter({key: len(hits) for key, hits in Scan(tiny).rand.items()})
         assert sum(allowed.values()) == 1, allowed
-        write(os.path.join(tiny, 'src', 'a.cpp'), moved)
+        os.remove(os.path.join(tiny, 'src', 'a.cpp'))
+        write(os.path.join(tiny, 'src', 'b.cpp'), moved)
         assert check(Scan(tiny), 0, allowed) == []
-        write(os.path.join(tiny, 'src', 'a.cpp'), once + moved)
+        write(os.path.join(tiny, 'src', 'a.cpp'), once)
         assert len(check(Scan(tiny), 0, allowed)) == 2
 
         exe = find_clang_format()
