@@ -1,5 +1,18 @@
 // Shared declarations of the transpiled game: constants, Types, globals and function prototypes.
 // Machine-translated from Main.bb of SCP - Containment Breach v1.3.11 and its includes, now maintained as C++.
+//
+// This is the umbrella header of the transition; M50 removes it. The declarations are in the headers below,
+// grouped by the module that owns them. During the transition those headers include nothing themselves and
+// are only included through this file, in an order that keeps every declaration in front of its first use
+// and every Type complete, or only declared, at the same places as before the split (the tokdiff proof of
+// M07 rests on that):
+// - core/blitz.h (the engine and the warning settings) and core/forward.h (every Type, declared) come first.
+// - audio/types.h and world/types.h come before npc, event and player, whose Types are defined behind theirs.
+// - event/event.h comes before audio/sound.h and world/room.h: they have prototypes with default arguments
+//   that take an Events.
+// audio and world keep their Types in a types.h of their own for that reason: the Types must stand before
+// event/event.h and the functions behind it. Elsewhere a header has the Types of its module too.
+// app/globals.h has the globals that Main.cpp defines; M14 moves every global into struct Game.
 #ifndef GAME_H
 #define GAME_H
 
@@ -8,22 +21,27 @@
 #include "core/math.h"
 #include "core/ini.h"
 #include "core/util.h"
+
 #include "audio/types.h"
 #include "world/types.h"
+
 #include "npc/npc.h"
 #include "event/event.h"
 #include "item/item.h"
 #include "player/player.h"
+
 #include "world/room.h"
 #include "world/door.h"
 #include "world/particles.h"
 #include "audio/sound.h"
+
 #include "ui/aatext.h"
 #include "ui/achievements.h"
 #include "ui/console.h"
 #include "ui/menu.h"
 #include "ui/hud.h"
 #include "save/save.h"
+
 #include "app/difficulty.h"
 #include "app/render.h"
 #include "app/app.h"
