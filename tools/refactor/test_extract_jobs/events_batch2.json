@@ -1,0 +1,29 @@
+{
+  "source": {"file": "src/game/event/update_events.cpp", "function": "UpdateEvents", "key": "e->EventName"},
+  "branches": ["alarm", "checkpoint", "room106"],
+  "handler": {
+    "signature": "static EventFlow NAME(bbRef<Event> &e, Game &g, EventScratch &s)",
+    "params": ["e"],
+    "prefix": "update",
+    "file": "src/content/events/events_batch1.cpp",
+    "includes": ["#include \"game.h\"", "#include \"content/events/event_scratch.h\""]
+  },
+  "scratch": {
+    "struct": "EventScratch", "param": "s", "mode": "own",
+    "file": "src/content/events/event_scratch.h",
+    "includes": ["#include \"game.h\""]
+  },
+  "subst": {
+    "end": "return EventFlow::Next;",
+    "break": "return EventFlow::Next;",
+    "goto": {"bb_exit1": "return EventFlow::StopAll;"}
+  },
+  "replacement": "if (const EventType *t = g.reg.events.find(e->EventName); t != nullptr && t->update) {\n\t\t\t\tif (t->update(e, g, s) == EventFlow::StopAll) goto bb_exit1;\n\t\t\t\tbreak;\n\t\t\t}",
+  "replacement_placed": true,
+  "register": {
+    "file": "src/content/events/register_events.cpp",
+    "function": "registerEvents",
+    "line": "reg.events.add(\"KEY\", {.update = NAME});",
+    "alias": "reg.events.alias(\"ALIAS\", \"KEY\");"
+  }
+}

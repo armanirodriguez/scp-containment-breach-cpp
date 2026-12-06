@@ -107,6 +107,7 @@ File names: no file below src/game has the name of a header that is included by 
 | engine tests | one exe per tests/*.cpp, as today | exists |
 | `lint` | ctest running tools/lint.py | exists (M05); its format check is on since M06 |
 | `tokdiff_test` | ctest running tools/refactor/test_tokdiff.py, the tests of the proof tool | exists (M06) |
+| `extract_test` | ctest running tools/refactor/test_extract.py, the tests of extract.py (section 7.3); without an argument, so the part that needs a checkout of 0f84260 is skipped | exists (M15) |
 | `evalorder_test` | ctest running the self-test of tools/refactor/evalorder.py (section 6.3); its check of src/ is a preflight, not part of the gate | exists (M14) |
 | source mods | the `SCPCB_SOURCE_MODS` option compiles mod sources into the exe (section 15.6) | M40 |
 
@@ -727,7 +728,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | Section | Today | Steps |
 |---|---|---|
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; no src/content yet | M07-M12 (done), M36 (done), M15-M31 |
-| 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test and evalorder_test exist | M05 (done), M40 |
+| 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test and evalorder_test exist | M05 (done), M15 (done), M40 |
 | 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
 | 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member | M14 (done), M34 (done), M36 (done), M35, M44-M48 |
 | 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists; Registries in Game holds the achievements registry (M16); the item templates come from Data/items.ini (M28) | M15-M32 |

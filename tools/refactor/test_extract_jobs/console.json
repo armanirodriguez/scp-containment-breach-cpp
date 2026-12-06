@@ -1,0 +1,25 @@
+{
+  "source": {"file": "src/game/ui/console.cpp", "function": "UpdateConsole", "key": "sel"},
+  "branches": "all",
+  "handler": {
+    "signature": "static void NAME(Game &g, ConsoleScratch &s)",
+    "params": [],
+    "prefix": "cmd",
+    "file": "src/content/console/commands.cpp",
+    "includes": ["#include \"game.h\"", "#include \"content/console/console_scratch.h\""]
+  },
+  "scratch": {
+    "struct": "ConsoleScratch", "param": "s", "mode": "refs",
+    "file": "src/content/console/console_scratch.h",
+    "includes": ["#include \"game.h\""]
+  },
+  "subst": {},
+  "replacement": "if (std::string sel = Lower(StrTemp); const ConsoleCommand *cmd = g.reg.console.find(sel)) {\n\t\t\t\tcmd->run(g, s);\n\t\t\t}",
+  "register": {
+    "file": "src/content/console/commands.cpp",
+    "function": "registerConsoleCommands",
+    "signature": "void registerConsoleCommands(Registries &reg)",
+    "line": "reg.console.add(\"KEY\", {.run = NAME});",
+    "alias": "reg.console.alias(\"ALIAS\", \"KEY\");"
+  }
+}

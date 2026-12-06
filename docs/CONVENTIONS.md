@@ -118,7 +118,7 @@ The game's behaviour depends on these. A refactor commit never changes them. Eac
 1. All targets build: `cmd /c "tools\vcenv.cmd cmake --build build"`. No new warnings in code the commit touches.
 2. `cmd /c "tools\vcenv.cmd ctest --test-dir build --output-on-failure"` passes. This runs the engine tests, game_tests, the lint and the self-tests of the proof tools.
 3. `python tools/regress.py check` ends with `REGRESS: PASS`: traces, saves, options.ini and world dumps are identical to the goldens. Each run also writes a coverage file, which is not compared (`regress.py coverage` reads it).
-4. Structural steps also have a clean tokdiff or extract.py report, and its summary goes into the commit message.
+4. Structural steps also have a clean tokdiff or extract.py report, and its summary goes into the commit message. Both tools are in tools/refactor, and the module docstring of each is its manual. extract.py moves the branches of a dispatch chain into handler functions and proves the bodies token-identical (ARCHITECTURE.md 7.3).
 
 ### 9.2 Goldens
 

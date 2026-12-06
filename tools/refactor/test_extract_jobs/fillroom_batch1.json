@@ -1,0 +1,27 @@
+{
+  "source": {"file": "src/game/world/fill_room.cpp", "function": "FillRoom", "key": "r->roomTemplate->Name"},
+  "branches": ["room860", "lockroom", "lockroom2", "gatea", "room2pit", "room2testroom2"],
+  "handler": {
+    "signature": "static void NAME(bbRef<Room> &r, Game &g, FillScratch &s)",
+    "params": ["r"],
+    "prefix": "fill",
+    "names": {"room860": "fillForest860"},
+    "file": "src/content/rooms/fill_batch1.cpp",
+    "files": {"gatea": "src/content/rooms/gates.cpp"},
+    "includes": ["#include \"game.h\"", "#include \"content/rooms/fill_scratch.h\""]
+  },
+  "scratch": {
+    "struct": "FillScratch", "param": "s", "mode": "own",
+    "file": "src/content/rooms/fill_scratch.h",
+    "includes": ["#include \"game.h\""]
+  },
+  "subst": {"end": "return;", "break": "return;"},
+  "replacement": "if (const RoomType *t = g.reg.rooms.find(r->roomTemplate->Name); t != nullptr && t->fill) {\n\t\t\tt->fill(r, g, s);\n\t\t\tbreak;\n\t\t}",
+  "register": {
+    "file": "src/content/rooms/fill_batch1.cpp",
+    "function": "registerRoomFills",
+    "signature": "void registerRoomFills(Registries &reg)",
+    "line": "reg.rooms.add(\"KEY\", {.fill = NAME});",
+    "alias": "reg.rooms.alias(\"ALIAS\", \"KEY\");"
+  }
+}

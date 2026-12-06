@@ -1,0 +1,33 @@
+{
+  "source": {"file": "src/game/event/update_events.cpp", "function": "UpdateEvents", "key": "e->EventName"},
+  "branches": ["exit1", "173", "buttghost", "coffin", "pocketdimension", "tunnel2", "room1lifts"],
+  "handler": {
+    "signature": "static EventFlow NAME(bbRef<Event> &e, Game &g, EventScratch &s)",
+    "params": ["e"],
+    "prefix": "update",
+    "names": {"173": "updateIntro173"},
+    "file": "src/content/events/events_batch1.cpp",
+    "files": {"173": "src/content/events/intro173.cpp", "pocketdimension": "src/content/events/pocketdimension.cpp"},
+    "includes": ["#include \"game.h\"", "#include \"content/events/event_scratch.h\""]
+  },
+  "scratch": {
+    "struct": "EventScratch", "param": "s", "mode": "own",
+    "file": "src/content/events/event_scratch.h",
+    "includes": ["#include \"game.h\""]
+  },
+  "subst": {
+    "end": "return EventFlow::Next;",
+    "break": "return EventFlow::Next;",
+    "goto": {"bb_exit1": "return EventFlow::StopAll;"},
+    "drop": [{"line": 2327, "text": "return;"}, {"line": 2369, "text": "return;"}, {"line": 2479, "text": "return;"}]
+  },
+  "replacement": "if (const EventType *t = g.reg.events.find(e->EventName); t != nullptr && t->update) {\n\t\t\t\tif (t->update(e, g, s) == EventFlow::StopAll) goto bb_exit1;\n\t\t\t\tbreak;\n\t\t\t}",
+  "register": {
+    "file": "src/content/events/register_events.cpp",
+    "function": "registerEvents",
+    "signature": "void registerEvents(Registries &reg)",
+    "includes": ["#include \"game.h\"", "#include \"content/events/handlers.h\""],
+    "line": "reg.events.add(\"KEY\", {.update = NAME});",
+    "alias": "reg.events.alias(\"ALIAS\", \"KEY\");"
+  }
+}

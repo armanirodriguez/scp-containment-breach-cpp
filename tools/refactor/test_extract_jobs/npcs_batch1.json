@@ -1,0 +1,28 @@
+{
+  "source": {"file": "src/game/npc/npc_system.cpp", "function": "UpdateNPCs", "key": "n->NPCtype", "first_key": "NPCtype173"},
+  "branches": ["NPCtype173", "NPCtypeMTF", "NPCtypeD", "NPCtype372", "NPCtype1048a"],
+  "handler": {
+    "signature": "static void NAME(bbRef<Npc> &n, Game &g, NpcScratch &s)",
+    "params": ["n"],
+    "prefix": "update",
+    "names": {"NPCtype173": "updateScp173", "NPCtypeD": "updateClassD"},
+    "file": "src/content/npcs/npcs_batch1.cpp",
+    "files": {"NPCtype173": "src/content/npcs/scp173.cpp"},
+    "includes": ["#include \"game.h\"", "#include \"content/npcs/npc_scratch.h\""]
+  },
+  "scratch": {
+    "struct": "NpcScratch", "param": "s", "mode": "own",
+    "file": "src/content/npcs/npc_scratch.h",
+    "includes": ["#include \"game.h\""]
+  },
+  "subst": {"end": "", "break": "return;"},
+  "replacement": "default: {\n\t\t\t\tif (const NpcType *t = g.reg.npcTypes.find(n->NPCtype); t != nullptr && t->update) {\n\t\t\t\t\tt->update(n, g, s);\n\t\t\t\t}\n\t\t\t\tbreak;\n\t\t\t}",
+  "register": {
+    "file": "src/content/npcs/register_npcs.cpp",
+    "function": "registerNpcs",
+    "signature": "void registerNpcs(Registries &reg)",
+    "includes": ["#include \"game.h\""],
+    "line": "reg.npcTypes.add(KEY, {.update = NAME});",
+    "alias": "reg.npcTypes.alias(ALIAS, KEY);"
+  }
+}
