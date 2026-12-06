@@ -990,6 +990,13 @@ void UpdateConsole() {
 				//					Else
 				//						CreateConsoleMsg(Chr(74)+Chr(32)+Chr(79)+Chr(32)+Chr(82)+Chr(32)+Chr(71)+Chr(32)+Chr(69)+Chr(32)+Chr(32)+Chr(67)+Chr(32)+Chr(65)+Chr(32)+Chr(78)+Chr(32)+Chr(78)+Chr(32)+Chr(79)+Chr(32)+Chr(84)+Chr(32)+Chr(32)+Chr(66)+Chr(32)+Chr(69)+Chr(32)+Chr(32)+Chr(67)+Chr(32)+Chr(79)+Chr(32)+Chr(78)+Chr(32)+Chr(84)+Chr(32)+Chr(65)+Chr(32)+Chr(73)+Chr(32)+Chr(78)+Chr(32)+Chr(69)+Chr(32)+Chr(68)+Chr(46))
 				//					EndIf
+			} else if (sel == "mods") {
+				const ModList &mods = game().mods;
+				if (mods.active.empty() && mods.disabled.empty()) CreateConsoleMsg("No mods are installed.");
+				for (const ModInfo &m : mods.active) {
+					CreateConsoleMsg(m.id + ": " + m.name + (m.version.empty() ? "" : " " + m.version));
+				}
+				for (const ModInfo &m : mods.disabled) CreateConsoleMsg(m.id + " is disabled: " + m.disabledReason, 255, 150, 0);
 			} else {
 				CreateConsoleMsg("Command not found.", 255, 0, 0);
 			}

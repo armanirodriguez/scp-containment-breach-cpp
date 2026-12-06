@@ -19,6 +19,14 @@ const std::string &bbBaseDir(){
 	return base;
 }
 
+static bool modOrderSet=false;
+static std::vector<std::string> modOrder;
+
+void bbSetModOrder( const std::vector<std::string> &ids ){
+	modOrder=ids;
+	modOrderSet=true;
+}
+
 std::string bbResolvePath( const std::string &path ){
 	std::string p=path;
 	std::replace( p.begin(),p.end(),'\\','/' );
@@ -35,14 +43,17 @@ std::string bbResolvePath( const std::string &path ){
 		rel=p.substr( cwd.size() );
 	}
 
-	std::vector<std::string> mods;
-	for( fs::directory_iterator it( "mods",ec ),end;!ec && it!=end;it.increment( ec ) ){
-		if( it->is_directory( ec ) ) mods.push_back( it->path().filename().string() );
+	std::vector<std::string> scanned;
+	if( !modOrderSet ){
+		for( fs::directory_iterator it( "mods",ec ),end;!ec && it!=end;it.increment( ec ) ){
+			std::string name=it->path().filename().string();
+			if( it->is_directory( ec ) && name[0]!='.' ) scanned.push_back( name );
+		}
+		std::sort( scanned.begin(),scanned.end(),[]( const std::string &a,const std::string &b ){
+			return _stricmp( a.c_str(),b.c_str() )<0;
+		} );
 	}
-	std::sort( mods.begin(),mods.end(),[]( const std::string &a,const std::string &b ){
-		return _stricmp( a.c_str(),b.c_str() )<0;
-	} );
-	for( const std::string &m:mods ){
+	for( const std::string &m:modOrderSet ? modOrder : scanned ){
 		std::string t="mods/"+m+"/"+rel;
 		if( fs::exists( t,ec ) ) return t;
 	}
