@@ -333,7 +333,6 @@ void UpdateMainMenu() {
 
 		switch (MainMenuTab) {
 			case 1: { // New game
-				// [Block]
 
 				x = bbInt(159.0f * MenuScale);
 				y = bbInt(286.0f * MenuScale);
@@ -486,11 +485,9 @@ void UpdateMainMenu() {
 					PutINIValue(OptionFile, "options", "intro enabled", bbStr(IntroEnabled));
 				}
 
-				// [End Block]
 				break;
 			}
 			case 2: { // load game
-				// [Block]
 
 				y = bbInt(float(y + height) + 20.0f * MenuScale);
 				width = bbInt(580.0f * MenuScale);
@@ -627,14 +624,12 @@ void UpdateMainMenu() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			case 3:
 			case 5:
 			case 6:
 			case 7: { // options
-				// [Block]
 
 				x = bbInt(159.0f * MenuScale);
 				y = bbInt(286.0f * MenuScale);
@@ -685,7 +680,6 @@ void UpdateMainMenu() {
 				// DrawOptionsTooltip(tx,ty,tw,th,"")
 
 				if (MainMenuTab == 3) { // Graphics
-					// [Block]
 					// height = 380 * MenuScale
 					height = bbInt(330.0f * MenuScale);
 					DrawFrame(x, y, width, height);
@@ -788,9 +782,7 @@ void UpdateMainMenu() {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "vram");
 					}
 
-					// [End Block]
 				} else if (MainMenuTab == 5) { // Audio
-					// [Block]
 					height = bbInt(220.0f * MenuScale);
 					DrawFrame(x, y, width, height);
 
@@ -908,9 +900,7 @@ void UpdateMainMenu() {
 					} else {
 						UserTrackCheck = 0;
 					}
-					// [End Block]
 				} else if (MainMenuTab == 6) { // Controls
-					// [Block]
 					height = bbInt(270.0f * MenuScale);
 					DrawFrame(x, y, width, height);
 
@@ -1024,9 +1014,7 @@ void UpdateMainMenu() {
 						}
 						SelectedInputBox = 0;
 					}
-					// [End Block]
 				} else if (MainMenuTab == 7) { // Advanced
-					// [Block]
 					height = bbInt(320.0f * MenuScale);
 					DrawFrame(x, y, width, height);
 
@@ -1133,13 +1121,10 @@ void UpdateMainMenu() {
 					if (MouseOn(bbInt(float(x) + 310.0f * MenuScale), bbInt(float(y) + MenuScale), bbInt(20.0f * MenuScale), bbInt(20.0f * MenuScale))) {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "antialiastext");
 					}
-					// [End Block]
 				}
-				// [End Block]
 				break;
 			}
 			case 4: { // load map
-				// [Block]
 				y = bbInt(float(y + height) + 20.0f * MenuScale);
 				width = bbInt(580.0f * MenuScale);
 				height = bbInt(510.0f * MenuScale);
@@ -1225,7 +1210,6 @@ void UpdateMainMenu() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 		}
@@ -2183,7 +2167,6 @@ void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &
 	AASetFont(Font1);
 	Color(255, 255, 255);
 	// Graphic options
-	// [Block]
 	if (std::string sel = Lower(option); sel == "bump") {
 		txt = Chr(34) + "Bump mapping" + Chr(34) + " is used to simulate bumps and dents by distorting the lightmaps.";
 		txt2 = "This option cannot be changed in-game.";
@@ -2223,9 +2206,7 @@ void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &
 		txt = "Textures that are stored in the Video-RAM will load faster, but this also has negative effects on the texture quality as well.";
 		txt2 = "This option cannot be changed in-game.";
 		R = 255;
-		// [End Block]
 		// Sound options
-		// [Block]
 	} else if (sel == "musicvol") {
 		txt = "Adjusts the volume of background music. Sliding the bar fully to the left will mute all music.";
 		R = 255;
@@ -2255,9 +2236,7 @@ void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &
 		txt2 = "Note that the random mode does not prevent previously played tracks from repeating.";
 	} else if (sel == "usertrackscan") {
 		txt = "Re-checks the user tracks directory for any new or removed sound files.";
-		// [End Block]
 		// Control options
-		// [Block]
 	} else if (sel == "mousesensitivity") {
 		txt = "Adjusts the speed of the mouse pointer.";
 		R = 255;
@@ -2274,9 +2253,7 @@ void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &
 		txt2 = "Current value: " + bbStr(bbInt(value * 100.0f)) + "% (default is 100%)";
 	} else if (sel == "controls") {
 		txt = "Configure the in-game control scheme.";
-		// [End Block]
 		// Advanced options
-		// [Block]
 	} else if (sel == "hud") {
 		txt = "Display the blink and stamina meters.";
 	} else if (sel == "consoleenable") {
@@ -2296,7 +2273,6 @@ void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &
 		}
 	} else if (sel == "antialiastext") {
 		txt = Chr(34) + "Antialiased text" + Chr(34) + " smooths out the text before displaying. Makes text easier to read at high resolutions.";
-		// [End Block]
 	}
 
 	lines = GetLineAmount(txt, bbInt(fw), bbInt(fh));
@@ -2777,10 +2753,6 @@ int Button(int x, int y, int width, int height, std::string txt, int disabled) {
 	return 0;
 }
 
-// ~IDEal Editor Parameters:
-// ~F#33#499#4AB#4B5#4E8#5C3#5D6#5F3#5FA#615#629#64A#662#693#6C4#6EA#710#72D#73E#756
-// ~F#764#787#79F#7A8#7D9#7ED#821#867#8A9
-// ~C#Blitz3D
 
 // Top-level statements of Menu.bb, in program order.
 void bbInclude_Menu() {

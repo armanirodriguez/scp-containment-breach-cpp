@@ -5,7 +5,6 @@ Python 3.11, standard library only. It reads C++ with the tokenizer and chunker 
 
     python tools/lint.py                    run the checks
     python tools/lint.py --selftest         first make sure that the lint catches each kind of violation
-    python tools/lint.py --format           run the format check too (it is off until M06)
     python tools/lint.py --globals          list what the globals check counts, as "file:line name", and stop
     python tools/lint.py --write-baseline   write tools/lint_baseline.txt from the sources as they are
 
@@ -54,7 +53,6 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import tokdiff  # noqa: E402
 
 BASELINE = os.path.join(ROOT, 'tools', 'lint_baseline.txt')
-FORMAT_CHECK = False                        # M06 switches it on, once src/game is formatted
 RANDOM_CALLS = {'Rand', 'Rnd'}
 _HEADS = {'if', 'for', 'while', 'switch'}
 _BRACED_INIT = {'=', 'return'}              # a "{" after one of these opens a braced initialiser, not a block
@@ -344,7 +342,6 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description='Checks of the game sources that the compiler does not make.')
     ap.add_argument('--selftest', action='store_true', help='first make sure that each kind of violation is caught')
-    ap.add_argument('--format', action='store_true', help='run the format check too (off until M06)')
     ap.add_argument('--globals', action='store_true', help='list what the globals check counts, and stop')
     ap.add_argument('--write-baseline', action='store_true', help='write tools/lint_baseline.txt from the sources')
     a = ap.parse_args()
@@ -364,14 +361,11 @@ def main():
         len(scan.globals), count, ': lower the baseline' * (len(scan.globals) < count)))
     print('lint: rand: %d statements with two or more Rand/Rnd calls (baseline %d)' % (
         sum(len(hits) for hits in scan.rand.values()), sum(allowed.values())))
-    if not (FORMAT_CHECK or a.format):
-        print('lint: format: off until M06')
+    exe = find_clang_format()
+    if exe:
+        problems += format_problems(exe, ROOT, ['src', 'tests/game'])
     else:
-        exe = find_clang_format()
-        if exe:
-            problems += format_problems(exe, ROOT, ['src', 'tests/game'])
-        else:
-            print('lint: format: clang-format not found, check skipped')
+        print('lint: format: clang-format not found, check skipped')
     for line in problems:
         print(line)
     print('lint: FAIL (%d problems)' % len(problems) if problems else 'lint: PASS')

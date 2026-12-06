@@ -45,7 +45,3 @@ void UpdateBlur(float power) {
 	// CopyRect ark_sw / 2 - 1024, ark_sh / 2 - 1024, 2048, 2048, 0, 0, BackBuffer(), TextureBuffer(ark_blur_texture)
 	CopyRect(0, 0, GraphicWidth, GraphicHeight, bbInt(1024.0f - float(GraphicWidth >> 1)), bbInt(1024.0f - float(GraphicHeight >> 1)), BackBuffer(), TextureBuffer(ark_blur_texture));
 }
-
-// ~IDEal Editor Parameters:
-// ~F#3#26
-// ~C#Blitz3D

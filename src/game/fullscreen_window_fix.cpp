@@ -88,9 +88,6 @@ void SyncGame() {
 	// set at the start of the previous loop and is used with render-tweening or delta-timing.
 	G_old_time = MilliSecs();
 }
-// ~IDEal Editor Parameters:
-// ~F#40#4C
-// ~C#Blitz3D
 
 // Top-level statements of fullscreen_window_fix.bb, in program order.
 void bbInclude_fullscreen_window_fix() {

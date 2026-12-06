@@ -41,7 +41,6 @@ int CanOpenConsole;
 
 bbArray<int> ArrowIMG;
 
-// [Block]
 
 int LauncherWidth;
 int LauncherHeight;
@@ -96,7 +95,6 @@ float CurrFrameLimit;
 
 float ScreenGamma;
 
-// [End block]
 
 int GameSaved;
 
@@ -104,7 +102,6 @@ int CanSave;
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-// [Block]
 
 int CursorIMG;
 
@@ -249,7 +246,6 @@ int InfiniteStamina;
 int NVBlink;
 int IsNVGBlinking;
 
-// [End block]
 
 // ----------------------------------------------  Console -----------------------------------------------------
 
@@ -465,7 +461,6 @@ void UpdateConsole() {
 			}
 
 			if (std::string sel = Lower(StrTemp); sel == "help") {
-				// [Block]
 				if (Instr(ConsoleInput, " ") != 0) {
 					StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				} else {
@@ -635,18 +630,14 @@ void UpdateConsole() {
 					CreateConsoleMsg("There is no help available for that command.", 255, 150, 0);
 				}
 
-				// [End Block]
 			} else if (sel == "asd") {
-				// [Block]
 				WireFrame(1);
 				WireframeState = 1;
 				GodMode = 1;
 				NoClip = 1;
 				CameraFogNear = 15.0f;
 				CameraFogFar = 20.0f;
-				// [End Block]
 			} else if (sel == "status") {
-				// [Block]
 				ConsoleR = 0;
 				ConsoleG = 255;
 				ConsoleB = 0;
@@ -678,9 +669,7 @@ void UpdateConsole() {
 				CreateConsoleMsg("Injuries: " + bbStr(Injuries));
 				CreateConsoleMsg("Bloodloss: " + bbStr(Bloodloss));
 				CreateConsoleMsg("******************************");
-				// [End Block]
 			} else if (sel == "camerapick") {
-				// [Block]
 				ConsoleR = 0;
 				ConsoleG = 255;
 				ConsoleB = 0;
@@ -700,43 +689,29 @@ void UpdateConsole() {
 					CreateConsoleMsg("Coordinates: " + bbStr(EntityX(c)) + ", " + bbStr(EntityY(c)) + ", " + bbStr(EntityZ(c)));
 					CreateConsoleMsg("******************************");
 				}
-				// [End Block]
 			} else if (sel == "hidedistance") {
-				// [Block]
 				HideDistance = bbFloat(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				CreateConsoleMsg("Hidedistance set to " + bbStr(HideDistance));
-				// [End Block]
 			} else if (sel == "ending") {
-				// [Block]
 				SelectedEnding = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				KillTimer = -0.1f;
 				// EndingTimer = -0.1
-				// [End Block]
 			} else if (sel == "noclipspeed") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				NoClipSpeed = bbFloat(StrTemp);
-				// [End Block]
 			} else if (sel == "injure") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				Injuries = bbFloat(StrTemp);
-				// [End Block]
 			} else if (sel == "infect") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				Infect = bbFloat(StrTemp);
-				// [End Block]
 			} else if (sel == "heal") {
-				// [Block]
 				Injuries = 0.0f;
 				Bloodloss = 0.0f;
-				// [End Block]
 			} else if (sel == "teleport") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "895" || StrTemp == "scp-895") {
@@ -763,9 +738,7 @@ void UpdateConsole() {
 				}
 
 				if (PlayerRoom->RoomTemplate->Name != StrTemp) CreateConsoleMsg("Room not found.", 255, 150, 0);
-				// [End Block]
 			} else if (sel == "spawnitem") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				temp = 0;
 				for (itt = bbFirst<ItemTemplates>(); itt != nullptr; itt = bbAfter(itt)) {
@@ -785,9 +758,7 @@ void UpdateConsole() {
 				}
 
 				if (temp == 0) CreateConsoleMsg("Item not found.", 255, 150, 0);
-				// [End Block]
 			} else if (sel == "wireframe") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "on" || StrTemp == "1" || StrTemp == "true") {
@@ -805,35 +776,25 @@ void UpdateConsole() {
 				}
 
 				WireFrame(WireframeState);
-				// [End Block]
 			} else if (sel == "173speed") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				Curr173->Speed = bbFloat(StrTemp);
 				CreateConsoleMsg("173's speed set to " + StrTemp);
-				// [End Block]
 			} else if (sel == "106speed") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				Curr106->Speed = bbFloat(StrTemp);
 				CreateConsoleMsg("106's speed set to " + StrTemp);
-				// [End Block]
 			} else if (sel == "173state") {
-				// [Block]
 				CreateConsoleMsg("SCP-173");
 				CreateConsoleMsg("Position: " + bbStr(EntityX(Curr173->obj)) + ", " + bbStr(EntityY(Curr173->obj)) + ", " + bbStr(EntityZ(Curr173->obj)));
 				CreateConsoleMsg("Idle: " + bbStr(Curr173->Idle));
 				CreateConsoleMsg("State: " + bbStr(Curr173->State));
-				// [End Block]
 			} else if (sel == "106state") {
-				// [Block]
 				CreateConsoleMsg("SCP-106");
 				CreateConsoleMsg("Position: " + bbStr(EntityX(Curr106->obj)) + ", " + bbStr(EntityY(Curr106->obj)) + ", " + bbStr(EntityZ(Curr106->obj)));
 				CreateConsoleMsg("Idle: " + bbStr(Curr106->Idle));
 				CreateConsoleMsg("State: " + bbStr(Curr106->State));
-				// [End Block]
 			} else if (sel == "reset096") {
-				// [Block]
 				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtype096) {
 						n->State = 0.0f;
@@ -846,34 +807,24 @@ void UpdateConsole() {
 						break;
 					}
 				}
-				// [End Block]
 			} else if (sel == "disable173") {
-				// [Block]
 				Curr173->Idle = 3.0f; // This phenominal comment is brought to you by PolyFox. His absolute wisdom in this fatigue of knowledge brought about a new era of 173 state checks.
 				HideEntity(Curr173->obj);
 				HideEntity(Curr173->Collider);
-				// [End Block]
 			} else if (sel == "enable173") {
-				// [Block]
 				Curr173->Idle = 0.0f;
 				ShowEntity(Curr173->obj);
 				ShowEntity(Curr173->Collider);
-				// [End Block]
 			} else if (sel == "disable106") {
-				// [Block]
 				Curr106->Idle = 1.0f;
 				Curr106->State = 200000.0f;
 				Contained106 = 1;
-				// [End Block]
 			} else if (sel == "enable106") {
-				// [Block]
 				Curr106->Idle = 0.0f;
 				Contained106 = 0;
 				ShowEntity(Curr106->Collider);
 				ShowEntity(Curr106->obj);
-				// [End Block]
 			} else if (sel == "halloween") {
-				// [Block]
 				HalloweenTex = !HalloweenTex;
 				if (HalloweenTex) {
 					int tex = LoadTexture_Strict("GFX\\npcs\\173h.pt", 1);
@@ -886,18 +837,14 @@ void UpdateConsole() {
 					FreeTexture(tex2);
 					CreateConsoleMsg("173 JACK-O-LANTERN OFF");
 				}
-				// [End Block]
 			} else if (sel == "sanic") {
-				// [Block]
 				SuperMan = !SuperMan;
 				if (SuperMan == 1) {
 					CreateConsoleMsg("GOTTA GO FAST");
 				} else {
 					CreateConsoleMsg("WHOA SLOW DOWN");
 				}
-				// [End Block]
 			} else if (sel == "scp-420-j" || sel == "420" || sel == "weed") {
-				// [Block]
 				for (i = 1; i <= 20; i++) {
 					if (Rand(2) == 1) {
 						float tmp = Rnd(0.3f, 0.5f);
@@ -909,9 +856,7 @@ void UpdateConsole() {
 					EntityType(it->collider, HIT_ITEM);
 				}
 				PlaySound_Strict(LoadTempSound("SFX\\Music\\420J.ogg"));
-				// [End Block]
 			} else if (sel == "godmode" || sel == "god") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "on" || StrTemp == "1" || StrTemp == "true") {
@@ -926,9 +871,7 @@ void UpdateConsole() {
 				} else {
 					CreateConsoleMsg("GODMODE OFF");
 				}
-				// [End Block]
 			} else if (sel == "revive" || sel == "undead" || sel == "resurrect") {
-				// [Block]
 				DropSpeed = -0.1f;
 				HeadDropSpeed = 0.0f;
 				Shake = 0.0f;
@@ -951,9 +894,7 @@ void UpdateConsole() {
 
 				KillTimer = 0.0f;
 				KillAnim = 0;
-				// [End Block]
 			} else if (sel == "noclip" || sel == "fly") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "on" || StrTemp == "1" || StrTemp == "true") {
@@ -978,14 +919,10 @@ void UpdateConsole() {
 				}
 
 				DropSpeed = 0.0f;
-				// [End Block]
 			} else if (sel == "showfps") {
-				// [Block]
 				ShowFPS = !ShowFPS;
 				CreateConsoleMsg("ShowFPS: " + bbStr(ShowFPS));
-				// [End Block]
 			} else if (sel == "096state") {
-				// [Block]
 				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtype096) {
 						CreateConsoleMsg("SCP-096");
@@ -996,9 +933,7 @@ void UpdateConsole() {
 					}
 				}
 				if (n == nullptr) CreateConsoleMsg("SCP-096 has not spawned."); // the loop ran to its end
-				// [End Block]
 			} else if (sel == "debughud") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				if (StrTemp == "on" || StrTemp == "1" || StrTemp == "true") {
 					DebugHUD = 1;
@@ -1013,9 +948,7 @@ void UpdateConsole() {
 				} else {
 					CreateConsoleMsg("Debug Mode Off");
 				}
-				// [End Block]
 			} else if (sel == "stopsound" || sel == "stfu") {
-				// [Block]
 				for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
 					for (i = 0; i <= 31; i++) {
 						if (snd->channels[i] != 0) {
@@ -1042,22 +975,16 @@ void UpdateConsole() {
 					}
 				}
 				CreateConsoleMsg("Stopped all sounds.");
-				// [End Block]
 			} else if (sel == "camerafog") {
-				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				CameraFogNear = bbFloat(Piece(args, 1));
 				CameraFogFar = bbFloat(Piece(args, 2));
 				CreateConsoleMsg("Near set to: " + bbStr(CameraFogNear) + ", far set to: " + bbStr(CameraFogFar));
-				// [End Block]
 			} else if (sel == "gamma") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				ScreenGamma = bbFloat(StrTemp);
 				CreateConsoleMsg("Gamma set to " + bbStr(ScreenGamma));
-				// [End Block]
 			} else if (sel == "spawn") {
-				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				StrTemp = Piece(args, 1);
 				StrTemp2 = Piece(args, 2);
@@ -1068,10 +995,8 @@ void UpdateConsole() {
 				} else {
 					Console_SpawnNPC(StrTemp);
 				}
-				// [End Block]
 				// new Console Commands in SCP:CB 1.3 - ENDSHN
 			} else if (sel == "infinitestamina" || sel == "infstam") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "on" || StrTemp == "1" || StrTemp == "true") {
@@ -1087,27 +1012,21 @@ void UpdateConsole() {
 				} else {
 					CreateConsoleMsg("INFINITE STAMINA OFF");
 				}
-				// [End Block]
 			} else if (sel == "asd2") {
-				// [Block]
 				GodMode = 1;
 				InfiniteStamina = 1;
 				Curr173->Idle = 3.0f;
 				Curr106->Idle = 1.0f;
 				Curr106->State = 200000.0f;
 				Contained106 = 1;
-				// [End Block]
 			} else if (sel == "toggle_warhead_lever") {
-				// [Block]
 				for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
 					if (e->EventName == "room2nuke") {
 						e->EventState = float(bbEq(e->EventState, 0.0f));
 						break;
 					}
 				}
-				// [End Block]
 			} else if (sel == "unlockexits") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "a") {
@@ -1142,9 +1061,7 @@ void UpdateConsole() {
 				}
 
 				RemoteDoorOn = 1;
-				// [End Block]
 			} else if (sel == "kill" || sel == "suicide") {
-				// [Block]
 				KillTimer = -1.0f;
 				switch (Rand(4)) {
 					case 1: {
@@ -1168,9 +1085,7 @@ void UpdateConsole() {
 						break;
 					}
 				}
-				// [End Block]
 			} else if (sel == "playmusic") {
-				// [Block]
 				// I think this might be broken since the FMod library streaming was added. -Mark
 				if (Instr(ConsoleInput, " ") != 0) {
 					StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
@@ -1197,9 +1112,7 @@ void UpdateConsole() {
 					}
 					if (MusicCHN != 0) StopChannel(MusicCHN);
 				}
-				// [End Block]
 			} else if (sel == "tp") {
-				// [Block]
 				for (n = bbFirst<NPCs>(); n != nullptr; n = bbAfter(n)) {
 					if (n->NPCtype == NPCtypeMTF) {
 						if (n->MTFLeader == nullptr) {
@@ -1209,9 +1122,7 @@ void UpdateConsole() {
 						}
 					}
 				}
-				// [End Block]
 			} else if (sel == "tele") {
-				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				StrTemp = Piece(args, 1, " ");
 				StrTemp2 = Piece(args, 2, " ");
@@ -1221,9 +1132,7 @@ void UpdateConsole() {
 				ResetEntity(Collider);
 				ResetEntity(Camera);
 				CreateConsoleMsg("Teleported to coordinates (X|Y|Z): " + bbStr(EntityX(Collider)) + "|" + bbStr(EntityY(Collider)) + "|" + bbStr(EntityZ(Collider)));
-				// [End Block]
 			} else if (sel == "notarget") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				if (StrTemp == "on" || StrTemp == "1" || StrTemp == "true") {
@@ -1239,36 +1148,24 @@ void UpdateConsole() {
 				} else {
 					CreateConsoleMsg("NOTARGET ON");
 				}
-				// [End Block]
 			} else if (sel == "spawnradio") {
-				// [Block]
 				it = CreateItem("Radio Transceiver", "fineradio", EntityX(Collider), EntityY(Camera, 1), EntityZ(Collider));
 				EntityType(it->collider, HIT_ITEM);
 				it->state = 101.0f;
-				// [End Block]
 			} else if (sel == "spawnnvg") {
-				// [Block]
 				it = CreateItem("Night Vision Goggles", "nvgoggles", EntityX(Collider), EntityY(Camera, 1), EntityZ(Collider));
 				EntityType(it->collider, HIT_ITEM);
 				it->state = 1000.0f;
-				// [End Block]
 			} else if (sel == "spawnpumpkin" || sel == "pumpkin") {
-				// [Block]
 				CreateConsoleMsg("What pumpkin?");
-				// [End Block]
 			} else if (sel == "spawnnav") {
-				// [Block]
 				it = CreateItem("S-NAV Navigator Ultimate", "nav", EntityX(Collider), EntityY(Camera, 1), EntityZ(Collider));
 				EntityType(it->collider, HIT_ITEM);
 				it->state = 101.0f;
-				// [End Block]
 			} else if (sel == "teleport173") {
-				// [Block]
 				PositionEntity(Curr173->Collider, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
 				ResetEntity(Curr173->Collider);
-				// [End Block]
 			} else if (sel == "seteventstate") {
-				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				StrTemp = Piece(args, 1, " ");
 				StrTemp2 = Piece(args, 2, " ");
@@ -1297,9 +1194,7 @@ void UpdateConsole() {
 						CreateConsoleMsg("The current room doesn't has any event applied.", 255, 150, 0);
 					}
 				}
-				// [End Block]
 			} else if (sel == "spawnparticles") {
-				// [Block]
 				if (Instr(ConsoleInput, " ") != 0) {
 					StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				} else {
@@ -1312,9 +1207,7 @@ void UpdateConsole() {
 				} else {
 					CreateConsoleMsg("Particle emitter with ID " + bbStr(bbInt(StrTemp)) + " not found.", 255, 150, 0);
 				}
-				// [End Block]
 			} else if (sel == "giveachievement") {
-				// [Block]
 				if (Instr(ConsoleInput, " ") != 0) {
 					StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				} else {
@@ -1327,27 +1220,19 @@ void UpdateConsole() {
 				} else {
 					CreateConsoleMsg("Achievement with ID " + bbStr(bbInt(StrTemp)) + " doesn't exist.", 255, 150, 0);
 				}
-				// [End Block]
 			} else if (sel == "427state") {
-				// [Block]
 				StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 				I_427->Timer = bbFloat(StrTemp) * 70.0f;
-				// [End Block]
 			} else if (sel == "teleport106") {
-				// [Block]
 				Curr106->State = 0.0f;
 				Curr106->Idle = 0.0f;
-				// [End Block]
 			} else if (sel == "setblinkeffect") {
-				// [Block]
 				args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 				BlinkEffect = bbFloat(Piece(args, 1));
 				BlinkEffectTimer = bbFloat(Piece(args, 2));
 				CreateConsoleMsg("Set BlinkEffect to: " + bbStr(BlinkEffect) + "and BlinkEffect timer: " + bbStr(BlinkEffectTimer));
-				// [End Block]
 			} else if (sel == "jorge") {
-				// [Block]
 				CreateConsoleMsg(Chr(74) + Chr(79) + Chr(82) + Chr(71) + Chr(69) + Chr(32) + Chr(72) + Chr(65) + Chr(83) + Chr(32) + Chr(66) + Chr(69) + Chr(69) + Chr(78) + Chr(32) + Chr(69) + Chr(88) + Chr(80) + Chr(69) + Chr(67) + Chr(84) + Chr(73) + Chr(78) + Chr(71) + Chr(32) + Chr(89) + Chr(79) + Chr(85) + Chr(46));
 				//					Return
 				//					ConsoleFlush = True
@@ -1361,11 +1246,8 @@ void UpdateConsole() {
 				//					Else
 				//						CreateConsoleMsg(Chr(74)+Chr(32)+Chr(79)+Chr(32)+Chr(82)+Chr(32)+Chr(71)+Chr(32)+Chr(69)+Chr(32)+Chr(32)+Chr(67)+Chr(32)+Chr(65)+Chr(32)+Chr(78)+Chr(32)+Chr(78)+Chr(32)+Chr(79)+Chr(32)+Chr(84)+Chr(32)+Chr(32)+Chr(66)+Chr(32)+Chr(69)+Chr(32)+Chr(32)+Chr(67)+Chr(32)+Chr(79)+Chr(32)+Chr(78)+Chr(32)+Chr(84)+Chr(32)+Chr(65)+Chr(32)+Chr(73)+Chr(32)+Chr(78)+Chr(32)+Chr(69)+Chr(32)+Chr(68)+Chr(46))
 				//					EndIf
-				// [End Block]
 			} else {
-				// [Block]
 				CreateConsoleMsg("Command not found.", 255, 0, 0);
-				// [End Block]
 			}
 
 			ConsoleInput = "";
@@ -1430,7 +1312,6 @@ bbArray<int> LightSpriteTex;
 
 // ----------------------------------------------  Sounds -----------------------------------------------------
 
-// [Block]
 
 int SoundEmitter;
 bbVec<int, 11> TempSounds;
@@ -1548,10 +1429,8 @@ bbArray<int> StepSFX; // (normal/metal, walk/run, id)
 
 bbArray<int> Step2SFX;
 
-// [End block]
 
 // New Sounds and Meshes/Other things in SCP:CB 1.3 - ENDSHN
-// [Block]
 // Global NTF_1499EnterSFX% = LoadSound_Strict("SFX\SCP\1499\Enter.ogg")
 // Global NTF_1499LeaveSFX% = LoadSound_Strict("SFX\SCP\1499\Exit.ogg")
 
@@ -1627,7 +1506,6 @@ int IntercomStreamCHN;
 
 int ForestNPC, ForestNPCTex;
 bbVec<float, 4> ForestNPCData;
-// [End Block]
 
 // -----------------------------------------  Images ----------------------------------------------------------
 
@@ -2604,7 +2482,6 @@ void QuickLoadEvents() {
 	// instead of magic values in e\eventState and e\eventStr
 
 	if (e->EventName == "room2sl") {
-		// [Block]
 		if (bbEq(e->EventState, 0.0f) && e->EventStr != "") {
 			if ((e->EventStr != "") & (Left(e->EventStr, 4) != "load")) {
 				QuickLoadPercent += 5;
@@ -2657,9 +2534,7 @@ void QuickLoadEvents() {
 				QuickLoadPercent = 100;
 			}
 		}
-		// [End Block]
 	} else if (e->EventName == "room2closets") {
-		// [Block]
 		if (bbEq(e->EventState, 0.0f)) {
 			if (e->EventStr == "load0") {
 				QuickLoadPercent = 10;
@@ -2697,9 +2572,7 @@ void QuickLoadEvents() {
 				e->EventState = 1.0f;
 			}
 		}
-		// [End Block]
 	} else if (e->EventName == "room3storage") {
-		// [Block]
 		if (e->room->NPC[0] == nullptr) {
 			e->room->NPC[0] = CreateNPC(NPCtype939, 0.0f, 0.0f, 0.0f);
 			QuickLoadPercent = 20;
@@ -2712,9 +2585,7 @@ void QuickLoadEvents() {
 		} else {
 			if (QuickLoadPercent > -1) QuickLoadPercent = 100;
 		}
-		// [End Block]
 	} else if (e->EventName == "room049") {
-		// [Block]
 		if (bbEq(e->EventState, 0.0f)) {
 			if (e->EventStr == "load0") {
 				n = CreateNPC(NPCtypeZombie, EntityX(e->room->Objects[4], 1), EntityY(e->room->Objects[4], 1), EntityZ(e->room->Objects[4], 1));
@@ -2752,9 +2623,7 @@ void QuickLoadEvents() {
 				e->EventState = 1.0f;
 			}
 		}
-		// [End Block]
 	} else if (e->EventName == "room205") {
-		// [Block]
 		if (bbEq(e->EventState, 0.0f) || e->room->Objects[0] == 0) {
 			if (e->EventStr == "load0") {
 				e->room->Objects[3] = LoadAnimMesh_Strict("GFX\\npcs\\205_demon1.b3d");
@@ -2794,9 +2663,7 @@ void QuickLoadEvents() {
 				// e\EventState = 1
 			}
 		}
-		// [End Block]
 	} else if (e->EventName == "room860") {
-		// [Block]
 		if (e->EventStr == "load0") {
 			QuickLoadPercent = 15;
 			ForestNPC = CreateSprite();
@@ -2819,9 +2686,7 @@ void QuickLoadEvents() {
 			if (e->room->NPC[0] == nullptr) e->room->NPC[0] = CreateNPC(NPCtype860, 0.0f, 0.0f, 0.0f);
 			e->EventStr = "loaddone";
 		}
-		// [End Block]
 	} else if (e->EventName == "room966") {
-		// [Block]
 		if (bbEq(e->EventState, 1.0f)) {
 			e->EventState2 += FPSfactor;
 			if (e->EventState2 > 30.0f) {
@@ -2838,9 +2703,7 @@ void QuickLoadEvents() {
 				QuickLoadPercent = bbInt(e->EventState2);
 			}
 		}
-		// [End Block]
 	} else if (e->EventName == "dimension1499") {
-		// [Block]
 		if (bbEq(e->EventState, 0.0f)) {
 			if (e->EventStr == "load0") {
 				QuickLoadPercent = 10;
@@ -2881,7 +2744,6 @@ void QuickLoadEvents() {
 				}
 			}
 		}
-		// [End Block]
 	}
 
 	CatchErrors("QuickLoadEvents " + e->EventName);
@@ -3209,7 +3071,6 @@ void DrawCredits() {
 	}
 }
 
-// [Block]
 // Function SetSaveMSG(txt$)
 //
 //	Save_MSG = txt
@@ -3250,7 +3111,6 @@ void DrawCredits() {
 //	EndIf
 //
 // End Function
-// [End Block]
 
 // --------------------------------------- player controls -------------------------------------------
 
@@ -4352,7 +4212,6 @@ void DrawGUI() {
 	int closedInv = 0;
 
 	if (OtherOpen != nullptr) {
-		// [Block]
 		if (PlayerRoom->RoomTemplate->Name == "gatea") {
 			HideEntity(Fog);
 			CameraFogRange(Camera, 5.0f, 30.0f);
@@ -4559,7 +4418,6 @@ void DrawGUI() {
 			mouse_x_speed_1 = 0.0f;
 			mouse_y_speed_1 = 0.0f;
 		}
-		// [End Block]
 
 	} else if (InvOpen) {
 		if (PlayerRoom->RoomTemplate->Name == "gatea") {
@@ -4734,7 +4592,6 @@ void DrawGUI() {
 						SelectedItem = nullptr;
 					} else if (Inventory(MouseSlot) != SelectedItem) {
 						if (SelectedItem->itemtemplate->tempname == "paper" || SelectedItem->itemtemplate->tempname == "key1" || SelectedItem->itemtemplate->tempname == "key2" || SelectedItem->itemtemplate->tempname == "key3" || SelectedItem->itemtemplate->tempname == "key4" || SelectedItem->itemtemplate->tempname == "key5" || SelectedItem->itemtemplate->tempname == "key6" || SelectedItem->itemtemplate->tempname == "misc" || SelectedItem->itemtemplate->tempname == "oldpaper" || SelectedItem->itemtemplate->tempname == "badge" || SelectedItem->itemtemplate->tempname == "ticket" || SelectedItem->itemtemplate->tempname == "25ct" || SelectedItem->itemtemplate->tempname == "coin" || SelectedItem->itemtemplate->tempname == "key" || SelectedItem->itemtemplate->tempname == "scp860") {
-							// [Block]
 							if (Inventory(MouseSlot)->itemtemplate->tempname == "clipboard") {
 								// Add an item to clipboard
 								added = nullptr;
@@ -4822,9 +4679,7 @@ void DrawGUI() {
 							}
 							SelectedItem = nullptr;
 
-							// [End Block]
 						} else if (SelectedItem->itemtemplate->tempname == "battery" || SelectedItem->itemtemplate->tempname == "bat") {
-							// [Block]
 							if (std::string sel2 = Inventory(MouseSlot)->itemtemplate->name; sel2 == "S-NAV Navigator" || sel2 == "S-NAV 300 Navigator" || sel2 == "S-NAV 310 Navigator") {
 								if (SelectedItem->itemtemplate->sound != 66) PlaySound_Strict(PickSFX(SelectedItem->itemtemplate->sound));
 								RemoveItem(SelectedItem);
@@ -4867,9 +4722,7 @@ void DrawGUI() {
 								Msg = "You cannot combine these two items.";
 								MsgTimer = 350.0f;
 							}
-							// [End Block]
 						} else if (SelectedItem->itemtemplate->tempname == "18vbat") {
-							// [Block]
 							if (std::string sel4 = Inventory(MouseSlot)->itemtemplate->name; sel4 == "S-NAV Navigator" || sel4 == "S-NAV 300 Navigator" || sel4 == "S-NAV 310 Navigator") {
 								Msg = "The battery does not fit inside this navigator.";
 								MsgTimer = 350.0f;
@@ -4892,12 +4745,9 @@ void DrawGUI() {
 								Msg = "You cannot combine these two items.";
 								MsgTimer = 350.0f;
 							}
-							// [End Block]
 						} else {
-							// [Block]
 							Msg = "You cannot combine these two items.";
 							MsgTimer = 350.0f;
-							// [End Block]
 						}
 					}
 				}
@@ -4919,7 +4769,6 @@ void DrawGUI() {
 
 		if (SelectedItem != nullptr) {
 			if (SelectedItem->itemtemplate->tempname == "nvgoggles") {
-				// [Block]
 				if (Wearing1499 == 0 && WearingHazmat == 0) {
 					if (WearingNightVision == 1) {
 						Msg = "You removed the goggles.";
@@ -4941,9 +4790,7 @@ void DrawGUI() {
 				}
 				SelectedItem = nullptr;
 				MsgTimer = 350.0f;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "supernv") {
-				// [Block]
 				if (Wearing1499 == 0 && WearingHazmat == 0) {
 					if (WearingNightVision == 2) {
 						Msg = "You removed the goggles.";
@@ -4965,9 +4812,7 @@ void DrawGUI() {
 				}
 				SelectedItem = nullptr;
 				MsgTimer = 350.0f;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "finenvgoggles") {
-				// [Block]
 				if (Wearing1499 == 0 && WearingHazmat == 0) {
 					if (WearingNightVision == 3) {
 						Msg = "You removed the goggles.";
@@ -4989,9 +4834,7 @@ void DrawGUI() {
 				}
 				SelectedItem = nullptr;
 				MsgTimer = 350.0f;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "ring") {
-				// [Block]
 				if (Wearing714 == 2) {
 					Msg = "You removed the ring.";
 					Wearing714 = 0;
@@ -5002,9 +4845,7 @@ void DrawGUI() {
 				}
 				MsgTimer = 350.0f;
 				SelectedItem = nullptr;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "1123") {
-				// [Block]
 				if (!(Wearing714 == 1)) {
 					if (PlayerRoom->RoomTemplate->Name != "room1123") {
 						ShowEntity(Light);
@@ -5029,26 +4870,18 @@ void DrawGUI() {
 						}
 					}
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "battery") {
-				// [Block]
 				// InvOpen = True
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "key1" || SelectedItem->itemtemplate->tempname == "key2" || SelectedItem->itemtemplate->tempname == "key3" || SelectedItem->itemtemplate->tempname == "key4" || SelectedItem->itemtemplate->tempname == "key5" || SelectedItem->itemtemplate->tempname == "key6" || SelectedItem->itemtemplate->tempname == "keyomni" || SelectedItem->itemtemplate->tempname == "scp860" || SelectedItem->itemtemplate->tempname == "hand" || SelectedItem->itemtemplate->tempname == "hand2" || SelectedItem->itemtemplate->tempname == "25ct") {
-				// [Block]
 				DrawImage(SelectedItem->itemtemplate->invimg, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->invimg) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->invimg) >> 1));
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "scp513") {
-				// [Block]
 				PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\Bell1.ogg"));
 
 				if (Curr5131 == nullptr) {
 					Curr5131 = CreateNPC(NPCtype5131, 0.0f, 0.0f, 0.0f);
 				}
 				SelectedItem = nullptr;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "scp500") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					GiveAchievement(Achv500);
 
@@ -5073,9 +4906,7 @@ void DrawGUI() {
 					RemoveItem(SelectedItem);
 					SelectedItem = nullptr;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "veryfinefirstaid") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					switch (Rand(5)) {
 						case 1: {
@@ -5134,9 +4965,7 @@ void DrawGUI() {
 
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "firstaid" || SelectedItem->itemtemplate->tempname == "finefirstaid" || SelectedItem->itemtemplate->tempname == "firstaid2") {
-				// [Block]
 				if (bbEq(Bloodloss, 0.0f) && bbEq(Injuries, 0.0f)) {
 					Msg = "You do not need to use a first aid kit right now.";
 					MsgTimer = 350.0f;
@@ -5236,9 +5065,7 @@ void DrawGUI() {
 						}
 					}
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "eyedrops") {
-				// [Block]
 				if (CanUseItem(0, 0, 0)) {
 					if (!(Wearing714 == 1)) { // wtf is this
 						BlinkEffect = 0.6f;
@@ -5247,9 +5074,7 @@ void DrawGUI() {
 					}
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "fineeyedrops") {
-				// [Block]
 				if (CanUseItem(0, 0, 0)) {
 					if (!(Wearing714 == 1)) {
 						BlinkEffect = 0.4f;
@@ -5259,9 +5084,7 @@ void DrawGUI() {
 					}
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "supereyedrops") {
-				// [Block]
 				if (CanUseItem(0, 0, 0)) {
 					if (!(Wearing714 == 1)) {
 						BlinkEffect = 0.0f;
@@ -5271,9 +5094,7 @@ void DrawGUI() {
 					BlurTimer = 1000.0f;
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "paper" || SelectedItem->itemtemplate->tempname == "ticket") {
-				// [Block]
 				if (SelectedItem->itemtemplate->img == 0) {
 					if (SelectedItem->itemtemplate->name == "Burnt Note") {
 						SelectedItem->itemtemplate->img = LoadImage_Strict("GFX\\items\\bn.it");
@@ -5313,9 +5134,7 @@ void DrawGUI() {
 				}
 
 				DrawImage(SelectedItem->itemtemplate->img, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->img) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->img) >> 1));
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "scp1025") {
-				// [Block]
 				GiveAchievement(Achv1025);
 				if (SelectedItem->itemtemplate->img == 0) {
 					SelectedItem->state = float(Rand(0, 5));
@@ -5328,9 +5147,7 @@ void DrawGUI() {
 				if (!Wearing714) SCP1025state[bbInt(SelectedItem->state)] = Max(1.0f, SCP1025state[bbInt(SelectedItem->state)]);
 
 				DrawImage(SelectedItem->itemtemplate->img, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->img) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->img) >> 1));
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "cup") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					SelectedItem->name = Trim(Lower(SelectedItem->name));
 					if (Left(SelectedItem->name, bbInt(Min(6.0f, float(Len(SelectedItem->name))))) == "cup of") {
@@ -5398,9 +5215,7 @@ void DrawGUI() {
 
 					SelectedItem = nullptr;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "syringe") {
-				// [Block]
 				if (CanUseItem(0, 1, 1)) {
 					HealTimer = 30.0f;
 					StaminaEffect = 0.5f;
@@ -5411,9 +5226,7 @@ void DrawGUI() {
 
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "finesyringe") {
-				// [Block]
 				if (CanUseItem(0, 1, 1)) {
 					HealTimer = Rnd(20.0f, 40.0f);
 					StaminaEffect = Rnd(0.5f, 0.8f);
@@ -5424,9 +5237,7 @@ void DrawGUI() {
 
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "veryfinesyringe") {
-				// [Block]
 				if (CanUseItem(0, 1, 1)) {
 					switch (Rand(3)) {
 						case 1: {
@@ -5451,9 +5262,7 @@ void DrawGUI() {
 					MsgTimer = 560.0f;
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "radio" || SelectedItem->itemtemplate->tempname == "18vradio" || SelectedItem->itemtemplate->tempname == "fineradio" || SelectedItem->itemtemplate->tempname == "veryfineradio") {
-				// [Block]
 				if (SelectedItem->state <= 100.0f) SelectedItem->state = Max(0.0f, SelectedItem->state - FPSfactor * 0.004f);
 
 				if (SelectedItem->itemtemplate->img == 0) {
@@ -5789,9 +5598,7 @@ void DrawGUI() {
 						AASetFont(Font1);
 					}
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "cigarette") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					if (bbEq(SelectedItem->state, 0.0f)) {
 						SelectedItem->state = 1.0f; // before the switch: cases 3 and 6 delete the item
@@ -5829,9 +5636,7 @@ void DrawGUI() {
 
 					MsgTimer = 350.0f;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "420") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					if (Wearing714 == 1) {
 						Msg = Chr(34) + "DUDE WTF THIS SHIT DOESN'T EVEN WORK" + Chr(34);
@@ -5845,9 +5650,7 @@ void DrawGUI() {
 					MsgTimer = 350.0f;
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "420s") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					if (Wearing714 == 1) {
 						Msg = Chr(34) + "DUDE WTF THIS SHIT DOESN'T EVEN WORK" + Chr(34);
@@ -5861,9 +5664,7 @@ void DrawGUI() {
 					MsgTimer = 420.0f;
 					RemoveItem(SelectedItem);
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "scp714") {
-				// [Block]
 				if (Wearing714 == 1) {
 					Msg = "You removed the ring.";
 					Wearing714 = 0;
@@ -5874,9 +5675,7 @@ void DrawGUI() {
 				}
 				MsgTimer = 350.0f;
 				SelectedItem = nullptr;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "hazmatsuit" || SelectedItem->itemtemplate->tempname == "hazmatsuit2" || SelectedItem->itemtemplate->tempname == "hazmatsuit3") {
-				// [Block]
 				if (WearingVest == 0) {
 					CurrSpeed = CurveValue(0.0f, CurrSpeed, 5.0f);
 
@@ -5920,9 +5719,7 @@ void DrawGUI() {
 						SelectedItem = nullptr;
 					}
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "vest" || SelectedItem->itemtemplate->tempname == "finevest") {
-				// [Block]
 				CurrSpeed = CurveValue(0.0f, CurrSpeed, 5.0f);
 
 				DrawImage(SelectedItem->itemtemplate->invimg, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->invimg) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->invimg) >> 1));
@@ -5957,9 +5754,7 @@ void DrawGUI() {
 					MsgTimer = 350.0f;
 					SelectedItem = nullptr;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "gasmask" || SelectedItem->itemtemplate->tempname == "supergasmask" || SelectedItem->itemtemplate->tempname == "gasmask3") {
-				// [Block]
 				if (Wearing1499 == 0 && WearingHazmat == 0) {
 					if (WearingGasMask) {
 						Msg = "You removed the gas mask.";
@@ -5995,9 +5790,7 @@ void DrawGUI() {
 				}
 				SelectedItem = nullptr;
 				MsgTimer = 350.0f;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "navigator" || SelectedItem->itemtemplate->tempname == "nav") {
-				// [Block]
 
 				if (SelectedItem->itemtemplate->img == 0) {
 					SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
@@ -6204,10 +5997,8 @@ void DrawGUI() {
 						}
 					}
 				}
-				// [End Block]
 				// new Items in SCP:CB 1.3
 			} else if (SelectedItem->itemtemplate->tempname == "scp1499" || SelectedItem->itemtemplate->tempname == "super1499") {
-				// [Block]
 				if (WearingHazmat > 0) {
 					Msg = "You are not able to wear SCP-1499 and a hazmat suit at the same time.";
 					MsgTimer = 350.0f;
@@ -6297,9 +6088,7 @@ void DrawGUI() {
 					// MsgTimer = 70 * 5
 					SelectedItem = nullptr;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "badge") {
-				// [Block]
 				if (SelectedItem->itemtemplate->img == 0) {
 					SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
 					// SelectedItem\itemtemplate\img = ResizeImage2(SelectedItem\itemtemplate\img, ImageWidth(SelectedItem\itemtemplate\img) * MenuScale, ImageHeight(SelectedItem\itemtemplate\img) * MenuScale)
@@ -6318,9 +6107,7 @@ void DrawGUI() {
 
 					SelectedItem->state = 1.0f;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "key") {
-				// [Block]
 				if (bbEq(SelectedItem->state, 0.0f)) {
 					PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(6, 10)) + ".ogg"));
 
@@ -6330,9 +6117,7 @@ void DrawGUI() {
 
 				SelectedItem->state = 1.0f;
 				SelectedItem = nullptr;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "oldpaper") {
-				// [Block]
 				if (SelectedItem->itemtemplate->img == 0) {
 					SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
 					SelectedItem->itemtemplate->img = ResizeImage2(SelectedItem->itemtemplate->img, bbInt(float(ImageWidth(SelectedItem->itemtemplate->img)) * MenuScale), bbInt(float(ImageHeight(SelectedItem->itemtemplate->img)) * MenuScale));
@@ -6352,9 +6137,7 @@ void DrawGUI() {
 						SelectedItem->state = 1.0f;
 					}
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "coin") {
-				// [Block]
 				if (bbEq(SelectedItem->state, 0.0f)) {
 					PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(1, 5)) + ".ogg"));
 				}
@@ -6363,9 +6146,7 @@ void DrawGUI() {
 
 				SelectedItem->state = 1.0f;
 				DrawImage(SelectedItem->itemtemplate->invimg, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->invimg) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->invimg) >> 1));
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "scp427") {
-				// [Block]
 				if (I_427->Using == 1) {
 					Msg = "You closed the locket.";
 					I_427->Using = 0;
@@ -6376,9 +6157,7 @@ void DrawGUI() {
 				}
 				MsgTimer = 350.0f;
 				SelectedItem = nullptr;
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "pill") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					Msg = "You swallowed the pill.";
 					MsgTimer = 490.0f;
@@ -6386,9 +6165,7 @@ void DrawGUI() {
 					RemoveItem(SelectedItem);
 					SelectedItem = nullptr;
 				}
-				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "scp500death") {
-				// [Block]
 				if (CanUseItem(0, 0, 1)) {
 					Msg = "You swallowed the pill.";
 					MsgTimer = 490.0f;
@@ -6400,9 +6177,7 @@ void DrawGUI() {
 					RemoveItem(SelectedItem);
 					SelectedItem = nullptr;
 				}
-				// [End Block]
 			} else {
-				// [Block]
 				// check if the item is an inventory-type object
 				if (SelectedItem->invSlots > 0) {
 					DoubleClick = 0;
@@ -6412,8 +6187,6 @@ void DrawGUI() {
 					OtherOpen = SelectedItem;
 					SelectedItem = nullptr;
 				}
-
-				// [End Block]
 			}
 
 			if (SelectedItem != nullptr) {
@@ -6620,7 +6393,6 @@ void DrawMenu() {
 			switch (OptionsMenu) {
 				case 1: { // Graphics
 					AASetFont(Font1);
-					// [Block]
 					y = bbInt(float(y) + 50.0f * MenuScale);
 
 					Color(100, 100, 100);
@@ -6717,12 +6489,10 @@ void DrawMenu() {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "vram");
 					}
 
-					// [End Block]
 					break;
 				}
 				case 2: { // Audio
 					AASetFont(Font1);
-					// [Block]
 					y = bbInt(float(y) + 50.0f * MenuScale);
 
 					MusicVolume = SlideBar(bbInt(float(x) + 250.0f * MenuScale), bbInt(float(y) - 4.0f * MenuScale), bbInt(100.0f * MenuScale), MusicVolume * 100.0f) / 100.0f;
@@ -6778,12 +6548,10 @@ void DrawMenu() {
 						//	DrawOptionsTooltip(tx,ty,tw,th,"usertrackscan")
 						// EndIf
 					}
-					// [End Block]
 					break;
 				}
 				case 3: { // Controls
 					AASetFont(Font1);
-					// [Block]
 					y = bbInt(float(y) + 50.0f * MenuScale);
 
 					MouseSens = SlideBar(bbInt(float(x) + 270.0f * MenuScale), bbInt(float(y) - 4.0f * MenuScale), bbInt(100.0f * MenuScale), (MouseSens + 0.5f) * 100.0f) / 100.0f - 0.5f;
@@ -6894,12 +6662,10 @@ void DrawMenu() {
 						}
 						SelectedInputBox = 0;
 					}
-					// [End Block]
 					break;
 				}
 				case 4: { // Advanced
 					AASetFont(Font1);
-					// [Block]
 					y = bbInt(float(y) + 50.0f * MenuScale);
 
 					Color(255, 255, 255);
@@ -7004,7 +6770,6 @@ void DrawMenu() {
 					if (MouseOn(bbInt(float(x) + 270.0f * MenuScale), bbInt(float(y) + MenuScale), bbInt(20.0f * MenuScale), bbInt(20.0f * MenuScale))) {
 						DrawOptionsTooltip(bbInt(tx), bbInt(ty), bbInt(tw), bbInt(th), "antialiastext");
 					}
-					// [End Block]
 					break;
 				}
 			}
@@ -7441,14 +7206,12 @@ void LoadEntities() {
 	HideEntity(ApacheRotorObj);
 
 	// Other NPCs pre-loaded
-	// [Block]
 	NPC049OBJ = LoadAnimMesh_Strict("GFX\\npcs\\scp-049.b3d");
 	HideEntity(NPC049OBJ);
 	NPC0492OBJ = LoadAnimMesh_Strict("GFX\\npcs\\zombie1.b3d");
 	HideEntity(NPC0492OBJ);
 	ClerkOBJ = LoadAnimMesh_Strict("GFX\\npcs\\clerk.b3d");
 	HideEntity(ClerkOBJ);
-	// [End Block]
 
 	//	For i=0 To 4
 	//		Select True
@@ -7661,7 +7424,6 @@ void LoadEntities() {
 	SetChunkDataValues();
 
 	// NPCtypeD - different models with different textures (loaded using "CopyEntity") - ENDSHN
-	// [Block]
 	for (i = 1; i <= MaxDTextures; i++) {
 		DTextures[i] = CopyEntity(ClassDObj);
 		HideEntity(DTextures[i]);
@@ -7699,7 +7461,6 @@ void LoadEntities() {
 	EntityTexture(DTextures[8], tex);
 	FreeTexture(tex);
 
-	// [End Block]
 
 	LoadMaterials("DATA\\materials.ini");
 
@@ -8036,7 +7797,6 @@ void InitLoadGame() {
 		// Loading the necessary stuff for dimension1499, but this will only be done if the player is in this dimension already
 		if (e->EventName == "dimension1499") {
 			if (bbEq(e->EventState, 2.0f)) {
-				// [Block]
 				DrawLoading(91);
 				e->room->Objects[0] = CreatePlane();
 				int planetex = LoadTexture_Strict("GFX\\map\\dimension1499\\grit3.jpg");
@@ -8068,7 +7828,6 @@ void InitLoadGame() {
 				DebugLog("Loaded dimension1499 successful");
 
 				break;
-				// [End Block]
 			}
 		}
 	}
@@ -11689,21 +11448,6 @@ int RotateEntity90DegreeAngles(int entity) {
 	return 0;
 }
 
-// ~IDEal Editor Parameters:
-// ~F#39#D8#177#17D#18D#241#2EC#2F5#315#329#32E#334#33A#340#346#34B#369#37F#394#39A
-// ~F#3A0#3A7#3AE#3BB#3C1#3C7#3CD#3D4#3E3#3EC#3F8#40A#423#43F#444#451#463#47E#485#48B
-// ~F#499#4AC#4B5#4BE#4E4#4F6#50D#519#525#538#53E#544#548#54E#553#572#581#590#596#5A5
-// ~F#600#6A3#716#73A#7DC#7E9#8BC#959#972#980#9B2#A70#A7F#AB7#AD1#ADA#BB9#CFB#D0C#D43
-// ~F#D6B#D7A#DA2#DCC#DE5#DF8#E28#E40#EF3#EFC#F13#F71#F9E#10E7#11D4#1365#14E9#1542#1571#158C
-// ~F#15A3#15B6#15C9#15DC#15EB#1607#160B#160F#1618#1633#1666#16C0#16CB#16D7#16E3#170E#171E#175D#176A#1777
-// ~F#178C#18D1#18ED#18FD#190D#191A#1944#196A#1983#1A3C#1A96#1AAC#1AB8#1ACF#1ADA#1AE7#1AF1#1AFF#1B58#1BD2
-// ~F#1C2C#1C67#1CB7#1E05#1E11#1ED3#1FAF#203D#20D9#2106#2137#224C#225E#227A#2284#2291#22B5#22F5#2335#2385
-// ~F#23BE#23D2#23E7#23EB#240B#2413#243E#26A5#2763#27C2#281A#28C6#28D0#28D6#28E0#28EC#28F7#28FB#2936#293E
-// ~F#2946#294D#2954#2961#2967#2972#29B1#29C0#29DE#2A0C#2A13#2A26#2A3F#2A6C#2A77#2A7C#2A96#2AA2#2ABD#2B0F
-// ~F#2B1D#2B25#2B2D#2B59#2B62#2B8B#2B90#2B95#2B9A#2BA3#2BB4#2C59#2C67#2CD2#2CE4#2D03#2D12#2D29#2D4C#2D50
-// ~F#2D54#2D82#2DA0#2DAB#2DD9#2DF7#2E42#2E5B#2E6A#2E7A#2E8A#2EC5
-// ~B#11DC#1454#1BF2
-// ~C#Blitz3D
 
 // Data statements of the whole program, in source order
 const bbDataItem bbData[] = {
@@ -12514,7 +12258,6 @@ void bbMain() {
 
 			UpdateBlur(BlurVolume);
 
-			// [Block]
 
 			darkA = 0.0f;
 			if (!MenuOpen) {
@@ -12642,7 +12385,6 @@ void bbMain() {
 
 			EntityColor(Light, 255.0f, 255.0f, 255.0f);
 
-			// [End block]
 
 			if (KeyHit(KEY_INV) & int(VomitTimer >= 0.0f)) {
 				if (!UnableToMove && !IsZombie && !Using294) {

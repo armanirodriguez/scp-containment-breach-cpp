@@ -38,7 +38,6 @@ void UpdateEvents() {
 	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
 		do { // flat else-if chain
 			if (e->EventName == "exit1") {
-				// [Block]
 				if (RemoteDoorOn == 0) {
 					e->room->RoomDoors[4]->locked = 1;
 				} else if (RemoteDoorOn & int(bbEq(e->EventState3, 0.0f))) {
@@ -65,11 +64,9 @@ void UpdateEvents() {
 
 					EntityAlpha(Fog, 1.0f);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "alarm") { // the alarm in the starting room
-				// [Block]
 
 				if (e->room->RoomDoors[5] == nullptr) {
 					for (i = 0; i <= 3; i++) {
@@ -369,11 +366,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "173") { // the intro sequence
-				// [Block]
 
 				if (KillTimer >= 0.0f && bbEq(e->EventState2, 0.0f)) {
 					PlayerZone = 0;
@@ -954,7 +949,6 @@ void UpdateEvents() {
 						// ambience inside the chamber
 						if (IntroSFX(18) != 0) e->SoundCHN2 = LoopSound2(IntroSFX(18), e->SoundCHN2, Camera, e->room->Objects[4], 6.0f);
 
-						// [Block]
 						if (bbEq(e->EventState, 0.0f)) {
 							if (PlayerRoom == e->room) {
 								IntroSFX(0) = LoadSound_Strict("SFX\\Room\\Intro\\Scientist\\Franklin\\EnterChamber.ogg");
@@ -1407,8 +1401,6 @@ void UpdateEvents() {
 								}
 							}
 						}
-
-						// [End block]
 					}
 
 				} else {
@@ -1450,11 +1442,9 @@ void UpdateEvents() {
 					DebugLog("delete intro event");
 					RemoveEvent(e);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "buttghost") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (EntityDistance(Collider, e->room->Objects[0]) < 1.8f) {
 						if (bbEq(e->EventState, 0.0f)) {
@@ -1468,11 +1458,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "checkpoint") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					// If e\room\RoomDoors[0]\open <> e\EventState Then
 					//	If e\Sound = 0 Then LoadEventSound(e,"SFX\Door\DoorCheckpoint.Ogg")
@@ -1578,11 +1566,9 @@ void UpdateEvents() {
 				if (ChannelPlaying(e->SoundCHN2)) {
 					UpdateSoundOrigin(e->SoundCHN2, Camera, e->room->RoomDoors[1]->obj);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "coffin" || e->EventName == "coffin106") {
-				// [Block]
 
 				if (e->EventState < double(MilliSecs2())) {
 					// SCP-079 starts broadcasting 895 camera feed on monitors after leaving the first zone
@@ -1821,11 +1807,9 @@ void UpdateEvents() {
 				} else {
 					CoffinDistance = e->room->dist;
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "endroom106") {
-				// [Block]
 				if (!Contained106) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (e->room->dist < 8.0f && e->room->dist > 0.0f) {
@@ -1919,11 +1903,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "gateaentrance") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (RemoteDoorOn == 0) {
 						e->room->RoomDoors[1]->locked = 1;
@@ -1968,11 +1950,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "lockroom173") {
-				// [Block]
 				if (e->room->dist < 6.0f && e->room->dist > 0.0f) {
 					if (Curr173->Idle > 1.0f) {
 						RemoveEvent(e);
@@ -1984,11 +1964,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "lockroom096") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (Curr096 == nullptr) {
 						Curr096 = CreateNPC(NPCtype096, EntityX(e->room->obj, 1), 0.3f, EntityZ(e->room->obj, 1));
@@ -1996,11 +1974,9 @@ void UpdateEvents() {
 					}
 					RemoveEvent(e);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "pj") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (EntityDistance(Collider, e->room->obj) < 2.5f) {
@@ -2011,11 +1987,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "pocketdimension") {
-				// [Block]
 
 				// eventstate: a timer for scaling the tunnels in the starting room
 				// eventstate2:
@@ -2614,11 +2588,9 @@ void UpdateEvents() {
 					e->EventState3 = 0.0f;
 					e->EventStr = "0.0";
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2cafeteria") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (!Using294) {
 						if (EntityDistance(e->room->Objects[0], Collider) < 1.5f) {
@@ -2671,11 +2643,9 @@ void UpdateEvents() {
 					CreateNPC(NPCtype066, EntityX(e->room->obj), 0.5f, EntityZ(e->room->obj));
 					e->EventState = 1.0f;
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2ccont") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					EntityPick(Camera, 1.5f);
 
@@ -2708,11 +2678,9 @@ void UpdateEvents() {
 						RotateEntity(e->room->Objects[3], CurveValue(-85.0f, EntityPitch(e->room->Objects[3]), 5.0f), EntityYaw(e->room->Objects[3]), 0.0f);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2closets") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					if (PlayerRoom == e->room && Curr173->Idle < 2.0f) {
 						if (e->EventStr == "" && QuickLoadPercent == -1) {
@@ -2784,11 +2752,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2doors173") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f) && bbEq(Curr173->Idle, 0.0f)) {
 						if (!EntityInView(Curr173->obj, Camera)) {
@@ -2799,11 +2765,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2elevator") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					if (e->room->dist < 8.0f && e->room->dist > 0.0f) {
 						e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->obj, 1), 0.5f, EntityZ(e->room->obj, 1));
@@ -2862,11 +2826,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2elevator2") {
-				// [Block]
 				if (e->room->dist < 8.0f && e->room->dist > 0.0f) {
 					de = CreateDecal(3, EntityX(e->room->Objects[0], 1), 0.0005f, EntityZ(e->room->Objects[0], 1), 90.0f, Rnd(360.0f), 0.0f);
 
@@ -2880,11 +2842,9 @@ void UpdateEvents() {
 
 					RemoveEvent(e);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2fan") {
-				// [Block]
 				// eventstate1 = timer for turning the fan on/off
 				// eventstate2 = fan on/off
 				// eventstate3 = the speed of the fan
@@ -2914,11 +2874,9 @@ void UpdateEvents() {
 						e->EventState -= FPSfactor;
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2nuke") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					e->EventState2 = UpdateElevators(e->EventState2, e->room->RoomDoors[0], e->room->RoomDoors[1], e->room->Objects[4], e->room->Objects[5], e);
 
@@ -2938,11 +2896,9 @@ void UpdateEvents() {
 					FreeTexture(tex);
 					e->EventState3 = 1.0f;
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2offices2") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (BlinkTimer < -8.0f && BlinkTimer > -12.0f) {
 						temp = Rand(1, 4);
@@ -2950,11 +2906,9 @@ void UpdateEvents() {
 						RotateEntity(e->room->Objects[0], 0.0f, Rnd(360.0f), 0.0f);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2offices3") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					e->EventState += FPSfactor;
 					if (e->EventState > 700.0f) {
@@ -2967,11 +2921,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2tesla") {
-				// [Block]
 				temp = 1;
 				if (e->EventState2 > 70.0f * 3.5f && e->EventState2 < 6300.0f) temp = 0;
 
@@ -3216,11 +3168,9 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2trick") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (EntityDistance(e->room->obj, Collider) < 2.0f) {
 						if ((EntityDistance(Collider, Curr173->obj) < 6.0f) | (EntityDistance(Collider, Curr106->obj) < 6.0f)) {
@@ -3252,11 +3202,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2tunnel") {
-				// [Block]
 
 				if ((EntityY(Collider, 1) >= 8.0f) & (EntityY(Collider, 1) <= 12.0f)) {
 					if ((EntityX(Collider, 1) >= e->room->x - 6.0f) & (EntityX(Collider, 1) <= e->room->x + 2.0f * float(gridsz) + 6.0f)) {
@@ -3267,7 +3215,6 @@ void UpdateEvents() {
 				}
 
 				if (PlayerRoom == e->room) {
-					// [Block]
 
 					if (I_Zone->HasCustomMT) {
 						if (e->room->grid->Meshes[0] == 0) {
@@ -4008,7 +3955,6 @@ void UpdateEvents() {
 							}
 						}
 					}
-					// [End Block]
 
 					if (EntityY(Collider, 1) > 4.0f) {
 						for (iy = 0; iy <= gridsz - 1; iy++) {
@@ -4089,11 +4035,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2pipes106") {
-				// [Block]
 				if (!Contained106) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (PlayerRoom == e->room) e->EventState = 1.0f;
@@ -4168,11 +4112,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2pit106") {
-				// [Block]
 				if (!Contained106 && Curr106->State > 0.0f) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (PlayerRoom == e->room) e->EventState = 1.0f;
@@ -4197,11 +4139,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2pit") {
-				// [Block]
 				if (bbEq(Curr173->Idle, 0.0f)) {
 					if (e->room->dist < 8.0f && e->room->dist > 0.0f) {
 						if (!EntityVisible(Curr173->Collider, Camera) & !EntityVisible(e->room->Objects[6], Camera)) {
@@ -4211,11 +4151,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room3pitduck") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (e->room->Objects[2] == 0) {
 						e->room->Objects[2] = LoadMesh_Strict("GFX\\npcs\\duck_low_res.b3d");
@@ -4242,11 +4180,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room3pit1048") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (e->room->Objects[2] == 0) {
 						e->room->Objects[2] = LoadAnimMesh_Strict("GFX\\npcs\\scp-1048pp.b3d");
@@ -4329,11 +4265,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2poffices2") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (e->room->RoomDoors[0]->open == 1) {
@@ -4355,11 +4289,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2servers") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					if (PlayerRoom == e->room) {
 						// close the doors when the player enters the room
@@ -4400,7 +4332,6 @@ void UpdateEvents() {
 					e->EventState = Min(e->EventState + FPSfactor, 3010.0f);
 
 					if (e->room->NPC[0] != nullptr) {
-						// [Block]
 						//						If e\EventState < 70*13 Then
 						//
 						//							If e\EventState > 70*8 Then
@@ -4490,7 +4421,6 @@ void UpdateEvents() {
 						//							e\room\NPC[0]=Null
 						//
 						//						EndIf
-						// [End Block]
 
 						Curr096->Target = e->room->NPC[0];
 
@@ -4689,11 +4619,9 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2storage") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (e->EventState2 <= 0.0f) {
 						e->room->RoomDoors[1]->locked = 0;
@@ -4954,11 +4882,9 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2test1074") {
-				// [Block]
 
 				if (PlayerRoom == e->room) {
 					if (e->Sound == 0) e->Sound = LoadSound_Strict("SFX\\music\\420J.ogg"); // tell me if you can find a better alternative to this
@@ -5104,11 +5030,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room3door") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (EntityDistance(e->room->obj, Collider) < 2.5f) {
 						for (do_ = bbFirst<Doors>(); do_ != nullptr; do_ = bbAfter(do_)) {
@@ -5130,11 +5054,9 @@ void UpdateEvents() {
 						RemoveEvent(e);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room3servers") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState3, 0.0f) && bbEq(Curr173->Idle, 0.0f)) {
 						if (BlinkTimer < -10.0f) {
@@ -5163,11 +5085,9 @@ void UpdateEvents() {
 						PositionEntity(e->room->Objects[3], EntityX(e->room->Objects[3], 1), -608.0f * RoomScale + 0.05f + Sin(e->EventState + 270.0f) * 0.05f, EntityZ(e->room->Objects[3], 1), 1);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room3storage") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					e->EventState2 = UpdateElevators(e->EventState2, e->room->RoomDoors[0], e->room->RoomDoors[1], e->room->Objects[0], e->room->Objects[1], e);
 
@@ -5265,11 +5185,9 @@ void UpdateEvents() {
 					if (e->room->NPC[1] != nullptr) e->room->NPC[1]->State = 66.0f;
 					if (e->room->NPC[2] != nullptr) e->room->NPC[2]->State = 66.0f;
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room3tunnel") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->Objects[0], 1), EntityY(e->room->Objects[0], 1) + 0.5f, EntityZ(e->room->Objects[0], 1));
 					PointEntity(e->room->NPC[0]->Collider, e->room->obj);
@@ -5280,11 +5198,9 @@ void UpdateEvents() {
 					e->EventState = 1.0f;
 					RemoveEvent(e);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room4") {
-				// [Block]
 				if (e->EventState < double(MilliSecs2())) {
 					if (PlayerRoom != e->room) {
 						if (Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->obj), EntityZ(e->room->obj)) < 16.0f) {
@@ -5308,11 +5224,9 @@ void UpdateEvents() {
 					}
 					if (e != nullptr) e->EventState = float(MilliSecs2() + 5000);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room012") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (int(EntityDistance(Collider, e->room->RoomDoors[0]->obj) < 2.5f) & RemoteDoorOn) {
@@ -5463,11 +5377,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room035") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					// eventstate2 = has 035 told the code to the storage room (true/false)
 					// eventstate3 = has the player opened the gas valves (0=no, 0<x<35*70 yes, x>35*70 the host has died)
@@ -5955,11 +5867,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room049") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (EntityY(Collider) > -2848.0f * RoomScale) {
 						e->EventState2 = UpdateElevators(e->EventState2, e->room->RoomDoors[0], e->room->RoomDoors[1], e->room->Objects[0], e->room->Objects[1], e);
@@ -6196,11 +6106,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room079") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f)) {
 						e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->Objects[2], 1), EntityY(e->room->Objects[2], 1) + 0.5f, EntityZ(e->room->Objects[2], 1));
@@ -6309,11 +6217,9 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room106") {
-				// [Block]
 
 				// eventstate2 = are the magnets on
 
@@ -6517,11 +6423,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room205") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f) || e->room->Objects[0] == 0) {
 						if (e->EventStr == "" && QuickLoadPercent == -1) {
@@ -6718,11 +6622,9 @@ void UpdateEvents() {
 					e->EventState = 0.0f;
 					e->EventStr = "";
 				}
-				// [End block]
 				break;
 			}
 			if (e->EventName == "room860") {
-				// [Block]
 
 				// e\EventState = is the player in the forest
 				// e\EventState2 = which side of the door did the player enter from
@@ -6919,12 +6821,10 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 
 				break;
 			}
 			if (e->EventName == "room966") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f)) {
 						// a dirty workaround to hide the pause when loading 966 model
@@ -6940,11 +6840,9 @@ void UpdateEvents() {
 						RemoveEvent(e);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room1123") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					// the event is started when the player picks up SCP-1123 (in Items.bb/UpdateItems())
 					if (e->EventState > 0.0f && e->EventState < 7.0f) {
@@ -7150,12 +7048,10 @@ void UpdateEvents() {
 						RemoveEvent(e);
 					}
 				}
-				// [End Block]
 
 				break;
 			}
 			if (e->EventName == "testroom") {
-				// [Block]
 				if (e != nullptr) {
 					if (PlayerRoom == e->room) {
 						if (bbEq(e->EventState, 0.0f)) {
@@ -7202,11 +7098,9 @@ void UpdateEvents() {
 						if (bbEq(e->EventState, -2.0f)) RemoveEvent(e);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "tunnel2smoke") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (e->room->dist < 3.5f) {
 						PlaySound2(BurstSFX, Camera, e->room->obj);
@@ -7233,11 +7127,9 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "tunnel2") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (Curr173->Idle > 1.0f) {
 						RemoveEvent(e);
@@ -7276,11 +7168,9 @@ void UpdateEvents() {
 					Curr173->Idle = 0.0f;
 					RemoveEvent(e);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "tunnel106") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					if (e->room->dist < 5.0f && e->room->dist > 0.0f) {
 						if (Curr106->State >= 0.0f) {
@@ -7357,12 +7247,10 @@ void UpdateEvents() {
 						RemoveEvent(e);
 					}
 				}
-				// [End Block]
 
 				break;
 			}
 			if (e->EventName == "testroom173") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (bbEq(Curr173->Idle, 0.0f)) {
 						if (bbEq(e->EventState, 0.0f)) {
@@ -7416,11 +7304,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "toiletguard") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					if (e->room->dist < 8.0f && e->room->dist > 0.0f) e->EventState = 1.0f;
 				} else if (bbEq(e->EventState, 1.0f)) {
@@ -7459,12 +7345,10 @@ void UpdateEvents() {
 						if (!ChannelPlaying(e->SoundCHN2)) RemoveEvent(e);
 					}
 				}
-				// [End Block]
 
 				break;
 			}
 			if (e->EventName == "008") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					GiveAchievement(Achv008 == 1);
 					// container open
@@ -7556,11 +7440,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "106victim") {
-				// [Block]
 				if (!Contained106) {
 					if (PlayerRoom == e->room) {
 						if (bbEq(e->EventState, 0.0f)) {
@@ -7626,11 +7508,9 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "106sinkhole") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					float tmp26 = Rnd(-0.5f, 0.5f);
 					float tmp27 = Rnd(-0.5f, 0.5f);
@@ -7679,12 +7559,10 @@ void UpdateEvents() {
 					e->EventState2 = 0.0f;
 				}
 
-				// [End Block]
 
 				break;
 			}
 			if (e->EventName == "682roar") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					if (PlayerRoom == e->room) e->EventState = float(70 * Rand(300, 1000));
 				} else if (PlayerRoom->RoomTemplate->Name != "pocketdimension" && PlayerRoom->RoomTemplate->Name != "room860" && PlayerRoom->RoomTemplate->Name != "room1123" && PlayerRoom->RoomTemplate->Name != "dimension1499") {
@@ -7703,12 +7581,10 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 
 				break;
 			}
 			if (e->EventName == "914") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					// GiveAchievement(Achv914)
 
@@ -7902,11 +7778,9 @@ void UpdateEvents() {
 					}
 				}
 				UpdateSoundOrigin(e->SoundCHN, Camera, e->room->Objects[1]);
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "1048a") {
-				// [Block]
 
 				if (e->room->Objects[0] == 0) {
 					if (PlayerRoom != e->room && BlinkTimer < -10.0f) {
@@ -8039,12 +7913,10 @@ void UpdateEvents() {
 					}
 				}
 
-				// [End Block]
 				// New Events in SCP:CB version 1.3 - ENDSHN
 				break;
 			}
 			if (e->EventName == "room4tunnels") {
-				// [Block]
 				if (e->room->dist < 10.0f && e->room->dist > 0.0f) {
 					e->room->NPC[0] = CreateNPC(NPCtypeD, EntityX(e->room->obj, 1) + 1.0f, 0.5f, EntityZ(e->room->obj, 1) + 1.0f);
 					e->room->NPC[0]->texture = "GFX\\npcs\\body1.jpg";
@@ -8061,11 +7933,9 @@ void UpdateEvents() {
 					// Delete e
 					RemoveEvent(e);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2gw_b") {
-				// [Block]
 				if (e->room->dist < 8.0f) {
 					if (bbEq(e->EventState, 0.0f)) {
 						e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->Objects[2], 1), EntityY(e->room->Objects[2], 1) + 0.5f, EntityZ(e->room->Objects[2], 1));
@@ -8086,11 +7956,9 @@ void UpdateEvents() {
 
 					e->SoundCHN = LoopSound2(AlarmSFX(3), e->SoundCHN, Camera, e->room->Objects[3], 5.0f);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2scps2") {
-				// [Block]
 				// If PlayerRoom = e\room
 				if (e->room->dist < 15.0f) {
 					if (Contained106) e->EventState = 2.0f;
@@ -8123,11 +7991,9 @@ void UpdateEvents() {
 						RemoveEvent(e);
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room1162") {
-				// [Block]
 				// e\EventState = A variable to determine the "nostalgia" items
 				// - 0.0 = No nostalgia item
 				// - 1.0 = Lost key
@@ -8365,11 +8231,9 @@ void UpdateEvents() {
 					}
 					FreeEntity(pp);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room_gw") {
-				// [Block]
 				// e\EventState: Determines if the airlock is in operation or not
 				// e\EventState2: The timer for the airlocks
 				// e\EventState3: Checks if the player had left the airlock or not
@@ -8491,17 +8355,14 @@ void UpdateEvents() {
 				} else {
 					e->EventState3 = 0.0f;
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2sl") {
-				// [Block]
 				// e\EventState: Determines if the player already entered the room or not (0 = No, 1 = Yes)
 				// e\EventState2: Variable used for the SCP-049 event
 				// e\EventState3: Checks if Lever is activated or not
 
 				// Camera-Spawning Code + SCP-049-Spawning (will now be loaded in the QuickLoadEvents function)
-				// [Block]
 				if (PlayerRoom == e->room) {
 					if (e->EventStr == "" && QuickLoadPercent == -1) {
 						QuickLoadPercent = 0;
@@ -8509,10 +8370,8 @@ void UpdateEvents() {
 						e->EventStr = "0";
 					}
 				}
-				// [End Block]
 
 				// SCP-049
-				// [Block]
 				if (bbEq(e->EventState, 1.0f)) {
 					if (e->EventState2 < 0.0f) {
 						if (bbEq(e->EventState2, -350.0f)) {
@@ -8750,10 +8609,8 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 
 				// Other code
-				// [Block]
 				if (PlayerRoom == e->room) {
 					// Lever for checkpoint locking (might have a function in the future for the case if the checkpoint needs to be locked again)
 					e->EventState3 = float(UpdateLever(e->room->Levers[0]));
@@ -8821,16 +8678,12 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "096spawn") {
-				// [Block]
 				if (e->room->dist < HideDistance) {
 					// Checking some statements in order to determine if SCP-096 can spawn in this room
-					// [Block]
 					if (bbNe(e->EventState, 2.0f)) {
 						if (Curr096 != nullptr) {
 							if (EntityDistance(Curr096->Collider, Collider) < 40.0f) {
@@ -8886,7 +8739,6 @@ void UpdateEvents() {
 						if (PlayerRoom == e->room) e->EventState = 2.0f;
 					}
 
-					// [End Block]
 
 					if (bbEq(e->EventState, 0.0f)) {
 						if (e->room->RoomTemplate->Name == "room4pit" || e->room->RoomTemplate->Name == "room3pit" || e->room->RoomTemplate->Name == "room3z2" || e->room->RoomTemplate->Name == "room4tunnels" || e->room->RoomTemplate->Name == "room3tunnel") {
@@ -8952,11 +8804,9 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "medibay") {
-				// [Block]
 				// e\EventState: Determines if the player has entered the room or not
 				//	- 0 : Not entered
 				//	- 1 : Has entered
@@ -8990,11 +8840,9 @@ void UpdateEvents() {
 						e->room->NPC[0]->State = 2.0f;
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "dimension1499") {
-				// [Block]
 				if (PlayerRoom != e->room) {
 					if (e->room->Objects[0] != 0) {
 						for (i = 1; i <= 15; i++) {
@@ -9033,11 +8881,9 @@ void UpdateEvents() {
 						e->Sound2 = 0;
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2offices035") {
-				// [Block]
 				int is035released = 0;
 
 				for (e2 = bbFirst<Events>(); e2 != nullptr; e2 = bbAfter(e2)) {
@@ -9076,21 +8922,17 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room1archive") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					e->EventState = float(Rand(1, 3));
 				} else {
 					e->room->RoomDoors[0]->KeyCard = bbInt(e->EventState);
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room2shaft") {
-				// [Block]
 				if (bbEq(e->EventState, 0.0f)) {
 					e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->Objects[1], 1), EntityY(e->room->Objects[1], 1) + 0.5f, EntityZ(e->room->Objects[1], 1));
 					RotateEntity(e->room->NPC[0]->Collider, 0.0f, float(e->room->angle + 180), 0.0f, 1);
@@ -9110,11 +8952,9 @@ void UpdateEvents() {
 						MouseHit1 = 0;
 					}
 				}
-				// [End Block]
 				break;
 			}
 			if (e->EventName == "room1lifts") {
-				// [Block]
 				if (PlayerRoom == e->room) {
 					for (i = 0; i <= 1; i++) {
 						UpdateButton(e->room->Objects[i]);
@@ -9126,7 +8966,6 @@ void UpdateEvents() {
 						}
 					}
 				}
-				// [End Block]
 				break;
 			}
 		} while (0);
@@ -9193,7 +9032,6 @@ void UpdateDimension1499() {
 
 	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "dimension1499") {
-			// [Block]
 			// e\EventState: If player entered dimension (will be resetted after the player leaves it)
 			// 0: The player never entered SCP-1499
 			// 1: The player had already entered the dimension at least once
@@ -9203,7 +9041,6 @@ void UpdateDimension1499() {
 			if (PlayerRoom == e->room) {
 				if (e->EventState < 2.0f) {
 					// 1499 random generator
-					// [Block]
 					if (bbEq(e->EventState, 0.0f)) {
 						if (e->EventStr == "" && QuickLoadPercent == -1) {
 							QuickLoadPercent = 0;
@@ -9213,7 +9050,6 @@ void UpdateDimension1499() {
 					} else {
 						e->EventState = 2.0f;
 					}
-					// [End Block]
 					// For n.NPCs = Each NPCs
 					//	If n\NPCtype = NPCtype1499
 					//		n\Idle = False
@@ -9576,7 +9412,6 @@ void UpdateDimension1499() {
 					}
 				}
 			}
-			// [End Block]
 		}
 	}
 }
@@ -9596,7 +9431,6 @@ void UpdateEndings() {
 
 	for (e = bbFirst<Events>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "exit1") {
-			// [Block]
 			if (PlayerRoom == e->room) {
 				if (EntityY(Collider) > 1040.0f * RoomScale) {
 					// For r.Rooms = Each Rooms
@@ -10019,9 +9853,7 @@ void UpdateEndings() {
 					}
 				}
 			}
-			// [End Block]
 		} else if (e->EventName == "gatea") {
-			// [Block]
 			if (PlayerRoom == e->room) {
 				for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
 					HideEntity(r->obj);
@@ -10527,7 +10359,6 @@ void UpdateEndings() {
 			} else {
 				HideEntity(e->room->obj);
 			}
-			// [End Block]
 		}
 	}
 
@@ -10569,11 +10400,3 @@ void UpdateEndings() {
 		}
 	}
 }
-
-// ~IDEal Editor Parameters:
-// ~F#1#14#29#13B#343#535#545#5B1#630#68D#6B4#6C2#6CC#6D9#8CA#8EB#93F#976#983#9BD
-// ~F#9CE#9EE#9F7#A01#A10#B0B#B2D#DE2#E29#E3F#E4B#E68#EB9#ED2#FA1#10A3#1123#113C#115B#11C6
-// ~F#11D3#11EC#1284#1439#152D#1581#1633#16D4#1796#17A9#187A#18A7#18C4#18EB#191B#1941#1969#19BB#19F8#1A29
-// ~F#1A3C#1AFD#1B6A#1B7D#1B8B#1BCF#1BF0#1CDE#1D53#1E50#1ED1#1F1F#1F24#1F73#1F79#213E
-// ~B#10D3#1DD1
-// ~C#Blitz3D

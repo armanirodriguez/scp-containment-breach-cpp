@@ -97,6 +97,3 @@ void UpdateDrawPortal(bbRef<DrawPortal> ndp) { // ,passive%=True)
 	SetBuffer(BackBuffer());
 	// ClsColor 0,0,0
 }
-// ~IDEal Editor Parameters:
-// ~F#0#E#40#4C
-// ~C#Blitz3D

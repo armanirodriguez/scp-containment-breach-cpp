@@ -145,9 +145,6 @@ void UpdateAchievementMsg() {
 	}
 }
 
-// ~IDEal Editor Parameters:
-// ~F#31#48
-// ~C#Blitz3D
 
 // main-program variables declared by use or inside a block
 static int loc2;

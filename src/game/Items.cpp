@@ -974,9 +974,6 @@ void Update294() {
 	CatchErrors("Update294");
 }
 
-// ~IDEal Editor Parameters:
-// ~F#B#1E
-// ~C#Blitz3D
 
 // Top-level statements of Items.bb, in program order.
 void bbInclude_Items() {

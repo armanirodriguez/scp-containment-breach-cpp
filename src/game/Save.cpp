@@ -2682,6 +2682,3 @@ void LoadMap(std::string file) {
 	dumpWorld("LoadMap");
 	CatchErrors("LoadMap");
 }
-
-// ~IDEal Editor Parameters:
-// ~C#Blitz3D

@@ -1,9 +1,7 @@
 // Machine-translated from KeyName.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-// [Block]
 bbArray<std::string> KeyName;
-// [End Block]
 
 // main-program variables declared by use or inside a block
 int i;

@@ -4,9 +4,6 @@
 bbArray<bbRef<Difficulty>> difficulties;
 
 bbRef<Difficulty> SelectedDifficulty;
-// ~IDEal Editor Parameters:
-// ~F#0
-// ~C#Blitz3D
 
 // Top-level statements of Difficulty.bb, in program order.
 void bbInclude_Difficulty() {

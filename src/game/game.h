@@ -711,7 +711,6 @@ struct ElevatorObj : bbObj {
 };
 
 // ---- NPCs.bb
-// [End Block]
 
 struct NPCs : bbObj {
 	int obj = 0, obj2 = 0, obj3 = 0, obj4 = 0, Collider = 0;

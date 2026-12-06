@@ -322,7 +322,3 @@ int LoadFont_Strict(const std::string &file, int height, int bold, int italic, i
 	if (tmp == 0) RuntimeError("Failed to load Font: " + file);
 	return tmp;
 }
-
-// ~IDEal Editor Parameters:
-// ~F#F#34#3B
-// ~C#Blitz3D

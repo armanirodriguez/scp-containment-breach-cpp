@@ -333,9 +333,6 @@ int AALoadFont(const std::string &file, int height, int bold, int italic, int un
 	return bbHandle(newFont);
 }
 
-// ~IDEal Editor Parameters:
-// ~F#9#19#3F#4B#50#63#6D#7E#88#CB
-// ~C#Blitz3D
 
 // Top-level statements of AAText.bb, in program order.
 void bbInclude_AAText() {

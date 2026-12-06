@@ -212,7 +212,3 @@ void LoadAllSounds() {
 		Step2SFX(i + 3) = LoadSound_Strict("SFX\\Step\\StepForest" + bbStr(i + 1) + ".ogg");
 	}
 }
-
-// ~IDEal Editor Parameters:
-// ~F#0
-// ~C#Blitz3D

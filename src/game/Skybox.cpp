@@ -41,9 +41,6 @@ void Update1499Sky() {
 	PositionEntity(NTF_1499Sky, EntityX(Camera), EntityY(Camera), EntityZ(Camera), 1);
 }
 // Data: see bbData in Main.cpp
-// ~IDEal Editor Parameters:
-// ~F#1#1B#1F
-// ~C#Blitz3D
 
 // Top-level statements of Skybox.bb, in program order.
 void bbInclude_Skybox() {
