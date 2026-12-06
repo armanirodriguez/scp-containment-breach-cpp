@@ -7,6 +7,8 @@
 // and every Type complete, or only declared, at the same places as before the split (the tokdiff proof of
 // M07 rests on that):
 // - core/blitz.h (the engine and the warning settings) and core/forward.h (every Type, declared) come first.
+// - core/registry.h and the headers of the definitions that struct Registries holds (ui/achievements.h since
+//   M16) come before app/game_state.h, because Game holds the registries by value.
 // - app/game_state.h (struct Game, which holds every global variable since M14) and app/legacy_globals.h (the
 //   old names of the globals, as references to its members, until M44-M48 remove them) come next: the members
 //   need only declared Types, and every header behind them may use an old name.
@@ -20,6 +22,8 @@
 
 #include "core/blitz.h"
 #include "core/forward.h"
+#include "core/registry.h"
+#include "ui/achievements.h"
 
 #include "app/game_state.h"
 #include "app/legacy_globals.h"
@@ -44,7 +48,6 @@
 #include "audio/sound.h"
 
 #include "ui/aatext.h"
-#include "ui/achievements.h"
 #include "ui/console.h"
 #include "ui/menu.h"
 #include "ui/hud.h"

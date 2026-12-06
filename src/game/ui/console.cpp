@@ -958,9 +958,9 @@ void UpdateConsole() {
 					StrTemp = "";
 				}
 
-				if (bbInt(StrTemp) >= 0 && bbInt(StrTemp) < MAXACHIEVEMENTS) {
+				if (bbInt(StrTemp) >= 0 && bbInt(StrTemp) < kBaseAchievementCount) {
 					Achievements(bbInt(StrTemp)) = 1;
-					CreateConsoleMsg("Achievemt " + AchievementStrings(bbInt(StrTemp)) + " unlocked.");
+					CreateConsoleMsg("Achievemt " + baseAchievement(bbInt(StrTemp)).title + " unlocked.");
 				} else {
 					CreateConsoleMsg("Achievement with ID " + bbStr(bbInt(StrTemp)) + " doesn't exist.", 255, 150, 0);
 				}

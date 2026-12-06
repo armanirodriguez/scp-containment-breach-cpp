@@ -186,8 +186,6 @@ struct Hud {
 	bbRef<Screen> selectedScreen; // was SelectedScreen
 	bbRef<SecurityCam> selectedMonitor; // was SelectedMonitor
 	int achievementsMenu = 0; // was AchievementsMenu
-	bbArray<std::string> achievementStrings; // was AchievementStrings
-	bbArray<std::string> achievementDescs; // was AchievementDescs
 	bbArray<int> achvImg; // was AchvIMG
 	int achvLocked = 0; // was AchvLocked
 	int currAchvMsgId = 0; // was CurrAchvMSGID
@@ -633,6 +631,11 @@ struct Display {
 	int currTrisAmount = 0; // was CurrTrisAmount
 };
 
+// The content registries (ARCHITECTURE.md 7.2). Each content step adds its registry here.
+struct Registries {
+	core::Registry<AchievementDef> achievements; // key "s<index>" for the base achievements
+};
+
 struct Game {
 	Options options; // options.ini values and key binds
 	Clock clock; // frame time and the FPS counter
@@ -647,6 +650,7 @@ struct Game {
 	MenuState menu; // main menu, launcher, loading screens, save list
 	SaveState saves; // current save, save messages, quick-load state
 	Display display; // window and viewport metrics, post-processing and AA text
+	Registries reg; // content registries
 };
 
 extern Game gGame; // defined in app/game_state.cpp

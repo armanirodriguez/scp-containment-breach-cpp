@@ -3,7 +3,8 @@
 
 // achievement menu & messages by InnocentSam
 
-void GiveAchievement(int achvname, int showMessage) {
+void GiveAchievement(Achv achv, int showMessage) {
+	int achvname = int(achv);
 	if (Achievements(achvname) != 1) {
 		Achievements(achvname) = 1;
 		if (AchvMSGenabled & showMessage) {
@@ -17,13 +18,14 @@ void GiveAchievement(int achvname, int showMessage) {
 }
 
 void AchievementTooltip(int achvno) {
+	const AchievementDef &def = baseAchievement(achvno);
 	float scale = float(GraphicHeight) / 768.0f;
 
 	AASetFont(Font3);
-	int width = AAStringWidth(AchievementStrings(achvno));
+	int width = AAStringWidth(def.title);
 	AASetFont(Font1);
-	if (AAStringWidth(AchievementDescs(achvno)) > width) {
-		width = AAStringWidth(AchievementDescs(achvno));
+	if (AAStringWidth(def.description) > width) {
+		width = AAStringWidth(def.description);
 	}
 	width = bbInt(float(width) + 20.0f * MenuScale);
 
@@ -34,9 +36,9 @@ void AchievementTooltip(int achvno) {
 	Color(150, 150, 150);
 	Rect(bbInt(float(ScaledMouseX()) + 20.0f * MenuScale), bbInt(float(ScaledMouseY()) + 20.0f * MenuScale), width, height, 0);
 	AASetFont(Font3);
-	AAText(bbInt(float(ScaledMouseX()) + 20.0f * MenuScale + float(width >> 1)), bbInt(float(ScaledMouseY()) + 35.0f * MenuScale), AchievementStrings(achvno), 1, 1);
+	AAText(bbInt(float(ScaledMouseX()) + 20.0f * MenuScale + float(width >> 1)), bbInt(float(ScaledMouseY()) + 35.0f * MenuScale), def.title, 1, 1);
 	AASetFont(Font1);
-	AAText(bbInt(float(ScaledMouseX()) + 20.0f * MenuScale + float(width >> 1)), bbInt(float(ScaledMouseY()) + 55.0f * MenuScale), AchievementDescs(achvno), 1, 1);
+	AAText(bbInt(float(ScaledMouseX()) + 20.0f * MenuScale + float(width >> 1)), bbInt(float(ScaledMouseY()) + 55.0f * MenuScale), def.description, 1, 1);
 }
 
 void DrawAchvIMG(int x, int y, int achvno) {
@@ -131,28 +133,35 @@ void UpdateAchievementMsg() {
 	}
 }
 
+const AchievementDef &baseAchievement(int index) {
+	// The base achievements are registered first, in index order.
+	return game().reg.achievements.begin()[index];
+}
+
+AchievementDef readAchievementDef(int index) {
+	AchievementDef def{.key = "s" + bbStr(index), .index = index};
+	int loc2 = GetINISectionLocation("Data\\achievementstrings.ini", def.key);
+	def.title = GetINIString2("Data\\achievementstrings.ini", loc2, "string1");
+	def.description = GetINIString2("Data\\achievementstrings.ini", loc2, "AchvDesc");
+
+	def.image = GetINIString2("Data\\achievementstrings.ini", loc2, "image");
+	return def;
+}
 
 // Top-level statements of Achievements.bb, in program order.
 void bbInclude_Achievements() {
 	// main-program variables declared by use or inside a block
-	int loc2 = 0;
-	std::string image;
 	int i = 0;
 
-	Achievements.dim(MAXACHIEVEMENTS);
+	Achievements.dim(kBaseAchievementCount);
 	AchvMSGenabled = GetINIInt("options.ini", "options", "achievement popup enabled");
-	AchievementStrings.dim(MAXACHIEVEMENTS);
-	AchievementDescs.dim(MAXACHIEVEMENTS);
-	AchvIMG.dim(MAXACHIEVEMENTS);
-	for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
-		loc2 = GetINISectionLocation("Data\\achievementstrings.ini", "s" + bbStr(i));
-		AchievementStrings(i) = GetINIString2("Data\\achievementstrings.ini", loc2, "string1");
-		AchievementDescs(i) = GetINIString2("Data\\achievementstrings.ini", loc2, "AchvDesc");
+	AchvIMG.dim(kBaseAchievementCount);
+	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
+		AchievementDef def = readAchievementDef(i);
 
-		image = GetINIString2("Data\\achievementstrings.ini", loc2, "image");
-
-		AchvIMG(i) = LoadImage_Strict("GFX\\menu\\achievements\\" + image + ".jpg");
+		AchvIMG(i) = LoadImage_Strict("GFX\\menu\\achievements\\" + def.image + ".jpg");
 		AchvIMG(i) = ResizeImage2(AchvIMG(i), bbInt(float(ImageWidth(AchvIMG(i)) * GraphicHeight) / 768.0f), bbInt(float(ImageHeight(AchvIMG(i)) * GraphicHeight) / 768.0f));
+		if (game().reg.achievements.add(def.key, def) == nullptr) RuntimeError("Duplicate achievement " + def.key);
 	}
 	AchvLocked = LoadImage_Strict("GFX\\menu\\achievements\\achvlocked.jpg");
 	AchvLocked = ResizeImage2(AchvLocked, bbInt(float(ImageWidth(AchvLocked) * GraphicHeight) / 768.0f), bbInt(float(ImageHeight(AchvLocked) * GraphicHeight) / 768.0f));

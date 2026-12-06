@@ -983,7 +983,7 @@ void UpdateNPCs() {
 								if (Visible) {
 									if (PlayerRoom->roomTemplate->Name != "gatea") n->PathTimer = 0.0f;
 									if (EntityInView(n->Collider, Camera)) {
-										GiveAchievement(Achv106);
+										GiveAchievement(Achv::Scp106);
 
 										// Achievements(Achv106) = True
 
@@ -1205,7 +1205,7 @@ void UpdateNPCs() {
 
 				if (bbEq(n->State, 0.0f)) {
 					if (dist < 8.0f) {
-						GiveAchievement(Achv096);
+						GiveAchievement(Achv::Scp096);
 						// If n\Sound = 0 Then
 						//	n\Sound = LoadSound_Strict("SFX\Music\096.ogg")
 						// Else
@@ -1514,7 +1514,7 @@ void UpdateNPCs() {
 				} else if (bbEq(n->State, 5.0f)) {
 					if (dist < 16.0f) {
 						if (dist < 4.0f) {
-							GiveAchievement(Achv096);
+							GiveAchievement(Achv::Scp096);
 						}
 
 						// If n\Sound = 0 Then
@@ -1680,7 +1680,7 @@ void UpdateNPCs() {
 							n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, n->Collider);
 							PlayerSeeAble = MeNPCSeesPlayer(n);
 							if (PlayerSeeAble == 1 || n->State2 > 0.0f) { // Player is visible for 049's sight - attacking
-								GiveAchievement(Achv049);
+								GiveAchievement(Achv::Scp049);
 
 								// Playing a sound after detecting the player
 								if ((n->PrevState <= 1) & (ChannelPlaying(n->SoundChn2) == 0)) {
@@ -2950,7 +2950,7 @@ void UpdateNPCs() {
 						// Animate2(n\obj, AnimTime(n\obj), 32, 113, 0.4)
 
 						if (EntityInView(n->obj, Camera)) {
-							GiveAchievement(Achv372);
+							GiveAchievement(Achv::Scp372);
 
 							if (Rand(30) == 1) {
 								if (!ChannelPlaying(n->SoundChn)) {
@@ -4148,7 +4148,7 @@ void UpdateNPCs() {
 						if (n->State3 < 900.0f) {
 							BlurTimer = (Sin(float(MilliSecs2() / 50)) + 1.0f) * 200.0f / dist;
 
-							if (WearingNightVision > 0) GiveAchievement(Achv966);
+							if (WearingNightVision > 0) GiveAchievement(Achv::Scp966);
 
 							if (!Wearing714 && WearingGasMask < 3 && WearingHazmat < 3 && dist < 16.0f) {
 								BlinkEffect = Max(BlinkEffect, 1.5f);

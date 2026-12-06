@@ -1,48 +1,61 @@
 #pragma once
 
 // ---- Achievements.bb
-constexpr int MAXACHIEVEMENTS = 37;
+// The base achievements. The count was MAXACHIEVEMENTS; everything that counts achievements uses it (the menu
+// pages, the end screen, the keycard odds of SCP-914 and the save bytes), also when mods add achievements.
+constexpr int kBaseAchievementCount = 37;
 
-constexpr int Achv008 = 0;
-constexpr int Achv012 = 1;
-constexpr int Achv035 = 2;
-constexpr int Achv049 = 3;
-constexpr int Achv055 = 4;
-constexpr int Achv079 = 5;
-constexpr int Achv096 = 6;
-constexpr int Achv106 = 7;
-constexpr int Achv148 = 8;
-constexpr int Achv205 = 9;
-constexpr int Achv294 = 10;
-constexpr int Achv372 = 11;
-constexpr int Achv420 = 12;
-constexpr int Achv427 = 13;
-constexpr int Achv500 = 14;
-constexpr int Achv513 = 15;
-constexpr int Achv714 = 16;
-constexpr int Achv789 = 17;
-constexpr int Achv860 = 18;
-constexpr int Achv895 = 19;
-constexpr int Achv914 = 20;
-constexpr int Achv939 = 21;
-constexpr int Achv966 = 22;
-constexpr int Achv970 = 23;
-constexpr int Achv1025 = 24;
-constexpr int Achv1048 = 25;
-constexpr int Achv1123 = 26;
+// The legacy indexes: the save byte and the section "s<index>" of Data/achievementstrings.ini. The values were the
+// constants Achv<name>; a number became Scp<number>, AchvSNAV is Snav and AchvPD is Pd.
+enum class Achv : int {
+	Scp008 = 0,
+	Scp012 = 1,
+	Scp035 = 2,
+	Scp049 = 3,
+	Scp055 = 4,
+	Scp079 = 5,
+	Scp096 = 6,
+	Scp106 = 7,
+	Scp148 = 8,
+	Scp205 = 9,
+	Scp294 = 10,
+	Scp372 = 11,
+	Scp420 = 12,
+	Scp427 = 13,
+	Scp500 = 14,
+	Scp513 = 15,
+	Scp714 = 16,
+	Scp789 = 17,
+	Scp860 = 18,
+	Scp895 = 19,
+	Scp914 = 20,
+	Scp939 = 21,
+	Scp966 = 22,
+	Scp970 = 23,
+	Scp1025 = 24,
+	Scp1048 = 25,
+	Scp1123 = 26,
+	Maynard = 27,
+	Harp = 28,
+	Snav = 29,
+	Omni = 30,
+	Console = 31,
+	Tesla = 32,
+	Pd = 33,
+	Scp1162 = 34,
+	Scp1499 = 35,
+	Keter = 36,
+};
 
-constexpr int AchvMaynard = 27;
-constexpr int AchvHarp = 28;
-constexpr int AchvSNAV = 29;
-constexpr int AchvOmni = 30;
-constexpr int AchvConsole = 31;
-constexpr int AchvTesla = 32;
-constexpr int AchvPD = 33;
-
-constexpr int Achv1162 = 34;
-constexpr int Achv1499 = 35;
-
-constexpr int AchvKeter = 36;
+// An entry of the achievements registry (ARCHITECTURE.md 7.10). The base entries have the key "s<index>" and
+// are registered in index order by bbInclude_Achievements.
+struct AchievementDef {
+	std::string key;
+	int index = -1;
+	std::string title; // string1
+	std::string description; // AchvDesc
+	std::string image; // the file GFX/menu/achievements/<image>.jpg
+};
 
 // ---- Achievements.bb
 
@@ -54,9 +67,14 @@ struct AchievementMsg : bbObj {
 	int msgID = 0;
 };
 
-void GiveAchievement(int achvname, int showMessage = 1);
+void GiveAchievement(Achv achv, int showMessage = 1);
 void AchievementTooltip(int achvno);
 void DrawAchvIMG(int x, int y, int achvno);
 bbRef<AchievementMsg> CreateAchievementMsg(int id, std::string txt);
 void UpdateAchievementMsg();
+// The registry entry of the base achievement with this legacy index (0 to kBaseAchievementCount - 1).
+[[nodiscard]] const AchievementDef &baseAchievement(int index);
+// Base achievement <index> from its section of Data/achievementstrings.ini: string1, AchvDesc and image, read in
+// that order.
+[[nodiscard]] AchievementDef readAchievementDef(int index);
 void bbInclude_Achievements();

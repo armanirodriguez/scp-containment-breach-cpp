@@ -127,7 +127,7 @@ void SaveGame(std::string file) {
 	WriteByte(f, SoundTransmission);
 	WriteByte(f, Contained106);
 
-	for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 		WriteByte(f, Achievements(i));
 	}
 	WriteInt(f, RefinedItems);

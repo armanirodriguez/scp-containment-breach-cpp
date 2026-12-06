@@ -435,9 +435,9 @@ void DrawGUI() {
 										PlaySound_Strict(ScannerSFX1);
 
 										if (SelectedDoor->Code == bbStr(AccessCode)) {
-											GiveAchievement(AchvMaynard);
+											GiveAchievement(Achv::Maynard);
 										} else if (SelectedDoor->Code == "7816") {
-											GiveAchievement(AchvHarp);
+											GiveAchievement(Achv::Harp);
 										}
 
 										SelectedDoor->locked = 0;
@@ -1211,7 +1211,7 @@ void DrawGUI() {
 				SelectedItem = nullptr;
 			} else if (SelectedItem->itemtemplate->tempname == "scp500") {
 				if (CanUseItem(0, 0, 1)) {
-					GiveAchievement(Achv500);
+					GiveAchievement(Achv::Scp500);
 
 					if (Infect > 0.0f) {
 						Msg = "You swallowed the pill. Your nausea is fading.";
@@ -1463,7 +1463,7 @@ void DrawGUI() {
 
 				DrawImage(SelectedItem->itemtemplate->img, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->img) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->img) >> 1));
 			} else if (SelectedItem->itemtemplate->tempname == "scp1025") {
-				GiveAchievement(Achv1025);
+				GiveAchievement(Achv::Scp1025);
 				if (SelectedItem->itemtemplate->img == 0) {
 					SelectedItem->state = float(Rand(0, 5));
 					SelectedItem->itemtemplate->img = LoadImage_Strict("GFX\\items\\1025\\1025_" + bbStr(bbInt(SelectedItem->state)) + ".jpg");
@@ -1972,7 +1972,7 @@ void DrawGUI() {
 						Msg = Chr(34) + "MAN DATS SUM GOOD ASS SHIT" + Chr(34);
 						Injuries = Max(Injuries - 0.5f, 0.0f);
 						BlurTimer = 500.0f;
-						GiveAchievement(Achv420);
+						GiveAchievement(Achv::Scp420);
 						PlaySound_Strict(LoadTempSound("SFX\\Music\\420J.ogg"));
 					}
 					MsgTimer = 350.0f;
@@ -1997,7 +1997,7 @@ void DrawGUI() {
 					Msg = "You removed the ring.";
 					Wearing714 = 0;
 				} else {
-					GiveAchievement(Achv714);
+					GiveAchievement(Achv::Scp714);
 					Msg = "You put on the ring.";
 					Wearing714 = 1;
 				}
@@ -2364,7 +2364,7 @@ void DrawGUI() {
 							Wearing1499 = 2;
 						}
 						if (SelectedItem->itemtemplate->sound != 66) PlaySound_Strict(PickSFX(SelectedItem->itemtemplate->sound));
-						GiveAchievement(Achv1499);
+						GiveAchievement(Achv::Scp1499);
 						if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 						WearingGasMask = 0;
 						WearingNightVision = 0;
@@ -2479,7 +2479,7 @@ void DrawGUI() {
 					Msg = "You closed the locket.";
 					I_427->Using = 0;
 				} else {
-					GiveAchievement(Achv427);
+					GiveAchievement(Achv::Scp427);
 					Msg = "You opened the locket.";
 					I_427->Using = 1;
 				}

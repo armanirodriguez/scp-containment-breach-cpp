@@ -288,7 +288,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 				}
 			} else if (item->itemtemplate->name == "Level 5 Key Card") {
 				CurrAchvAmount = 0;
-				for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+				for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 					if (Achievements(i) == 1) {
 						CurrAchvAmount++;
 					}
@@ -298,7 +298,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 
 				switch (SelectedDifficulty->otherFactors) {
 					case EASY: {
-						if (Rand(0, (MAXACHIEVEMENTS - 1) * 3 - (CurrAchvAmount - 1) * 3) == 0) {
+						if (Rand(0, (kBaseAchievementCount - 1) * 3 - (CurrAchvAmount - 1) * 3) == 0) {
 							it2 = CreateItem("Key Card Omni", "key6", x, y, z);
 						} else {
 							it2 = CreateItem("Mastercard", "misc", x, y, z);
@@ -306,7 +306,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 						break;
 					}
 					case NORMAL: {
-						if (Rand(0, (MAXACHIEVEMENTS - 1) * 4 - (CurrAchvAmount - 1) * 3) == 0) {
+						if (Rand(0, (kBaseAchievementCount - 1) * 4 - (CurrAchvAmount - 1) * 3) == 0) {
 							it2 = CreateItem("Key Card Omni", "key6", x, y, z);
 						} else {
 							it2 = CreateItem("Mastercard", "misc", x, y, z);
@@ -314,7 +314,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 						break;
 					}
 					case HARD: {
-						if (Rand(0, (MAXACHIEVEMENTS - 1) * 5 - (CurrAchvAmount - 1) * 3) == 0) {
+						if (Rand(0, (kBaseAchievementCount - 1) * 5 - (CurrAchvAmount - 1) * 3) == 0) {
 							it2 = CreateItem("Key Card Omni", "key6", x, y, z);
 						} else {
 							it2 = CreateItem("Mastercard", "misc", x, y, z);
@@ -325,7 +325,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 			}
 		} else if (setting == "very fine") {
 			CurrAchvAmount = 0;
-			for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+			for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 				if (Achievements(i) == 1) {
 					CurrAchvAmount++;
 				}
@@ -335,7 +335,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 
 			switch (SelectedDifficulty->otherFactors) {
 				case EASY: {
-					if (Rand(0, (MAXACHIEVEMENTS - 1) * 3 - (CurrAchvAmount - 1) * 3) == 0) {
+					if (Rand(0, (kBaseAchievementCount - 1) * 3 - (CurrAchvAmount - 1) * 3) == 0) {
 						it2 = CreateItem("Key Card Omni", "key6", x, y, z);
 					} else {
 						it2 = CreateItem("Mastercard", "misc", x, y, z);
@@ -343,7 +343,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 					break;
 				}
 				case NORMAL: {
-					if (Rand(0, (MAXACHIEVEMENTS - 1) * 4 - (CurrAchvAmount - 1) * 3) == 0) {
+					if (Rand(0, (kBaseAchievementCount - 1) * 4 - (CurrAchvAmount - 1) * 3) == 0) {
 						it2 = CreateItem("Key Card Omni", "key6", x, y, z);
 					} else {
 						it2 = CreateItem("Mastercard", "misc", x, y, z);
@@ -351,7 +351,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 					break;
 				}
 				case HARD: {
-					if (Rand(0, (MAXACHIEVEMENTS - 1) * 5 - (CurrAchvAmount - 1) * 3) == 0) {
+					if (Rand(0, (kBaseAchievementCount - 1) * 5 - (CurrAchvAmount - 1) * 3) == 0) {
 						it2 = CreateItem("Key Card Omni", "key6", x, y, z);
 					} else {
 						it2 = CreateItem("Mastercard", "misc", x, y, z);

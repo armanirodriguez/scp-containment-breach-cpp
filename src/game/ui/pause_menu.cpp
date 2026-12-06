@@ -557,7 +557,7 @@ void DrawMenu() {
 
 			if (AchievementsMenu > 0) {
 				// DebugLog AchievementsMenu
-				if (double(AchievementsMenu) <= Floor(float(MAXACHIEVEMENTS - 1) / 12.0f)) {
+				if (double(AchievementsMenu) <= Floor(float(kBaseAchievementCount - 1) / 12.0f)) {
 					if (DrawButton(bbInt(float(x) + 341.0f * MenuScale), bbInt(float(y) + 344.0f * MenuScale), bbInt(50.0f * MenuScale), bbInt(60.0f * MenuScale), ">")) {
 						AchievementsMenu++;
 					}
@@ -569,7 +569,7 @@ void DrawMenu() {
 				}
 
 				for (i = 0; i <= 11; i++) {
-					if (i + (AchievementsMenu - 1) * 12 < MAXACHIEVEMENTS) {
+					if (i + (AchievementsMenu - 1) * 12 < kBaseAchievementCount) {
 						DrawAchvIMG(AchvXIMG, bbInt(float(y) + float((i >> 2) * 120) * MenuScale), i + (AchievementsMenu - 1) * 12);
 					} else {
 						break;
@@ -577,7 +577,7 @@ void DrawMenu() {
 				}
 
 				for (i = 0; i <= 11; i++) {
-					if (i + (AchievementsMenu - 1) * 12 < MAXACHIEVEMENTS) {
+					if (i + (AchievementsMenu - 1) * 12 < kBaseAchievementCount) {
 						if (MouseOn(AchvXIMG + i % 4 * SeparationConst, bbInt(float(y) + float((i >> 2) * 120) * MenuScale), bbInt(64.0f * scale), bbInt(64.0f * scale))) {
 							AchievementTooltip(i + (AchievementsMenu - 1) * 12);
 							break;

@@ -13,9 +13,9 @@ void DrawEnding() {
 		EndingTimer -= FPSfactor2;
 	}
 
-	GiveAchievement(Achv055);
-	if (!UsedConsole) GiveAchievement(AchvConsole);
-	if (SelectedDifficulty->name == "Keter") GiveAchievement(AchvKeter);
+	GiveAchievement(Achv::Scp055);
+	if (!UsedConsole) GiveAchievement(Achv::Console);
+	if (SelectedDifficulty->name == "Keter") GiveAchievement(Achv::Keter);
 	int x = 0, y = 0, width = 0, height = 0, temp = 0;
 	bbRef<ItemTemplate> itt;
 	bbRef<Room> r;
@@ -110,18 +110,18 @@ void DrawEnding() {
 					}
 
 					int scpsEncountered = 1; // SCP-173
-					for (i = Achv008; i <= Achv1123; i++) {
+					for (i = int(Achv::Scp008); i <= int(Achv::Scp1123); i++) {
 						scpsEncountered += Achievements(i);
 					}
-					scpsEncountered += Achievements(Achv1162) + Achievements(Achv1499);
+					scpsEncountered += Achievements(int(Achv::Scp1162)) + Achievements(int(Achv::Scp1499));
 
 					int achievementsUnlocked = 0;
-					for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+					for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 						achievementsUnlocked += Achievements(i);
 					}
 
 					AAText(x, y, "SCPs encountered: " + bbStr(scpsEncountered));
-					AAText(x, bbInt(float(y) + 20.0f * MenuScale), "Achievements unlocked: " + bbStr(achievementsUnlocked) + "/" + bbStr(MAXACHIEVEMENTS));
+					AAText(x, bbInt(float(y) + 20.0f * MenuScale), "Achievements unlocked: " + bbStr(achievementsUnlocked) + "/" + bbStr(kBaseAchievementCount));
 					AAText(x, bbInt(float(y) + 40.0f * MenuScale), "Rooms found: " + bbStr(roomsfound) + "/" + bbStr(roomamount));
 					AAText(x, bbInt(float(y) + 60.0f * MenuScale), "Documents discovered: " + bbStr(docsfound) + "/" + bbStr(docamount));
 					AAText(x, bbInt(float(y) + 80.0f * MenuScale), "Items refined in SCP-914: " + bbStr(RefinedItems));

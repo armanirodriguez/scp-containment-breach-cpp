@@ -325,13 +325,13 @@ void PickItem(bbRef<Item> item) {
 					DeathMSG += "electrical burns, and assumed to be killed via an electrical shock caused by the battery. The battery has been stored for further study.";
 					Kill();
 				} else if (item->itemtemplate->tempname == "scp148") {
-					GiveAchievement(Achv148);
+					GiveAchievement(Achv::Scp148);
 				} else if (item->itemtemplate->tempname == "scp513") {
-					GiveAchievement(Achv513);
+					GiveAchievement(Achv::Scp513);
 				} else if (item->itemtemplate->tempname == "scp860") {
-					GiveAchievement(Achv860);
+					GiveAchievement(Achv::Scp860);
 				} else if (item->itemtemplate->tempname == "key6") {
-					GiveAchievement(AchvOmni);
+					GiveAchievement(Achv::Omni);
 				} else if (item->itemtemplate->tempname == "veryfinevest") {
 					Msg = "The vest is too heavy to pick up.";
 					MsgTimer = 420.0f;
@@ -339,7 +339,7 @@ void PickItem(bbRef<Item> item) {
 				} else if (item->itemtemplate->tempname == "firstaid" || item->itemtemplate->tempname == "finefirstaid" || item->itemtemplate->tempname == "veryfinefirstaid" || item->itemtemplate->tempname == "firstaid2") {
 					item->state = 0.0f;
 				} else if (item->itemtemplate->tempname == "navigator" || item->itemtemplate->tempname == "nav") {
-					if (item->itemtemplate->name == "S-NAV Navigator Ultimate") GiveAchievement(AchvSNAV);
+					if (item->itemtemplate->name == "S-NAV Navigator Ultimate") GiveAchievement(Achv::Snav);
 				} else if (item->itemtemplate->tempname == "hazmatsuit" || item->itemtemplate->tempname == "hazmatsuit2" || item->itemtemplate->tempname == "hazmatsuit3") {
 					canpickitem = 1;
 					for (z = 0; z <= MaxItemAmount - 1; z++) {

@@ -128,7 +128,7 @@ void NullGame(int playbuttonsfx) {
 		bbDelete(s);
 	}
 
-	for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 		Achievements(i) = 0;
 	}
 	RefinedItems = 0;

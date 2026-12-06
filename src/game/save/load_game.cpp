@@ -129,7 +129,7 @@ void LoadGame(std::string file) {
 	SoundTransmission = ReadByte(f);
 	Contained106 = ReadByte(f);
 
-	for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 		Achievements(i) = ReadByte(f);
 	}
 	RefinedItems = ReadInt(f);
@@ -1021,7 +1021,7 @@ void LoadGameQuick(std::string file) {
 	SoundTransmission = ReadByte(f);
 	Contained106 = ReadByte(f);
 
-	for (i = 0; i <= MAXACHIEVEMENTS - 1; i++) {
+	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 		Achievements(i) = ReadByte(f);
 	}
 	RefinedItems = ReadInt(f);

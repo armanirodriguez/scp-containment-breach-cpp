@@ -1452,7 +1452,7 @@ void UpdateEvents() {
 				if (PlayerRoom == e->room) {
 					if (EntityDistance(Collider, e->room->Objects[0]) < 1.8f) {
 						if (bbEq(e->EventState, 0.0f)) {
-							GiveAchievement(Achv789);
+							GiveAchievement(Achv::Scp789);
 							e->SoundCHN = PlaySound2(ButtGhostSFX, Camera, e->room->Objects[0]);
 							e->EventState = 1.0f;
 						} else {
@@ -1485,7 +1485,7 @@ void UpdateEvents() {
 
 					if (bbEq(e->EventState3, 0.0f)) {
 						if (Rand(2) == 1) {
-							GiveAchievement(Achv1048);
+							GiveAchievement(Achv::Scp1048);
 							e->room->Objects[1] = LoadAnimMesh_Strict("GFX\\npcs\\scp-1048.b3d");
 							ScaleEntity(e->room->Objects[1], 0.05f, 0.05f, 0.05f);
 							PositionEntity(e->room->Objects[1], EntityX(e->room->Objects[0], 1), EntityY(e->room->Objects[0], 1), EntityZ(e->room->Objects[0], 1));
@@ -1596,7 +1596,7 @@ void UpdateEvents() {
 				if (PlayerRoom == e->room) {
 					CoffinDistance = EntityDistance(Collider, e->room->Objects[1]);
 					if (CoffinDistance < 1.5f) {
-						GiveAchievement(Achv895);
+						GiveAchievement(Achv::Scp895);
 						if (!Contained106 && e->EventName == "coffin106" && bbEq(e->EventState2, 0.0f)) {
 							de = CreateDecal(0, EntityX(e->room->Objects[1], 1), -1531.0f * RoomScale, EntityZ(e->room->Objects[1], 1), 90.0f, float(Rand(360)), 0.0f);
 							de->Size = 0.05f;
@@ -2288,7 +2288,7 @@ void UpdateEvents() {
 										if (double(temp) < 130.0f * RoomScale) {
 											for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 												if (r->roomTemplate->Name == "room2shaft") {
-													GiveAchievement(AchvPD);
+													GiveAchievement(Achv::Pd);
 													e->EventState = 0.0f;
 													e->EventState2 = 0.0f;
 
@@ -2349,7 +2349,7 @@ void UpdateEvents() {
 
 										TeleportEntity(Collider, EntityX(r->Objects[10], 1), 0.4f, EntityZ(r->Objects[10], 1), 0.3f, 1);
 
-										GiveAchievement(AchvPD);
+										GiveAchievement(Achv::Pd);
 										SecondaryLightOn = PrevSecondaryLightOn;
 										PrevSecondaryLightOn = 0.0f;
 
@@ -2456,7 +2456,7 @@ void UpdateEvents() {
 									BlurTimer = 1500.0f;
 									for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 										if (r->roomTemplate->Name == "tunnel") {
-											GiveAchievement(AchvPD);
+											GiveAchievement(Achv::Pd);
 											e->EventState = 0.0f;
 											e->EventState2 = 0.0f;
 
@@ -2598,7 +2598,7 @@ void UpdateEvents() {
 				if (PlayerRoom == e->room) {
 					if (!Using294) {
 						if (EntityDistance(e->room->Objects[0], Collider) < 1.5f) {
-							GiveAchievement(Achv294);
+							GiveAchievement(Achv::Scp294);
 							if (EntityInView(e->room->Objects[0], Camera)) {
 								DrawHandIcon = 1;
 								if (MouseHit1) {
@@ -3005,7 +3005,7 @@ void UpdateEvents() {
 										HideEntity(e->room->Objects[4]);
 										e->EventState = 1.0f;
 										Curr106->State = float(70 * 60 * Rand(10, 13));
-										GiveAchievement(AchvTesla);
+										GiveAchievement(Achv::Tesla);
 										break;
 									}
 								}
@@ -4237,7 +4237,7 @@ void UpdateEvents() {
 							if (EntityDistance(Collider, e->room->Objects[2]) < 3.0f) {
 								if (EntityInView(e->room->Objects[2], Camera)) {
 									e->EventState = 1.0f;
-									GiveAchievement(Achv1048);
+									GiveAchievement(Achv::Scp1048);
 								}
 							}
 						} else if (bbEq(e->EventState, 1.0f)) {
@@ -4320,7 +4320,7 @@ void UpdateEvents() {
 
 						e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->Objects[7], 1), EntityY(e->room->Objects[7], 1), EntityZ(e->room->Objects[7], 1));
 
-						GiveAchievement(Achv096);
+						GiveAchievement(Achv::Scp096);
 
 						e->EventState = 1.0f;
 					}
@@ -4656,7 +4656,7 @@ void UpdateEvents() {
 
 					temp = 0;
 					if (TFormedX() > 730.0f) {
-						GiveAchievement(Achv970);
+						GiveAchievement(Achv::Scp970);
 
 						UpdateWorld();
 						TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, e->room->obj);
@@ -4683,7 +4683,7 @@ void UpdateEvents() {
 						temp = 1;
 
 					} else if (TFormedX() < -730.0f) {
-						GiveAchievement(Achv970);
+						GiveAchievement(Achv::Scp970);
 
 						UpdateWorld();
 						TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, e->room->obj);
@@ -4893,12 +4893,13 @@ void UpdateEvents() {
 				if (PlayerRoom == e->room) {
 					if (e->Sound == 0) e->Sound = LoadSound_Strict("SFX\\music\\420J.ogg"); // tell me if you can find a better alternative to this
 
-					GiveAchievement(Achv1074);
+					// BUG: there is no constant Achv1074 (Blitz made it a local, always 0): seeing SCP-1074 unlocks the SCP-008 achievement.
+					GiveAchievement(Achv(Achv1074));
 					if (Wearing714 == 1 || WearingNightVision > 0) {
 						Playable = 1;
 						e->EventState = 0.0f;
 						e->EventState2 = 0.0f;
-						if (EntityInView(e->room->Objects[0], Camera) & EntityVisible(e->room->Objects[0], Camera)) GiveAchievement(Achv1074);
+						if (EntityInView(e->room->Objects[0], Camera) & EntityVisible(e->room->Objects[0], Camera)) GiveAchievement(Achv(Achv1074));
 					}
 
 					// check if 714 is being used, and choose the right texture---------------
@@ -5098,7 +5099,7 @@ void UpdateEvents() {
 					e->EventState3 = UpdateElevators(e->EventState3, e->room->RoomDoors[2], e->room->RoomDoors[3], e->room->Objects[2], e->room->Objects[3], e);
 
 					if (EntityY(Collider) < -4600.0f * RoomScale) {
-						GiveAchievement(Achv939);
+						GiveAchievement(Achv::Scp939);
 
 						ShouldPlay = 7;
 
@@ -5234,7 +5235,7 @@ void UpdateEvents() {
 				if (PlayerRoom == e->room) {
 					if (bbEq(e->EventState, 0.0f)) {
 						if (int(EntityDistance(Collider, e->room->RoomDoors[0]->obj) < 2.5f) & RemoteDoorOn) {
-							GiveAchievement(Achv012);
+							GiveAchievement(Achv::Scp012);
 							PlaySound_Strict(HorrorSFX(7));
 							PlaySound2(LeverSFX, Camera, e->room->RoomDoors[0]->obj);
 							e->EventState = 1.0f;
@@ -5438,7 +5439,7 @@ void UpdateEvents() {
 						if (bbEq(e->EventState, 1.0f)) {
 							if (EntityDistance(Collider, e->room->Objects[3]) < 1.2f) {
 								if (EntityInView(e->room->NPC[0]->obj, Camera)) {
-									GiveAchievement(Achv035);
+									GiveAchievement(Achv::Scp035);
 									PlaySound_Strict(LoadTempSound("SFX\\SCP\\035\\GetUp.ogg"));
 									e->EventState = 1.5f;
 								}
@@ -6139,7 +6140,7 @@ void UpdateEvents() {
 							e->EventState = 2.0f;
 						} else if (bbEq(e->EventState, 2.0f)) {
 							if (EntityDistance(e->room->Objects[0], Collider) < 3.0f) {
-								GiveAchievement(Achv079);
+								GiveAchievement(Achv::Scp079);
 								e->EventState = 3.0f;
 								e->EventState2 = 1.0f;
 								// e\Sound = LoadSound_Strict("SFX\SCP\079\Speech.ogg")
@@ -6447,7 +6448,7 @@ void UpdateEvents() {
 
 						if (e->room->RoomDoors[1]->open == 1) {
 							e->EventState = 1.0f;
-							GiveAchievement(Achv205);
+							GiveAchievement(Achv::Scp205);
 						}
 					} else {
 						ShouldPlay = 16;
@@ -7046,7 +7047,7 @@ void UpdateEvents() {
 							}
 						}
 
-						GiveAchievement(Achv1123);
+						GiveAchievement(Achv::Scp1123);
 
 						RemoveNPC(e->room->NPC[0]);
 						RemoveEvent(e);
@@ -7354,7 +7355,7 @@ void UpdateEvents() {
 			}
 			if (e->EventName == "008") {
 				if (PlayerRoom == e->room) {
-					GiveAchievement(Achv008 == 1);
+					GiveAchievement(Achv::Scp008); // Blitz: GiveAchievement(Achv008)=True, a comparison as a statement
 					// container open
 					if (bbEq(e->EventState, 0.0f)) {
 						if ((Curr173->Idle < 2.0f) & (EntityDistance(Curr173->Collider, Collider) > HideDistance)) { // Just making sure that 173 is far away enough to spawn him to this room
@@ -7593,7 +7594,7 @@ void UpdateEvents() {
 					// GiveAchievement(Achv914)
 
 					if (e->room->RoomDoors[2]->open) {
-						GiveAchievement(Achv914);
+						GiveAchievement(Achv::Scp914);
 						e->EventState2 = 1.0f;
 					}
 
@@ -8146,7 +8147,7 @@ void UpdateEvents() {
 								PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\Exchange" + bbStr(Rand(0, 4)) + ".ogg"));
 								e->EventState3 = 0.0f;
 
-								GiveAchievement(Achv1162);
+								GiveAchievement(Achv::Scp1162);
 								MouseHit1 = 0;
 								break;
 							}
@@ -8167,7 +8168,7 @@ void UpdateEvents() {
 							if (IsItemGoodFor1162(itt) & int(tmp28 == 1)) {
 								it = CreateItem(itt->name, itt->tempname, EntityX(pp, 1), EntityY(pp, 1), EntityZ(pp, 1));
 								EntityType(it->collider, HIT_ITEM);
-								GiveAchievement(Achv1162);
+								GiveAchievement(Achv::Scp1162);
 								MouseHit1 = 0;
 								e->EventState3 = 0.0f;
 								if (Injuries > 15.0f) {
@@ -8229,7 +8230,7 @@ void UpdateEvents() {
 							it = CreateItem("Old Badge", "badge", EntityX(pp, 1), EntityY(pp, 1), EntityZ(pp, 1));
 						}
 						EntityType(it->collider, HIT_ITEM);
-						GiveAchievement(Achv1162);
+						GiveAchievement(Achv::Scp1162);
 						MouseHit1 = 0;
 						e->EventState3 = 0.0f;
 					}
