@@ -105,7 +105,7 @@ Switch on the lint's format check.
 
 *Size: M (about 1.8k lines moved). Risk: Low. Depends on: M06.*
 
-**Status:** pending.
+**Status:** done (0fad195; e6363bd adds the comment at the top of game.h). game.h keeps its include guard, because tokdiff counts a guard macro that goes away as a difference, and includes 25 headers in a fixed order that its comment explains: core/{blitz,forward,math,ini,util}.h, app/{app,render,difficulty,globals}.h, player/player.h, world/{types,room,door,particles}.h, npc/npc.h, item/item.h, event/event.h, audio/{types,sound}.h, ui/{aatext,achievements,console,menu,hud}.h and save/save.h. core/blitz.h also has `#include <string_view>`, and core/forward.h has the forward declarations of all Types. The globals that Main.cpp defines stay together in app/globals.h until M14 gives each an owner. audio and world have their Types in a types.h, apart from their functions: `tokdiff moves` wants every Type complete at the same places as before, so these Types must stand before event/event.h and the functions behind it.
 
 **Changes.** Move the types, externs and prototypes from game.h into src/game/{core,app,player,world,npc,item,event,audio,ui,save}/*.h. Group them by the module that defines them and keep their relative order. core/blitz.h takes the includes (bblang.h, bbapi.h, userlibs.h) and the warning pragmas. game.h becomes an umbrella header that includes everything. No .cpp file changes.
 

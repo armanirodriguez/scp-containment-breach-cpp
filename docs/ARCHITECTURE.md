@@ -83,7 +83,7 @@ Namespaces:
 - Base content uses `content`.
 - A source mod uses a namespace named after its id.
 
-*Status: today everything sits flat in src/game. M07 splits game.h. M09-M12 move the code into these directories (moves only). M15-M31 create src/content.*
+*Status: the .cpp files still sit flat in src/game. Since M07 game.h is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. M09-M12 move the code into these directories (moves only). M15-M31 create src/content.*
 
 ## 4. Build targets
 
@@ -136,7 +136,7 @@ Rules:
 - Each type has one destroy function that frees the engine entities it owns (RemoveNPC, RemoveItem, RemoveDoor, RemoveEvent and so on). The struct's comment lists the handles it owns.
 - The lists stay process-global, because there is only ever one world.
 
-*Status: the bblang semantics exist. core/blitz.h arrives in M15; loops are converted in M41.*
+*Status: the bblang semantics exist. core/blitz.h exists since M07 and so far has only the engine includes and the warning pragma; its helpers arrive in M15; loops are converted in M41.*
 
 ## 6. Game state
 
@@ -684,7 +684,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 
 | Section | Today | Steps |
 |---|---|---|
-| 3 Layout | flat src/game | M07-M12, M15-M31 |
+| 3 Layout | flat src/game; the declarations are in headers per directory | M07 (done), M08-M12, M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint and tokdiff_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang only | M15, M41 |
 | 6 Game state | 554 globals | M14, M35, M44-M48 |
