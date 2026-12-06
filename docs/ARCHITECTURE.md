@@ -14,7 +14,7 @@ This document describes how the game code is organised and the design it is movi
   - Menu.cpp, 2.8k
   - Save.cpp, 2.7k
   - Items.cpp and small modules
-- `game.h` declares everything that is shared: 554 global variables, 82 structs (the Blitz Types), constants and prototypes.
+- `game.h` declares everything that is shared: 554 global variables, 41 structs (the Blitz Types), constants and prototypes.
 - Long chains inside huge functions decide what each kind of content does:
   - `UpdateEvents`: a `do { if (e->EventName == "...") { ...; break; } ... } while (0)` chain over 73 event names.
   - `FillRoom`: the same pattern over 75 room names.
@@ -144,7 +144,7 @@ Rules:
 - Each type has one destroy function that frees the engine entities it owns (RemoveNPC, RemoveItem, RemoveDoor, RemoveEvent and so on). The struct's comment lists the handles it owns.
 - The lists stay process-global, because there is only ever one world.
 
-*Status: the bblang semantics exist. core/blitz.h exists since M07 and so far has only the engine includes and the warning pragma; its helpers arrive in M15; loops are converted in M41.*
+*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07 and so far has only the engine includes and the warning pragma; its helpers arrive in M15; loops are converted in M41.*
 
 ## 6. Game state
 
@@ -694,7 +694,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 |---|---|---|
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; no src/content yet | M07-M12 (done), M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint and tokdiff_test exist | M05 (done), M40 |
-| 5 Object model helpers | bblang only | M15, M41 |
+| 5 Object model helpers | bblang only; the Types have their singular names | M13 (done), M15, M41 |
 | 6 Game state | 553 globals | M14, M35, M44-M48 |
 | 7 Registries and content | chains in giant functions | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |

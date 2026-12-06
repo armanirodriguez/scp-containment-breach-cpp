@@ -15,7 +15,7 @@ These rules apply to src/, tests/game/ and tools/. engine/ keeps its own style a
 | Content keys (strings) | as in the data files | `"room2sl"`, `"scp173"`, `"nvgoggles"` |
 | Keys added by a mod | mod id and underscore | `"mylab_flicker"` |
 
-- Translated code keeps its Blitz names until its module's naming pass (M49). That pass records every old name and its new one in tools/refactor/renames.txt, so people who know the original can still find their way.
+- Translated code keeps its Blitz names until its module's naming pass (M49). That pass records every old name and its new one in tools/refactor/renames.txt, so people who know the original can still find their way. The Types are the exception: M13 gave them singular names (`Rooms` became `Room`), and MIGRATION.md M13 has that map.
 - The engine facade keeps the Blitz command names (`PositionEntity`, `LoadTexture`), because they are the documented Blitz3D API.
 
 ## 2. Formatting
