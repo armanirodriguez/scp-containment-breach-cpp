@@ -435,7 +435,7 @@ First commit: a quick-load scenario (load from the pause menu) in rooms that hav
 
 *Size: M (about 700 lines plus the data file). Risk: Medium-low. Depends on: M15.*
 
-**Status:** pending.
+**Status:** done (3ecef8a for Data/items.ini, parseItemTemplates and the golden test, cb8f6bc for the switch). There are 131 calls: the 133 counted two that are commented out, which stay in the file as `;` comments. No two calls share name and tempname. Besides sound, a section has `color` (the EntityColor of SCP-500-01, Upgraded pill and Pill). A key is written only where the call passed a value other than the default, so the `""`/`0` placeholders are gone. RoomScale, the scale of Metal Panel and SCP-148 Ingot, is written as 0.00390625 (the same bits; it is set once at startup). `it->img = BurntNote` after Burnt Note was dropped: BurntNote is never assigned, so it wrote 0 over 0. The reader is `parseItemTemplates(text, error)` into `ItemTemplateSpec` (item/item.h); a malformed line is a RuntimeError.
 
 **Changes.** A one-off script generates Data/items.ini from InitItemTemplates: 133 CreateItemTemplate calls plus the assignments that follow them, such as it->sound. Each template becomes one section `[<name>|<tempname>]`, in the original order. item/item_templates.cpp reads the file, parses floats with std::from_chars into float, and calls CreateItemTemplate in file order with identical arguments, followed by the unchanged post-processing code. game_tests: a golden table of the original argument lists, created before InitItemTemplates is deleted, compared field by field, with floats compared through std::bit_cast.
 
