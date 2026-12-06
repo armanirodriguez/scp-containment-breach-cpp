@@ -362,7 +362,7 @@ def test_chunk_functions():
         ('void f() {}', 'f'),
         ('static inline int f(int a, int b = (1, 2)) { return a; }', 'f'),
         ('std::vector<std::pair<int, int>> f(const std::map<int, int> &m) { return {}; }', 'f'),
-        ('bbRef<Rooms> CreateRoom(int zone, std::string name = "") { if (x) { y(); } return r; }', 'CreateRoom'),
+        ('bbRef<Room> CreateRoom(int zone, std::string name = "") { if (x) { y(); } return r; }', 'CreateRoom'),
         ('auto f(int x) -> std::vector<int> { return {x}; }', 'f'),
         ('template <class T> T *firstLive() { return nullptr; }', 'firstLive'),
         ('template <class T, class U = std::vector<T>> U make(T t) { return U{t}; }', 'make'),
@@ -422,13 +422,13 @@ def test_chunk_variables():
         ('std::string s;', 'variable', ['s'], 2, False),
         ('std::string s = "abc";', 'variable', ['s'], 2, False),
         ('std::string s = make();', 'variable', ['s'], 1, False),
-        ('bbVec<bbRef<Rooms>, 11> MTFrooms;', 'variable', ['MTFrooms'], 2, False),
+        ('bbVec<bbRef<Room>, 11> MTFrooms;', 'variable', ['MTFrooms'], 2, False),
         ('bbArray<int> ArrowIMG;', 'variable', ['ArrowIMG'], 2, False),
         ('Foo *p;', 'variable', ['p'], 0, False),
         ('Foo *p = nullptr, *q = nullptr;', 'variable', ['p', 'q'], 0, False),
         ('Foo *p = find();', 'variable', ['p'], 1, False),
         ('static int n;', 'variable', ['n'], 0, True),
-        ('static bbRef<Events> e;', 'variable', ['e'], 2, True),
+        ('static bbRef<Event> e;', 'variable', ['e'], 2, True),
         ('const int k = 3;', 'variable', ['k'], 0, True),
         ('constexpr int k = N + 1;', 'variable', ['k'], 0, True),
         ('constexpr float INFINITY_ = bbInfinity;', 'variable', ['INFINITY_'], 0, True),
@@ -463,7 +463,7 @@ def test_chunk_variables():
         c = one(src)
         assert (c.kind, c.names, c.order, c.internal) == (kind, names, order, internal), (src, c.kind, c.names, c.order, c.internal)
     assert one('std::string s;').type_name == 'std::string' and one('bbVec<int, 3> v;').type_name == 'bbVec'
-    assert one('static bbRef<Events> e;').type_name == 'bbRef' and one('struct S { } s;').type_name == 'S'
+    assert one('static bbRef<Event> e;').type_name == 'bbRef' and one('struct S { } s;').type_name == 'S'
     assert shape('int CurTime, PrevTime; float FPSfactor, FPSfactor2;') == [('variable', 'CurTime'), ('variable', 'FPSfactor')]
     assert shape('struct A { int x; };\nclass B final : public A { };\nunion U { int i; float f; };\n'
                  'template <class T> struct V { T t; };\nenum class E : char { X };') == [
@@ -543,7 +543,7 @@ def test_chunker_on_game_like_code():
 
 int AATextCam; bbVec<int, 151> AATextSprite;
 static int CheckFPS, ElapsedLoops, FPS; static float ElapsedTime;
-bbRef<LoadingScreens> SelectedLoadingScreen; int LoadingScreenAmount, LoadingScreenText;
+bbRef<LoadingScreen> SelectedLoadingScreen; int LoadingScreenAmount, LoadingScreenText;
 
 void CreateConsoleMsg(std::string txt, int r, int g, int b, int isCommand) {
 	bbRef<ConsoleMsg> c = bbNew<ConsoleMsg>();
@@ -579,7 +579,7 @@ def test_free_mention():
     assert free('void f() { n = 1; }', 'n')
     assert not free('void f() { x.n = 1; p->n = 2; }', 'n')
     assert not free('void f(int n) { n = 1; }', 'n')
-    assert not free('void f(bbRef<NPCs> n, float x) { n->a = x; }', 'n')
+    assert not free('void f(bbRef<Npc> n, float x) { n->a = x; }', 'n')
     assert not free('void f(const std::string &n) { g(n); }', 'n')
     assert not free('void f(int a, int n = 3) { g(n); }', 'n')
     assert free('void f(int a = n) { g(a); }', 'n')
@@ -589,9 +589,9 @@ def test_free_mention():
     assert free('void f(Helper *h) { }', 'Helper') and not free('void f(Foo Helper) { }', 'Helper')
     assert free('n f() { return 0; }', 'n')
     assert not free('void f() { int n = 0; n++; { n = 2; } }', 'n')
-    assert not free('void f() { bbRef<Events> e; for (e = first(); e != nullptr; e = next(e)) { e->x = 1; } }', 'e')
+    assert not free('void f() { bbRef<Event> e; for (e = first(); e != nullptr; e = next(e)) { e->x = 1; } }', 'e')
     assert not free('void f() { int i = 0, temp = 0; temp = i; }', 'temp')
-    assert not free('void f() { bbRef<Events> e, e2; e2 = e; }', 'e2')
+    assert not free('void f() { bbRef<Event> e, e2; e2 = e; }', 'e2')
     assert not free('void f() { std::string RN = Name(); if (RN == "x") g(); }', 'RN')
     assert not free('void f() { static float temp = 0.0f; temp += 1; }', 'temp')
     assert not free('void f() { if (a) { int temp = g(); h(temp); } }', 'temp')
@@ -2081,8 +2081,8 @@ def test_fix3_prototype_needs_a_proof():
     P = tokdiff._params
     assert P(lx('a < b, int > c')[0]) == (True, False) and P(lx('a < b, c > d')[0]) == (False, False) and P(lx('a + b')[0]) == (False, True)
     assert P(lx('Shape *s')[0]) == (False, False) and P(lx('Shape *s')[0], {'Shape'}) == (True, False)
-    assert P(lx('bbRef<Rooms> r')[0], {'Rooms'}) == (True, False) and P(lx('Rooms::count')[0], {'Rooms'}) == (False, False)
-    assert P(lx('Rooms(a)')[0], {'Rooms'}) == (False, False) and P(lx('Rooms<int>::n * b')[0], {'Rooms'}) == (False, False)
+    assert P(lx('bbRef<Room> r')[0], {'Room'}) == (True, False) and P(lx('Room::count')[0], {'Room'}) == (False, False)
+    assert P(lx('Room(a)')[0], {'Room'}) == (False, False) and P(lx('Room<int>::n * b')[0], {'Room'}) == (False, False)
     # the testers' cases: start-up order of what looked like prototypes
     h = 'struct Foo { Foo(int); };\nint g();\nint h();\n'
     code, out = moves({'a.h': h, 'a.cpp': '#include "a.h"\nFoo x(int{g()});\nFoo y(int{h()});\n'},
@@ -2097,12 +2097,12 @@ def test_fix3_prototype_needs_a_proof():
                       {'a.h': h, 'a.cpp': '#include "a.h"\nFoo x(not a);\nbool a = ga();\n'})
     assert code == 1 and 'PROBLEM init-order [x]' in out, out
     # "moves" knows the types of the tree: a prototype with one may change its place among the start-up variables
-    h = 'struct Rooms;\ntemplate <class T> struct bbRef { T *p; };\nint g();\n'
-    o, n = 'int first = g();\nint Adjacent(bbRef<Rooms> a, bbRef<Rooms> b);\n', 'int Adjacent(bbRef<Rooms> a, bbRef<Rooms> b);\nint first = g();\n'
+    h = 'struct Room;\ntemplate <class T> struct bbRef { T *p; };\nint g();\n'
+    o, n = 'int first = g();\nint Adjacent(bbRef<Room> a, bbRef<Room> b);\n', 'int Adjacent(bbRef<Room> a, bbRef<Room> b);\nint first = g();\n'
     assert moves({'a.h': h, 'a.cpp': '#include "a.h"\n' + o}, {'a.h': h, 'a.cpp': '#include "a.h"\n' + n})[0] == 0
-    code, out = moves({'a.h': h + 'extern int Rooms;\n', 'a.cpp': '#include "a.h"\n' + o}, {'a.h': h + 'extern int Rooms;\n', 'a.cpp': '#include "a.h"\n' + n})
-    assert code == 1 and 'PROBLEM init-order [Adjacent]' in out, out                     # Rooms is a variable too: "a < Rooms > b"
-    o, n = (x.replace('bbRef<Rooms> a, bbRef<Rooms> b', 'bbRef<Rooms>::count * a') for x in (o, n))      # a product, as far as one can see
+    code, out = moves({'a.h': h + 'extern int Room;\n', 'a.cpp': '#include "a.h"\n' + o}, {'a.h': h + 'extern int Room;\n', 'a.cpp': '#include "a.h"\n' + n})
+    assert code == 1 and 'PROBLEM init-order [Adjacent]' in out, out                     # Room is a variable too: "a < Room > b"
+    o, n = (x.replace('bbRef<Room> a, bbRef<Room> b', 'bbRef<Room>::count * a') for x in (o, n))      # a product, as far as one can see
     assert moves({'a.h': h, 'a.cpp': '#include "a.h"\n' + o}, {'a.h': h, 'a.cpp': '#include "a.h"\n' + n})[0] == 1
     # ... and the macros: one among the arguments can be an operator, one in the head a "*"
     for macro, decl in (('#define TIMES *\n', 'Foo x(a TIMES b);\n'), ('#define PTR *\n', 'void PTR p(g());\n')):

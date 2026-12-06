@@ -19,8 +19,8 @@ globals   The number of mutable namespace-scope variables in src/ must not excee
           the legacy aliases of M14 ("inline T &OldName = gGame.sub.member;") are not counted. State belongs
           in Game (docs/ARCHITECTURE.md 6), so this number may only fall. Lower the baseline when it does.
           A prototype can count too: "bool endsWith(std::string_view, std::string_view);" reads like a variable
-          with an initialiser in parentheses until a parameter has a name. "int f(bbRef<Rooms> r);" is known
-          as a prototype only because src/ declares Rooms as a type and as nothing else, and tokdiff knows no
+          with an initialiser in parentheses until a parameter has a name. "int f(bbRef<Room> r);" is known
+          as a prototype only because src/ declares Room as a type and as nothing else, and tokdiff knows no
           type of src/ while a file of src/ includes one that is not a C++ source, or includes one inside a
           block. When the count is too high, the lint names the entries that may be prototypes. What stands
           in a file that is not a C++ source (an .inc) is not read and not counted.

@@ -278,7 +278,7 @@ Chunks. chunk() splits a file's tokens (comments left out) into top-level chunks
   declaration, like "NAME(args);" (a macro call), is treated as a variable with a non-literal initialiser
   and, for the ambiguous rule, as the prototype it may be. "moves" and "functions" know more than one file
   shows: a name that the tree declares as a type and as nothing else counts like a built-in type word
-  ("int area(Shape *s);" and "int f(bbRef<Rooms> r);" are prototypes then), and a prototype with a macro of
+  ("int area(Shape *s);" and "int f(bbRef<Room> r);" are prototypes then), and a prototype with a macro of
   the tree among its arguments is a declaration (the macro can be an operator).
   A literal with a user-defined suffix (0_slot, "x"_hash, "x"s) is a call, not a literal: its variable has a
   non-literal initialiser.
@@ -2572,7 +2572,7 @@ class Tree:
         arguments can be a variable (the macro can be an operator: "Foo x(a TIMES b);"), and so can one with a
         macro in its head whose arguments prove nothing ("void PTR p(g());"). A "declaration" (the chunker could
         not tell) is a prototype where an argument starts with a type of the tree: "int area(Shape *s);",
-        "int f(bbRef<Rooms> r);"."""
+        "int f(bbRef<Room> r);"."""
         macros = self.macros.keys()
         args = c.tokens[c.params[0] + 1:c.params[1] - 1]
         in_head = not macros.isdisjoint(c.head)
