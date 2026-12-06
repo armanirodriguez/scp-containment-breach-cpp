@@ -229,7 +229,7 @@ A local that shadows a global is never reported, so it is never touched.
 
 NullGame resets only some of the state, to specific values. Some values deliberately survive into the next game in the same process, for example HeartBeatRate and PlayerZone. NullGame therefore stays a literal function, in app/session.cpp since M10; M35 renames it `resetSession`. A sub-struct is reset with `x = {}` only where NullGame provably resets every one of its members to zero.
 
-*Status: Game, its 13 sub-structs, gGame, game() and the 558 aliases exist since M14 (app/game_state.h, app/game_state.cpp, app/legacy_globals.h), and every use site still goes through an alias. Before that, M08 and M14 made the main program's own variables locals: the file statics of bbMain, the global `i`, and `loc2` and `image` of bbInclude_Achievements. Still to come: Registries (M15) and ModList (M36) as members of Game, the session functions (M35), and M44-M48, which rewrite the uses and remove the aliases.*
+*Status: Game, its 13 sub-structs, gGame, game() and the 558 aliases exist since M14 (app/game_state.h, app/game_state.cpp, app/legacy_globals.h), and every use site still goes through an alias. 556 aliases are left since M16, which replaced AchievementStrings and AchievementDescs by the achievements registry. Before that, M08 and M14 made the main program's own variables locals: the file statics of bbMain, the global `i`, and `loc2` and `image` of bbInclude_Achievements. Registries is a member of Game since M16, with the achievements registry alone. Still to come: ModList (M36) as a member of Game, the session functions (M35), and M44-M48, which rewrite the uses and remove the aliases.*
 
 ## 7. Content registries
 
@@ -265,7 +265,7 @@ public:
 - Keys compare exactly, as the chains did. Where a chain normalised its input first (the console lower-cases it), the dispatcher does the same.
 - Lookups happen at dispatch time: per event per frame, per room when it is filled, and so on. Objects do not cache definition pointers, so there is no invariant to maintain when names are assigned or loaded. The cost is a few thousand map lookups per second.
 
-*Status: core/registry.h exists since M15, tested in game_tests; no registry is in use yet.*
+*Status: core/registry.h exists since M15, tested in game_tests; the achievements registry uses it since M16.*
 
 ### 7.2 Registration and loading order
 
@@ -304,7 +304,7 @@ void content::registerScp173(Registries &reg) {
 }
 ```
 
-*Status: target. Registry exists since M15 (7.1); Registries in Game and register_base.cpp arrive in M15 part 2; each registry arrives with its content step.*
+*Status: Registries is a member of Game since M16 and holds only `achievements`; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. Each other registry arrives with its content step, register_base.cpp with M15 part 2, the freeze with the startup stages. Hooks are not there yet.*
 
 ### 7.3 Dispatchers, extraction and scratch
 
@@ -469,10 +469,10 @@ void GiveAchievement(std::string_view key);   // mod achievements, "<modid>_<nam
 ```
 
 - Texts come from Data/achievementstrings.ini, in index order.
-- Base achievements keep their 37 bytes in save.txt. Everything that counts achievements uses the base count of 37 (MAXACHIEVEMENTS today): the keycard odds in Use914, the end screen and the menu pages.
+- Base achievements keep their 37 bytes in save.txt. Everything that counts achievements uses the base count of 37 (kBaseAchievementCount): the keycard odds in Use914, the end screen and the menu pages.
 - Mod achievements are stored in the save sidecar and listed on extra menu pages after the base ones.
 
-*Status: M16 for the base registry, M39 for mod achievements.*
+*Status: the base registry exists since M16 (ui/achievements.h and .cpp). bbInclude_Achievements registers the 37 base entries under the keys "s0" to "s36" (their ini sections), in index order, with the same ini reads and image loads as before; baseAchievement(index) returns the entry of a legacy index. GiveAchievement takes Achv and an optional showMessage, and still reads the title from the ini for its message, as the original did. The unlocked flags stay player state (the save bytes) and the image handles stay in Hud (AchvIMG). Still to come: GiveAchievement(key) and mod achievements (M39).*
 
 ## 8. Engine facade
 
@@ -726,8 +726,8 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; no src/content yet | M07-M12 (done), M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test and evalorder_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
-| 6 Game state | struct Game holds the 558 former globals in 13 sub-structs; every use goes through an alias reference of its old name | M14 (done), M35, M44-M48 |
-| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists, unused | M15-M32 |
+| 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; every use goes through an alias reference of its old name | M14 (done), M35, M44-M48 |
+| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists; Registries in Game holds the achievements registry (M16) | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain (app/app.cpp) | M35 |
 | 13 Saving | the translated SaveGame, LoadGame, LoadGameQuick and LoadMap, in save/ | M33, M37 |
