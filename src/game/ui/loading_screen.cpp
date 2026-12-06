@@ -1,7 +1,5 @@
 #include "game.h"
 
-int QuickLoadIcon;
-
 void InitLoadingScreens(std::string file) {
 	std::string TemporaryString;
 	int i = 0;
@@ -298,10 +296,6 @@ void DrawLoading(int percent, int shortloading) {
 
 	} while ([&] { int tmp = GetKey(); return !(int(tmp != 0) | MouseHit(1)); }());
 }
-
-int QuickLoadPercent;
-float QuickLoadPercent_DisplayTimer;
-bbRef<Event> QuickLoad_CurrEvent;
 
 void DrawQuickLoading() {
 	if (QuickLoadPercent > -1) {

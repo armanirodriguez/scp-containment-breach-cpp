@@ -1,7 +1,5 @@
 #include "game.h"
 
-int RoomTempID;
-
 bbRef<RoomTemplate> CreateRoomTemplate(std::string meshpath) {
 	bbRef<RoomTemplate> rt = bbNew<RoomTemplate>();
 
@@ -118,22 +116,6 @@ void LoadRoomMeshes() {
 		i++;
 	}
 }
-
-float RoomScale;
-int MapWidth, MapHeight;
-bbArray<int> MapTemp;
-bbArray<int> MapFound;
-
-bbVec<int, 21> RoomAmbience;
-
-int Sky;
-
-float HideDistance;
-
-float SecondaryLightOn;
-float PrevSecondaryLightOn;
-int RemoteDoorOn;
-int Contained106;
 
 void UpdateGrid(bbRef<Grid> grid) {
 	// local variables

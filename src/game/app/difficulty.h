@@ -31,7 +31,4 @@ struct Difficulty : bbObj {
 	int customizable = 0;
 };
 
-extern bbArray<bbRef<Difficulty>> difficulties;
-extern bbRef<Difficulty> SelectedDifficulty;
-
 void bbInclude_Difficulty();

@@ -1,7 +1,5 @@
 #include "game.h"
 
-int SelectedInputBox;
-
 void DrawTiledImageRect(int img, int srcX, int srcY, float srcwidth, float srcheight, int x, int y, int width, int height) {
 	int x2 = x;
 	while (x2 < x + width) {
@@ -407,8 +405,6 @@ void DrawTooltip(const std::string &message) {
 	AAText(bbInt(float(ScaledMouseX()) + 20.0f * MenuScale + float(width >> 1)), bbInt(float(ScaledMouseY()) + 12.0f * MenuScale), message, 1, 1);
 }
 
-int OnSliderID;
-
 int Slider3(int x, int y, int width, int value, int ID, const std::string &val1, const std::string &val2, const std::string &val3) {
 	if (MouseDown1) {
 		if ((ScaledMouseX() >= x) & (ScaledMouseX() <= x + width + 14) & int(ScaledMouseY() >= y - 8) & int(ScaledMouseY() <= y + 10)) {
@@ -657,10 +653,6 @@ int Slider7(int x, int y, int width, int value, int ID, const std::string &val1,
 
 	return value;
 }
-
-int OnBar;
-float ScrollBarY;
-float ScrollMenuHeight;
 
 float DrawScrollBar(int x, int y, int width, int height, int barx, int bary, int barwidth, int barheight, float bar, int dir) {
 	// 0 = vaakasuuntainen, 1 = pystysuuntainen

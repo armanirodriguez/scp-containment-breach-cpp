@@ -1,16 +1,6 @@
 // Machine-translated from Items.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-int BurntNote;
-int ItemAmount;
-bbArray<bbRef<Item>> Inventory;
-int InvSelect;
-bbRef<Item> SelectedItem;
-
-bbRef<Item> ClosestItem;
-
-int LastItemID;
-
 bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r, int g, int b, float a, int invSlots) {
 	CatchErrors("Uncaught (CreateItem)");
 

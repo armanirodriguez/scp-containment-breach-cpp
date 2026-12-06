@@ -1,8 +1,6 @@
 // Machine-translated from Particles.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-bbArray<int> ParticleTextures;
-
 bbRef<Particle> CreateParticle(float x, float y, float z, int image, float size, float gravity, int lifetime) {
 	int BLEND_ADD = 0;
 	bbRef<Particle> p = bbNew<Particle>();
@@ -80,10 +78,6 @@ void RemoveParticle(bbRef<Particle> p) {
 	FreeEntity(p->pvt);
 	bbDelete(p);
 }
-
-int InSmoke;
-int HissSFX;
-float SmokeDelay;
 
 void UpdateEmitters() {
 	bbRef<Emitter> e;

@@ -2,15 +2,6 @@
 
 // -------------------------------------------------------------------------------------------------------
 
-bbArray<int> GorePics;
-bbRef<SecurityCam> SelectedMonitor;
-bbRef<SecurityCam> CoffinCam;
-
-bbVec<int, 3> ScreenTexs;
-
-int CurrRoom2slRenderCam;
-int Room2slCam;
-
 bbRef<SecurityCam> CreateSecurityCam(float x, float y, float z, bbRef<Room> r, int screen) {
 	bbRef<SecurityCam> sc = bbNew<SecurityCam>();
 

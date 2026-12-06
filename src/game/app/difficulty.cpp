@@ -1,10 +1,6 @@
 // Machine-translated from Difficulty.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-bbArray<bbRef<Difficulty>> difficulties;
-
-bbRef<Difficulty> SelectedDifficulty;
-
 // Top-level statements of Difficulty.bb, in program order.
 void bbInclude_Difficulty() {
 	difficulties.dim(4);

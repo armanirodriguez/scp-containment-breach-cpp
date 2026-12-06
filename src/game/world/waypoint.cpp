@@ -156,11 +156,6 @@ void RemoveWaypoint(bbRef<WayPoint> w) {
 	bbDelete(w);
 }
 
-bbArray<int> MapF;
-bbArray<int> MapG;
-bbArray<int> MapH;
-bbArray<int> MapState;
-bbArray<int> MapParent;
 int FindPath(bbRef<Npc> n, float x, float y, float z) {
 	int i = 0;
 	bbRef<WayPoint> smallest;

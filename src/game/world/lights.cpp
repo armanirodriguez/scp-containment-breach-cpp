@@ -2,7 +2,6 @@
 
 // -------------------------------------------------------------------------------------------------------
 
-float LightVolume, TempLightVolume;
 int AddLight(bbRef<Room> room, float x, float y, float z, int ltype, float range, int r, int g, int b) {
 	int i = 0;
 
@@ -88,8 +87,6 @@ bbRef<LightTemplate> AddTempLight(bbRef<RoomTemplate> rt, float x, float y, floa
 
 	return lt;
 }
-
-float UpdateRoomLightsTimer;
 
 void UpdateRoomLights(int cam) {
 	bbRef<Room> r;

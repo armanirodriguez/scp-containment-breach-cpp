@@ -8,8 +8,6 @@
 //
 // This file also has been modified a bit to suit better for SCP:CB
 
-int ParticleCam, ParticlePiv;
-
 void InitParticles(int cam) {
 	ParticleCam = cam;
 	ParticlePiv = CreatePivot();

@@ -18,6 +18,10 @@
 
 #include "core/blitz.h"
 #include "core/forward.h"
+
+#include "app/game_state.h"
+#include "app/legacy_globals.h"
+
 #include "core/math.h"
 #include "core/ini.h"
 #include "core/util.h"
@@ -46,6 +50,5 @@
 #include "app/difficulty.h"
 #include "app/render.h"
 #include "app/app.h"
-#include "app/globals.h"
 
 #endif

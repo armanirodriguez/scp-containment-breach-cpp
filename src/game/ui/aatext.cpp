@@ -1,15 +1,6 @@
 // Machine-translated from AAText.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-int AATextEnable;
-int AASelectedFont;
-int AATextCam;
-bbVec<int, 151> AATextSprite;
-int AACharW, AACharH;
-int AATextEnable_Prev;
-
-int AACamViewW, AACamViewH;
-
 void InitAAFont() {
 	int i = 0;
 	if (AATextEnable) {

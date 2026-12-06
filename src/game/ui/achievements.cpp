@@ -3,18 +3,6 @@
 
 // achievement menu & messages by InnocentSam
 
-bbArray<int> Achievements;
-
-int UsedConsole;
-
-int AchievementsMenu;
-int AchvMSGenabled;
-bbArray<std::string> AchievementStrings;
-bbArray<std::string> AchievementDescs;
-bbArray<int> AchvIMG;
-
-int AchvLocked;
-
 void GiveAchievement(int achvname, int showMessage) {
 	if (Achievements(achvname) != 1) {
 		Achievements(achvname) = 1;
@@ -82,8 +70,6 @@ void DrawAchvIMG(int x, int y, int achvno) {
 
 	Rect(x + row * SeparationConst2, y, bbInt(64.0f * scale), bbInt(64.0f * scale), 0);
 }
-
-int CurrAchvMSGID;
 
 bbRef<AchievementMsg> CreateAchievementMsg(int id, std::string txt) {
 	bbRef<AchievementMsg> amsg = bbNew<AchievementMsg>();

@@ -1,9 +1,5 @@
 #include "game.h"
 
-bbArray<std::string> MapName;
-bbArray<int> MapRoomID;
-bbArray<std::string> MapRoom;
-
 // -------------------------------------------------------------------------------------------------------
 
 void CreateMap() {

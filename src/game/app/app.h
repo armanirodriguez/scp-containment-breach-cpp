@@ -19,7 +19,6 @@ struct MEMORYSTATUS : bbObj {
 	int dwAvailVirtual = 0;
 };
 
-extern bbArray<std::string> KeyName;
 extern const bbDataItem bbData[];
 
 void bbInclude_KeyName();

@@ -1,38 +1,5 @@
 #pragma once
 
-extern int RoomTempID;
-extern float RoomScale;
-extern int MapWidth;
-extern int MapHeight;
-extern bbArray<int> MapTemp;
-extern bbArray<int> MapFound;
-extern bbVec<int, 21> RoomAmbience;
-extern int Sky;
-extern float HideDistance;
-extern float SecondaryLightOn;
-extern float PrevSecondaryLightOn;
-extern int RemoteDoorOn;
-extern int Contained106;
-extern float LightVolume;
-extern float TempLightVolume;
-extern bbArray<int> MapF;
-extern bbArray<int> MapG;
-extern bbArray<int> MapH;
-extern bbArray<int> MapState;
-extern bbArray<int> MapParent;
-extern bbRef<Screen> SelectedScreen;
-extern bbArray<std::string> MapName;
-extern bbArray<int> MapRoomID;
-extern bbArray<std::string> MapRoom;
-extern bbArray<int> GorePics;
-extern bbRef<SecurityCam> SelectedMonitor;
-extern bbRef<SecurityCam> CoffinCam;
-extern bbVec<int, 3> ScreenTexs;
-extern int CurrRoom2slRenderCam;
-extern int Room2slCam;
-extern float UpdateRoomLightsTimer;
-extern bbArray<int> CHUNKDATA;
-
 void LoadMaterials(std::string file);
 int LoadWorld(std::string file, bbRef<RoomTemplate> rt);
 std::string StripFilename(const std::string &file);

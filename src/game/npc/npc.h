@@ -98,11 +98,6 @@ struct Npc : bbObj {
 	float SeenTimer = 0.0f; // SCP-939 and MTF units: ticks left of their last-seen countdown (saved as LastSeen)
 };
 
-extern bbRef<Npc> Curr173;
-extern bbRef<Npc> Curr106;
-extern bbRef<Npc> Curr096;
-extern bbRef<Npc> Curr5131;
-
 bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z);
 void RemoveNPC(bbRef<Npc> n);
 void UpdateNPCs();

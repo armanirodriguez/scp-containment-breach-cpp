@@ -56,14 +56,6 @@ struct Item : bbObj {
 	int invSlots = 0;
 };
 
-extern int BurntNote;
-extern int ItemAmount;
-extern bbArray<bbRef<Item>> Inventory;
-extern int InvSelect;
-extern bbRef<Item> SelectedItem;
-extern bbRef<Item> ClosestItem;
-extern int LastItemID;
-
 bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath = "", std::string invimgpath2 = "", int Anim = 0, int texflags = 9);
 void InitItemTemplates();
 bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r = 0, int g = 0, int b = 0, float a = 1.0f, int invSlots = 0);

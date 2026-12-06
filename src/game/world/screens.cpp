@@ -2,8 +2,6 @@
 
 // -------------------------------------------------------------------------------------------------------
 
-bbRef<Screen> SelectedScreen;
-
 bbRef<Screen> CreateScreen(float x, float y, float z, std::string imgpath, bbRef<Room> r) {
 	bbRef<Screen> s;
 	s = bbNew<Screen>();

@@ -1,9 +1,6 @@
 // Machine-translated from Dreamfilter.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-int ark_blur_image, ark_blur_texture, ark_sw, ark_sh;
-int ark_blur_cam;
-
 void CreateBlurImage() {
 	// Create blur Camera
 	int cam = CreateCamera();

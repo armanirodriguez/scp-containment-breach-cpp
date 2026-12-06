@@ -19,10 +19,6 @@
 // [C++ port] RuntimeError "The following DLLs were not found in the game directory:"+Chr(13)+Chr(10)+Chr(13)+Chr(10)+InitErrorStr
 // [C++ port] EndIf
 
-static int ErrorFileInd;
-static int CheckFPS, ElapsedLoops, FPS;
-static float ElapsedTime;
-
 int MilliSecs2() {
 	int retVal = MilliSecs();
 	if (retVal < 0) retVal += (-2147483647 - 1);

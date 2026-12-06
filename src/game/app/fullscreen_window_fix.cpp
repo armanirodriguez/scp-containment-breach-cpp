@@ -27,18 +27,6 @@
 
 // -- Declare Windows API constants.
 
-// -- Get the width and height of the desktop and place them into these globals.
-int G_desktop_screen_width;
-int G_desktop_screen_height;
-
-int G_viewport_x;
-int G_viewport_y;
-int G_viewport_width;
-int G_viewport_height;
-
-// -- Get the OS handle of the app window.
-int G_app_handle;
-
 // Graphics3D G_viewport_width, G_viewport_height, 0, 2
 
 // -- Change the window style to 'WS_POPUP' and then set the window position to force the style to update.

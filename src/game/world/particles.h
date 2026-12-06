@@ -1,12 +1,5 @@
 #pragma once
 
-extern int ParticleCam;
-extern int ParticlePiv;
-extern bbArray<int> ParticleTextures;
-extern int InSmoke;
-extern int HissSFX;
-extern float SmokeDelay;
-
 void InitParticles(int cam);
 void FreeParticles();
 int CreateTemplate();

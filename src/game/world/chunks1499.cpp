@@ -4,8 +4,6 @@
 // CHUNKS FOR 1499
 // #########################################################################
 
-bbArray<int> CHUNKDATA;
-
 void SetChunkDataValues() {
 	std::string StrTemp;
 	int i = 0, j = 0;

@@ -1,8 +1,6 @@
 // Machine-translated from NPCs.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-bbRef<Npc> Curr173, Curr106, Curr096, Curr5131;
-
 bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z) {
 	bbRef<Room> r;
 	int tex = 0, BLEND_ADD = 0;

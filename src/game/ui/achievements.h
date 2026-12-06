@@ -54,16 +54,6 @@ struct AchievementMsg : bbObj {
 	int msgID = 0;
 };
 
-extern bbArray<int> Achievements;
-extern int UsedConsole;
-extern int AchievementsMenu;
-extern int AchvMSGenabled;
-extern bbArray<std::string> AchievementStrings;
-extern bbArray<std::string> AchievementDescs;
-extern bbArray<int> AchvIMG;
-extern int AchvLocked;
-extern int CurrAchvMSGID;
-
 void GiveAchievement(int achvname, int showMessage = 1);
 void AchievementTooltip(int achvno);
 void DrawAchvIMG(int x, int y, int achvno);

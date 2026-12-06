@@ -20,16 +20,6 @@ struct AAFont : bbObj {
 	int isAA = 0;
 };
 
-extern int AATextEnable;
-extern int AASelectedFont;
-extern int AATextCam;
-extern bbVec<int, 151> AATextSprite;
-extern int AACharW;
-extern int AACharH;
-extern int AATextEnable_Prev;
-extern int AACamViewW;
-extern int AACamViewH;
-
 void InitAAFont();
 void AASpritePosition(int ind, int x, int y);
 void AASpriteScale(int ind, int w, int h);

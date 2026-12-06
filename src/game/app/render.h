@@ -6,20 +6,6 @@ constexpr int C_WS_POPUP = (-2147483647 - 1);
 constexpr int C_HWND_TOP = 0;
 constexpr int C_SWP_SHOWWINDOW = 64;
 
-// ======== globals and Dim arrays
-extern int G_desktop_screen_width;
-extern int G_desktop_screen_height;
-extern int G_viewport_x;
-extern int G_viewport_y;
-extern int G_viewport_width;
-extern int G_viewport_height;
-extern int G_app_handle;
-extern int ark_blur_image;
-extern int ark_blur_texture;
-extern int ark_sw;
-extern int ark_sh;
-extern int ark_blur_cam;
-
 void GetDesktopSize();
 void SyncGame();
 void bbInclude_fullscreen_window_fix();

@@ -1,45 +1,6 @@
 // Machine-translated from Menu.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-int MenuBack;
-int MenuText;
-int Menu173;
-
-std::string RandomSeed;
-
-bbArray<int> MenuBlinkTimer;
-bbArray<int> MenuBlinkDuration;
-// Countdown to the next grey menu string. MenuBlinkTimer(1) did this as an int, and the rounded
-// MenuBlinkTimer(1) - FPSfactor never moved above 140 FPS (FPSfactor below 0.5), so the strings never showed.
-float MenuStrTimer;
-
-std::string MenuStr;
-int MenuStrX, MenuStrY;
-
-int MainMenuTab;
-
-int IntroEnabled;
-
-std::string SavePath;
-std::string SaveMSG;
-
-// nykyisen tallennuksen nimi ja samalla missa kansiossa tallennustiedosto sijaitsee saves-kansiossa
-std::string CurrSave;
-
-int SaveGameAmount;
-bbArray<std::string> SaveGames;
-bbArray<std::string> SaveGameTime;
-bbArray<std::string> SaveGameDate;
-bbArray<std::string> SaveGameVersion;
-
-int SavedMapsAmount;
-bbArray<std::string> SavedMaps;
-bbArray<std::string> SavedMapsAuthor;
-
-std::string SelectedMap;
-
-int CurrLoadGamePage;
-
 void UpdateMainMenu() {
 	int i = 0, n = 0, Dir = 0, test = 0, key = 0;
 	std::string txt, file;
