@@ -142,7 +142,7 @@ Rules:
 
 ### 6.1 struct Game
 
-Today there are 554 globals. The target is one aggregate, grouped by owner:
+Today there are 553 globals. The target is one aggregate, grouped by owner:
 
 ```cpp
 struct Game {
@@ -197,7 +197,7 @@ A local that shadows a global is never reported, so it is never touched.
 
 NullGame resets only some of the state, to specific values. Some values deliberately survive into the next game in the same process, for example HeartBeatRate and PlayerZone. NullGame therefore stays a literal function; M35 renames it `resetSession` and moves it to app/session.cpp. A sub-struct is reset with `x = {}` only where NullGame provably resets every one of its members to zero.
 
-*Status: target. M14 adds Game and the aliases, M35 the session functions, M44-M48 remove the aliases.*
+*Status: target. M08 made the main program's own variables (the file statics of bbMain and the global `i`) locals, which leaves 553 globals. M14 adds Game and the aliases, M35 the session functions, M44-M48 remove the aliases.*
 
 ## 7. Content registries
 
@@ -684,10 +684,10 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 
 | Section | Today | Steps |
 |---|---|---|
-| 3 Layout | flat src/game; the declarations are in headers per directory | M07 (done), M08-M12, M15-M31 |
+| 3 Layout | flat src/game; the declarations are in headers per directory | M07, M08 (done), M09-M12, M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint and tokdiff_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang only | M15, M41 |
-| 6 Game state | 554 globals | M14, M35, M44-M48 |
+| 6 Game state | 553 globals | M14, M35, M44-M48 |
 | 7 Registries and content | chains in giant functions | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain | M35 |

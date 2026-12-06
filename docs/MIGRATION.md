@@ -117,7 +117,7 @@ Switch on the lint's format check.
 
 *Size: S. Risk: Low. Depends on: M07.*
 
-**Status:** pending.
+**Status:** done (651246e). Besides bbMain, three functions used the global `i`: bbInclude_KeyName, bbInclude_Achievements and bbInclude_Menu. Each has its own local now. The lint baseline fell from 571 to 560 globals.
 
 **Changes.** The file statics just above bbMain (samefound, n, WaitingTime, prevmousedown1, e, RN, darkA, W, V, temp, Main.cpp:11839-11848) become locals of bbMain with zero initialisers. The global `i` becomes a local in bbMain and in each bbInclude_* function that uses it. Proof: delete each definition and build. Only those functions may fail to compile. For `i`, also check that bbMain never reads it after a bbInclude_* call without assigning it first. Lower the lint baseline.
 
