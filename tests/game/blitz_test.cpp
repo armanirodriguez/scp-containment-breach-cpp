@@ -44,6 +44,29 @@ void testBlitz() {
 	}
 	check(seen == std::vector<int>{1, 3, 4}, "an object created during iteration is visited");
 
+	seen.clear();
+	for (core::Ref<Thing> t : core::each<Thing>()) {
+		seen.push_back(core::get(t)->id);
+		if (core::get(t)->id == 4) makeThing(6);
+	}
+	check(seen == std::vector<int>{1, 3, 4, 6}, "an object created while on the last object is visited");
+
+	seen.clear();
+	for (core::Ref<Thing> t : core::each<Thing>()) {
+		seen.push_back(core::get(t)->id);
+		if (core::get(t)->id == 1) core::destroy(bbAfter(t));
+	}
+	check(seen == std::vector<int>{1, 4, 6}, "an object deleted ahead of the iteration is skipped");
+
+	bool held = false;
+	for (core::Ref<Thing> t : core::each<Thing>()) {
+		if (core::get(t)->id != 4) continue;
+		core::destroy(t);
+		held = t.raw()->bb_refs == 2; // t and the iterator
+	}
+	check(held, "the iterator holds a reference while the body runs");
+	check(ids() == std::vector<int>{1, 6}, "the list after the deletions");
+
 	core::Ref<Thing> kept = makeThing(5);
 	check(core::get(kept) != nullptr, "get gives a live object");
 	core::destroy(kept);
