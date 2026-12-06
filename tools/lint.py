@@ -14,9 +14,9 @@ CHECKS
 
 globals   The number of mutable namespace-scope variables in src/ must not exceed the "globals" line of the
           baseline. Counted: every name that a variable definition declares outside functions and classes
-          unless the object is const or constexpr. A reference counts: it is another name for mutable state.
-          State belongs in Game (docs/ARCHITECTURE.md 6), so this number may only fall. Lower the baseline
-          when it does.
+          unless the object is const or constexpr, with or without inline or extern. A reference counts: it
+          is another name for mutable state. State belongs in Game (docs/ARCHITECTURE.md 6), so this number
+          may only fall. Lower the baseline when it does.
 rand      No statement in src/ with two or more Rand/Rnd calls, apart from those in the baseline. C++ does not
           fix the order in which the calls of one expression run, and the order of the random stream is part
           of the game (docs/CONVENTIONS.md 4.4 and 4.5). The lint does not try to prove that two calls are
@@ -110,6 +110,15 @@ def random_statements(tokens):
             yield stmt[0].line, ' '.join(t.text for t in stmt)
 
 
+def _const(c):
+    """True if the object that a variable chunk defines is const or constexpr. tokdiff's flag also asks for
+    internal linkage, so "inline constexpr int k = 1;" does not have it: ask again without inline and extern."""
+    if c.const:
+        return True
+    bare = [t for t in c.tokens if t.text not in ('inline', 'extern')]
+    return len(bare) < len(c.tokens) and tokdiff.chunk(bare, c.file)[0].const
+
+
 class Scan:
     """What the checks need to know about the src/ of a repository: globals (the mutable namespace-scope
     variables as "file:line name"), rand ({hash: [(file, line, text), ...]} of the statements with two or more
@@ -125,7 +134,7 @@ class Scan:
         self.globals, self.rand = [], {}
         for c, _ in tokdiff._flat(tree.chunks):
             # A "declaration" that is still one may be a variable with an initialiser in parentheses: it counts.
-            if c.kind in ('variable', 'declaration') and not c.const:
+            if c.kind in ('variable', 'declaration') and not _const(c):
                 self.globals += ['src/%s:%d %s' % (c.file, c.line, name) for name in c.names]
             if c.inner:                             # a conditional block: its branches follow as chunks
                 continue
@@ -227,6 +236,20 @@ def selftest():
         assert len(found) == 2, found
         assert found[0].startswith('globals: %d mutable' % (count + 1)), found[0]
         assert found[1].startswith('rand: src/lint_selftest.cpp:5: '), found[1]
+
+        # What counts as a mutable global: (a declaration, the number of names it adds to the count).
+        decl = os.path.join(tmp, 'decl')
+        cases = (('int a = 0, *b, c[3];', 3),
+                 ('inline const char *a = "";', 1),         # the pointer can change
+                 ('constexpr int a = 1;', 0),
+                 ('static const float a = 1.0f;', 0),
+                 ('inline constexpr int a = 1;', 0),
+                 ('inline const std::string a = "x";', 0),
+                 ('extern const int a = 1;', 0),
+                 ('extern int a;', 0))
+        for text, want in cases:
+            write(os.path.join(decl, 'src', 'a.h'), text + '\n')
+            assert len(Scan(decl).globals) == want, text
 
         # What counts as one statement: (code, the number of statements with two or more calls).
         cases = (('x = Rand(1) + Rnd(2.0f);', 1),
