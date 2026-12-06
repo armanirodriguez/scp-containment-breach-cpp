@@ -44,7 +44,8 @@ engine/                  Blitz3D runtime on raylib; the refactor leaves it alone
   lang/bblang.h          Blitz language semantics: bbRef lists, bbInt, bbEq, Dim arrays, Data, string functions
 src/game/                game systems; built as the OBJECT library scpcb_game
   core/                  blitz.h (Ref, each, make, destroy, get), forward.h, registry.h, coverage.h, log.h, ini.h/.cpp,
-                         math.h/.cpp, util.h/.cpp (bank and file-name helpers)
+                         math.h/.cpp, util.h/.cpp (bank and file-name helpers), strict_load.h/.cpp (the Strict
+                         loaders of images, meshes, textures, brushes and fonts)
   eng/                   handles.h, api.h (generated typed facade), scoped.h
   app/                   main.cpp (entry: main() alone), game.h/.cpp (struct Game), legacy_globals.h (transition only),
                          globals.h/.cpp (the global variables, until M14), app.cpp (bbMain with the main loop; startup
@@ -62,8 +63,8 @@ src/game/                game systems; built as the OBJECT library scpcb_game
   event/                 event.h, event_system.cpp (CreateEvent, update loop and explosion tail, quick-load dispatcher),
                          update_events.cpp (UpdateEvents, UpdateDimension1499, UpdateEndings; until M21-M24 extract them)
   item/                  item.h, item_system.cpp, item_templates.cpp (Data/items.ini), inventory.cpp, scp914.cpp, scp294.cpp
-  audio/                 sound.cpp (StrictLoads, PlaySound2, LoopSound2, UpdateSoundOrigin, streams), sfx.cpp
-                         (LoadAllSounds), music.cpp, ambient.cpp, fmod.cpp (FSOUND_Init)
+  audio/                 sound.cpp (the sound part of StrictLoads, PlaySound2, LoopSound2, UpdateSoundOrigin,
+                         streams), sfx.cpp (LoadAllSounds), music.cpp, ambient.cpp, fmod.cpp (FSOUND_Init)
   ui/                    widgets.cpp, aatext.cpp, hud.cpp (DrawGUI), pause_menu.cpp, main_menu.cpp, launcher.cpp,
                          loading_screen.cpp, ending.cpp, console.cpp, achievements.cpp, key_name.cpp
   save/                  save_io.h, save_game.cpp, load_game.cpp, save_list.cpp, map_file.cpp, sidecar.cpp

@@ -103,7 +103,7 @@ The game reads its files relative to the working directory, and `run.bat` starts
 | `ui/` | HUD and inventory, console, menus and the launcher |
 | `audio/` | sounds and music |
 | `save/` | saving and loading |
-| `core/` | math, INI and file-name helpers |
+| `core/` | math, INI and file-name helpers, and the `_Strict` loaders of images, meshes, textures, brushes and fonts |
 
 To add a room:
 
