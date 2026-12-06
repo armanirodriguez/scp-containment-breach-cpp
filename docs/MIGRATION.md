@@ -175,7 +175,7 @@ Main.cpp is gone after this.
 
 *Size: L (about 9k lines moved). Risk: Low. Depends on: M10 (it can run in parallel with M09-M10 in a separate worktree; the only conflicts are CMake and the umbrella header).*
 
-**Status:** pending.
+**Status:** done (1b731cb). The checkpoint monitors are in world/checkpoint_monitors.cpp, the functions the list does not name went to the file of their callers or their subject (CreatePropObj to room_mesh.cpp, load_terrain to forest.cpp, CreateLine to waypoint.cpp, UpdateLever and bbInclude_MapSystem to room.cpp), and each block of globals went with the functions next to it (MapName, MapRoomID and MapRoom with CreateMap, their user). The step ran in its own worktree beside M09-M10, so Piece and UpdateButton wait in core/math_parked_b.cpp and world/door_parked_b.cpp for core/math.cpp and world/door.cpp, and Update096ElevatorEvent reaches world/elevator.cpp from Main.cpp after the merge.
 
 **Changes.** Split into:
 - world/room_mesh.cpp: LoadMaterials through LoadRMesh, the texture cache
