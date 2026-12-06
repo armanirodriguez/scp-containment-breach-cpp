@@ -11,3 +11,5 @@ mods/
 __pycache__/
 Thumbs.db
 .DS_Store
+# temporary trees of tools/refactor/test_tokdiff.py, left behind when a run is killed
+tools/refactor/tokdiff_test_*/
