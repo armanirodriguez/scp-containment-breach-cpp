@@ -638,6 +638,7 @@ struct Display {
 // The content registries (ARCHITECTURE.md 7.2). Each content step adds its registry here.
 struct Registries {
 	core::Registry<AchievementDef> achievements; // key "s<index>" for the base achievements
+	core::Registry<ConsoleCommand> console; // key = lower-case command name; the other names through alias()
 };
 
 struct Game {

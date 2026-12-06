@@ -1,0 +1,30 @@
+#pragma once
+
+// The registration of the base game's content (docs/ARCHITECTURE.md 7.2). Include it after game.h.
+//
+// The content is in src/content/<domain>/, and each domain has one register function, defined in its main file
+// and declared here. registerBase calls them in a fixed order; there is no static self-registration. bbMain
+// calls registerBase once, right after startMods and before anything uses a registry.
+#include <string>
+#include <string_view>
+#include <utility>
+
+namespace content {
+
+void registerBase(Registries &reg);
+
+void registerConsole(Registries &reg); // content/console/commands.cpp
+
+// Base registration: a key that is taken, or an alias of a key that is not there, is a bug of the base game and
+// ends the program (ARCHITECTURE.md 7.1). The registry itself only reports the failure.
+template <class Def>
+void add(core::Registry<Def> &reg, const std::string &key, Def def) {
+	if (reg.add(key, std::move(def)) == nullptr) RuntimeError("Base content: the key \"" + key + "\" is taken");
+}
+
+template <class Def>
+void alias(core::Registry<Def> &reg, const std::string &key, std::string_view target) {
+	if (!reg.alias(key, target)) RuntimeError("Base content: \"" + key + "\" cannot be an alias of \"" + std::string(target) + "\"");
+}
+
+} // namespace content

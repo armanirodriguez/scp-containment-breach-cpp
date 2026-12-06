@@ -9,7 +9,8 @@
 // - core/blitz.h (the engine and the warning settings) and core/forward.h (every Type, declared) come first.
 // - core/registry.h and the headers of the definitions that struct Registries holds (ui/achievements.h since
 //   M16) come before app/game_state.h, because Game holds the registries by value. mod/mod_manager.h (since
-//   M36) comes there too, because Game holds a ModList by value.
+//   M36) comes there too, because Game holds a ModList by value. The headers of src/content that define what a
+//   registry holds (content/console/console.h since M15) come right behind it, for the same reason.
 // - app/game_state.h (struct Game, which holds every global variable since M14) and app/legacy_globals.h (the
 //   old names of the globals, as references to its members, until M44-M48 remove them) come next: the members
 //   need only declared Types, and every header behind them may use an old name.
@@ -26,6 +27,7 @@
 #include "core/registry.h"
 #include "ui/achievements.h"
 #include "mod/mod_manager.h"
+#include "content/console/console.h"
 
 #include "app/game_state.h"
 #include "app/legacy_globals.h"

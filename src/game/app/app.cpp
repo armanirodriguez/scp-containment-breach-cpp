@@ -1,5 +1,6 @@
 // Machine-translated from Main.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
+#include "content/register_base.h"
 
 // SCP - Containment Breach
 
@@ -307,6 +308,7 @@ void bbMain() {
 	int i = 0;
 
 	startMods(game()); // first: from here on the engine overlays the active mods only, in their order
+	content::registerBase(game().reg); // before anything uses a registry
 
 	bbRestore(bbData);
 	bbInclude_FMod();

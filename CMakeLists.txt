@@ -49,14 +49,16 @@ target_include_directories(bbengine PUBLIC engine/api)
 target_link_libraries(bbengine PUBLIC bbconfig PRIVATE raylib opengl32 winmm)
 
 # ---- the game: scpcb_game and scpcb.exe ----
-# src/game is the game; engine/lang/bblang.h is the Blitz language support it is written against.
+# src/game is the game and src/content its content; engine/lang/bblang.h is the Blitz language support it is
+# written against. src is on the include path for "content/<domain>/<file>.h"; a subdirectory of src/game never is,
+# so that "game.h" can only name the umbrella header.
 # Everything but the entry point is the OBJECT library scpcb_game, which scpcb.exe and game_tests link.
 # An OBJECT library, not a static one: the linker takes every object, so it can never drop a file that
 # nothing refers to by name. scpcb.rc gives the exe and its window the game's icon.
-file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS src/game/*.cpp)
+file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS src/game/*.cpp src/content/*.cpp)
 list(FILTER GAME_SOURCES EXCLUDE REGEX "/src/game/app/main\\.cpp$")
 add_library(scpcb_game OBJECT ${GAME_SOURCES})
-target_include_directories(scpcb_game PUBLIC engine/lang src/game)
+target_include_directories(scpcb_game PUBLIC engine/lang src/game src)
 target_link_libraries(scpcb_game PUBLIC bbengine)
 
 add_executable(scpcb src/game/app/main.cpp src/scpcb.rc)

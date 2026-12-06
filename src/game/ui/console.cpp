@@ -17,6 +17,7 @@ void CreateConsoleMsg(std::string txt, int r, int g, int b, int isCommand) {
 }
 
 void UpdateConsole() {
+	Game &g = game(); // what the console handlers receive
 	int inBar = 0, inBox = 0, mouseScroll = 0, c = 0, sf = 0, b = 0, t = 0;
 	std::string texname, args, StrTemp2, StrTemp3;
 	bbRef<ItemTemplate> itt;

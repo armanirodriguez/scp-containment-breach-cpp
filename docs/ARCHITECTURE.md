@@ -71,14 +71,16 @@ src/game/                game systems; built as the OBJECT library scpcb_game
   mod/                   mod_manager.cpp, data_merge.cpp, mod_api.h
   game.h                 umbrella header that includes all of the above (transition only; removed in M50)
 src/content/             the base game's content, registered like a mod
-  register_base.cpp      one explicit list in a fixed order
+  register_base.h/.cpp   registerBase (one explicit list in a fixed order, one line per domain), the declarations of
+                         the domains' register functions, and add and alias for base registration
+  <domain>/<domain>.h    the Def types and scratch structs of a domain: console/console.h, npcs/npcs.h ...
   npcs/<kind>.cpp        create, update and speed hooks per NPC kind; mtf_unit.cpp
   events/                <name>.cpp for events over about 300 lines; events_lcz.cpp, events_hcz.cpp and events_ez.cpp
                          for the small ones; spawn_rules.cpp (InitEvents); dimension1499.cpp; endings.cpp
   rooms/                 rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp, rooms_special.cpp; <room>.h for object slots
                          that a room and its event share
   items/                 use_*.cpp, combine.cpp, recipes914.cpp
-  console/commands.cpp
+  console/commands.cpp   the run and help handlers of the commands, and registerConsole
 tests/                   engine tests (tests/*.cpp), game unit tests (tests/game/), oracle scenarios (tests/scenarios/),
                          fixtures and the example mod (tests/data/mods/example)
 tools/                   genapi.py, regress.py, lint.py, vcenv.cmd; refactor/tokdiff.py, evalorder.py, extract.py,
@@ -89,19 +91,19 @@ docs/                    ARCHITECTURE.md, CONVENTIONS.md, MIGRATION.md
 Namespaces:
 - Game modules stay in the global namespace. Adding namespaces would touch every call site for little gain.
 - Infrastructure uses `core`, `eng` and `mod`.
-- Base content uses `content`.
+- Base content uses `content` for what other files call: registerBase, the register function of each domain, and the helpers add and alias. The handlers are `static` functions at file level, because extract.py writes them there (it refuses a namespace block); their names are file-local, so they never clash with another file.
 - A source mod uses a namespace named after its id.
 
 File names: no file below src/game has the name of a header that is included by its bare name, which today is game.h. A quoted include looks in the directory of the including file first, so `#include "game.h"` in a .cpp under app/ would find a header app/game.h instead of the umbrella header. That is why struct Game is in app/game_state.h.
 
-*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. core/registry.h and coverage.h exist since M15. Since M36, mod/ has mod_manager.h and .cpp (ModInfo, ModList, scanMods and startMods). They are in the global namespace, not in `mod`, so that the member of Game reads `ModList mods;`, and game.h includes mod/mod_manager.h in front of app/game_state.h for it. Not there yet: core/log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/data_merge.cpp and mod_api.h. M15-M31 create src/content.*
+*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. core/registry.h and coverage.h exist since M15. Since M36, mod/ has mod_manager.h and .cpp (ModInfo, ModList, scanMods and startMods). They are in the global namespace, not in `mod`, so that the member of Game reads `ModList mods;`, and game.h includes mod/mod_manager.h in front of app/game_state.h for it. Not there yet: core/log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/data_merge.cpp and mod_api.h. src/content exists since M15, with register_base.h and .cpp and the console domain; scpcb_game and game_tests build its .cpp files like those of src/game, and src is on the include path, so that `#include "content/console/console.h"` works (no subdirectory of src/game is on it). M17-M31 add the other domains.*
 
 ## 4. Build targets
 
 | Target | What | Status |
 |---|---|---|
 | `bbengine` | static library: the engine | exists |
-| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | exists (M05): src/game without app/main.cpp, the entry file (bbentry.cpp until M10) |
+| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | exists (M05): src/game without app/main.cpp, the entry file (bbentry.cpp until M10); src/content since M15 |
 | `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists (M05): app/main.cpp, scpcb_game, bbengine and scpcb.rc |
 | `game_tests` | ctest: tests/game/*.cpp linked with scpcb_game. Unit tests need no window; tests that need the engine run inside `bbRun` under BB_AUTOMATION. | exists (M05): the harness (check.h, main.cpp) and a first test of the math helpers |
 | engine tests | one exe per tests/*.cpp, as today | exists |
@@ -305,7 +307,13 @@ void content::registerScp173(Registries &reg) {
 }
 ```
 
-*Status: Registries is a member of Game since M16 and holds only `achievements`; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. Each other registry arrives with its content step, register_base.cpp with M15 part 2, the freeze with the startup stages. Step 1 exists without the merge since M36: startMods (mod/mod_manager.cpp), the first statement of bbMain, reads the manifests and the load order and calls bbSetModOrder. Hooks are not there yet.*
+How a domain is laid out (M15 set this up with the console; M17-M31 follow it):
+- Its files are in src/content/<domain>/, the domains being console, npcs, events, rooms and items. Its Def types and scratch structs are in <domain>/<domain>.h, which game.h includes right behind mod/mod_manager.h, in front of app/game_state.h, because Game holds the registries by value.
+- It has one register function, `content::registerConsole`, `registerNpcs`, `registerEvents`, `registerRooms` or `registerItems`, declared in content/register_base.h and defined in the domain's register.cpp or its main file. registerBase calls each with one line, in that order.
+- Handlers are `static` functions at file level, named by what they are: run and help (console), create, update and speed (NPCs), update, quickLoad, afterLoad and onNewGame (events), fill (rooms), use, pick, drop and remove (items), refine (914). Each extract.py job appends its registration lines to a static function of its handler file, which the domain's register function calls; base registration lines use `content::add` and `content::alias`, which end the program on a failure. The job files are committed in tools/refactor/jobs/<step>/.
+- What extract.py cannot write comes first, in a commit of its own: the registry, the Def type, the empty scratch struct, the handler file with its empty registration functions and the register function, and `Game &g = game();` at the top of the dispatcher, which the handlers receive. Then each job is one commit, which `extract.py verify` proves against its parent.
+
+*Status: Registries is a member of Game since M16; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. It holds `achievements` and, since M15, `console`. content::registerBase (src/content/register_base.cpp) exists since M15, and bbMain calls it right after startMods. Each other registry arrives with its content step, the freeze with the startup stages. Step 1 exists without the merge since M36: startMods (mod/mod_manager.cpp), the first statement of bbMain, reads the manifests and the load order and calls bbSetModOrder. Hooks are not there yet.*
 
 ### 7.3 Dispatchers, extraction and scratch
 
@@ -727,7 +735,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 
 | Section | Today | Steps |
 |---|---|---|
-| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; no src/content yet | M07-M12 (done), M36 (done), M15-M31 |
+| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; src/content has register_base and the console domain | M07-M12 (done), M36 (done), M15 (done), M17-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test and evalorder_test exist | M05 (done), M15 (done), M40 |
 | 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
 | 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member | M14 (done), M34 (done), M36 (done), M35, M44-M48 |
