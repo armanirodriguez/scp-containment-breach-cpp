@@ -462,6 +462,57 @@ def extras():
     s.save()
 
 
+# ---------------------------------------------------------------- console
+HELP_PAGES = ['', '1', '2', '3', 'asd', 'camerafog', 'gamma', 'noclip', 'fly', 'godmode', 'god', 'wireframe',
+              'spawnitem', 'spawn', 'revive', 'undead', 'resurrect', 'teleport', 'stopsound', 'stfu', 'camerapick',
+              'status', 'weed', 'scp-420-j', '420', 'playmusic', 'nonsense']
+
+
+def console():
+    # every command, alias and help page of UpdateConsole (ui/console.cpp), on seed path1. Toggles are run back
+    # to where they were; kill, suicide and ending are revived in the same console session (the game is paused
+    # while it is open), and the last command lets the player die.
+    s = S('console')
+    s.menu()
+    s.new_game(name='console')
+    s.con(*[('help ' + p).strip() for p in HELP_PAGES])
+    s.log('H help pages').shot('help')
+    s.con('godmode on', 'notarget on', 'debughud on', 'status', 'camerapick', '173state', '106state', '096state',
+          'reset096', 'showfps', 'showfps', 'hidedistance 20', 'hidedistance 15', 'noclipspeed 3', 'noclipspeed 2',
+          'jorge', 'spawnpumpkin', 'pumpkin', 'nonsense')
+    s.add('wait 500').log('C0 information')
+    s.con('injure 2', 'infect 10', 'heal', 'infect 0', 'setblinkeffect 0.5 30', 'setblinkeffect 1 0', '427state 10',
+          '427state 0', 'infinitestamina', 'infstam', 'sanic', 'sanic', 'wireframe', 'wireframe on', 'gamma 1.5',
+          'camerafog 1 8', 'halloween')
+    s.add('wait 1500').log('C1 effects').shot('effects')
+    s.con('wireframe off', 'gamma 1.0', 'camerafog 0.5 6', 'halloween')
+    s.con('god off', 'god', 'godmode off', 'godmode', 'noclip', 'fly', 'noclip on', 'noclip off', 'fly off',
+          'notarget off', 'notarget', 'debughud off', 'debughud')
+    s.add('wait 500').log('C2 toggles')
+    s.con('asd').add('wait 1000').log('C3 asd')
+    s.con('wireframe off', 'noclip off', 'camerafog 0.5 6', 'asd2', '173speed 35', '106speed 1', 'enable173',
+          'enable106', 'teleport173', 'teleport106', 'disable173', 'disable106')
+    s.add('wait 1000').log('C4 173 and 106')
+    s.con('spawnitem gas mask', 'spawnitem gasmask', 'spawnitem nonsense', 'spawnradio', 'spawnnvg', 'spawnnav',
+          'scp-420-j', '420', 'weed')
+    s.add('wait 1500').log('C5 items').shot('items')
+    s.con('stopsound', 'stfu', 'playmusic nothing.ogg', 'playmusic', 'spawnparticles 0', 'spawnparticles 1',
+          'spawnparticles 7', 'spawnparticles', 'giveachievement 5', 'giveachievement 99', 'giveachievement')
+    s.add('wait 1500').log('C6 sounds, particles, achievements')
+    s.con('toggle_warhead_lever', 'toggle_warhead_lever', 'unlockexits a', 'unlockexits b', 'unlockexits')
+    s.con('teleport 914').add('wait 1500')
+    s.con('seteventstate', 'seteventstate keep keep keep', 'teleport scp-914', 'teleport 895', 'teleport scp-895',
+          'teleport office', 'teleport offices', 'teleport nowhere', 'tele 91.54 0.3 127.59')
+    s.add('wait 1500').log('C7 world').shot('world')
+    s.con('spawn mtf').add('wait 2000')
+    s.con('tp', 'spawn 096', '096state', 'reset096', 'spawn class-d 1', 'spawn nonsense')
+    s.add('wait 1500').log('C8 npcs')
+    s.con('kill', 'revive', 'suicide', 'undead', 'ending a', 'resurrect', 'godmode on')
+    s.add('wait 1000').log('C9 revived')
+    s.con('kill').add('wait 6000').log('C10 dead').shot('dead')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras):
+    for make in (menus, intro, play, mapgen, seeds, extras, console):
         make()

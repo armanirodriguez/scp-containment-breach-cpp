@@ -1,0 +1,616 @@
+# console: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text console
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME console
+key 61 tap
+frames 3
+text help
+key 28 tap
+frames 3
+text help 1
+key 28 tap
+frames 3
+text help 2
+key 28 tap
+frames 3
+text help 3
+key 28 tap
+frames 3
+text help asd
+key 28 tap
+frames 3
+text help camerafog
+key 28 tap
+frames 3
+text help gamma
+key 28 tap
+frames 3
+text help noclip
+key 28 tap
+frames 3
+text help fly
+key 28 tap
+frames 3
+text help godmode
+key 28 tap
+frames 3
+text help god
+key 28 tap
+frames 3
+text help wireframe
+key 28 tap
+frames 3
+text help spawnitem
+key 28 tap
+frames 3
+text help spawn
+key 28 tap
+frames 3
+text help revive
+key 28 tap
+frames 3
+text help undead
+key 28 tap
+frames 3
+text help resurrect
+key 28 tap
+frames 3
+text help teleport
+key 28 tap
+frames 3
+text help stopsound
+key 28 tap
+frames 3
+text help stfu
+key 28 tap
+frames 3
+text help camerapick
+key 28 tap
+frames 3
+text help status
+key 28 tap
+frames 3
+text help weed
+key 28 tap
+frames 3
+text help scp-420-j
+key 28 tap
+frames 3
+text help 420
+key 28 tap
+frames 3
+text help playmusic
+key 28 tap
+frames 3
+text help nonsense
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log H help pages
+shot console_01_help.png
+key 61 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text status
+key 28 tap
+frames 3
+text camerapick
+key 28 tap
+frames 3
+text 173state
+key 28 tap
+frames 3
+text 106state
+key 28 tap
+frames 3
+text 096state
+key 28 tap
+frames 3
+text reset096
+key 28 tap
+frames 3
+text showfps
+key 28 tap
+frames 3
+text showfps
+key 28 tap
+frames 3
+text hidedistance 20
+key 28 tap
+frames 3
+text hidedistance 15
+key 28 tap
+frames 3
+text noclipspeed 3
+key 28 tap
+frames 3
+text noclipspeed 2
+key 28 tap
+frames 3
+text jorge
+key 28 tap
+frames 3
+text spawnpumpkin
+key 28 tap
+frames 3
+text pumpkin
+key 28 tap
+frames 3
+text nonsense
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+log C0 information
+key 61 tap
+frames 3
+text injure 2
+key 28 tap
+frames 3
+text infect 10
+key 28 tap
+frames 3
+text heal
+key 28 tap
+frames 3
+text infect 0
+key 28 tap
+frames 3
+text setblinkeffect 0.5 30
+key 28 tap
+frames 3
+text setblinkeffect 1 0
+key 28 tap
+frames 3
+text 427state 10
+key 28 tap
+frames 3
+text 427state 0
+key 28 tap
+frames 3
+text infinitestamina
+key 28 tap
+frames 3
+text infstam
+key 28 tap
+frames 3
+text sanic
+key 28 tap
+frames 3
+text sanic
+key 28 tap
+frames 3
+text wireframe
+key 28 tap
+frames 3
+text wireframe on
+key 28 tap
+frames 3
+text gamma 1.5
+key 28 tap
+frames 3
+text camerafog 1 8
+key 28 tap
+frames 3
+text halloween
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log C1 effects
+shot console_02_effects.png
+key 61 tap
+frames 3
+text wireframe off
+key 28 tap
+frames 3
+text gamma 1.0
+key 28 tap
+frames 3
+text camerafog 0.5 6
+key 28 tap
+frames 3
+text halloween
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text god off
+key 28 tap
+frames 3
+text god
+key 28 tap
+frames 3
+text godmode off
+key 28 tap
+frames 3
+text godmode
+key 28 tap
+frames 3
+text noclip
+key 28 tap
+frames 3
+text fly
+key 28 tap
+frames 3
+text noclip on
+key 28 tap
+frames 3
+text noclip off
+key 28 tap
+frames 3
+text fly off
+key 28 tap
+frames 3
+text notarget off
+key 28 tap
+frames 3
+text notarget
+key 28 tap
+frames 3
+text debughud off
+key 28 tap
+frames 3
+text debughud
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+log C2 toggles
+key 61 tap
+frames 3
+text asd
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log C3 asd
+key 61 tap
+frames 3
+text wireframe off
+key 28 tap
+frames 3
+text noclip off
+key 28 tap
+frames 3
+text camerafog 0.5 6
+key 28 tap
+frames 3
+text asd2
+key 28 tap
+frames 3
+text 173speed 35
+key 28 tap
+frames 3
+text 106speed 1
+key 28 tap
+frames 3
+text enable173
+key 28 tap
+frames 3
+text enable106
+key 28 tap
+frames 3
+text teleport173
+key 28 tap
+frames 3
+text teleport106
+key 28 tap
+frames 3
+text disable173
+key 28 tap
+frames 3
+text disable106
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log C4 173 and 106
+key 61 tap
+frames 3
+text spawnitem gas mask
+key 28 tap
+frames 3
+text spawnitem gasmask
+key 28 tap
+frames 3
+text spawnitem nonsense
+key 28 tap
+frames 3
+text spawnradio
+key 28 tap
+frames 3
+text spawnnvg
+key 28 tap
+frames 3
+text spawnnav
+key 28 tap
+frames 3
+text scp-420-j
+key 28 tap
+frames 3
+text 420
+key 28 tap
+frames 3
+text weed
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log C5 items
+shot console_03_items.png
+key 61 tap
+frames 3
+text stopsound
+key 28 tap
+frames 3
+text stfu
+key 28 tap
+frames 3
+text playmusic nothing.ogg
+key 28 tap
+frames 3
+text playmusic
+key 28 tap
+frames 3
+text spawnparticles 0
+key 28 tap
+frames 3
+text spawnparticles 1
+key 28 tap
+frames 3
+text spawnparticles 7
+key 28 tap
+frames 3
+text spawnparticles
+key 28 tap
+frames 3
+text giveachievement 5
+key 28 tap
+frames 3
+text giveachievement 99
+key 28 tap
+frames 3
+text giveachievement
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log C6 sounds, particles, achievements
+key 61 tap
+frames 3
+text toggle_warhead_lever
+key 28 tap
+frames 3
+text toggle_warhead_lever
+key 28 tap
+frames 3
+text unlockexits a
+key 28 tap
+frames 3
+text unlockexits b
+key 28 tap
+frames 3
+text unlockexits
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport 914
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 61 tap
+frames 3
+text seteventstate
+key 28 tap
+frames 3
+text seteventstate keep keep keep
+key 28 tap
+frames 3
+text teleport scp-914
+key 28 tap
+frames 3
+text teleport 895
+key 28 tap
+frames 3
+text teleport scp-895
+key 28 tap
+frames 3
+text teleport office
+key 28 tap
+frames 3
+text teleport offices
+key 28 tap
+frames 3
+text teleport nowhere
+key 28 tap
+frames 3
+text tele 91.54 0.3 127.59
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log C7 world
+shot console_04_world.png
+key 61 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+key 61 tap
+frames 3
+text tp
+key 28 tap
+frames 3
+text spawn 096
+key 28 tap
+frames 3
+text 096state
+key 28 tap
+frames 3
+text reset096
+key 28 tap
+frames 3
+text spawn class-d 1
+key 28 tap
+frames 3
+text spawn nonsense
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+log C8 npcs
+key 61 tap
+frames 3
+text kill
+key 28 tap
+frames 3
+text revive
+key 28 tap
+frames 3
+text suicide
+key 28 tap
+frames 3
+text undead
+key 28 tap
+frames 3
+text ending a
+key 28 tap
+frames 3
+text resurrect
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log C9 revived
+key 61 tap
+frames 3
+text kill
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 6000
+log C10 dead
+shot console_05_dead.png
+quit
