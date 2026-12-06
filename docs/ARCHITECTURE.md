@@ -90,11 +90,12 @@ Namespaces:
 | Target | What | Status |
 |---|---|---|
 | `bbengine` | static library: the engine | exists |
-| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | M05 |
-| `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists as one exe; split in M05 |
-| `game_tests` | ctest: tests/game/*.cpp linked with scpcb_game. Unit tests need no window; tests that need the engine run inside `bbRun` under BB_AUTOMATION. | M05 |
+| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | exists (M05): src/game without bbentry.cpp, which is the entry file until M10 |
+| `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists (M05): bbentry.cpp, scpcb_game, bbengine and scpcb.rc |
+| `game_tests` | ctest: tests/game/*.cpp linked with scpcb_game. Unit tests need no window; tests that need the engine run inside `bbRun` under BB_AUTOMATION. | exists (M05): the harness (check.h, main.cpp) and a first test of the math helpers |
 | engine tests | one exe per tests/*.cpp, as today | exists |
-| `lint` | ctest running tools/lint.py | M05 |
+| `lint` | ctest running tools/lint.py | exists (M05); its format check is switched on in M06 |
+| `tokdiff_test` | ctest running tools/refactor/test_tokdiff.py, the tests of the proof tool | exists (M06) |
 | source mods | the `SCPCB_SOURCE_MODS` option compiles mod sources into the exe (section 15.6) | M40 |
 
 ## 5. Object model: Blitz types and lists
@@ -561,10 +562,10 @@ Time:
    - the items.ini loader against the original literals, compared bit for bit
    - save encoders and the save round trip
    - INI merging, mod order and requirements, the sidecar, the data mod features (fixtures in tests/data/mods)
-6. **lint** (ctest):
+6. **lint** (ctest, done in M05; tools/lint_baseline.txt holds what it tolerates):
    - the count of mutable namespace-scope variables may only fall;
-   - no new statement with two unsequenced Rand/Rnd calls;
-   - clang-format is clean in src/ and tests/game/.
+   - no new statement with two or more Rand/Rnd calls (it counts calls and does not try to prove sequencing);
+   - clang-format is clean in src/ and tests/game/ (switched on in M06).
 7. **The example mod** (M40) has its own scenario and goldens.
 
 ## 15. Modding
@@ -684,7 +685,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | Section | Today | Steps |
 |---|---|---|
 | 3 Layout | flat src/game | M07-M12, M15-M31 |
-| 4 Build targets | one exe | M05, M40 |
+| 4 Build targets | scpcb_game, scpcb, game_tests, lint and tokdiff_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang only | M15, M41 |
 | 6 Game state | 554 globals | M14, M35, M44-M48 |
 | 7 Registries and content | chains in giant functions | M15-M32 |

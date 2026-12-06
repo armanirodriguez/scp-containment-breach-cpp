@@ -64,7 +64,7 @@ Write floats as round-trip std::format text. The dump code reads only live objec
 
 *Size: M (about 400 lines). Risk: Low. Depends on: M02.*
 
-**Status:** pending.
+**Status:** done (9feed04 for the build split and game_tests, 15b304d for the lint). The harness is a `check()` function, not a macro. The lint reads C++ with the tokenizer and chunker of tokdiff.py, which therefore came first (1a344fe). Its baseline is 571 globals and no statement with two Rand/Rnd calls: the translator already gave each call its own statement.
 
 **Changes.** CMakeLists.txt:
 - scpcb_game: an OBJECT library from src/game (recursive glob, later also src/content) minus bbentry.cpp.
@@ -84,7 +84,7 @@ tools/lint.py, registered as a ctest, with three checks:
 
 *Size: M (about 400 lines of tool; mechanical churn). Risk: Low. Depends on: M05.*
 
-**Status:** pending.
+**Status:** pending. tools/refactor/tokdiff.py and its tests are in (1a344fe, the ctest `tokdiff_test`); its docstring lists the commands, which are more than the modes below. The three formatting commits remain, and so does switching on the lint's format check (`FORMAT_CHECK` in tools/lint.py).
 
 **Changes.** tools/refactor/tokdiff.py: a C++ tokenizer that handles strings, character literals, raw strings, comments and preprocessor lines. Modes:
 - `same`: identical token streams, with comments optionally ignored.

@@ -120,7 +120,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 | `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
 | `engine/lang/bblang.h` | language support for the translated code: Blitz conversions and rounding, Type objects and lists, arrays, `Data` |
 | `docs/` | `ARCHITECTURE.md`: how the code is organised and the design it is moving to, including the modding model; `CONVENTIONS.md`: rules for contributors; `MIGRATION.md`: the numbered steps of the refactor and their status |
-| `tests/` | engine tests; `tests/scenarios/` holds the game scenarios of the regression checks |
+| `tests/` | engine tests; `tests/game/` holds the unit tests of the game and `tests/scenarios/` the game scenarios of the regression checks |
 | `GFX/`, `SFX/`, `Data/`, `Loadingscreens/`, `Map Creator/Maps/` | game assets and data |
 
 ## Tests
@@ -129,7 +129,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 tools\vcenv.cmd ctest --test-dir build --output-on-failure
 ```
 
-The eight tests cover the engine:
+Eight tests cover the engine:
 
 - language runtime
 - file, bank and string commands
@@ -141,6 +141,12 @@ The eight tests cover the engine:
 - a combined smoke test that also checks the mod overlay
 
 Some of them open a window. They drive it with scripted input and do not take the mouse or keyboard.
+
+Three more cover the game's code and open no window. The last two are Python scripts and are registered only if CMake finds Python 3:
+
+- `game_tests`: unit tests of the game, in `tests/game/`, linked with the game's objects.
+- `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates.
+- `tokdiff_test`: the tests of `tools/refactor/tokdiff.py`, which proves that a refactoring commit only reformatted, moved or renamed code.
 
 For scripted runs of the game itself:
 
