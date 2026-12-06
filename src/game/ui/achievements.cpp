@@ -146,12 +146,11 @@ void UpdateAchievementMsg() {
 }
 
 
-// main-program variables declared by use or inside a block
-static int loc2;
-static std::string image;
-
 // Top-level statements of Achievements.bb, in program order.
 void bbInclude_Achievements() {
+	// main-program variables declared by use or inside a block
+	int loc2 = 0;
+	std::string image;
 	int i = 0;
 
 	Achievements.dim(MAXACHIEVEMENTS);
