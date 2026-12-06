@@ -650,3 +650,6 @@ struct Game {
 };
 
 extern Game gGame; // defined in app/game_state.cpp
+inline Game &game() {
+	return gGame;
+}
