@@ -6,6 +6,7 @@
 #include <cstdio>
 
 void testMath(); // math_test.cpp
+void testBlitz(); // blitz_test.cpp
 
 static int failures = 0;
 
@@ -17,6 +18,7 @@ void check(bool ok, const char *claim, std::source_location at) {
 
 int main() {
 	testMath();
+	testBlitz();
 
 	if (failures != 0) {
 		std::printf("game_tests: FAIL (%d checks failed)\n", failures);
