@@ -1,0 +1,28 @@
+// game_tests: unit tests of the game, linked with the game's objects (scpcb_game). It opens no window and
+// does not start the engine.
+// To add tests: write a function void testName() in its own file, declare it here and call it in main.
+#include "check.h"
+
+#include <cstdio>
+
+void testMath(); // math_test.cpp
+
+static int failures = 0;
+
+void check(bool ok, const char *claim, std::source_location at) {
+	if (ok) return;
+	++failures;
+	std::printf("FAILED %s:%u: %s\n", at.file_name(), static_cast<unsigned>(at.line()), claim);
+}
+
+int main() {
+	testMath();
+
+	if (failures != 0) {
+		std::printf("game_tests: FAIL (%d checks failed)\n", failures);
+		return 1;
+	}
+	// ctest looks for this line, not for the exit code.
+	std::printf("game_tests: PASS\n");
+	return 0;
+}

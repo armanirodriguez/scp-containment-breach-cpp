@@ -32,6 +32,7 @@ add_library(bbconfig INTERFACE)
 target_compile_definitions(bbconfig INTERFACE _CRT_SECURE_NO_WARNINGS _CRT_NONSTDC_NO_WARNINGS NOMINMAX)
 if(MSVC)
   target_compile_options(bbconfig INTERFACE /utf-8 /W3 /bigobj
+    /fp:precise                       # MSVC's default, pinned: the game's float results depend on it
     /wd4244 /wd4267 /wd4305 /wd4018   # int/float/size_t narrowing and sign compares: everywhere in the 2001 engine code
     /we4302 /we4311 /we4312)          # pointer <-> int truncation is always a 64-bit bug
 endif()
@@ -47,13 +48,19 @@ add_library(bbengine STATIC ${BBENGINE_SOURCES})
 target_include_directories(bbengine PUBLIC engine/api)
 target_link_libraries(bbengine PUBLIC bbconfig PRIVATE raylib opengl32 winmm)
 
-# ---- the game: scpcb.exe ----
-# src/game is the game, one file per module of the original; engine/lang/bblang.h is the Blitz language
-# support it is written against. scpcb.rc gives the exe and its window the game's icon.
-file(GLOB GAME_SOURCES CONFIGURE_DEPENDS src/game/*.cpp)
-add_executable(scpcb ${GAME_SOURCES} src/scpcb.rc)
-target_include_directories(scpcb PRIVATE engine/lang src/game)
-target_link_libraries(scpcb PRIVATE bbengine)
+# ---- the game: scpcb_game and scpcb.exe ----
+# src/game is the game; engine/lang/bblang.h is the Blitz language support it is written against.
+# Everything but the entry point is the OBJECT library scpcb_game, which scpcb.exe and game_tests link.
+# An OBJECT library, not a static one: the linker takes every object, so it can never drop a file that
+# nothing refers to by name. scpcb.rc gives the exe and its window the game's icon.
+file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS src/game/*.cpp)
+list(FILTER GAME_SOURCES EXCLUDE REGEX "/src/game/bbentry\\.cpp$")
+add_library(scpcb_game OBJECT ${GAME_SOURCES})
+target_include_directories(scpcb_game PUBLIC engine/lang src/game)
+target_link_libraries(scpcb_game PUBLIC bbengine)
+
+add_executable(scpcb src/game/bbentry.cpp src/scpcb.rc)
+target_link_libraries(scpcb PRIVATE scpcb_game)
 
 # ---- tests: one executable per tests/*.cpp, run from the repo root ----
 # All of them:  ctest --test-dir build --output-on-failure   (one at a time: they share the window and mods/)
@@ -68,6 +75,13 @@ foreach(src ${TEST_SOURCES})
   set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE
     PASS_REGULAR_EXPRESSION "${name}: (PASS|all checks passed)")
 endforeach()
+
+# ---- game_tests: unit tests of the game, tests/game/*.cpp linked with the game's objects ----
+file(GLOB GAME_TEST_SOURCES CONFIGURE_DEPENDS tests/game/*.cpp)
+add_executable(game_tests ${GAME_TEST_SOURCES})
+target_link_libraries(game_tests PRIVATE scpcb_game)
+add_test(NAME game_tests COMMAND game_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+set_tests_properties(game_tests PROPERTIES RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "game_tests: PASS")
 
 # ---- Python tests: the tools of the refactor check themselves. Without Python they are not registered. ----
 find_package(Python3 COMPONENTS Interpreter)
