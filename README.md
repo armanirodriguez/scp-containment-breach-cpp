@@ -4,7 +4,7 @@ A C++20 port of [SCP - Containment Breach](https://github.com/Regalis11/scpcb) v
 
 The original was written in Blitz3D BASIC and ran on DirectX 7 and FMOD. This version is plain C++ on OpenGL 3.3 through [raylib](https://www.raylib.com/), builds with CMake, and needs neither Blitz3D nor any of its DLLs. The aim is the same game, so it can be modernized and modded from here.
 
-- The game code in `src/game` was machine-translated from the original BASIC sources and is now maintained as C++. It keeps the original's file layout, names and comments, so anyone who knows the original code can find their way.
+- The game code in `src/game` was machine-translated from the original BASIC sources and is now maintained as C++. It keeps the original's names and comments, so anyone who knows the original code can find a function by its name. The files no longer follow the original's modules: the code is grouped into one directory per module (the table under [Modding](#modding); `docs/ARCHITECTURE.md`, section 3).
 - The engine under `engine/` is the open-source Blitz3D runtime (scene graph, model loaders, collision, animation), ported to 64-bit C++20. It runs on a new platform layer for graphics, audio, input and windowing.
 - The goal is the shipped game's behaviour, quirks included. The random number generator is the original algorithm, so a map seed should give the same facility as in v1.3.11.
 
