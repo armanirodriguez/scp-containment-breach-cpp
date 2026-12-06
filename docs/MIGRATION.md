@@ -105,7 +105,7 @@ Switch on the lint's format check.
 
 *Size: M (about 1.8k lines moved). Risk: Low. Depends on: M06.*
 
-**Status:** done (0fad195; e6363bd adds the comment at the top of game.h). game.h keeps its include guard, because tokdiff counts a guard macro that goes away as a difference, and includes 25 headers in a fixed order that its comment explains: core/{blitz,forward,math,ini,util}.h, app/{app,render,difficulty,globals}.h, player/player.h, world/{types,room,door,particles}.h, npc/npc.h, item/item.h, event/event.h, audio/{types,sound}.h, ui/{aatext,achievements,console,menu,hud}.h and save/save.h. core/blitz.h also has `#include <string_view>`, and core/forward.h has the forward declarations of all Types. The globals that Main.cpp defines stay together in app/globals.h until M14 gives each an owner. audio and world have their Types in a types.h, apart from their functions: `tokdiff moves` wants every Type complete at the same places as before, so these Types must stand before event/event.h and the functions behind it.
+**Status:** done (0fad195; e6363bd adds the comment at the top of game.h). game.h keeps its include guard, because tokdiff counts a guard macro that goes away as a difference, and included 25 headers in a fixed order that its comment explains: core/{blitz,forward,math,ini,util}.h, app/{app,render,difficulty,globals}.h, player/player.h, world/{types,room,door,particles}.h, npc/npc.h, item/item.h, event/event.h, audio/{types,sound}.h, ui/{aatext,achievements,console,menu,hud}.h and save/save.h. Since then core/strict_load.h joined them (65a5a99), and M14 replaced app/globals.h by app/game_state.h and app/legacy_globals.h, which makes 27. core/blitz.h also has `#include <string_view>`, and core/forward.h has the forward declarations of all Types. The globals that Main.cpp defines stay together in app/globals.h until M14 gives each an owner. audio and world have their Types in a types.h, apart from their functions: `tokdiff moves` wants every Type complete at the same places as before, so these Types must stand before event/event.h and the functions behind it.
 
 **Changes.** Move the types, externs and prototypes from game.h into src/game/{core,app,player,world,npc,item,event,audio,ui,save}/*.h. Group them by the module that defines them and keep their relative order. core/blitz.h takes the includes (bblang.h, bbapi.h, userlibs.h) and the warning pragmas. game.h becomes an umbrella header that includes everything. No .cpp file changes.
 
@@ -233,13 +233,27 @@ Only game.h remains at the top of src/game.
 
 *Size: L (about 1.5k lines). Risk: Low. Depends on: M13.*
 
-**Status:** pending.
+**Status:** done (3f98ce1 for the move; 76f3435 before it for the two locals, 077603b after it for game(), 258caf5 for tools/refactor/evalorder.py). The text below says what was done. The first plan had one commit, a header app/game.h, twelve sub-structs with Input, World and Music among them, and `tokdiff same` as the proof. Decided on the way:
+- Files and type names: app/game_state.h and .cpp, and InputState, MusicState and WorldState, for the reasons in ARCHITECTURE.md 6.1. app/globals.h and .cpp are gone.
+- Display is a 13th sub-struct. The members per sub-struct: options 53, clock 10, input 18, player 76, hud 39, world 97, assets 80, sfx 68, music 22, console 10, menu 45, saves 12, display 28.
+- Owners: 323 globals by the anchors of ARCHITECTURE.md 6.1, 131 by hand, 94 by the vote of the functions that mention the global and 10, on a near tie, by the functions that write it. By hand against the vote: the cheat flags and the player's condition are in Player, the three fog values and the difficulty in WorldState, ErrorFile and ErrorFileInd in Hud, the effect channels in Sfx. Five globals that no function mentions moved like the others: InvSelect, UpdaterFont, TempSoundCHN, NuclearSirenSFX and CurrRoom2slRenderCam.
+- Member names: 22 are hand-picked, ten of them because the mechanical name would keep a marker of the old code: appHandle, desktopScreenWidth, desktopScreenHeight, viewportX, viewportY, viewportWidth and viewportHeight (the G_ globals), mapZones (I_Zone), scp427 (I_427) and antiAlias (Opt_AntiAlias). The message of 3f98ce1 lists all 22, and the `// was` comments of app/game_state.h are the whole map from old names to members.
+- The aliases are `inline constinit`, and all 558 are in app/legacy_globals.h, also those of the six globals that had no extern declaration.
+- The lint baseline is 1, `gGame`: no cache is a namespace-scope variable today.
+- The order of evaluation is a risk that the first plan did not see (ARCHITECTURE.md 6.3). evalorder.py passed before the move. It is in tools/refactor for M44-M48, and its self-test is the ctest `evalorder_test`, which makes 12 tests.
+- The scripts that chose owners and names and rewrote the files ran once and are not in the repository; the commit messages say what they did.
 
-**Changes.** app/game.h: the sub-structs Options, Clock, Input, Player, Hud, World, Assets, Sfx, Music, ConsoleState, MenuState and SaveState. They hold every global with the same type and a camelCase member name. Each global goes to the sub-struct of its main user, following the cross-file usage table, and each member's comment names its old global. Also `extern Game gGame;` and `game()`, defined in app/game.cpp. File statics that are game state (CheckFPS, ElapsedLoops, FPS, ElapsedTime, ErrorFileInd ...) move in as well. app/legacy_globals.h, included by game.h, adds one line per global: `inline T &OldName = gGame.sub.member;`. Delete the old definitions and externs. Lower the lint baseline to `gGame` and the remaining caches: the lint does not count the alias references.
+**Changes.** Three commits:
+1. `loc2` and `image`, the two scratch file statics of bbInclude_Achievements, become its locals, as M08 did for bbMain. They are not game state, and ARCHITECTURE.md 6.2 allows state at namespace scope only for caches. The lint baseline falls to 558.
+2. The move. app/game_state.h: the sub-structs Options, Clock, InputState, Player, Hud, WorldState, Assets, Sfx, MusicState, ConsoleState, MenuState, SaveState and Display, and `struct Game` with one member of each. They hold every global with the same type and a camelCase member name that is unique in the whole of Game. Each global goes to the sub-struct that ARCHITECTURE.md 6.1 names for it and otherwise to the one of its main user, following the cross-file usage table, and each member's comment names its old global. Also `extern Game gGame;`, defined in app/game_state.cpp. File statics that are game state (CheckFPS, ElapsedLoops, FPS, ElapsedTime, ErrorFileInd) move in as well. app/legacy_globals.h adds one line per global: `inline constinit T &OldName = gGame.sub.member;`. game.h includes both headers right behind core/forward.h. Delete the old definitions and externs and the files they leave empty. Lower the lint baseline to `gGame` and the remaining caches: the lint does not count the alias references.
+3. `game()` is added to app/game_state.h.
 
-**Keeps.** Same types, dimensions and zero values. The references are constant-initialised, and name lookup and shadowing are unchanged. No use site is edited.
+**Keeps.** Same types, dimensions and zero values. The references are constant-initialised, and name lookup and shadowing are unchanged. No use site is edited. cl orders unsequenced operands by their shape, and a global behind a reference is another shape, so before the move evalorder.py must find no statement with a global in which two unsequenced operands have effects that meet.
 
-**Accept.** `tokdiff same` over all function bodies: only declarations changed. Standard gate.
+**Accept.** Standard gate for each commit, and `tokdiff functions` against the tree of the commit before:
+1. IDENTICAL with `--expect-changed bbInclude_Achievements`: 352 functions identical and 1 changed, the one that gained the two locals.
+2. IDENTICAL: 353 identical, 0 changed, 0 only in OLD, 0 only in NEW. Every function has the same tokens, so only declarations changed.
+3. DIFFERENT with exactly one difference, `ONLY IN NEW: function game`. tokdiff counts an added function, which is why game() is a commit of its own.
 
 ## M15 Registries, extract.py, coverage, and console commands as the pilot
 
@@ -645,14 +659,16 @@ Fixtures go in tests/data/mods.
 **Changes.** tools/refactor/rewrite_uses.py:
 1. marks the named declarations [[deprecated]];
 2. builds with /diagnostics:column and collects the C4996 positions, de-duplicated across translation units;
-3. rewrites the identifier at each position to `g.<sub>.<member>`, inserting `Game &g = game();` at the top of the enclosing function when it has none;
+3. rewrites every free mention of the name in the statement at each position to `g.<sub>.<member>`, inserting `Game &g = game();` at the top of the enclosing function when it has none;
 4. reports for manual handling the cases it cannot rewrite: a local named g, namespace-scope lambdas, default arguments;
 5. deletes the aliases.
-First check on a sample that MSVC reports one C4996 per use with columns. If it does not, fall back to deleting the alias and looping over error positions (C1003 stops a translation unit after 100 errors). Apply it to the Clock and Input aliases.
+cl reports C4996 once per statement and name, at the first mention, and not once per use (measured for M14: six uses in four statements gave four warnings, with columns). So a warning names a statement: the tool rewrites all free mentions of the name in it, or it repeats until no warning is left. If neither works, fall back to deleting the alias and looping over error positions (C1003 stops a translation unit after 100 errors). Apply it to the Clock and InputState aliases.
 
-**Keeps.** Only uses that the compiler attributes to the alias are rewritten. Locals that shadow a global are never touched.
+The rewrite changes the shape of every use, as M14 did, and cl orders unsequenced operands by their shape (ARCHITECTURE.md 6.3). So M14's preflight comes first, here and in each of M45-M48: `python tools/refactor/evalorder.py` must end with `EVALORDER: PASS` on the tree that is about to be rewritten. A hit is pinned with a temporary, in a commit of its own, before the rewrite.
 
-**Accept.** Standard gate.
+**Keeps.** Only uses that the compiler attributes to the alias are rewritten. Locals that shadow a global are never touched. No statement with an alias has unsequenced operands whose effects meet, so the new shape of a use cannot change what its statement does.
+
+**Accept.** evalorder.py passes before the rewrite. Standard gate.
 
 ## M45 Remove the Hud, Console, Menu and Save state aliases
 
@@ -684,7 +700,7 @@ First check on a sample that MSVC reports one C4996 per use with columns. If it 
 
 **Status:** pending.
 
-**Changes.** Run rewrite_uses.py on the World aliases: PlayerRoom, RoomScale (about 2.4k uses), the map grids, Curr*, MTF, 1499 and lights.
+**Changes.** Run rewrite_uses.py on the WorldState aliases: PlayerRoom, RoomScale (about 2.4k uses), the map grids, Curr*, MTF, 1499 and lights.
 
 **Keeps.** As M44.
 
@@ -696,7 +712,7 @@ First check on a sample that MSVC reports one C4996 per use with columns. If it 
 
 **Status:** pending.
 
-**Changes.** Run rewrite_uses.py on the remaining aliases and delete app/legacy_globals.h. The lint baseline has been at `gGame` and the caches since M14, because the lint does not count the aliases. Mark the ModApi as stable in ARCHITECTURE.md.
+**Changes.** Run rewrite_uses.py on the remaining aliases and delete app/legacy_globals.h. The remaining ones are those of Assets, Sfx, MusicState and Options, and those of Display, the sub-struct that M14 added. The lint baseline has been at `gGame` and the caches since M14, because the lint does not count the aliases. Mark the ModApi as stable in ARCHITECTURE.md.
 
 **Keeps.** As M44.
 

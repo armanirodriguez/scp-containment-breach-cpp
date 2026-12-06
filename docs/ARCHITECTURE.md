@@ -47,8 +47,8 @@ src/game/                game systems; built as the OBJECT library scpcb_game
                          math.h/.cpp, util.h/.cpp (bank and file-name helpers), strict_load.h/.cpp (the Strict
                          loaders of images, meshes, textures, brushes and fonts)
   eng/                   handles.h, api.h (generated typed facade), scoped.h
-  app/                   main.cpp (entry: main() alone), game.h/.cpp (struct Game), legacy_globals.h (transition only),
-                         globals.h/.cpp (the global variables, until M14), app.cpp (bbMain with the main loop; startup
+  app/                   main.cpp (entry: main() alone), game_state.h/.cpp (struct Game and gGame), legacy_globals.h
+                         (the old names of the globals; transition only), app.cpp (bbMain with the main loop; startup
                          and frame stages from M35), options.cpp, session.cpp (NullGame), startup.cpp (LoadEntities,
                          new/loaded game), render.cpp (RenderWorld2, resize), dreamfilter.cpp (blur), errors.cpp
                          (CatchErrors), difficulty.cpp, fullscreen_window_fix.cpp
@@ -81,7 +81,8 @@ src/content/             the base game's content, registered like a mod
   console/commands.cpp
 tests/                   engine tests (tests/*.cpp), game unit tests (tests/game/), oracle scenarios (tests/scenarios/),
                          fixtures and the example mod (tests/data/mods/example)
-tools/                   genapi.py, regress.py, lint.py, vcenv.cmd; refactor/tokdiff.py, extract.py, rewrite_uses.py
+tools/                   genapi.py, regress.py, lint.py, vcenv.cmd; refactor/tokdiff.py, evalorder.py, extract.py,
+                         rewrite_uses.py
 docs/                    ARCHITECTURE.md, CONVENTIONS.md, MIGRATION.md
 ```
 
@@ -91,7 +92,9 @@ Namespaces:
 - Base content uses `content`.
 - A source mod uses a namespace named after its id.
 
-*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. The globals that Main.cpp defined are together in app/globals.cpp until M14; the others are in the module files, next to the functions they came with. Not there yet: core/registry.h, coverage.h and log.h, eng/, app/game.h/.cpp and legacy_globals.h, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/. M15-M31 create src/content.*
+File names: no file below src/game has the name of a header that is included by its bare name, which today is game.h. A quoted include looks in the directory of the including file first, so `#include "game.h"` in a .cpp under app/ would find a header app/game.h instead of the umbrella header. That is why struct Game is in app/game_state.h.
+
+*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. Since M14 the global variables are members of struct Game in app/game_state.h (section 6), and app/legacy_globals.h keeps their old names alive; app/globals.h and .cpp, which held the globals of Main.cpp in between, are gone. Not there yet: core/registry.h, coverage.h and log.h, eng/, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/. M15-M31 create src/content.*
 
 ## 4. Build targets
 
@@ -104,6 +107,7 @@ Namespaces:
 | engine tests | one exe per tests/*.cpp, as today | exists |
 | `lint` | ctest running tools/lint.py | exists (M05); its format check is on since M06 |
 | `tokdiff_test` | ctest running tools/refactor/test_tokdiff.py, the tests of the proof tool | exists (M06) |
+| `evalorder_test` | ctest running the self-test of tools/refactor/evalorder.py (section 6.3); its check of src/ is a preflight, not part of the gate | exists (M14) |
 | source mods | the `SCPCB_SOURCE_MODS` option compiles mod sources into the exe (section 15.6) | M40 |
 
 ## 5. Object model: Blitz types and lists
@@ -150,62 +154,82 @@ Rules:
 
 ### 6.1 struct Game
 
-Today there are 553 globals. The target is one aggregate, grouped by owner:
+Until M14 the state of the game was 558 global variables. It is one aggregate now, grouped by owner (app/game_state.h):
 
 ```cpp
 struct Game {
-	Options options;        // options.ini values and key binds; Options::load / Options::save
+	Options options;        // options.ini values and key binds; Options::load / Options::save (M34)
 	Clock clock;            // CurTime, PrevTime, LoopDelay, FPSfactor, FPSfactor2, PrevFPSFactor, the FPS counter
-	Input input;            // MouseHit1, MouseDown1, MouseUp1, MouseHit2, DoubleClick, LastMouseHit1, GrabbedEntity, Input_ResetTime
-	Player player;          // Collider, Head, Camera, blink/stamina/injury/infection stats, Wearing*, inventory, SelectedItem
-	Hud hud;                // Msg, MsgTimer, DeathMSG, open-state flags (MenuOpen, InvOpen ...), MenuScale, keypad
-	World world;            // PlayerRoom, RoomScale, map grids, Curr173/106/096/5131, MTF and 1499 state, lights, sky, id counters
+	InputState input;       // MouseHit1, MouseDown1, MouseUp1, MouseHit2, DoubleClick, LastMouseHit1, GrabbedEntity, Input_ResetTime, mouse-look limits
+	Player player;          // Collider, Head, Camera, blink/stamina/injury/infection stats, Wearing*, inventory, SelectedItem, cheat flags
+	Hud hud;                // Msg, MsgTimer, DeathMSG, open-state flags (MenuOpen, InvOpen ...), MenuScale, keypad, ErrorFile
+	WorldState world;       // PlayerRoom, RoomScale, map grids, Curr173/106/096/5131, MTF and 1499 state, lights, sky, id counters, fog, difficulty
 	Assets assets;          // meshes, textures, images and fonts loaded by LoadEntities
-	Sfx sfx;                // sound handles loaded by LoadAllSounds
-	Music music;            // NowPlaying, ShouldPlay, music and ambient channels, streams
+	Sfx sfx;                // sound handles loaded by LoadAllSounds, effect channels
+	MusicState music;       // NowPlaying, ShouldPlay, music and ambient channels, streams, user tracks
 	ConsoleState console;
 	MenuState menu;         // main menu, launcher, loading screens, save list
 	SaveState saves;        // current save, save messages, quick-load state
-	Registries reg;         // content registries (section 7); frozen once loading is done
-	ModList mods;           // active mods in priority order (section 15)
+	Display display;        // window and viewport metrics, blur and fast-resize handles, state of the AA text renderer
+	Registries reg;         // content registries (section 7); frozen once loading is done (M15)
+	ModList mods;           // active mods in priority order (section 15) (M36)
 };
-extern Game gGame;          // defined in app/game.cpp
+extern Game gGame;          // defined in app/game_state.cpp
 inline Game &game() { return gGame; }
 ```
 
-Each global goes to the sub-struct of the module that uses it most, following the cross-file usage of each global. When M14 lands, each member's comment records its old name.
+Names that are not what one would pick first:
+- The file is app/game_state.h, not app/game.h, because of the umbrella header game.h (section 3, file names).
+- `InputState`: `Input` is a Blitz command (engine/api/bbapi.h), which would hide a struct of that name.
+- `MusicState`: `Music` is a global of the game, and its alias (6.3) would hide a struct of that name in every file.
+- `WorldState`: the engine has a `class World` in the global namespace (engine/blitz3d/world.h). Game code never sees that header, so nothing would warn, but two classes `::World` in one program break the one-definition rule.
+- `Display` is a sub-struct that the first plan did not have. It holds the 28 globals that are neither options.ini values nor assets of LoadEntities and that app/render and ui/aatext use most: the window and viewport metrics of fullscreen_window_fix, the handles of the blur and of the fast resize, the state of the AA text renderer, RealGraphicWidth and RealGraphicHeight, AspectRatioRatio, CurrTrisAmount and WireframeState.
+
+How each of the 558 globals got its owner (M14), in this order:
+1. The anchors: what a comment above names, alone or as a family. "options.ini values" are what SaveOptionsINI writes or start-up reads from options.ini, and "loaded by" is what that function writes.
+2. Hand decisions for families that a later step treats together, where the vote below is empty, tied or would split the family: the player's condition, movement and cheat flags (Player), the mouse-look limits (InputState), the other sound handles and the effect channels (Sfx), the music, ambience and user-track players (MusicState), the difficulty and the door code (WorldState), ErrorFile (Hud). One hand decision goes against an anchor: CameraFogNear, CameraFogFar and StoredCameraFogFar are options.ini values and still are in WorldState, because they are the fog of the running game: SaveGame writes them, and the night-vision items and the console change them.
+3. The vote: the sub-struct whose modules have the most functions that mention the global. The ten functions that touch nearly everything (bbMain, NullGame, InitNewGame, InitLoadGame, LoadEntities, SaveGame, LoadGame, LoadGameQuick, UpdateConsole, SaveOptionsINI) do not vote, and a near tie goes to the functions that write the global.
+
+Members:
+- Same type as the global had. `int` and `float` members start at 0; the other types (std::string, bbRef, bbVec, bbArray) are empty, as the globals were. No global had an initialiser: every Blitz `Global x = v` is an assignment in bbMain or a bbInclude_ function.
+- Each member's comment names its old global: `float fpsFactor = 0.0f; // was FPSfactor`. These comments are the map from old names to new ones.
+- The member names are camelCase forms of the old names (`KEY_RIGHT` is `keyRight`, `NTF_1499PrevX` is `ntf1499PrevX`), and 22 are hand-picked where the rule gives something unreadable, taken or marked by the old code (`m` is `memoryStatus`, `SaveMSG` is `saveToDelete`, `Music` is `trackNames`, `G_viewport_x` is `viewportX`, `I_427` is `scp427`).
+- A member name is unique in the whole of Game, not only in its sub-struct, so that a search or a rename can never confuse two members.
 
 ### 6.2 Access rules
 
 - Registered hooks receive `Game &g` as a parameter.
 - Any other function that needs state takes `Game &g = game();` once, at its top. Leaf functions may take narrower parts instead (`Player &`, `const Clock &`); that is welcome but not required.
-- No new globals. Mutable state at namespace scope is allowed only for caches such as the texture cache and the INI cache, and the lint counts it.
+- No new globals. Mutable state at namespace scope is allowed only for caches such as the texture cache and the INI cache, and the lint counts it. Since M14 the lint counts one variable, `gGame`: the caches are Type lists today.
 - No namespace-scope initialiser may read game state.
 
 ### 6.3 Moving the globals without a flag day
 
-M14 moves each global's storage into its sub-struct, with the same type and a zero initial value, and keeps the old name as a reference:
+M14 moved each global's storage into its sub-struct, with the same type and a zero initial value, and kept the old name as a reference:
 
 ```cpp
 // app/legacy_globals.h: transition only; deleted group by group in M44-M48
-inline float &FPSfactor = gGame.clock.fpsFactor;
-inline bbRef<Room> &PlayerRoom = gGame.world.playerRoom;
+inline constinit float &FPSfactor = gGame.clock.fpsFactor;
+inline constinit bbRef<Room> &PlayerRoom = gGame.world.playerRoom;
 ```
 
-A reference bound to a member of a static object is constant-initialised. Use sites stay untouched, and name lookup and shadowing do not change.
+- **No start-up code.** A reference bound to a member of a static object is constant-initialised, and `constinit` makes the compiler refuse anything else. So gGame's constructor is the only start-up code of game state, and nothing touches that state before main: the engine reaches game code only through the bbMain pointer. (`constinit Game gGame;` does not compile, because the constructors of bbVec and bbArray are not constexpr.)
+- **Use sites stay untouched.** All 558 aliases are in app/legacy_globals.h, one per line and grouped by sub-struct. game.h includes app/game_state.h and app/legacy_globals.h right behind core/forward.h, in front of every other header: the members need only declared Types, because every Type in a global stands inside a bbRef.
+- **Name lookup and shadowing do not change,** with one exception that changes nothing. Six globals had no extern declaration (the file statics CheckFPS, ElapsedLoops, FPS, ElapsedTime and ErrorFileInd, and MenuStrTimer), and their aliases make the names visible in every file. A local, parameter or field of such a name hides it as before.
+- **The order of evaluation.** cl chooses the order of unsequenced operands per expression from their shape, and a global read by name, read through a reference and read as `g.clock.fpsFactor` are three shapes: `X + bump()`, where bump() adds to X, gave another result through a reference. The tokens are the same, so tokdiff cannot see it. tools/refactor/evalorder.py searches every statement that mentions an alias for two unsequenced operands of which one writes what the other reads or writes. It found none before M14 moved the globals, and it must pass again before each of M44-M48, which change the shape once more. A hit is pinned with a temporary in a commit of its own first. The script's docstring says what it does not cover.
 
 M44-M48 then delete the aliases one group at a time, using tools/refactor/rewrite_uses.py:
 1. The tool marks an alias `[[deprecated]]`.
-2. It builds with `/diagnostics:column`; every use produces a C4996 warning with its position.
-3. It rewrites exactly those positions to `g.clock.fpsFactor`.
+2. It builds with `/diagnostics:column` and collects the C4996 warnings. cl reports one warning per statement and name, not one per use: `X = X + 2;` and `return X * X;` give one each, at the first mention.
+3. So it rewrites every free mention of the name in a reported statement to `g.clock.fpsFactor`, not only the reported position, or it repeats until no warning is left.
 
 A local that shadows a global is never reported, so it is never touched.
 
 ### 6.4 Session lifetime
 
-NullGame resets only some of the state, to specific values. Some values deliberately survive into the next game in the same process, for example HeartBeatRate and PlayerZone. NullGame therefore stays a literal function; M35 renames it `resetSession` and moves it to app/session.cpp. A sub-struct is reset with `x = {}` only where NullGame provably resets every one of its members to zero.
+NullGame resets only some of the state, to specific values. Some values deliberately survive into the next game in the same process, for example HeartBeatRate and PlayerZone. NullGame therefore stays a literal function, in app/session.cpp since M10; M35 renames it `resetSession`. A sub-struct is reset with `x = {}` only where NullGame provably resets every one of its members to zero.
 
-*Status: target. M08 made the main program's own variables (the file statics of bbMain and the global `i`) locals, which leaves 553 globals. M14 adds Game and the aliases, M35 the session functions, M44-M48 remove the aliases.*
+*Status: Game, its 13 sub-structs, gGame, game() and the 558 aliases exist since M14 (app/game_state.h, app/game_state.cpp, app/legacy_globals.h), and every use site still goes through an alias. Before that, M08 and M14 made the main program's own variables locals: the file statics of bbMain, the global `i`, and `loc2` and `image` of bbInclude_Achievements. Still to come: Registries (M15) and ModList (M36) as members of Game, the session functions (M35), and M44-M48, which rewrite the uses and remove the aliases.*
 
 ## 7. Content registries
 
@@ -693,9 +717,9 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | Section | Today | Steps |
 |---|---|---|
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; no src/content yet | M07-M12 (done), M15-M31 |
-| 4 Build targets | scpcb_game, scpcb, game_tests, lint and tokdiff_test exist | M05 (done), M40 |
+| 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test and evalorder_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang only; the Types have their singular names | M13 (done), M15, M41 |
-| 6 Game state | 553 globals | M14, M35, M44-M48 |
+| 6 Game state | struct Game holds the 558 former globals in 13 sub-structs; every use goes through an alias reference of its old name | M14 (done), M35, M44-M48 |
 | 7 Registries and content | chains in giant functions | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain (app/app.cpp) | M35 |

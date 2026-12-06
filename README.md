@@ -94,7 +94,7 @@ The game reads its files relative to the working directory, and `run.bat` starts
 
 | Directory | Contents |
 |---|---|
-| `app/` | start-up, the main loop (`bbMain` in `app.cpp`), rendering, the global variables |
+| `app/` | start-up, the main loop (`bbMain` in `app.cpp`), rendering, and the state of the game: `struct Game` in `game_state.h` holds what were the global variables, and `legacy_globals.h` keeps their old names working |
 | `player/` | movement, infection and SCP-427, death |
 | `world/` | map generation, room loading, `FillRoom` (`fill_room.cpp`), which places each room's props, doors and items, the door and button logic, lights and particles |
 | `event/` | room events and scripted sequences (`update_events.cpp`) |
@@ -145,11 +145,12 @@ Eight tests cover the engine:
 
 Some of them open a window. They drive it with scripted input and do not take the mouse or keyboard.
 
-Three more cover the game's code and open no window. The last two are Python scripts and are registered only if CMake finds Python 3:
+Four more cover the game's code and open no window. The last three are Python scripts and are registered only if CMake finds Python 3:
 
 - `game_tests`: unit tests of the game, in `tests/game/`, linked with the game's objects.
 - `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates. It also fails when clang-format would change a file in `src/` or `tests/game/`; where clang-format is not installed, it says so and skips that check.
 - `tokdiff_test`: the tests of `tools/refactor/tokdiff.py`, which proves that a refactoring commit only reformatted, moved or renamed code.
+- `evalorder_test`: the self-test of `tools/refactor/evalorder.py`, which finds statements whose result depends on the order in which the compiler evaluates their operands. A refactoring step that changes how variables are reached runs it first.
 
 For scripted runs of the game itself:
 

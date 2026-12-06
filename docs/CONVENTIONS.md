@@ -17,6 +17,7 @@ These rules apply to src/, tests/game/ and tools/. engine/ keeps its own style a
 
 - Translated code keeps its Blitz names until its module's naming pass (M49). That pass records every old name and its new one in tools/refactor/renames.txt, so people who know the original can still find their way. The Types are the exception: M13 gave them singular names (`Rooms` became `Room`), and MIGRATION.md M13 has that map.
 - The engine facade keeps the Blitz command names (`PositionEntity`, `LoadTexture`), because they are the documented Blitz3D API.
+- No file below src/game has the name of a header that is included by its bare name, which today is `game.h`: a quoted include looks in the directory of the including file first. That is why `struct Game` is in app/game_state.h and not in app/game.h.
 
 ## 2. Formatting
 
@@ -59,7 +60,7 @@ The game's behaviour depends on these. A refactor commit never changes them. Eac
 1. **Float to int.** `bbInt(f)` rounds half to even and gives 0x80000000 for NaN and out-of-range values, as the original's `fistp` did. `int(x)` truncates; use it only on values that are already whole and for bool to int.
 2. **Float equality.** `bbEq`/`bbNe`, never `==`/`!=` in translated code. In Blitz, `NaN = x` is true, and the game relies on it (WrapAngle).
 3. **Int/float comparisons.** `double(i) < f` keeps the int exact, as the x87 did. Leave it.
-4. **Evaluation order.** C++ does not fix the order of function arguments or of the operands of most operators; Blitz went left to right. Allow at most one call with side effects per full expression, unless the calls are sequenced by `&&`, `||`, `?:` or the comma operator. Side effects include Rand, Rnd, creating, freeing, playing, logging, consuming input, and any field access that can hit Null. The translator's `tmp`/`tmp2` temporaries and immediately invoked lambdas (`[&]{ ... }()`) pin the original order: never fold them back.
+4. **Evaluation order.** C++ does not fix the order of function arguments or of the operands of most operators; Blitz went left to right. Allow at most one call with side effects per full expression, unless the calls are sequenced by `&&`, `||`, `?:` or the comma operator. Side effects include Rand, Rnd, creating, freeing, playing, logging, consuming input, and any field access that can hit Null. The translator's `tmp`/`tmp2` temporaries and immediately invoked lambdas (`[&]{ ... }()`) pin the original order: never fold them back. MSVC picks the order from the shape of the operands, so a step that changes how a variable is reached without editing the statement (a global that becomes a reference in M14, a member in M44-M48) first runs `python tools/refactor/evalorder.py`, which must find no statement where the order could matter.
 5. **The random sequence.** There is one global stream. The order of every Rand/Rnd call is part of the game: map generation, event placement, AI and HUD jitter all depend on it.
    - Do not add, remove or reorder calls.
    - Do not move code that calls Rand past other code that does.
@@ -115,7 +116,7 @@ The game's behaviour depends on these. A refactor commit never changes them. Eac
 ### 9.1 The standard gate (every commit)
 
 1. All targets build: `cmd /c "tools\vcenv.cmd cmake --build build"`. No new warnings in code the commit touches.
-2. `cmd /c "tools\vcenv.cmd ctest --test-dir build --output-on-failure"` passes. This runs the engine tests, game_tests and the lint.
+2. `cmd /c "tools\vcenv.cmd ctest --test-dir build --output-on-failure"` passes. This runs the engine tests, game_tests, the lint and the self-tests of the proof tools.
 3. `python tools/regress.py check` ends with `REGRESS: PASS`: traces, saves, options.ini and world dumps are identical to the goldens.
 4. Structural steps also have a clean tokdiff or extract.py report, and its summary goes into the commit message.
 

@@ -7,12 +7,14 @@
 // and every Type complete, or only declared, at the same places as before the split (the tokdiff proof of
 // M07 rests on that):
 // - core/blitz.h (the engine and the warning settings) and core/forward.h (every Type, declared) come first.
+// - app/game_state.h (struct Game, which holds every global variable since M14) and app/legacy_globals.h (the
+//   old names of the globals, as references to its members, until M44-M48 remove them) come next: the members
+//   need only declared Types, and every header behind them may use an old name.
 // - audio/types.h and world/types.h come before npc, event and player, whose Types are defined behind theirs.
 // - event/event.h comes before audio/sound.h and world/room.h: they have prototypes with default arguments
 //   that take an Events.
 // audio and world keep their Types in a types.h of their own for that reason: the Types must stand before
 // event/event.h and the functions behind it. Elsewhere a header has the Types of its module too.
-// app/globals.h has the globals that Main.cpp defines; M14 moves every global into struct Game.
 #ifndef GAME_H
 #define GAME_H
 
