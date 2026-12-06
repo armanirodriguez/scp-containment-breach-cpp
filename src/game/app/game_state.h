@@ -4,8 +4,6 @@
 // "was X" names the global that held the value until M14. app/legacy_globals.h keeps the old names alive as
 // references to these members until M44-M48 have rewritten their uses.
 
-#include "mod/mod_manager.h" // ModList
-
 struct Options {
 	int aaTextEnable = 0; // was AATextEnable
 	int aaTextEnablePrev = 0; // was AATextEnable_Prev
