@@ -10,7 +10,7 @@ A scenario is tests/scenarios/<name>.txt (a BB_AUTOMATION script) with <name>.in
 a fresh directory build/regress/<golden|check>/<name>/ with BB_DETERMINISTIC=1, BB_TRACE and BB_TRACE_TEXT=1
 (engine/gx/gxtrace.h): one line per presented frame with hashes of its pixels, its sound and its 2D text, followed
 by the text itself. BB_DUMPWORLD=1 makes the game append the world it generated or loaded to worlddump.txt
-(src/game/WorldDump.cpp). Compared are the traces, frame by frame, and every file the game wrote (Saves/,
+(src/game/world/world_dump.cpp). Compared are the traces, frame by frame, and every file the game wrote (Saves/,
 options.ini, worlddump.txt).
 
 On a difference, check reports per scenario the first divergent frame, which hashes differ, the game time, the
@@ -186,7 +186,7 @@ def describe(d, out):
 
 # ---------------------------------------------------------------- saves
 def save_fields(data):
-    """A save.txt (SaveGame in Save.cpp) as 'name = value' lines; a format it does not know ends in 'raw' bytes."""
+    """A save.txt (SaveGame in save/save_game.cpp) as 'name = value' lines; a format it does not know ends in 'raw' bytes."""
     p, out = 0, []
 
     def take(fmt, n):

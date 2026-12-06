@@ -3,7 +3,7 @@
 The refactor described in [ARCHITECTURE.md](ARCHITECTURE.md) runs as the numbered steps below. Each step is one or a few commits whose messages start with the step number, and each must pass the standard gate of [CONVENTIONS.md](CONVENTIONS.md) section 9.1: build, ctest and `python tools/regress.py check`.
 
 - **Changes** says what the step does, **Keeps** why the game stays the same, and **Accept** what must hold before it is committed.
-- File and line references are from the time of planning (before the bug fixes of CHANGELOG.md); find the code by name.
+- File and line references in M01-M12 are from the time of planning (before the bug fixes of CHANGELOG.md), when the code was in Main.cpp, MapSystem.cpp, NPCs.cpp and the other translated files. The later steps name the files and lines that M09-M12 left. Either way, find the code by name.
 - A step updates its own status line here, and the status line of the ARCHITECTURE.md section it changes, in the same commit.
 
 ## M01 Add the architecture and conventions docs and the format config
@@ -129,7 +129,7 @@ Switch on the lint's format check.
 
 *Size: L (about 5k lines moved). Risk: Low. Depends on: M08.*
 
-**Status:** done (7752db5; 2b6c939 first renames StrictLoads.cpp to audio/sound.cpp with git mv, so that its history follows). The header that declares a function decided its file: ResizeImage2 and Create3DIcon went to app/render.cpp too, and f2s, GenerateSeedNumber, the mesh helpers (MakeCollBox, GetMeshExtents, EntityScaleX/Y/Z) and RotateEntity90DegreeAngles to core/math.cpp; blur is in Dreamfilter.cpp (M12) and the gamma code is part of bbMain (M10). Main.cpp keeps its global variable definitions and its file statics, whose only user is bbMain, for M10; the CMake glob was recursive already.
+**Status:** done (7752db5, merged in cc34501; 2b6c939 first renames StrictLoads.cpp to audio/sound.cpp with git mv, so that its history follows). The header that declares a function decided its file: ResizeImage2 and Create3DIcon went to app/render.cpp too, and f2s, GenerateSeedNumber, the mesh helpers (MakeCollBox, GetMeshExtents, EntityScaleX/Y/Z) and RotateEntity90DegreeAngles to core/math.cpp; blur is in app/dreamfilter.cpp (M12) and the gamma code is part of bbMain (M10). The step left Main.cpp its global variable definitions and its file statics, whose only user is bbMain, for M10; the CMake glob was recursive already. Piece and UpdateButton were in MapSystem.cpp, which M11 split in another worktree, and came to core/math.cpp and world/door.cpp after the merges (f09c34e).
 
 **Changes.** Move whole functions, unchanged, into new files:
 - core/math.cpp: CurveValue, WrapAngle, Piece and the other helpers
@@ -151,7 +151,7 @@ File statics move with their only user. The game's CMake glob becomes recursive.
 
 *Size: L (about 7k lines moved). Risk: Low. Depends on: M09.*
 
-**Status:** done (747ca58; 8463660 first renames bbentry.cpp to app/main.cpp with git mv). Where the step text and ARCHITECTURE 3 differ, the files follow ARCHITECTURE: Kill is in player/death.cpp, the ending and credits screens are in ui/ending.cpp, SaveOptionsINI is in app/options.cpp, and app/main.cpp holds only main() (game_tests links every object of scpcb_game and has a main of its own), so bbMain, bbData, MilliSecs2 and the file statics are in app/app.cpp. The global variable definitions stay together in app/globals.cpp until M14, Update294 stays in Items.cpp for M12, and eleven functions whose home another lane of M09-M12 creates wait next to it in `*_parked_a.cpp` files for the merge.
+**Status:** done (747ca58, merged in cc34501; 8463660 first renames bbentry.cpp to app/main.cpp with git mv). Where the step text and ARCHITECTURE 3 differ, the files follow ARCHITECTURE: Kill is in player/death.cpp, the ending and credits screens are in ui/ending.cpp, SaveOptionsINI is in app/options.cpp, and app/main.cpp holds only main() (game_tests links every object of scpcb_game and has a main of its own), so bbMain, bbData, MilliSecs2 and the file statics are in app/app.cpp. The global variable definitions stay together in app/globals.cpp until M14. Update294 was in Items.cpp, which M12 split in another worktree, and came to item/scp294.cpp after the merges (3c51b95). Eleven functions of Main.cpp belong in files that M11 and M12 created, and went there after the merges (7fd3090 and 3505dca).
 
 **Changes.** Move whole functions, unchanged:
 - player/movement.cpp: MovePlayer, MouseLook, Kill
@@ -175,7 +175,7 @@ Main.cpp is gone after this.
 
 *Size: L (about 9k lines moved). Risk: Low. Depends on: M10 (it can run in parallel with M09-M10 in a separate worktree; the only conflicts are CMake and the umbrella header).*
 
-**Status:** done (1b731cb). The checkpoint monitors are in world/checkpoint_monitors.cpp, the functions the list does not name went to the file of their callers or their subject (CreatePropObj to room_mesh.cpp, load_terrain to forest.cpp, CreateLine to waypoint.cpp, UpdateLever and bbInclude_MapSystem to room.cpp), and each block of globals went with the functions next to it (MapName, MapRoomID and MapRoom with CreateMap, their user). The step ran in its own worktree beside M09-M10, so Piece and UpdateButton wait in core/math_parked_b.cpp and world/door_parked_b.cpp for core/math.cpp and world/door.cpp, and Update096ElevatorEvent reaches world/elevator.cpp from Main.cpp after the merge.
+**Status:** done (1b731cb, merged in c25dbb7). The checkpoint monitors are in world/checkpoint_monitors.cpp, the functions the list does not name went to the file of their callers or their subject (CreatePropObj to room_mesh.cpp, load_terrain to forest.cpp, CreateLine to waypoint.cpp, UpdateLever and bbInclude_MapSystem to room.cpp), and each block of globals went with the functions next to it (MapName, MapRoomID and MapRoom with CreateMap, their user). The step ran in its own worktree beside M09-M10, so two moves followed the merges: Piece and UpdateButton went to core/math.cpp and world/door.cpp (f09c34e), and UpdateLeave1499, CheckTriggers, TeleportEntity and Update096ElevatorEvent came from Main.cpp to world/chunks1499.cpp, world/room.cpp and world/elevator.cpp (7fd3090).
 
 **Changes.** Split into:
 - world/room_mesh.cpp: LoadMaterials through LoadRMesh, the texture cache
@@ -198,7 +198,7 @@ Main.cpp is gone after this.
 
 *Size: L (about 15k lines moved, in 2 commits if needed). Risk: Low. Depends on: M11.*
 
-**Status:** done (dda104a for NPCs.cpp, a3e2271 for Menu.cpp, d99d683 for Save.cpp and Items.cpp, c33d5a0 for UpdateEvents.cpp and the small modules). Beyond the list below: npc/mtf.cpp holds TeleportMTFGroup, UpdateMTFUnit and PlayMTFSound, and Shoot is in npc/ai.cpp because UpdateNPCs calls it too; the quick-load display (DrawQuickLoading and its globals) is in ui/loading_screen.cpp and DrawOptionsTooltip in ui/main_menu.cpp; Blitz_Basic_Bank.cpp and Blitz_File_FileName.cpp became core/util.cpp, and the other small files moved whole to world/draw_portals.cpp, world/world_dump.cpp, ui/key_name.cpp, audio/fmod.cpp, audio/sfx.cpp (LoadAllSounds), app/difficulty.cpp, app/dreamfilter.cpp and app/fullscreen_window_fix.cpp. Update294 waits in item/scp294_parked_c.cpp for item/scp294.cpp, which M10 creates in another worktree.
+**Status:** done (dda104a for NPCs.cpp, a3e2271 for Menu.cpp, d99d683 for Save.cpp and Items.cpp, c33d5a0 for UpdateEvents.cpp and the small modules; merged in a55045e). Beyond the list below: npc/mtf.cpp holds TeleportMTFGroup, UpdateMTFUnit and PlayMTFSound, and Shoot is in npc/ai.cpp because UpdateNPCs calls it too; the quick-load display (DrawQuickLoading and its globals) is in ui/loading_screen.cpp and DrawOptionsTooltip in ui/main_menu.cpp; Blitz_Basic_Bank.cpp and Blitz_File_FileName.cpp became core/util.cpp, and the other small files moved whole to world/draw_portals.cpp, world/world_dump.cpp, ui/key_name.cpp, audio/fmod.cpp, audio/sfx.cpp (LoadAllSounds), app/difficulty.cpp, app/dreamfilter.cpp and app/fullscreen_window_fix.cpp. The step ran in its own worktree beside M09-M10, so two moves followed the merges: Update294 went to item/scp294.cpp (3c51b95), and AnimateNPC, SetNPCFrame, Animate2, UpdateMTF, IsItemGoodFor1162, CanUseItem and MouseOn came from Main.cpp to npc/npc_system.cpp, npc/mtf.cpp, item/item_system.cpp and ui/widgets.cpp (3505dca).
 
 **Changes.** Move into:
 - npc/npc_system.cpp: CreateNPC, UpdateNPCs, RemoveNPC
@@ -299,7 +299,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 **Status:** pending.
 
-**Changes.** The UpdateNPCs cases for 173, 106, 096, 049, 049-2 and Guard (about 2.1k lines) become update hooks in their content/npcs files. NpcScratch is declared in UpdateNPCs where the locals were (NPCs.cpp:649-666). The dispatcher keeps InFacility, the gravity tail, the per-NPC CatchErrors and the MTF camera tail. Before extracting, use coverage to find kinds that no scenario updates near the player, and add spawn scenarios for them.
+**Changes.** The UpdateNPCs cases for 173, 106, 096, 049, 049-2 and Guard (about 2.1k lines) become update hooks in their content/npcs files. NpcScratch is declared in UpdateNPCs where the locals were (npc/npc_system.cpp:608-624). The dispatcher keeps InFacility, the gravity tail, the per-NPC CatchErrors and the MTF camera tail. Before extracting, use coverage to find kinds that no scenario updates near the player, and add spawn scenarios for them.
 
 **Keeps.** A case-level break becomes a return; breaks of nested switches are untouched. There is no return or goto inside the loop (checked). The handler receives the loop variable itself as Ref<Npc>&.
 
@@ -399,7 +399,7 @@ First commit: a quick-load scenario (load from the pause menu) in rooms that hav
 
 **Status:** pending.
 
-**Changes.** Add RoomType and FillScratch, declared where FillRoom's locals were (MapSystem.cpp:2087-2104). The first half of the FillRoom chain (75 blocks in total) becomes fill hooks in content/rooms/rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp and rooms_special.cpp. A legacy chain covers the rest. world/fill_room.cpp keeps the prologue, the shared tail (lights, screens, waypoints, trigger boxes, emitters) and CatchErrors.
+**Changes.** Add RoomType and FillScratch, declared where FillRoom's locals were (world/fill_room.cpp:4-22). The first half of the FillRoom chain (75 blocks in total) becomes fill hooks in content/rooms/rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp and rooms_special.cpp. A legacy chain covers the rest. world/fill_room.cpp keeps the prologue, the shared tail (lights, screens, waypoints, trigger boxes, emitters) and CatchErrors.
 
 **Keeps.** Room names are unique keys, and a branch break becomes a return. Each body is verbatim, so Rand order and entity creation order are kept, and so is the map for every seed.
 
@@ -425,7 +425,7 @@ First commit: a quick-load scenario (load from the pause menu) in rooms that hav
 
 **Changes.** A one-off script generates Data/items.ini from InitItemTemplates: 133 CreateItemTemplate calls plus the assignments that follow them, such as it->sound. Each template becomes one section `[<name>|<tempname>]`, in the original order. item/item_templates.cpp reads the file, parses floats with std::from_chars into float, and calls CreateItemTemplate in file order with identical arguments, followed by the unchanged post-processing code. game_tests: a golden table of the original argument lists, created before InitItemTemplates is deleted, compared field by field, with floats compared through std::bit_cast.
 
-**Keeps.** The same call sequence with the same values keeps the asset load order, the CreateItem lookup (the last matching template wins, Items.cpp:421-434), the SCP-1162 pool and the order of found flags in saves.
+**Keeps.** The same call sequence with the same values keeps the asset load order, the CreateItem lookup (the last matching template wins, item/item_system.cpp:23-36), the SCP-1162 pool and the order of found flags in saves.
 
 **Accept.** The golden test passes. Standard gate; the play scenario spawns every template.
 
@@ -435,7 +435,7 @@ First commit: a quick-load scenario (load from the pause menu) in rooms that hav
 
 **Status:** pending.
 
-**Changes.** Add the ItemKind registry keyed by tempname. The selected-item chain of DrawGUI (Main.cpp:4902-6387 before the moves) becomes use hooks in content/items/use_*.cpp: wearables, medical, documents, radio, navigator and SCP items. A branch that lists several tempnames registers under each; the tool checks that every tempname appears in exactly one branch. The final else stays in the dispatcher. The early returns (SCP-1123, SCP-1499) become UseResult::EndHud. HudScratch holds DrawGUI's locals. First commit: a scenario that selects and uses every usable kind (spawnitem).
+**Changes.** Add the ItemKind registry keyed by tempname. The selected-item chain of DrawGUI (ui/hud.cpp:1097-2569) becomes use hooks in content/items/use_*.cpp: wearables, medical, documents, radio, navigator and SCP items. A branch that lists several tempnames registers under each; the tool checks that every tempname appears in exactly one branch. The final else stays in the dispatcher. The early returns (SCP-1123, SCP-1499) become UseResult::EndHud. HudScratch holds DrawGUI's locals. First commit: a scenario that selects and uses every usable kind (spawnitem).
 
 **Keeps.** Called from the same point of DrawGUI, with verbatim bodies, so Rand and draw order are unchanged.
 
@@ -447,8 +447,8 @@ First commit: a quick-load scenario (load from the pause menu) in rooms that hav
 
 **Status:** pending.
 
-**Changes.** - Drag-to-combine in the inventory (around Main.cpp:4715-4900) becomes OrderedRules<CombineRule> in content/items/combine.cpp. The outer conditions are copied verbatim, in chain order, as predicates; the nested target checks stay inside apply.
-- The worn-frame chain (around Main.cpp:4575-4611) becomes ItemKind::isWorn.
+**Changes.** - Drag-to-combine in the inventory (around ui/hud.cpp:885-1083) becomes OrderedRules<CombineRule> in content/items/combine.cpp. The outer conditions are copied verbatim, in chain order, as predicates; the nested target checks stay inside apply.
+- The worn-frame chain (around ui/hud.cpp:783-821) becomes ItemKind::isWorn.
 - The tempname cases of PickItem, DropItem and RemoveItem become onPick, onDrop and onRemove.
 First commit: a combine-matrix scenario (each battery or document onto each device, wallet and clipboard) and picking up and dropping wearables.
 

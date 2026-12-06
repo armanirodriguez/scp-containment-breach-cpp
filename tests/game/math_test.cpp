@@ -1,4 +1,4 @@
-// The game's small math helpers (Main.cpp). They are pure functions, so they need no engine.
+// The game's small math helpers (core/math.cpp). They are pure functions, so they need no engine.
 #include "check.h"
 #include "game.h"
 

@@ -90,23 +90,26 @@ The game reads its files relative to the working directory, and `run.bat` starts
 - Folder listings, such as the custom maps under `Map Creator\Maps`, include files that only a mod adds.
 - `mods\` is git-ignored, so installed mods stay local.
 
-**Changing the game itself:** the code is in `src/game`.
+**Changing the game itself:** the code is in `src/game`, one directory per module.
 
-| File | Contents |
+| Directory | Contents |
 |---|---|
-| `Main.cpp` | main loop, player, HUD, console, the door and button logic |
-| `MapSystem.cpp` | map generation, room loading, and `FillRoom`, which places each room's props, doors and items |
-| `UpdateEvents.cpp` | room events and scripted sequences |
-| `NPCs.cpp` | NPC creation and AI |
-| `Items.cpp` | item templates |
-| `Menu.cpp` | menus and the launcher |
-| `Save.cpp` | saving and loading |
+| `app/` | start-up, the main loop (`bbMain` in `app.cpp`), rendering, the global variables |
+| `player/` | movement, infection and SCP-427, death |
+| `world/` | map generation, room loading, `FillRoom` (`fill_room.cpp`), which places each room's props, doors and items, the door and button logic, lights and particles |
+| `event/` | room events and scripted sequences (`update_events.cpp`) |
+| `npc/` | NPC creation and AI |
+| `item/` | item templates, picking up and dropping, SCP-914 and SCP-294 |
+| `ui/` | HUD and inventory, console, menus and the launcher |
+| `audio/` | sounds and music |
+| `save/` | saving and loading |
+| `core/` | math, INI and file-name helpers |
 
 To add a room:
 
 1. Add its section to `Data\rooms.ini`: mesh path, shape, zone and commonness.
 2. If it needs props, doors or items, give it a case in `FillRoom`.
-3. If it needs scripted behaviour, give it an event in `UpdateEvents.cpp`.
+3. If it needs scripted behaviour, give it an event in `event/update_events.cpp`.
 
 The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySound` and so on. `engine/api/bbapi.h` lists all of them with their C++ signatures.
 
@@ -175,7 +178,7 @@ How it works:
 
 - `BB_DETERMINISTIC=1` makes a run repeatable. The clock advances 1/60 s per frame, the date and time are fixed, and sound is mixed on the main thread and not played. Nothing else may depend on the machine or the moment.
 - `BB_TRACE=<file>` writes one line per frame: the frame number and hashes of its pixels, its sound and its 2D text. With `BB_TRACE_TEXT=1` the text itself follows each line. `engine/gx/gxtrace.h` has the format.
-- `BB_DUMPWORLD=1` makes the game append the world to `worlddump.txt` after every map generation and every load: the rooms, the map grid, the events, the items and the NPCs, one per line. A changed random sequence shows there first. `src/game/WorldDump.cpp` writes it.
+- `BB_DUMPWORLD=1` makes the game append the world to `worlddump.txt` after every map generation and every load: the rooms, the map grid, the events, the items and the NPCs, one per line. A changed random sequence shows there first. `src/game/world/world_dump.cpp` writes it.
 - A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG.
 - Save files, `options.ini` and `worlddump.txt` must match byte for byte. If a save differs, the first differing fields are shown; for the other two, the first differing lines.
 - The goldens and runs are kept in `build\regress\`, not in git. Pixel hashes depend on the graphics card and driver, so record and check on the same machine.

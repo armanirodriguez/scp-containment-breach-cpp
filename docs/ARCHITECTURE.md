@@ -6,7 +6,7 @@ This document describes how the game code is organised and the design it is movi
 
 ## 1. Where the code starts from
 
-- `src/game` (about 51,000 lines) is a mechanical translation of the Blitz3D sources of SCP - Containment Breach v1.3.11. There is one `.cpp` per original `.bb` module:
+- `src/game` (about 51,000 lines) is a mechanical translation of the Blitz3D sources of SCP - Containment Breach v1.3.11. The translation had one `.cpp` per original `.bb` module, and M09-M12 moved their code, unchanged, into the module directories of section 3:
   - Main.cpp, 12.9k lines
   - UpdateEvents.cpp, 10.6k
   - MapSystem.cpp, 9.3k
@@ -19,8 +19,8 @@ This document describes how the game code is organised and the design it is movi
   - `UpdateEvents`: a `do { if (e->EventName == "...") { ...; break; } ... } while (0)` chain over 73 event names.
   - `FillRoom`: the same pattern over 75 room names.
   - `CreateNPC` and `UpdateNPCs`: switches on `NPCtype`.
-  - `DrawGUI`: item use, keyed on the item's tempname (Main.cpp:4902-6387).
-  - `Use914`: keyed on the template name (Main.cpp:8889-9531).
+  - `DrawGUI`: item use, keyed on the item's tempname (ui/hud.cpp:1097-2569).
+  - `Use914`: keyed on the template name (item/scp914.cpp).
   - `UpdateConsole`: a `sel == "..."` chain.
 - The code is written against `engine/lang/bblang.h` (Blitz language semantics) and calls the engine through `engine/api/bbapi.h`, which is the Blitz3D command set with int handles.
 - Modding is file replacement only: `mods/<name>/<path>` replaces any game file (engine/api/bbpath.cpp).
@@ -43,22 +43,29 @@ engine/                  Blitz3D runtime on raylib; the refactor leaves it alone
   api/bbpath.cpp         file resolution and the mod overlay
   lang/bblang.h          Blitz language semantics: bbRef lists, bbInt, bbEq, Dim arrays, Data, string functions
 src/game/                game systems; built as the OBJECT library scpcb_game
-  core/                  blitz.h (Ref, each, make, destroy, get), registry.h, coverage.h, log.h, ini.h/.cpp, math.cpp
+  core/                  blitz.h (Ref, each, make, destroy, get), forward.h, registry.h, coverage.h, log.h, ini.h/.cpp,
+                         math.h/.cpp, util.h/.cpp (bank and file-name helpers)
   eng/                   handles.h, api.h (generated typed facade), scoped.h
-  app/                   main.cpp (entry), game.h/.cpp (struct Game), legacy_globals.h (transition only),
-                         app.cpp (startup and frame stages), options.cpp, session.cpp (NullGame), startup.cpp
-                         (LoadEntities, new/loaded game), render.cpp (RenderWorld2, blur, gamma, resize), errors.cpp (CatchErrors)
-  player/                movement.cpp (MovePlayer, MouseLook), status.cpp (blink, stamina, injuries, infection, SCP-427), death.cpp
+  app/                   main.cpp (entry: main() alone), game.h/.cpp (struct Game), legacy_globals.h (transition only),
+                         globals.h/.cpp (the global variables, until M14), app.cpp (bbMain with the main loop; startup
+                         and frame stages from M35), options.cpp, session.cpp (NullGame), startup.cpp (LoadEntities,
+                         new/loaded game), render.cpp (RenderWorld2, resize), dreamfilter.cpp (blur), errors.cpp
+                         (CatchErrors), difficulty.cpp, fullscreen_window_fix.cpp
+  player/                movement.cpp (MovePlayer, MouseLook), status.cpp (blink, stamina, injuries, infection, SCP-427),
+                         death.cpp (Kill)
   world/                 map_gen.cpp, room.h/.cpp, room_mesh.cpp, fill_room.cpp (dispatcher and shared tail), door.cpp,
-                         waypoint.cpp, screens.cpp, security_cam.cpp, elevator.cpp, forest.cpp, chunks1499.cpp,
-                         decal.cpp, particles.cpp, devil_particles.cpp, skybox.cpp, lights.cpp
-  npc/                   npc.h, npc_system.cpp (CreateNPC and UpdateNPCs dispatchers, gravity tail, RemoveNPC), ai.cpp
-  event/                 event.h, event_system.cpp (CreateEvent, update loop and explosion tail, quick-load dispatcher)
+                         waypoint.cpp, screens.cpp, security_cam.cpp, checkpoint_monitors.cpp, elevator.cpp, forest.cpp,
+                         chunks1499.cpp, decal.cpp, particles.cpp, devil_particles.cpp, skybox.cpp, draw_portals.cpp,
+                         lights.cpp, world_dump.cpp (the oracle's world dump)
+  npc/                   npc.h, npc_system.cpp (CreateNPC and UpdateNPCs dispatchers, gravity tail, RemoveNPC), ai.cpp,
+                         mtf.cpp (the MTF unit, until M20)
+  event/                 event.h, event_system.cpp (CreateEvent, update loop and explosion tail, quick-load dispatcher),
+                         update_events.cpp (UpdateEvents, UpdateDimension1499, UpdateEndings; until M21-M24 extract them)
   item/                  item.h, item_system.cpp, item_templates.cpp (Data/items.ini), inventory.cpp, scp914.cpp, scp294.cpp
   audio/                 sound.cpp (StrictLoads, PlaySound2, LoopSound2, UpdateSoundOrigin, streams), sfx.cpp
-                         (LoadAllSounds), music.cpp, ambient.cpp
+                         (LoadAllSounds), music.cpp, ambient.cpp, fmod.cpp (FSOUND_Init)
   ui/                    widgets.cpp, aatext.cpp, hud.cpp (DrawGUI), pause_menu.cpp, main_menu.cpp, launcher.cpp,
-                         loading_screen.cpp, ending.cpp, console.cpp, achievements.cpp
+                         loading_screen.cpp, ending.cpp, console.cpp, achievements.cpp, key_name.cpp
   save/                  save_io.h, save_game.cpp, load_game.cpp, save_list.cpp, map_file.cpp, sidecar.cpp
   mod/                   mod_manager.cpp, data_merge.cpp, mod_api.h
   game.h                 umbrella header that includes all of the above (transition only; removed in M50)
@@ -83,15 +90,15 @@ Namespaces:
 - Base content uses `content`.
 - A source mod uses a namespace named after its id.
 
-*Status: the .cpp files still sit flat in src/game. Since M07 game.h is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. M09-M12 move the code into these directories (moves only). M15-M31 create src/content.*
+*Status: M09-M12 moved the code into these directories (moves only: every function and global is as it was), so game.h is the only file left at the top of src/game. Since M07 it is the umbrella header, and what it declared is in headers under core/, app/, player/, world/, npc/, item/, event/, audio/, ui/ and save/; game.h lists them and explains their order. The listing is the target, and today's tree differs from it in these points. app/main.cpp holds only main() and is the one game file outside scpcb_game. bbMain is in app/app.cpp with bbData, MilliSecs2 and the whole main loop, which still contains the gamma code and the blink, sanity and status block until M35. The globals that Main.cpp defined are together in app/globals.cpp until M14; the others are in the module files, next to the functions they came with. Not there yet: core/registry.h, coverage.h and log.h, eng/, app/game.h/.cpp and legacy_globals.h, item/inventory.cpp, audio/ambient.cpp, save/save_io.h and sidecar.cpp, and mod/. M15-M31 create src/content.*
 
 ## 4. Build targets
 
 | Target | What | Status |
 |---|---|---|
 | `bbengine` | static library: the engine | exists |
-| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | exists (M05): src/game without bbentry.cpp, which is the entry file until M10 |
-| `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists (M05): bbentry.cpp, scpcb_game, bbengine and scpcb.rc |
+| `scpcb_game` | OBJECT library: src/game and src/content, without app/main.cpp. It is an OBJECT library so the linker can never drop registration code. | exists (M05): src/game without app/main.cpp, the entry file (bbentry.cpp until M10) |
+| `scpcb` | the game: app/main.cpp, scpcb_game and bbengine | exists (M05): app/main.cpp, scpcb_game, bbengine and scpcb.rc |
 | `game_tests` | ctest: tests/game/*.cpp linked with scpcb_game. Unit tests need no window; tests that need the engine run inside `bbRun` under BB_AUTOMATION. | exists (M05): the harness (check.h, main.cpp) and a first test of the math helpers |
 | engine tests | one exe per tests/*.cpp, as today | exists |
 | `lint` | ctest running tools/lint.py | exists (M05); its format check is on since M06 |
@@ -281,7 +288,7 @@ tools/refactor/extract.py moves the branch bodies into src/content verbatim. It 
 - The three unreachable `return;` statements that directly follow a `break;` in UpdateEvents (lines 2357, 2399 and 2496 of the original file) are dropped.
 - A Use914 body gets `return it2;` appended. Use914 has no early returns.
 
-The giant functions declare their locals once per call (UpdateEvents.cpp:5-31, NPCs.cpp:649-666, MapSystem.cpp:2087-2104, DrawGUI, UpdateConsole). In the loops, a value can flow from one object's branch into the next object's.
+The giant functions declare their locals once per call (event/update_events.cpp:5-31, npc/npc_system.cpp:608-624, world/fill_room.cpp:4-22, DrawGUI, UpdateConsole). In the loops, a value can flow from one object's branch into the next object's.
 
 To keep that exact, each dispatcher declares a scratch struct where the locals were declared, zero-initialised once per call as before, and passes it by reference. An extracted handler binds the names it uses, so the body text stays identical:
 
@@ -481,7 +488,7 @@ class ScopedPivot;   // create in the constructor, free in the destructor; not c
 
 ## 9. Frame loop and time
 
-`App::frame` keeps today's order (the main loop at the end of Main.cpp) as a sequence of named calls, with no scheduler:
+`App::frame` keeps today's order (the main loop at the end of bbMain in app/app.cpp) as a sequence of named calls, with no scheduler:
 
 ```cpp
 void App::frame(Game &g) {
@@ -545,7 +552,7 @@ Time:
    - Goldens are recorded per machine in build/regress/golden and are not in git, because pixel hashes depend on the GPU and the driver.
    - There are 9 scenarios today: menus, intro, play, mapgen, seeds and extras from make.py, and fixes_main, fixes_npcs and fixes_world, which show the bug fixes of CHANGELOG.md. Steps add scenarios before they touch code that no scenario reaches.
    - It runs four scenarios at once, the slowest first. A full check takes about four minutes.
-2. **The world dump** (done in M02, src/game/WorldDump.cpp). With BB_DUMPWORLD set, the game appends the rooms, the MapTemp grid, events, items and NPCs to worlddump.txt after every map generation and every load. The `seeds` scenario generates 30 maps, ten seeds on each of the three difficulties, which makes it the fastest detector of a changed random sequence.
+2. **The world dump** (done in M02, src/game/world/world_dump.cpp). With BB_DUMPWORLD set, the game appends the rooms, the MapTemp grid, events, items and NPCs to worlddump.txt after every map generation and every load. The `seeds` scenario generates 30 maps, ten seeds on each of the three difficulties, which makes it the fastest detector of a changed random sequence.
 3. **Coverage** (M15). With BB_COVERAGE=<file>, the dispatchers count hits per key:
    - events while the player is in the event's room;
    - NPC updates per kind;
@@ -684,13 +691,13 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 
 | Section | Today | Steps |
 |---|---|---|
-| 3 Layout | flat src/game; the declarations are in headers per directory | M07, M08 (done), M09-M12, M15-M31 |
+| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; no src/content yet | M07-M12 (done), M15-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint and tokdiff_test exist | M05 (done), M40 |
 | 5 Object model helpers | bblang only | M15, M41 |
 | 6 Game state | 553 globals | M14, M35, M44-M48 |
 | 7 Registries and content | chains in giant functions | M15-M32 |
 | 8 Engine facade | int handles | M42-M43 |
-| 9 Frame loop | inside bbMain | M35 |
-| 13 Saving | Save.cpp | M33, M37 |
+| 9 Frame loop | inside bbMain (app/app.cpp) | M35 |
+| 13 Saving | the translated SaveGame, LoadGame, LoadGameQuick and LoadMap, in save/ | M33, M37 |
 | 14 Oracle and world dump | regress.py with 9 scenarios, world dumps and the seeds scenario | M02 (done), then per step |
 | 15 Modding | file overlay (alphabetical, first wins) | M36-M40 |
