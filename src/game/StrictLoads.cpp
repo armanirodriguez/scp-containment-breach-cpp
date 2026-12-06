@@ -192,7 +192,6 @@ void StopStream_Strict(int streamHandle) {
 	FSOUND_Stream_Stop(st->sfx);
 	FSOUND_Stream_Close(st->sfx);
 	bbDelete(st);
-
 }
 
 void SetStreamVolume_Strict(int streamHandle, float volume) {
@@ -209,7 +208,6 @@ void SetStreamVolume_Strict(int streamHandle, float volume) {
 
 	FSOUND_SetVolume(st->chn, bbInt(volume * 255.0f));
 	FSOUND_SetPaused(st->chn, 0);
-
 }
 
 void SetStreamPaused_Strict(int streamHandle, int paused) {
@@ -225,7 +223,6 @@ void SetStreamPaused_Strict(int streamHandle, int paused) {
 	}
 
 	FSOUND_SetPaused(st->chn, paused);
-
 }
 
 int IsStreamPlaying_Strict(int streamHandle) {
@@ -241,7 +238,6 @@ int IsStreamPlaying_Strict(int streamHandle) {
 	}
 
 	return FSOUND_IsPlaying(st->chn);
-
 }
 
 void SetStreamPan_Strict(int streamHandle, float pan) {
@@ -262,7 +258,6 @@ void SetStreamPan_Strict(int streamHandle, float pan) {
 	int fmod_pan = 0;
 	fmod_pan = bbInt(255.0f / 2.0f + 255.0f / 2.0f * pan);
 	FSOUND_SetPan(st->chn, fmod_pan);
-
 }
 
 void UpdateStreamSoundOrigin(int streamHandle, int cam, int entity, float range, float volume) {

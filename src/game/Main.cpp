@@ -82,8 +82,10 @@ int Bit16Mode;
 
 float MenuScale;
 
-int CurTime, PrevTime, LoopDelay; float FPSfactor, FPSfactor2, PrevFPSFactor;
-static int CheckFPS, ElapsedLoops, FPS; static float ElapsedTime;
+int CurTime, PrevTime, LoopDelay;
+float FPSfactor, FPSfactor2, PrevFPSFactor;
+static int CheckFPS, ElapsedLoops, FPS;
+static float ElapsedTime;
 
 int Framelimit;
 int Vsync;
@@ -106,7 +108,8 @@ int CanSave;
 
 int CursorIMG;
 
-bbRef<LoadingScreens> SelectedLoadingScreen; int LoadingScreenAmount, LoadingScreenText;
+bbRef<LoadingScreens> SelectedLoadingScreen;
+int LoadingScreenAmount, LoadingScreenText;
 int LoadingBack;
 
 int CreditsFont, CreditsFont2;
@@ -143,7 +146,9 @@ float Mesh_MaxX, Mesh_MaxY, Mesh_MaxZ;
 float Mesh_MagX, Mesh_MagY, Mesh_MagZ;
 
 // player stats -------------------------------------------------------------------------------------------------------
-float KillTimer; int KillAnim; float FallTimer, DeathTimer;
+float KillTimer;
+int KillAnim;
+float FallTimer, DeathTimer;
 float Sanity, ForceMove, ForceAngle;
 int RestoreSanity;
 
@@ -154,7 +159,10 @@ float BlinkTimer, EyeIrritation, EyeStuck, BlinkEffect, BlinkEffectTimer;
 
 float Stamina, StaminaEffect, StaminaEffectTimer;
 
-float CameraShakeTimer; int Vomit; float VomitTimer; int Regurgitate;
+float CameraShakeTimer;
+int Vomit;
+float VomitTimer;
+int Regurgitate;
 
 bbVec<float, 7> SCP1025state;
 
@@ -163,7 +171,8 @@ float HeartBeatRate, HeartBeatTimer, HeartBeatVolume;
 int WearingGasMask, WearingHazmat, WearingVest, Wearing714, WearingNightVision;
 float NVTimer;
 
-int SuperMan; float SuperManTimer;
+int SuperMan;
+float SuperManTimer;
 
 float Injuries, Bloodloss, Infect, HealTimer;
 
@@ -172,16 +181,19 @@ int RefinedItems;
 // player coordinates, angle, speed, movement etc ---------------------------------------------------------------------
 float DropSpeed, HeadDropSpeed, CurrSpeed;
 float user_camera_pitch, side;
-int Crouch; float CrouchState;
+int Crouch;
+float CrouchState;
 
-int PlayerZone; bbRef<Rooms> PlayerRoom;
+int PlayerZone;
+bbRef<Rooms> PlayerRoom;
 
 int GrabbedEntity;
 
 int InvertMouse;
 int MouseHit1, MouseDown1, MouseHit2, DoubleClick, LastMouseHit1, MouseUp1;
 
-int GodMode, NoClip; float NoClipSpeed;
+int GodMode, NoClip;
+float NoClipSpeed;
 
 float CoffinDistance;
 
@@ -190,26 +202,37 @@ float PlayerSoundVolume;
 // camera/lighting effects (blur, camera shake, etc)-------------------------------------------------------------------
 float Shake;
 
-float ExplosionTimer; int ExplosionSFX;
+float ExplosionTimer;
+int ExplosionSFX;
 
 int LightsOn;
 
 int SoundTransmission;
 
 // menus, GUI ---------------------------------------------------------------------------------------------------------
-int MainMenuOpen, MenuOpen; float StopHidingTimer; int InvOpen;
+int MainMenuOpen, MenuOpen;
+float StopHidingTimer;
+int InvOpen;
 bbRef<Items> OtherOpen;
 
-std::string SelectedEnding; int EndingScreen; float EndingTimer;
+std::string SelectedEnding;
+int EndingScreen;
+float EndingTimer;
 
-float MsgTimer; std::string Msg, DeathMSG;
+float MsgTimer;
+std::string Msg, DeathMSG;
 
-int AccessCode; std::string KeypadInput; float KeypadTimer; std::string KeypadMSG;
+int AccessCode;
+std::string KeypadInput;
+float KeypadTimer;
+std::string KeypadMSG;
 
 int DrawHandIcon;
 bbArray<int> DrawArrowIcon;
 
-float MTFtimer; bbVec<bbRef<Rooms>, 11> MTFrooms; bbVec<int, 11> MTFroomState;
+float MTFtimer;
+bbVec<bbRef<Rooms>, 11> MTFrooms;
+bbVec<int, 11> MTFroomState;
 
 bbArray<float> RadioState;
 bbArray<int> RadioState3;
@@ -230,8 +253,10 @@ int IsNVGBlinking;
 
 // ----------------------------------------------  Console -----------------------------------------------------
 
-int ConsoleOpen; std::string ConsoleInput;
-float ConsoleScroll; int ConsoleScrollDragging;
+int ConsoleOpen;
+std::string ConsoleInput;
+float ConsoleScroll;
+int ConsoleScrollDragging;
 int ConsoleMouseMem;
 bbRef<ConsoleMsg> ConsoleReissue;
 int ConsoleR, ConsoleG, ConsoleB;
@@ -1367,7 +1392,6 @@ void UpdateConsole() {
 				}
 				TempY = bbInt(float(TempY) - 15.0f * MenuScale);
 			}
-
 		}
 
 		Color(255, 255, 255);
@@ -1376,7 +1400,6 @@ void UpdateConsole() {
 	}
 
 	AASetFont(Font1);
-
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -1390,7 +1413,8 @@ float LightBlink, LightFlash;
 int BumpEnabled;
 int HUDenabled;
 
-int Camera; float CameraShake, CurrCameraZoom;
+int Camera;
+float CameraShake, CurrCameraZoom;
 
 int Brightness;
 float CameraFogNear;
@@ -1421,7 +1445,8 @@ float MusicVolume;
 
 int CurrMusicStream, MusicCHN;
 
-float CurrMusicVolume; int NowPlaying, ShouldPlay;
+float CurrMusicVolume;
+int NowPlaying, ShouldPlay;
 int CurrMusic;
 
 bbArray<int> OpenDoorSFX;
@@ -1533,7 +1558,8 @@ bbArray<int> Step2SFX;
 int PlayCustomMusic, CustomMusic;
 
 int Monitor2, Monitor3, MonitorTexture2, MonitorTexture3, MonitorTexture4, MonitorTextureOff;
-float MonitorTimer, MonitorTimer2; int UpdateCheckpoint1, UpdateCheckpoint2;
+float MonitorTimer, MonitorTimer2;
+int UpdateCheckpoint1, UpdateCheckpoint2;
 
 // This variable is for when a camera detected the player
 // False: Player is not seen (will be set after every call of the Main Loop
@@ -1599,7 +1625,8 @@ int ClerkOBJ;
 
 int IntercomStreamCHN;
 
-int ForestNPC, ForestNPCTex; bbVec<float, 4> ForestNPCData;
+int ForestNPC, ForestNPCTex;
+bbVec<float, 4> ForestNPCData;
 // [End Block]
 
 // -----------------------------------------  Images ----------------------------------------------------------
@@ -1616,12 +1643,15 @@ int StaminaMeterIMG;
 
 int KeypadHUD;
 
-int Panel294, Using294; std::string Input294;
+int Panel294, Using294;
+std::string Input294;
 
 // -------------------------------------  Doors --------------------------------------------------------------
 
-int ClosestButton; bbRef<Doors> ClosestDoor;
-bbRef<Doors> SelectedDoor; float UpdateDoorsTimer;
+int ClosestButton;
+bbRef<Doors> ClosestDoor;
+bbRef<Doors> SelectedDoor;
+float UpdateDoorsTimer;
 int DoorTempID;
 
 bbArray<int> BigDoorOBJ;
@@ -1788,7 +1818,6 @@ bbRef<Doors> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<R
 	}
 
 	return d;
-
 }
 
 int CreateButton(float x, float y, float z, float pitch, float yaw, float roll) {
@@ -1877,11 +1906,9 @@ void UpdateDoors() {
 									}
 
 									FreeEntity(temp);
-
 								}
 							}
 						}
-
 					}
 				}
 			}
@@ -2040,7 +2067,6 @@ void UpdateDoors() {
 					}
 				}
 			}
-
 		}
 		UpdateSoundOrigin(d->SoundCHN, Camera, d->frameobj);
 
@@ -2189,7 +2215,6 @@ void UseDoor(bbRef<Doors> d, int showmsg, int playsfx) {
 						MsgTimer = 490.0f;
 					}
 				}
-
 			}
 			return;
 		}
@@ -2221,7 +2246,6 @@ void UseDoor(bbRef<Doors> d, int showmsg, int playsfx) {
 			d->timerstate = float(d->timer);
 		}
 	}
-
 }
 
 void RemoveDoor(bbRef<Doors> d) {
@@ -2487,7 +2511,6 @@ void InitEvents() {
 	CreateEvent("room2pit106", "room2pit", 0, 0.07f + 0.1f * float(SelectedDifficulty->aggressiveNPCs));
 
 	CreateEvent("room1archive", "room1archive", 0, 1.0f);
-
 }
 
 void RemoveEvent(bbRef<Events> e) {
@@ -2862,7 +2885,6 @@ void QuickLoadEvents() {
 	}
 
 	CatchErrors("QuickLoadEvents " + e->EventName);
-
 }
 
 void Kill() {
@@ -3061,9 +3083,7 @@ void DrawEnding() {
 				ShouldPlay = 24;
 				DrawCredits();
 			}
-
 		}
-
 	}
 
 	if (Fullscreen) DrawImage(CursorIMG, ScaledMouseX(), ScaledMouseY());
@@ -3094,7 +3114,6 @@ void InitCredits() {
 
 	bbDelete(bbFirst<CreditsLine>());
 	CreditsTimer = 0.0f;
-
 }
 
 void DrawCredits() {
@@ -3188,7 +3207,6 @@ void DrawCredits() {
 		CurrSave = "";
 		FlushKeys();
 	}
-
 }
 
 // [Block]
@@ -3382,7 +3400,6 @@ void MovePlayer() {
 						ChannelVolume(tempchn, (1.0f - float(Crouch) * 0.6f) * SFXVolume);
 					}
 				}
-
 			}
 		}
 	} else { // noclip on
@@ -3678,7 +3695,6 @@ void MouseLook() {
 			int tmp3 = MouseXSpeed();
 			TurnEntity(Camera, float(MouseYSpeed()) * 0.05f * FPSfactor, float(-tmp3) * 0.15f * FPSfactor, 0.0f);
 		}
-
 	}
 
 	// polyhiukkasia
@@ -3836,7 +3852,6 @@ void MouseLook() {
 			}
 		}
 	}
-
 }
 
 // --------------------------------------- GUI, menu etc ------------------------------------------------
@@ -4142,7 +4157,6 @@ void DrawGUI() {
 
 			AASetFont(Font1);
 		}
-
 	}
 
 	if (SelectedScreen != nullptr) {
@@ -4213,7 +4227,9 @@ void DrawGUI() {
 							PlaySound_Strict(ButtonSFX);
 
 							switch (n + 1 + i * 4) {
-								case 1: case 2: case 3: {
+								case 1:
+								case 2:
+								case 3: {
 									KeypadInput += bbStr(n + 1 + i * 4);
 									break;
 								}
@@ -4221,7 +4237,9 @@ void DrawGUI() {
 									KeypadInput += "0";
 									break;
 								}
-								case 5: case 6: case 7: {
+								case 5:
+								case 6:
+								case 7: {
 									KeypadInput += bbStr(n + 1 + i * 4 - 1);
 									break;
 								}
@@ -4251,7 +4269,9 @@ void DrawGUI() {
 									}
 									break;
 								}
-								case 9: case 10: case 11: {
+								case 9:
+								case 10:
+								case 11: {
 									KeypadInput += bbStr(n + 1 + i * 4 - 2);
 									break;
 								}
@@ -4267,7 +4287,6 @@ void DrawGUI() {
 					} else {
 						temp = 0;
 					}
-
 				}
 			}
 
@@ -4413,7 +4432,6 @@ void DrawGUI() {
 								InvOpen = 0;
 								DoubleClick = 0;
 							}
-
 						}
 					} else {
 					}
@@ -4427,7 +4445,6 @@ void DrawGUI() {
 					}
 					OtherOpen->SecondInv[n] = SelectedItem;
 				}
-
 			}
 
 			x = x + width + spacing;
@@ -4527,7 +4544,6 @@ void DrawGUI() {
 							MsgTimer = 350.0f;
 						}
 					}
-
 				}
 				SelectedItem = nullptr;
 			}
@@ -4654,7 +4670,6 @@ void DrawGUI() {
 								InvOpen = 0;
 								DoubleClick = 0;
 							}
-
 						}
 
 						AASetFont(Font1);
@@ -4662,7 +4677,6 @@ void DrawGUI() {
 						AAText(x + (width >> 1) + 1, y + height + spacing - 15 + 1, Inventory(n)->name, 1);
 						Color(255, 255, 255);
 						AAText(x + (width >> 1), y + height + spacing - 15, Inventory(n)->name, 1);
-
 					}
 				}
 
@@ -4674,7 +4688,6 @@ void DrawGUI() {
 					}
 					Inventory(n) = SelectedItem;
 				}
-
 			}
 
 			x = x + width + spacing;
@@ -4758,7 +4771,6 @@ void DrawGUI() {
 										} else {
 											Msg = "The " + added->itemtemplate->name + " was added to the clipboard.";
 										}
-
 									}
 									MsgTimer = 350.0f;
 								} else {
@@ -4888,7 +4900,6 @@ void DrawGUI() {
 							// [End Block]
 						}
 					}
-
 				}
 				SelectedItem = nullptr;
 			}
@@ -5549,7 +5560,6 @@ void DrawGUI() {
 										RadioState(1) += 1.0f;
 										RadioCHN(1) = PlaySound_Strict(RadioSFX(1, 0));
 									}
-
 								}
 
 								break;
@@ -5777,9 +5787,7 @@ void DrawGUI() {
 						}
 
 						AASetFont(Font1);
-
 					}
-
 				}
 				// [End Block]
 			} else if (SelectedItem->itemtemplate->tempname == "cigarette") {
@@ -6077,7 +6085,6 @@ void DrawGUI() {
 										}
 									}
 								}
-
 							}
 						}
 
@@ -6196,7 +6203,6 @@ void DrawGUI() {
 							AASetFont(Font3);
 						}
 					}
-
 				}
 				// [End Block]
 				// new Items in SCP:CB 1.3
@@ -7078,7 +7084,6 @@ void DrawMenu() {
 						break;
 					}
 				}
-
 			}
 		}
 
@@ -7909,7 +7914,6 @@ void InitNewGame() {
 			PositionEntity(Collider, EntityX(r->obj), 1.0f, EntityZ(r->obj));
 			PlayerRoom = r;
 		}
-
 	}
 
 	bbRef<RoomTemplates> rt;
@@ -7997,7 +8001,6 @@ void InitLoadGame() {
 		if (d->frameobj != 0) EntityParent(d->frameobj, 0);
 		if (d->buttons[0] != 0) EntityParent(d->buttons[0], 0);
 		if (d->buttons[1] != 0) EntityParent(d->buttons[1], 0);
-
 	}
 
 	for (sc = bbFirst<SecurityCams>(); sc != nullptr; sc = bbAfter(sc)) {
@@ -8078,7 +8081,6 @@ void InitLoadGame() {
 	PrevTime = MilliSecs();
 	FPSfactor = 0.0f;
 	ResetInput();
-
 }
 
 void NullGame(int playbuttonsfx) {
@@ -8488,7 +8490,6 @@ void UpdateMusic() {
 			ChannelVolume(MusicCHN, 1.0f * MusicVolume);
 		}
 	}
-
 }
 
 void PauseSounds() {
@@ -8712,7 +8713,6 @@ void KillSounds() {
 	}
 
 	DebugLog("Terminated all sounds");
-
 }
 
 int GetStepSound(int entity) {
@@ -8844,7 +8844,6 @@ void AnimateNPC(bbRef<NPCs> n, float start, float quit, float speed, int loop) {
 		}
 	}
 	SetNPCFrame(n, newTime);
-
 }
 
 void SetNPCFrame(bbRef<NPCs> n, float frame) {
@@ -8895,7 +8894,6 @@ float Animate2(int entity, float curr, int start, int quit, float speed, int loo
 
 	SetAnimTime(entity, newTime);
 	return newTime;
-
 }
 
 void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
@@ -9348,7 +9346,6 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			ScaleSprite(d->obj, d->Size, d->Size);
 		} else if (setting == "1:1" || setting == "fine" || setting == "very fine") {
 			it2 = CreateItem("SCP-513", "scp513", x, y, z);
-
 		}
 
 		RemoveItem(item);
@@ -9552,7 +9549,6 @@ void Use914(bbRef<Items> item, std::string setting, float x, float y, float z) {
 			PositionEntity(item->collider, x, y, z);
 			ResetEntity(item->collider);
 		}
-
 	}
 
 	if (it2 != nullptr) EntityType(it2->collider, HIT_ITEM);
@@ -9789,7 +9785,6 @@ void Use294() {
 					Input294 = "OUT OF RANGE";
 					PlayerRoom->SoundCHN = PlaySound_Strict(LoadTempSound("SFX\\SCP\\294\\outofrange.ogg"));
 				}
-
 			}
 
 		} // if mousehit1
@@ -9829,7 +9824,6 @@ void Use294() {
 			PlayerRoom->SoundCHN = 0;
 		}
 	}
-
 }
 
 void Use427() {
@@ -9928,7 +9922,6 @@ void Use427() {
 			Crouch = 1;
 		}
 	}
-
 }
 
 int UpdateMTF() {
@@ -10016,7 +10009,6 @@ int UpdateMTF() {
 				PlayAnnouncement("SFX\\Character\\MTF\\ThreatAnnouncFinal.ogg");
 			}
 			MTFtimer = 30000.0f;
-
 		}
 	}
 
@@ -10360,7 +10352,6 @@ float angleDist(float a0, float a1) {
 
 float Inverse(float number) {
 	return 1.0f - number;
-
 }
 
 float Rnd_Array(float numb1, float numb2, float Array1, float Array2) {
@@ -10695,16 +10686,13 @@ int PutINIValue(const std::string &file, std::string INI_sSection, std::string I
 						}
 					}
 				}
-
 			}
-
 		}
 
 		// Move through the INI file...
 
 		INI_lOldPos = INI_lPos + 1;
 		INI_lPos = Instr(INI_sContents, Chr(0), INI_lOldPos);
-
 	}
 
 	// KEY wasn;t found in the INI file - Append a New SECTION If required And create our KEY=VALUE Line
@@ -10717,7 +10705,6 @@ int PutINIValue(const std::string &file, std::string INI_sSection, std::string I
 	CloseFile(INI_lFileHandle);
 
 	return 1; // Success
-
 }
 
 std::string INI_FileToString(const std::string &INI_sFilename) {
@@ -10730,20 +10717,17 @@ std::string INI_FileToString(const std::string &INI_sFilename) {
 		CloseFile(INI_lFileHandle);
 	}
 	return INI_sString;
-
 }
 
 std::string INI_CreateSection(int INI_lFileHandle, const std::string &INI_sNewSection) {
 	if (FilePos(INI_lFileHandle) != 0) WriteLine(INI_lFileHandle, ""); // Blank Line between sections
 	WriteLine(INI_lFileHandle, INI_sNewSection);
 	return INI_sNewSection;
-
 }
 
 int INI_CreateKey(int INI_lFileHandle, const std::string &INI_sKey, const std::string &INI_sValue) {
 	WriteLine(INI_lFileHandle, INI_sKey + " = " + INI_sValue);
 	return 1;
-
 }
 
 // Save options to .ini.
@@ -10783,7 +10767,6 @@ void SaveOptionsINI() {
 	PutINIValue(OptionFile, "binds", "Crouch key", bbStr(KEY_CROUCH));
 	PutINIValue(OptionFile, "binds", "Save key", bbStr(KEY_SAVE));
 	PutINIValue(OptionFile, "binds", "Console key", bbStr(KEY_CONSOLE));
-
 }
 
 // --------------------------------------- MakeCollBox -functions -------------------------------------------------------
@@ -10838,7 +10821,6 @@ void GetMeshExtents(int Mesh) {
 	Mesh_MagX = maxx - minx;
 	Mesh_MagY = maxy - miny;
 	Mesh_MagZ = maxz - minz;
-
 }
 
 float EntityScaleX(int entity, int globl) {
@@ -11185,7 +11167,6 @@ void UpdateLeave1499() {
 			}
 		}
 	}
-
 }
 
 int CheckForPlayerInFacility() {
@@ -11246,7 +11227,6 @@ void ControlSoundVolume() {
 			// EndIf
 		}
 	}
-
 }
 
 void UpdateDeafPlayer() {
@@ -11268,7 +11248,6 @@ void UpdateDeafPlayer() {
 		DeafPlayer = 0;
 		// EndIf
 	}
-
 }
 
 std::string CheckTriggers() {
@@ -11419,7 +11398,6 @@ void PlayAnnouncement(std::string file) { // This function streams the announcem
 	}
 
 	IntercomStreamCHN = StreamSound_Strict(file, SFXVolume, 0);
-
 }
 
 void UpdateStreamSounds() {
@@ -11465,7 +11443,6 @@ void UpdateStreamSounds() {
 			}
 		}
 	}
-
 }
 
 void TeleportEntity(int entity, float x, float y, float z, float customradius, int isglobal, float pickrange, int dir) {
@@ -11495,7 +11472,6 @@ void TeleportEntity(int entity, float x, float y, float z, float customradius, i
 	FreeEntity(pvt);
 	ResetEntity(entity);
 	DebugLog("Teleported entity to: " + bbStr(EntityX(entity)) + "/" + bbStr(EntityY(entity)) + "/" + bbStr(EntityZ(entity)));
-
 }
 
 void PlayStartupVideos() {
@@ -11567,7 +11543,6 @@ void PlayStartupVideos() {
 	FreeImage(image);
 	Cls();
 	Flip();
-
 }
 
 void ProjectImage(int img, float w, float h, int Quad, int Texture) {
@@ -11591,7 +11566,6 @@ void ProjectImage(int img, float w, float h, int Quad, int Texture) {
 	CopyRect(0, 0, bbInt(img_w), bbInt(img_h), dst_x, dst_y, ImageBuffer(img), TextureBuffer(Texture));
 	ScaleEntity(Quad, w_rel * g_rel, h_rel * g_rel, 0.0001f);
 	RenderWorld();
-
 }
 
 int CreateQuad() {
@@ -11607,7 +11581,6 @@ int CreateQuad() {
 	AddTriangle(surf, v0, v2, v3);
 	UpdateNormals(mesh);
 	return mesh;
-
 }
 
 int CanUseItem(int canUseWithHazmat, int canUseWithGasMask, int canUseWithEyewear) {
@@ -11640,7 +11613,6 @@ void ResetInput() {
 	MouseDown(1);
 	GrabbedEntity = 0;
 	Input_ResetTime = 10.0f;
-
 }
 
 float Update096ElevatorEvent(bbRef<Events> e, float EventState, bbRef<Doors> d, int elevatorobj) {
@@ -11699,7 +11671,6 @@ float Update096ElevatorEvent(bbRef<Events> e, float EventState, bbRef<Doors> d, 
 		EventState += FPSfactor * 1.4f;
 	}
 	return EventState;
-
 }
 
 int RotateEntity90DegreeAngles(int entity) {
@@ -11736,135 +11707,134 @@ int RotateEntity90DegreeAngles(int entity) {
 
 // Data statements of the whole program, in source order
 const bbDataItem bbData[] = {
-	// .sky_skyboxdata
-	"_back",
-	-1,
-	1,
-	-1,
-	0,
-	0,
-	1,
-	1,
-	-1,
-	1,
-	0,
-	1,
-	-1,
-	-1,
-	1,
-	1,
-	-1,
-	-1,
-	-1,
-	0,
-	1,
-	"_left",
-	1,
-	1,
-	-1,
-	0,
-	0,
-	1,
-	1,
-	1,
-	1,
-	0,
-	1,
-	-1,
-	1,
-	1,
-	1,
-	1,
-	-1,
-	-1,
-	0,
-	1,
-	"_front",
-	1,
-	1,
-	1,
-	0,
-	0,
-	-1,
-	1,
-	1,
-	1,
-	0,
-	-1,
-	-1,
-	1,
-	1,
-	1,
-	1,
-	-1,
-	1,
-	0,
-	1,
-	"_right",
-	-1,
-	1,
-	1,
-	0,
-	0,
-	-1,
-	1,
-	-1,
-	1,
-	0,
-	-1,
-	-1,
-	-1,
-	1,
-	1,
-	-1,
-	-1,
-	1,
-	0,
-	1,
-	"_up",
-	-1,
-	1,
-	1,
-	0,
-	0,
-	1,
-	1,
-	1,
-	1,
-	0,
-	1,
-	1,
-	-1,
-	1,
-	1,
-	-1,
-	1,
-	-1,
-	0,
-	1,
-	"_down",
-	-1,
-	-1,
-	-1,
-	1,
-	0,
-	1,
-	-1,
-	-1,
-	1,
-	1,
-	1,
-	-1,
-	1,
-	0,
-	1,
-	-1,
-	-1,
-	1,
-	0,
-	0,
-	bbDataItem()
-};
+    // .sky_skyboxdata
+    "_back",
+    -1,
+    1,
+    -1,
+    0,
+    0,
+    1,
+    1,
+    -1,
+    1,
+    0,
+    1,
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    -1,
+    0,
+    1,
+    "_left",
+    1,
+    1,
+    -1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    -1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    -1,
+    0,
+    1,
+    "_front",
+    1,
+    1,
+    1,
+    0,
+    0,
+    -1,
+    1,
+    1,
+    1,
+    0,
+    -1,
+    -1,
+    1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    0,
+    1,
+    "_right",
+    -1,
+    1,
+    1,
+    0,
+    0,
+    -1,
+    1,
+    -1,
+    1,
+    0,
+    -1,
+    -1,
+    -1,
+    1,
+    1,
+    -1,
+    -1,
+    1,
+    0,
+    1,
+    "_up",
+    -1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    0,
+    1,
+    1,
+    -1,
+    1,
+    1,
+    -1,
+    1,
+    -1,
+    0,
+    1,
+    "_down",
+    -1,
+    -1,
+    -1,
+    1,
+    0,
+    1,
+    -1,
+    -1,
+    1,
+    1,
+    1,
+    -1,
+    1,
+    0,
+    1,
+    -1,
+    -1,
+    1,
+    0,
+    0,
+    bbDataItem()};
 
 // main-program variables declared by use or inside a block
 static int samefound;
@@ -12024,7 +11994,6 @@ void bbMain() {
 				Graphics3DExt(GraphicWidth, GraphicHeight, 0, 2);
 			}
 		}
-
 	}
 	MenuScale = float(GraphicHeight) / 1024.0f;
 
@@ -12431,7 +12400,9 @@ void bbMain() {
 					CurrAmbientSFX = Rand(0, AmbientSFXAmount(PlayerZone) - 1);
 
 					switch (PlayerZone) {
-						case 0: case 1: case 2: {
+						case 0:
+						case 1:
+						case 2: {
 							if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Zone" + bbStr(PlayerZone + 1) + "\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
 							break;
 						}

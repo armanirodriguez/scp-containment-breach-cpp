@@ -199,7 +199,6 @@ int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
 				PositionEntity(cam, EntityX(node), EntityY(node), EntityZ(node));
 				RotateEntity(cam, pitch, yaw, roll);
 			}
-
 		}
 	}
 
@@ -243,7 +242,6 @@ int LoadWorld(std::string file, bbRef<RoomTemplates> rt) {
 	FreeEntity(map);
 
 	return world;
-
 }
 
 // RMESH STUFF;;;;
@@ -434,7 +432,6 @@ int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
 						}
 						AddTextureToCache(tex[j]);
 					}
-
 				}
 				if (tex[j] != 0) {
 					isAlpha = 2;
@@ -532,7 +529,6 @@ int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
 			AddMesh(flipChild, childMesh);
 			FreeEntity(flipChild);
 		}
-
 	}
 
 	int hiddenMesh = 0;
@@ -777,7 +773,6 @@ int LoadRMesh(std::string file, bbRef<RoomTemplates> rt) {
 
 	CatchErrors("LoadRMesh");
 	return obj;
-
 }
 
 // -----------;;;;
@@ -793,7 +788,6 @@ std::string StripPath(const std::string &file) {
 
 			name = mi + name;
 		}
-
 	}
 
 	return name;
@@ -950,7 +944,6 @@ void GenForestGrid(bbRef<Forest> fr) {
 
 		// add our position to the grid
 		fr->grid[(gridsize - 1 - pathy) * gridsize + pathx] = 1;
-
 	}
 	// finally, bring the path back to the door now that we have reached the end
 	dir = 1;
@@ -1054,7 +1047,6 @@ void GenForestGrid(bbRef<Forest> fr) {
 			} else if (fr->grid[i * gridsize + j] == -2) {
 				fr->grid[i * gridsize + j] = 1;
 				// ElseIf fr\grid[(i*gridsize)+j]=0
-
 			}
 		}
 	}
@@ -1311,7 +1303,6 @@ void PlaceForest(bbRef<Forest> fr, float x, float y, float z, bbRef<Rooms> r) {
 					DebugLog("INVALID TILE @ (" + bbStr(tx) + ", " + bbStr(ty) + "): " + bbStr(tile_type));
 				}
 			}
-
 		}
 	}
 
@@ -1760,7 +1751,6 @@ void LoadRoomMesh(bbRef<RoomTemplates> rt) {
 	CalculateRoomTemplateExtents(rt);
 
 	HideEntity(rt->obj);
-
 }
 
 void LoadRoomMeshes() {
@@ -1995,7 +1985,6 @@ void PlaceGrid_MapCreator(bbRef<Rooms> r) {
 	for (i = 0; i <= 6; i++) {
 		r->grid->Meshes[i] = Meshes[i];
 	}
-
 }
 
 bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std::string name) {
@@ -2046,7 +2035,6 @@ bbRef<Rooms> CreateRoom(int zone, int roomshape, float x, float y, float z, std:
 				}
 			}
 		}
-
 	}
 
 	int RandomRoom = Rand(temp);
@@ -5310,7 +5298,6 @@ void FillRoom(bbRef<Rooms> r) {
 				//	Next
 				//
 				// EndIf
-
 			}
 
 			for (i = 8; i <= 11; i++) {
@@ -5389,7 +5376,6 @@ void FillRoom(bbRef<Rooms> r) {
 						break;
 					}
 				}
-
 			}
 
 			int OldManEyes = LoadTexture_Strict("GFX\\npcs\\oldmaneyes.jpg");
@@ -6424,7 +6410,6 @@ void InitWayPoints(int loadingstart) {
 			}
 			w2 = bbAfter(w2);
 		}
-
 	}
 
 	// FreeEntity pvt
@@ -6449,7 +6434,6 @@ void InitWayPoints(int loadingstart) {
 	}
 
 	DebugLog("InitWaypoints() - " + bbStr(MilliSecs2() - temper));
-
 }
 
 void RemoveWaypoint(bbRef<WayPoints> w) {
@@ -6609,7 +6593,6 @@ int FindPath(bbRef<NPCs> n, float x, float y, float z) {
 							w->connected[i]->state = 1;
 						}
 					}
-
 				}
 			}
 		} else { // open listilt? ei l?ytynyt mit??n
@@ -6725,7 +6708,6 @@ void UpdateScreens() {
 			}
 		}
 	}
-
 }
 
 bbArray<std::string> MapName;
@@ -7031,7 +7013,6 @@ void UpdateSecurityCams() {
 							}
 							EntityTexture(sc->ScrOverlay, OldAiPics(0));
 						}
-
 					}
 
 				} // if screen=true
@@ -7054,7 +7035,6 @@ void UpdateSecurityCams() {
 	}
 
 	Cls();
-
 }
 
 void UpdateMonitorSaving() {
@@ -7099,7 +7079,6 @@ void UpdateMonitorSaving() {
 			}
 		}
 	}
-
 }
 
 int UpdateLever(int obj, int locked) {
@@ -7127,7 +7106,6 @@ int UpdateLever(int obj, int locked) {
 
 							DrawArrowIcon(0) = 1;
 							DrawArrowIcon(2) = 1;
-
 						}
 					}
 				}
@@ -7148,7 +7126,6 @@ int UpdateLever(int obj, int locked) {
 			}
 			GrabbedEntity = 0;
 		}
-
 	}
 
 	if (EntityPitch(obj, 1) > 0.0f) { // p??ll?
@@ -7177,7 +7154,6 @@ void UpdateButton(int obj) {
 
 		FreeEntity(temp);
 	}
-
 }
 
 float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int room1, int room2, bbRef<Events> event, int ignorerotation) {
@@ -7434,13 +7410,11 @@ float UpdateElevators(float State, bbRef<Doors> door1, bbRef<Doors> door2, int r
 
 					PlaySound2(ElevatorBeepSFX, Camera, room2, 4.0f);
 				}
-
 			}
 		}
 	}
 
 	return State;
-
 }
 
 int CreatePropObj(std::string file) {
@@ -7548,7 +7522,6 @@ void CreateMap() {
 
 				if (tempheight == height) temp = x2;
 			}
-
 		}
 
 		x = temp;
@@ -7654,7 +7627,6 @@ void CreateMap() {
 								}
 							}
 						}
-
 					}
 					if (temp == 0) break;
 				}
@@ -7808,7 +7780,6 @@ void CreateMap() {
 
 			if (temp == 0) DebugLog("Couldn't place ROOM2C in zone " + bbStr(i));
 		}
-
 	}
 
 	int MaxRooms = 55 * MapWidth / 20;
@@ -8031,9 +8002,7 @@ void CreateMap() {
 						break;
 					}
 				}
-
 			}
-
 		}
 	}
 
@@ -8213,9 +8182,7 @@ void CreateMap() {
 						break;
 					}
 				}
-
 			}
-
 		}
 	}
 
@@ -8251,7 +8218,6 @@ void CreateMap() {
 			if (r->Adjacent[0] != nullptr && r->Adjacent[1] != nullptr && r->Adjacent[2] != nullptr && r->Adjacent[3] != nullptr) break;
 		}
 	}
-
 }
 
 int SetRoom(std::string room_name, int room_type, int pos, int min_pos, int max_pos) { // place a room without overwriting others
@@ -8556,7 +8522,6 @@ void UpdateRoomLights(int cam) {
 			}
 		}
 	}
-
 }
 
 void UpdateCheckpointMonitors(int numb) {
@@ -8600,7 +8565,6 @@ void UpdateCheckpointMonitors(int numb) {
 			FreeBrush(b);
 		}
 	}
-
 }
 
 void TurnCheckpointMonitorsOff(int numb) {
@@ -8634,7 +8598,6 @@ void TurnCheckpointMonitorsOff(int numb) {
 			FreeBrush(b);
 		}
 	}
-
 }
 
 void TimeCheckpointMonitors() {
@@ -8652,7 +8615,6 @@ void TimeCheckpointMonitors() {
 			MonitorTimer2 = 0.0f;
 		}
 	}
-
 }
 
 void AmbientLightRooms(int value) {
@@ -8691,7 +8653,6 @@ void SetChunkDataValues() {
 	}
 
 	SeedRnd(MilliSecs2());
-
 }
 
 void CreateChunkParts(bbRef<Rooms> r) {
@@ -8742,7 +8703,6 @@ void CreateChunkParts(bbRef<Rooms> r) {
 	}
 
 	SeedRnd(MilliSecs2());
-
 }
 
 bbRef<Chunk> CreateChunk(int obj, float x, float y, float z, int isSpawnChunk) {
@@ -8918,7 +8878,6 @@ void UpdateChunks(bbRef<Rooms> r, int ChunkPartAmount, int spawnNPCs) {
 			}
 		}
 	}
-
 }
 
 void HideChunks() {
@@ -8935,13 +8894,11 @@ void HideChunks() {
 			bbDelete(ch);
 		}
 	}
-
 }
 
 void DeleteChunks() {
 	bbDeleteEach<Chunk>();
 	bbDeleteEach<ChunkPart>();
-
 }
 
 bbRef<ElevatorObj> AssignElevatorObj(int obj, bbRef<Doors> door, int in_facility) {
@@ -8956,7 +8913,6 @@ bbRef<ElevatorObj> AssignElevatorObj(int obj, bbRef<Doors> door, int in_facility
 
 void DeleteElevatorObjects() {
 	bbDeleteEach<ElevatorObj>();
-
 }
 
 int ValidRoom2slCamRoom(bbRef<Rooms> r) {
@@ -8978,7 +8934,6 @@ int ValidRoom2slCamRoom(bbRef<Rooms> r) {
 	if (RN == "room2ccont") return 1;
 
 	return 0;
-
 }
 
 void FindAndDeleteFakeMonitor(bbRef<Rooms> r, float x, float y, float z, int Amount) {
@@ -8998,7 +8953,6 @@ void FindAndDeleteFakeMonitor(bbRef<Rooms> r, float x, float y, float z, int Amo
 			}
 		}
 	}
-
 }
 
 void AddLightCones(bbRef<Rooms> room) {
@@ -9028,7 +8982,6 @@ void AddLightCones(bbRef<Rooms> room) {
 			}
 		}
 	}
-
 }
 
 void CalculateRoomTemplateExtents(bbRef<RoomTemplates> r) {

@@ -143,7 +143,6 @@ void UpdateAchievementMsg() {
 			bbDelete(amsg);
 		}
 	}
-
 }
 
 // ~IDEal Editor Parameters:

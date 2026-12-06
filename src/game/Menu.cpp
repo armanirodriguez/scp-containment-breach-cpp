@@ -14,7 +14,8 @@ bbArray<int> MenuBlinkDuration;
 // MenuBlinkTimer(1) - FPSfactor never moved above 140 FPS (FPSfactor below 0.5), so the strings never showed.
 float MenuStrTimer;
 
-std::string MenuStr; int MenuStrX, MenuStrY;
+std::string MenuStr;
+int MenuStrX, MenuStrY;
 
 int MainMenuTab;
 
@@ -80,23 +81,31 @@ void UpdateMainMenu() {
 			MenuStrY = bbInt(float(Rand(100, 600)) * MenuScale);
 
 			switch (Rand(0, 22)) {
-				case 0: case 2: case 3: {
+				case 0:
+				case 2:
+				case 3: {
 					MenuStr = "DON'T BLINK";
 					break;
 				}
-				case 4: case 5: {
+				case 4:
+				case 5: {
 					MenuStr = "Secure. Contain. Protect.";
 					break;
 				}
-				case 6: case 7: case 8: {
+				case 6:
+				case 7:
+				case 8: {
 					MenuStr = "You want happy endings? Fuck you.";
 					break;
 				}
-				case 9: case 10: case 11: {
+				case 9:
+				case 10:
+				case 11: {
 					MenuStr = "Sometimes we would have had time to scream.";
 					break;
 				}
-				case 12: case 19: {
+				case 12:
+				case 19: {
 					MenuStr = "NIL";
 					break;
 				}
@@ -297,7 +306,10 @@ void UpdateMainMenu() {
 					MainMenuTab = 0;
 					break;
 				}
-				case 3: case 5: case 6: case 7: { // save the options
+				case 3:
+				case 5:
+				case 6:
+				case 7: { // save the options
 					SaveOptionsINI();
 
 					UserTrackCheck = 0;
@@ -472,7 +484,6 @@ void UpdateMainMenu() {
 					FlushMouse();
 
 					PutINIValue(OptionFile, "options", "intro enabled", bbStr(IntroEnabled));
-
 				}
 
 				// [End Block]
@@ -619,7 +630,10 @@ void UpdateMainMenu() {
 				// [End Block]
 				break;
 			}
-			case 3: case 5: case 6: case 7: { // options
+			case 3:
+			case 5:
+			case 6:
+			case 7: { // options
 				// [Block]
 
 				x = bbInt(159.0f * MenuScale);
@@ -1215,7 +1229,6 @@ void UpdateMainMenu() {
 				break;
 			}
 		}
-
 	}
 
 	Color(255, 255, 255);
@@ -1426,7 +1439,6 @@ void UpdateLauncher() {
 	// [C++ port] Else
 	// [C++ port] PutINIValue(OptionFile, "options", "check for updates", "false")
 	// [C++ port] EndIf
-
 }
 
 void DrawTiledImageRect(int img, int srcX, int srcY, float srcwidth, float srcheight, int x, int y, int width, int height) {
@@ -1441,7 +1453,6 @@ void DrawTiledImageRect(int img, int srcX, int srcY, float srcwidth, float srche
 		}
 		x2 = bbInt(float(x2) + srcwidth);
 	}
-
 }
 
 void InitLoadingScreens(std::string file) {
@@ -1485,7 +1496,6 @@ void InitLoadingScreens(std::string file) {
 			} else if (sel2 == "bottom" || sel2 == "down") {
 				ls->aligny = 1;
 			}
-
 		}
 	}
 
@@ -1624,7 +1634,8 @@ void DrawLoading(int percent, int shortloading) {
 							SelectedLoadingScreen->txt[0] = "???____??_???__????n?";
 							break;
 						}
-						case 8: case 9: {
+						case 8:
+						case 9: {
 							SelectedLoadingScreen->txt[0] = "Jorge has been expecting you.";
 							break;
 						}
@@ -1668,7 +1679,6 @@ void DrawLoading(int percent, int shortloading) {
 			AAText(GraphicWidth >> 1, (GraphicHeight >> 1) + 80, SelectedLoadingScreen->title, 1, 1);
 			AASetFont(Font1);
 			RowText(SelectedLoadingScreen->txt[LoadingScreenText], (GraphicWidth >> 1) - 200, (GraphicHeight >> 1) + 120, 400, 300, 1);
-
 		}
 
 		Color(0, 0, 0);
@@ -1916,7 +1926,6 @@ float SlideBar(int x, int y, int width, float value) {
 	AAText(bbInt(float(x + width) + 38.0f * MenuScale), bbInt(float(y) + 4.0f * MenuScale), "HIGH");
 
 	return value;
-
 }
 
 void RowText(std::string A, int X, int Y, int W, int H, int align, float Leading) {
@@ -1966,7 +1975,6 @@ void RowText(std::string A, int X, int Y, int W, int H, int align, float Leading
 			AAText(X, LinesShown * Height + Y, b); // Print any remaining Text If it'll fit vertically
 		}
 	}
-
 }
 
 void RowText2(std::string A, int X, int Y, int W, int H, int align, float Leading) {
@@ -2015,7 +2023,6 @@ void RowText2(std::string A, int X, int Y, int W, int H, int align, float Leadin
 			Text(X, LinesShown * Height + Y, b); // Print any remaining Text If it'll fit vertically
 		}
 	}
-
 }
 
 int GetLineAmount(std::string A, int W, int H, float Leading) {
@@ -2054,7 +2061,6 @@ int GetLineAmount(std::string A, int W, int H, float Leading) {
 	}
 
 	return LinesShown + 1;
-
 }
 
 int GetLineAmount2(std::string A, int W, int H, float Leading) {
@@ -2092,7 +2098,6 @@ int GetLineAmount2(std::string A, int W, int H, float Leading) {
 	}
 
 	return LinesShown + 1;
-
 }
 
 int LimitText(const std::string &txt, int x, int y, int width, int usingAA) {
@@ -2162,7 +2167,6 @@ void DrawQuickLoading() {
 		QuickLoadPercent_DisplayTimer = 0.0f;
 		QuickLoad_CurrEvent = nullptr;
 	}
-
 }
 
 void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &option, float value, int ingame) {
@@ -2320,7 +2324,6 @@ void DrawOptionsTooltip(int x, int y, int width, int height, const std::string &
 			DrawImage(Menu_TestIMG, x + (width >> 1), bbInt(float(y) + 100.0f * MenuScale + (float(tmp2 * lines) + float(10 + lines) * MenuScale + float(AAStringHeight(txt2) * lines2) + float(10 + lines2) * MenuScale)));
 		}
 	}
-
 }
 
 void DrawMapCreatorTooltip(int x, int y, int width, int height, std::string mapname) {
@@ -2397,7 +2400,6 @@ void DrawMapCreatorTooltip(int x, int y, int width, int height, std::string mapn
 	AAText(bbInt(fx), bbInt(fy + (float(tmp3 * 3 + AAStringHeight(txt[2]) * lines) + 5.0f * MenuScale)), txt[4]);
 	int tmp4 = AAStringHeight(txt[0]);
 	AAText(bbInt(fx), bbInt(fy + (float(tmp4 * 4 + AAStringHeight(txt[2]) * lines) + 5.0f * MenuScale)), txt[5]);
-
 }
 
 void ChangeMenu_TestIMG(std::string change) {
@@ -2415,7 +2417,6 @@ void ChangeMenu_TestIMG(std::string change) {
 	AmbientLightRoomTex = 0;
 
 	CurrMenu_TestIMG = change;
-
 }
 
 int OnSliderID;
@@ -2468,7 +2469,6 @@ int Slider3(int x, int y, int width, int value, int ID, const std::string &val1,
 	}
 
 	return value;
-
 }
 
 int Slider4(int x, int y, int width, int value, int ID, const std::string &val1, const std::string &val2, const std::string &val3, const std::string &val4) {
@@ -2526,7 +2526,6 @@ int Slider4(int x, int y, int width, int value, int ID, const std::string &val1,
 	}
 
 	return value;
-
 }
 
 int Slider5(int x, int y, int width, int value, int ID, const std::string &val1, const std::string &val2, const std::string &val3, const std::string &val4, const std::string &val5) {
@@ -2591,7 +2590,6 @@ int Slider5(int x, int y, int width, int value, int ID, const std::string &val1,
 	}
 
 	return value;
-
 }
 
 int Slider7(int x, int y, int width, int value, int ID, const std::string &val1, const std::string &val2, const std::string &val3, const std::string &val4, const std::string &val5, const std::string &val6, const std::string &val7) {
@@ -2670,7 +2668,6 @@ int Slider7(int x, int y, int width, int value, int ID, const std::string &val1,
 	}
 
 	return value;
-
 }
 
 int OnBar;
@@ -2728,7 +2725,6 @@ float DrawScrollBar(int x, int y, int width, int height, int barx, int bary, int
 	}
 
 	return bar;
-
 }
 
 int Button(int x, int y, int width, int height, std::string txt, int disabled) {

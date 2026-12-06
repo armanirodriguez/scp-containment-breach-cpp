@@ -565,7 +565,6 @@ void UpdateEvents() {
 
 										EyeIrritation = Max(EyeIrritation + FPSfactor * 4.0f, 1.0f);
 									}
-
 								}
 							}
 						} else if (e->EventState3 < 800.0f) {
@@ -800,7 +799,6 @@ void UpdateEvents() {
 									e->room->NPC[4]->EnemyY = EntityY(Collider);
 									e->room->NPC[4]->EnemyZ = EntityZ(Collider);
 								}
-
 							}
 
 							dist = Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->RoomDoors[2]->frameobj, 1), EntityZ(e->room->RoomDoors[2]->frameobj, 1));
@@ -935,7 +933,6 @@ void UpdateEvents() {
 										FreeSound_Strict(e->room->NPC[7]->Sound);
 										e->room->NPC[7]->Sound = 0;
 									}
-
 								}
 
 								if (e->room->NPC[7]->Sound != 0) e->room->NPC[7]->SoundChn = LoopSound2(e->room->NPC[7]->Sound, e->room->NPC[7]->SoundChn, Camera, e->room->NPC[7]->Collider, 7.0f);
@@ -1073,7 +1070,6 @@ void UpdateEvents() {
 
 										PointEntity(e->room->NPC[i]->obj, e->room->Objects[5]);
 										RotateEntity(e->room->NPC[i]->Collider, 0.0f, CurveValue(EntityYaw(e->room->NPC[i]->obj), EntityYaw(e->room->NPC[i]->Collider), 15.0f), 0.0f);
-
 									}
 								}
 
@@ -1165,7 +1161,6 @@ void UpdateEvents() {
 										e->room->NPC[1]->State = 0.0f;
 										e->room->NPC[1]->CurrSpeed = CurveValue(0.0f, e->room->NPC[1]->CurrSpeed, 10.0f);
 									}
-
 								}
 
 								if (AnimTime(e->room->NPC[6]->obj) >= 325.0f) {
@@ -1409,14 +1404,11 @@ void UpdateEvents() {
 											}
 										}
 									}
-
 								}
-
 							}
 						}
 
 						// [End block]
-
 					}
 
 				} else {
@@ -2410,7 +2402,6 @@ void UpdateEvents() {
 								if (KillTimer >= 0.0f) {
 									PlaySound_Strict(HorrorSFX(8));
 									DeathMSG = "In addition to the decomposed appearance typical of the victims of SCP-106, the subject seems to have suffered multiple heavy fractures to both of his legs.";
-
 								}
 								KillTimer = Min(-1.0f, KillTimer);
 								BlurTimer = 3000.0f;
@@ -2428,7 +2419,10 @@ void UpdateEvents() {
 							BlinkTimer = -10.0f;
 
 							switch (Rand(25)) {
-								case 1: case 2: case 3: case 4: {
+								case 1:
+								case 2:
+								case 3:
+								case 4: {
 									PlaySound_Strict(OldManSFX(3));
 
 									pvt = CreatePivot();
@@ -2446,7 +2440,12 @@ void UpdateEvents() {
 									FreeEntity(pvt);
 									break;
 								}
-								case 5: case 6: case 7: case 8: case 9: case 10: {
+								case 5:
+								case 6:
+								case 7:
+								case 8:
+								case 9:
+								case 10: {
 									e->EventState2 = 1.0f;
 									BlinkTimer = -10.0f;
 									PlaySound_Strict(OldManSFX(3));
@@ -2455,12 +2454,15 @@ void UpdateEvents() {
 									ResetEntity(Collider);
 									break;
 								}
-								case 11: case 12: { // middle of the large starting room
+								case 11:
+								case 12: { // middle of the large starting room
 									BlurTimer = 500.0f;
 									PositionEntity(Collider, EntityX(e->room->obj), 0.5f, EntityZ(e->room->obj));
 									break;
 								}
-								case 13: case 14: case 15: { // "exit room"
+								case 13:
+								case 14:
+								case 15: { // "exit room"
 									BlurTimer = 1500.0f;
 									e->EventState2 = 1.0f;
 									BlinkTimer = -10.0f;
@@ -2469,7 +2471,10 @@ void UpdateEvents() {
 									ResetEntity(Collider);
 									break;
 								}
-								case 16: case 17: case 18: case 19: {
+								case 16:
+								case 17:
+								case 18:
+								case 19: {
 									BlurTimer = 1500.0f;
 									for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
 										if (r->RoomTemplate->Name == "tunnel") {
@@ -2498,14 +2503,18 @@ void UpdateEvents() {
 									}
 									break;
 								}
-								case 20: case 21: case 22: { // the tower room
+								case 20:
+								case 21:
+								case 22: { // the tower room
 									BlinkTimer = -10.0f;
 									PositionEntity(Collider, EntityX(e->room->Objects[12], 1), 0.6f, EntityZ(e->room->Objects[12], 1));
 									ResetEntity(Collider);
 									e->EventState2 = 15.0f;
 									break;
 								}
-								case 23: case 24: case 25: {
+								case 23:
+								case 24:
+								case 25: {
 									BlurTimer = 1500.0f;
 									e->EventState2 = 1.0f;
 									e->EventState3 = 1.0f;
@@ -2595,7 +2604,6 @@ void UpdateEvents() {
 								BlurTimer = 3000.0f;
 							}
 						}
-
 					}
 
 				} else {
@@ -2699,7 +2707,6 @@ void UpdateEvents() {
 						e->EventState += FPSfactor;
 						RotateEntity(e->room->Objects[3], CurveValue(-85.0f, EntityPitch(e->room->Objects[3]), 5.0f), EntityYaw(e->room->Objects[3]), 0.0f);
 					}
-
 				}
 				// [End Block]
 				break;
@@ -3460,7 +3467,8 @@ void UpdateEvents() {
 							for (ix = 0; ix <= gridsz - 1; ix++) {
 								if (e->room->grid->grid[ix + iy * gridsz] > 0) {
 									switch (e->room->grid->grid[ix + iy * gridsz]) {
-										case 1: case 7: {
+										case 1:
+										case 7: {
 											tempInt = CopyEntity(Meshes[e->room->grid->grid[ix + iy * gridsz] - 1]);
 
 											if (e->room->grid->grid[ix + 1 + iy * gridsz] > 0) {
@@ -3572,7 +3580,8 @@ void UpdateEvents() {
 											AddLight(nullptr, e->room->x + float(ix) * 2.0f, 8.0f + 368.0f * RoomScale, e->room->z + float(iy) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
 											break;
 										}
-										case 3: case 4: {
+										case 3:
+										case 4: {
 											AddLight(nullptr, e->room->x + float(ix) * 2.0f, 8.0f + 412.0f * RoomScale, e->room->z + float(iy) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
 											break;
 										}
@@ -3723,7 +3732,6 @@ void UpdateEvents() {
 											}
 										}
 									}
-
 								}
 							}
 						}
@@ -3783,7 +3791,8 @@ void UpdateEvents() {
 							for (ix = 0; ix <= gridsz - 1; ix++) {
 								if (e->room->grid->grid[ix + iy * gridsz] > 0) {
 									switch (e->room->grid->grid[ix + iy * gridsz]) {
-										case 1: case 7: {
+										case 1:
+										case 7: {
 											tempInt = CopyEntity(Meshes[e->room->grid->grid[ix + iy * gridsz] - 1]);
 											break;
 										}
@@ -3800,11 +3809,13 @@ void UpdateEvents() {
 											}
 											break;
 										}
-										case 3: case 4: {
+										case 3:
+										case 4: {
 											tempInt = CopyEntity(Meshes[e->room->grid->grid[ix + iy * gridsz]]);
 											break;
 										}
-										case 5: case 6: {
+										case 5:
+										case 6: {
 											tempInt = CopyEntity(Meshes[5]);
 											break;
 										}
@@ -3816,11 +3827,14 @@ void UpdateEvents() {
 									PositionEntity(tempInt, e->room->x + float(ix) * 2.0f, 8.0f, e->room->z + float(iy) * 2.0f, 1);
 
 									switch (e->room->grid->grid[ix + iy * gridsz]) {
-										case 1: case 5: case 6: {
+										case 1:
+										case 5:
+										case 6: {
 											AddLight(nullptr, e->room->x + float(ix) * 2.0f, 8.0f + 368.0f * RoomScale, e->room->z + float(iy) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
 											break;
 										}
-										case 3: case 4: {
+										case 3:
+										case 4: {
 											AddLight(nullptr, e->room->x + float(ix) * 2.0f, 8.0f + 412.0f * RoomScale, e->room->z + float(iy) * 2.0f, 2, 500.0f * RoomScale, 255, 255, 255);
 											break;
 										}
@@ -3993,7 +4007,6 @@ void UpdateEvents() {
 								ResetEntity(it->collider);
 							}
 						}
-
 					}
 					// [End Block]
 
@@ -4153,7 +4166,6 @@ void UpdateEvents() {
 							Curr106->Idle = 0.0f;
 							RemoveEvent(e);
 						}
-
 					}
 				}
 				// [End Block]
@@ -4341,7 +4353,6 @@ void UpdateEvents() {
 							e->SoundCHN = LoopSound2(OldManSFX(4), e->SoundCHN, Camera, e->room->obj, 5.0f, 0.3f);
 							Curr106->State -= FPSfactor * 3.0f;
 						}
-
 					}
 				}
 				// [End Block]
@@ -4587,7 +4598,6 @@ void UpdateEvents() {
 								float tmp18 = Rnd(360.0f);
 								float tmp19 = Rnd(0.001f, 0.003f);
 								de = CreateDecal(Rand(2, 3), EntityX(e->room->NPC[0]->Collider) + tmp16, tmp19, EntityZ(e->room->NPC[0]->Collider) + tmp17, 90.0f, tmp18, 0.0f);
-
 							}
 							de->Size = Rnd(0.5f, 0.7f);
 							ScaleSprite(de->obj, de->Size, de->Size);
@@ -4634,7 +4644,6 @@ void UpdateEvents() {
 								}
 							}
 						}
-
 					}
 
 				} else if (PlayerRoom == e->room) {
@@ -4789,7 +4798,6 @@ void UpdateEvents() {
 									PositionEntity(it->collider, TFormedX(), TFormedY(), TFormedZ());
 									ResetEntity(it->collider);
 								}
-
 							}
 						}
 
@@ -4922,7 +4930,6 @@ void UpdateEvents() {
 						}
 						// EndIf
 					}
-
 				}
 
 				if (e->EventState > 26.0f) {
@@ -4944,7 +4951,6 @@ void UpdateEvents() {
 								TurnEntity(e->room->NPC[0]->Collider, 0.0f, 0.1f * FPSfactor, 0.0f);
 							}
 						}
-
 					}
 				}
 
@@ -5097,7 +5103,6 @@ void UpdateEvents() {
 							e->SoundCHN = 0;
 						}
 					}
-
 				}
 				// [End Block]
 				break;
@@ -5117,7 +5122,6 @@ void UpdateEvents() {
 											BlurTimer = 100.0f;
 											CameraShake = 3.0f;
 										}
-
 									}
 									break;
 								}
@@ -5452,14 +5456,11 @@ void UpdateEvents() {
 										ForceMove = (40.0f - bbAbs(360.0f - angle)) * 0.008f;
 									}
 									FreeEntity(pvt);
-
 								}
 								DebugLog(bbStr(Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->RoomDoors[0]->frameobj), EntityZ(e->room->RoomDoors[0]->frameobj))));
 								DebugLog(bbStr(EntityY(Collider)));
 							}
-
 						}
-
 					}
 				}
 				// [End Block]
@@ -5540,7 +5541,6 @@ void UpdateEvents() {
 									} else {
 										PositionEntity(e->room->Objects[5], EntityX(e->room->Objects[5], 1), 10.0f, EntityZ(e->room->Objects[5], 1), 1);
 										PositionEntity(e->room->Objects[6], EntityX(e->room->Objects[6], 1), 10.0f, EntityZ(e->room->Objects[6], 1), 1);
-
 									}
 
 									if (e->EventState3 > -2100.0f) {
@@ -5627,7 +5627,6 @@ void UpdateEvents() {
 										}
 
 										RotateEntity(e->room->NPC[0]->Collider, 0.0f, CurveAngle(EntityYaw(e->room->NPC[0]->obj), EntityYaw(e->room->NPC[0]->Collider), 15.0f), 0.0f);
-
 									}
 
 									if (e->EventState3 > 0.0f) {
@@ -5762,12 +5761,9 @@ void UpdateEvents() {
 												}
 												e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle6.ogg");
 												e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
-
 											}
 										}
-
 									}
-
 								}
 
 							} else { // the player has opened the door
@@ -5781,7 +5777,6 @@ void UpdateEvents() {
 										UseDoor(e->room->RoomDoors[1]);
 										e->room->RoomDoors[0]->locked = 1;
 										e->room->RoomDoors[1]->locked = 1;
-
 									}
 
 									if (bbEq(e->EventState3, 0.0f)) {
@@ -5847,7 +5842,6 @@ void UpdateEvents() {
 										}
 									}
 								}
-
 							}
 
 						} // eventstate > 1
@@ -5942,7 +5936,6 @@ void UpdateEvents() {
 							e->SoundCHN = LoopSound2(e->Sound, e->SoundCHN, Camera, e->room->obj, 10.0f, e->EventState3);
 							e->SoundCHN2 = LoopSound2(e->Sound2, e->SoundCHN2, Camera, e->room->obj, 10.0f, (e->EventState3 - 0.5f) * 2.0f);
 						}
-
 					}
 
 				} else {
@@ -5961,7 +5954,6 @@ void UpdateEvents() {
 							}
 						}
 					}
-
 				}
 				// [End Block]
 				break;
@@ -6295,7 +6287,6 @@ void UpdateEvents() {
 							}
 						}
 					}
-
 				}
 
 				if (bbEq(e->EventState2, 1.0f)) {
@@ -6492,9 +6483,7 @@ void UpdateEvents() {
 									goto bb_exit1;
 								}
 							}
-
 						}
-
 					}
 
 					if (bbInt(e->EventState2)) {
@@ -6920,7 +6909,6 @@ void UpdateEvents() {
 								}
 							}
 						}
-
 					}
 
 				} else {
@@ -7031,7 +7019,6 @@ void UpdateEvents() {
 								ResetEntity(Collider);
 								e->EventState = 3.0f;
 							}
-
 						}
 					} else if (bbEq(e->EventState, 3.0f)) {
 						if (e->room->RoomDoors[0]->openstate > 160.0f) {
@@ -7081,7 +7068,6 @@ void UpdateEvents() {
 									// PlaySound_Strict(LoadTempSound("SFX\Door\WoodenDoorClose.ogg"))
 								}
 							}
-
 						}
 
 						// RemoveNPC(e\room\NPC[0])
@@ -7242,7 +7228,6 @@ void UpdateEvents() {
 								p->size = 0.05f;
 								p->SizeChange = 0.008f;
 							}
-
 						}
 						RemoveEvent(e);
 					}
@@ -7371,7 +7356,6 @@ void UpdateEvents() {
 					} else {
 						RemoveEvent(e);
 					}
-
 				}
 				// [End Block]
 
@@ -7638,10 +7622,8 @@ void UpdateEvents() {
 									RemoveEvent(e);
 								}
 							}
-
 						}
 					}
-
 				}
 
 				// [End Block]
@@ -7796,7 +7778,6 @@ void UpdateEvents() {
 											RotateEntity(GrabbedEntity, 0.0f, 0.0f, 270.0f);
 										}
 									}
-
 								}
 							}
 						}
@@ -7889,7 +7870,6 @@ void UpdateEvents() {
 								if (it->collider != 0 && it->Picked == 0) {
 									if (Distance(EntityX(it->collider), EntityZ(it->collider), EntityX(e->room->Objects[2], 1), EntityZ(e->room->Objects[2], 1)) < 180.0f * RoomScale) {
 										Use914(it, setting, EntityX(e->room->Objects[3], 1), EntityY(e->room->Objects[3], 1), EntityZ(e->room->Objects[3], 1));
-
 									}
 								}
 							}
@@ -7920,7 +7900,6 @@ void UpdateEvents() {
 							e->room->RoomDoors[1]->SoundCHN = PlaySound2(opensfx914, Camera, e->room->RoomDoors[1]->obj);
 						}
 					}
-
 				}
 				UpdateSoundOrigin(e->SoundCHN, Camera, e->room->Objects[1]);
 				// [End Block]
@@ -9158,7 +9137,7 @@ void UpdateEvents() {
 			CatchErrors("Deleted event");
 		}
 	}
-	bb_exit1:;
+bb_exit1:;
 
 	// This here is necessary because the 294 drinks with explosion effect didn't worked anymore - ENDSHN
 	if (ExplosionTimer > 0.0f) {
@@ -9198,7 +9177,6 @@ void UpdateEvents() {
 			PositionEntity(Collider, EntityX(Collider), 200.0f, EntityZ(Collider));
 		}
 	}
-
 }
 
 void UpdateDimension1499() {
@@ -9601,7 +9579,6 @@ void UpdateDimension1499() {
 			// [End Block]
 		}
 	}
-
 }
 
 void UpdateEndings() {
@@ -9778,7 +9755,6 @@ void UpdateEndings() {
 								e->room->NPC[2]->EnemyX = EntityX(e->room->Objects[19], 1);
 								e->room->NPC[2]->EnemyY = EntityY(e->room->Objects[19], 1);
 								e->room->NPC[2]->EnemyZ = EntityZ(e->room->Objects[19], 1);
-
 							}
 						}
 
@@ -9926,10 +9902,8 @@ void UpdateEndings() {
 											RemoveEvent(e);
 											break;
 										}
-
 									}
 								}
-
 							}
 						}
 
@@ -10122,7 +10096,6 @@ void UpdateEndings() {
 
 						PositionEntity(e->room->NPC[5]->Collider, EntityX(e->room->Objects[15], 1) + float(i - 6) * 0.2f, EntityY(e->room->Objects[15], 1), EntityZ(e->room->Objects[15], 1) + float(i - 6) * 0.2f, 1);
 						ResetEntity(e->room->NPC[5]->Collider);
-
 					}
 
 					xtemp = EntityX(e->room->Objects[9], 1);
@@ -10221,7 +10194,6 @@ void UpdateEndings() {
 											// Curr106\Idle = True
 											// Animate2(Curr106\obj, AnimTime(Curr106\obj), 110, 259, 0.15, False)
 											// If AnimTime(Curr106\obj)=>259 Then Curr106\Idle = False
-
 										}
 									} else {
 										Curr106->PathTimer = 14000.0f;
@@ -10345,7 +10317,6 @@ void UpdateEndings() {
 												}
 											}
 										}
-
 									}
 								}
 							}
@@ -10479,7 +10450,6 @@ void UpdateEndings() {
 										CameraShake = CurveValue(2.0f, CameraShake, 10.0f);
 										LightFlash = CurveValue(2.0f, LightFlash, 8.0f); // Min(Abs(KillTimer)/100.0,1.0)
 									}
-
 								}
 							}
 
@@ -10550,12 +10520,9 @@ void UpdateEndings() {
 										break;
 									}
 								}
-
 							}
-
 						}
 					}
-
 				}
 			} else {
 				HideEntity(e->room->obj);
@@ -10600,9 +10567,7 @@ void UpdateEndings() {
 			// causing the UpdateEvent function to be called again and crashing the game
 			PositionEntity(Collider, EntityX(Collider), 200.0f, EntityZ(Collider));
 		}
-
 	}
-
 }
 
 // ~IDEal Editor Parameters:

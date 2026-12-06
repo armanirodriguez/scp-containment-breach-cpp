@@ -4,7 +4,8 @@
 int BurntNote;
 int ItemAmount;
 bbArray<bbRef<Items>> Inventory;
-int InvSelect; bbRef<Items> SelectedItem;
+int InvSelect;
+bbRef<Items> SelectedItem;
 
 bbRef<Items> ClosestItem;
 
@@ -99,7 +100,6 @@ bbRef<ItemTemplates> CreateItemTemplate(std::string name, std::string tempname, 
 	HideEntity(it->obj);
 
 	return it;
-
 }
 
 void InitItemTemplates() {
@@ -408,7 +408,6 @@ void InitItemTemplates() {
 			it->tex = 0;
 		}
 	}
-
 }
 
 bbRef<Items> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r, int g, int b, float a, int invSlots) {
@@ -674,7 +673,6 @@ void UpdateItems() {
 
 		if (MouseHit1) PickItem(ClosestItem);
 	}
-
 }
 
 void PickItem(bbRef<Items> item) {
@@ -881,7 +879,6 @@ void DropItem(bbRef<Items> item, int playdropsound) {
 	}
 
 	CatchErrors("DropItem");
-
 }
 
 // Update any ailments inflicted by SCP-294 drinks.

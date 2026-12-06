@@ -697,7 +697,14 @@ void LoadGame(std::string file) {
 
 		float frame = ReadFloat(f);
 		switch (NPCtype) {
-			case NPCtypeOldMan: case NPCtypeD: case NPCtype096: case NPCtypeMTF: case NPCtypeGuard: case NPCtype049: case NPCtypeZombie: case NPCtypeClerk: {
+			case NPCtypeOldMan:
+			case NPCtypeD:
+			case NPCtype096:
+			case NPCtypeMTF:
+			case NPCtypeGuard:
+			case NPCtype049:
+			case NPCtypeZombie:
+			case NPCtypeClerk: {
 				SetAnimTime(n->obj, frame);
 				break;
 			}
@@ -878,7 +885,6 @@ void LoadGame(std::string file) {
 			DestroyForest(r->fr);
 			bbDelete(r->fr);
 		}
-
 	}
 
 	for (r = bbFirst<Rooms>(); r != nullptr; r = bbAfter(r)) {
@@ -993,9 +999,7 @@ void LoadGame(std::string file) {
 						break;
 					}
 				}
-
 			}
-
 		}
 	}
 
@@ -1589,7 +1593,14 @@ void LoadGameQuick(std::string file) {
 
 		float frame = ReadFloat(f);
 		switch (NPCtype) {
-			case NPCtypeOldMan: case NPCtypeD: case NPCtype096: case NPCtypeMTF: case NPCtypeGuard: case NPCtype049: case NPCtypeZombie: case NPCtypeClerk: {
+			case NPCtypeOldMan:
+			case NPCtypeD:
+			case NPCtype096:
+			case NPCtypeMTF:
+			case NPCtypeGuard:
+			case NPCtype049:
+			case NPCtypeZombie:
+			case NPCtypeClerk: {
 				SetAnimTime(n->obj, frame);
 				break;
 			}
@@ -2502,7 +2513,6 @@ void LoadMap(std::string file) {
 					e->room = r;
 				}
 			}
-
 		}
 	}
 
@@ -2613,9 +2623,7 @@ void LoadMap(std::string file) {
 						break;
 					}
 				}
-
 			}
-
 		}
 	}
 

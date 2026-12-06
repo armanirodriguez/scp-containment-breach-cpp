@@ -17,11 +17,17 @@ bbRef<Particles> CreateParticle(float x, float y, float z, int image, float size
 	SpriteViewMode(p->obj, 3);
 
 	switch (image) {
-		case 0: case 5: case 6: {
+		case 0:
+		case 5:
+		case 6: {
 			EntityBlend(p->obj, 1);
 			break;
 		}
-		case 1: case 2: case 3: case 4: case 7: {
+		case 1:
+		case 2:
+		case 3:
+		case 4:
+		case 7: {
 			EntityBlend(p->obj, BLEND_ADD);
 			break;
 		}
@@ -179,7 +185,6 @@ bbRef<Emitters> CreateEmitter(float x, float y, float z, int emittertype) {
 	}
 
 	return e;
-
 }
 
 bbRef<DevilEmitters> CreateDevilEmitter(float x, float y, float z, bbRef<Rooms> room, int particleID, float maxTime) {
@@ -246,12 +251,10 @@ void UpdateDevilEmitters() {
 
 		EyeIrritation += FPSfactor * 4.0f;
 	}
-
 }
 
 void DeleteDevilEmitters() {
 	bbDeleteEach<DevilEmitters>();
-
 }
 
 // ~IDEal Editor Parameters:

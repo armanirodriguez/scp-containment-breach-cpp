@@ -45,7 +45,6 @@ std::string File_GetFileName(const std::string &path) {
 	if (fileName == "") fileName = path;
 
 	return fileName;
-
 }
 
 // ;; <summary>Returns the extension part of a filename.</summary>
@@ -89,5 +88,4 @@ std::string File_SplitAfterChar(const std::string &fileName, const std::string &
 	}
 
 	return afterChar;
-
 }

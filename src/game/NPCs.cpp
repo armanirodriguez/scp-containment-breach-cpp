@@ -778,7 +778,6 @@ void UpdateNPCs() {
 															break;
 														}
 													}
-
 												}
 											}
 										}
@@ -848,7 +847,6 @@ void UpdateNPCs() {
 													TurnEntity(Camera, 0.0f, float(Rand(-100, -80)), 0.0f);
 												}
 												Kill();
-
 											}
 										} else {
 											PointEntity(n->Collider, Collider);
@@ -875,12 +873,10 @@ void UpdateNPCs() {
 										} else {
 											if (Rand(400) == 1) RotateEntity(n->Collider, 0.0f, Rnd(360.0f), 10.0f);
 											TranslateEntity(n->Collider, Cos(EntityYaw(n->Collider) + 90.0f) * n->Speed * FPSfactor, 0.0f, Sin(EntityYaw(n->Collider) + 90.0f) * n->Speed * FPSfactor);
-
 										}
 									}
 
 								} // less than 2 rooms away from the player
-
 							}
 
 						} // idle = false
@@ -1130,7 +1126,6 @@ void UpdateNPCs() {
 												n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 10.0f);
 											}
 										}
-
 									}
 
 								} else if (PlayerRoom->RoomTemplate->Name != "gatea" && !NoTarget) { // dist < 0.8
@@ -1163,9 +1158,7 @@ void UpdateNPCs() {
 											}
 										}
 									}
-
 								}
-
 							}
 
 							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
@@ -1247,7 +1240,6 @@ void UpdateNPCs() {
 					} else {
 						HideEntity(n->obj2);
 					}
-
 				}
 
 				// [End Block]
@@ -1319,7 +1311,6 @@ void UpdateNPCs() {
 										}
 									}
 								}
-
 							}
 						}
 					}
@@ -1672,7 +1663,6 @@ void UpdateNPCs() {
 										}
 									}
 								}
-
 							}
 						}
 					}
@@ -2267,7 +2257,6 @@ void UpdateNPCs() {
 									AnimateNPC(n, 936.0f, 1017.0f, n->CurrSpeed * 60.0f);
 
 									// Animate2(n\obj, AnimTime(n\obj), 936, 1017, n\CurrSpeed*60)
-
 								}
 
 								n->State2 -= FPSfactor;
@@ -2524,7 +2513,6 @@ void UpdateNPCs() {
 						if (WrapAngle(EntityYaw(n->Collider) - DeltaYaw(n->Collider, Collider)) < 90.0f) {
 							if (EntityVisible(pvt, Collider)) n->State = 1.0f;
 						}
-
 					}
 
 					// [End Block]
@@ -2813,7 +2801,8 @@ void UpdateNPCs() {
 				// [End Block]
 				break;
 			}
-			case NPCtypeD: case NPCtypeClerk: { // ------------------------------------------------------------------------------------------------------------------
+			case NPCtypeD:
+			case NPCtypeClerk: { // ------------------------------------------------------------------------------------------------------------------
 				// [Block]
 				RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), EntityRoll(n->Collider), 1);
 
@@ -3038,9 +3027,7 @@ void UpdateNPCs() {
 							n->Idle = 1.0f;
 							n->State2 = 0.0f;
 						}
-
 					}
-
 				}
 
 				n->DropSpeed = 0.0f;
@@ -3106,7 +3093,6 @@ void UpdateNPCs() {
 						n->State -= FPSfactor / 80.0f;
 						if (n->State <= 0.0f) n->Idle = 1.0f;
 					}
-
 				}
 
 				n->DropSpeed = 0.0f;
@@ -3221,7 +3207,6 @@ void UpdateNPCs() {
 								MoveEntity(n->Collider, -EntityRoll(n->Collider) * 0.002f, 0.0f, 0.0f);
 
 								n->Reload -= FPSfactor;
-
 							}
 						}
 					}
@@ -3365,7 +3350,6 @@ void UpdateNPCs() {
 												Kill();
 											}
 										}
-
 									}
 								}
 
@@ -3377,9 +3361,7 @@ void UpdateNPCs() {
 								// SetAnimTime(n\obj, 173)
 							}
 						}
-
 					}
-
 				}
 
 				PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
@@ -3579,7 +3561,6 @@ void UpdateNPCs() {
 									}
 								}
 							}
-
 						}
 
 						ResetEntity(n->Collider);
@@ -3893,7 +3874,6 @@ void UpdateNPCs() {
 									AnimateNPC(n, 175.0f, 297.0f, 5.0f * n->CurrSpeed, 1);
 									// Animate2(n\obj,AnimTime(n\obj),175,297,5*n\CurrSpeed,True)
 								}
-
 							}
 
 							angle = VectorYaw(n->EnemyX - EntityX(n->Collider), 0.0f, n->EnemyZ - EntityZ(n->Collider));
@@ -3918,7 +3898,6 @@ void UpdateNPCs() {
 
 							// Animate2(n\obj,AnimTime(n\obj),464,473,0.5,False) ;attack to idle
 						}
-
 					}
 
 					if (n->State < 3.0f && !NoTarget && !n->IgnorePlayer) {
@@ -3954,11 +3933,9 @@ void UpdateNPCs() {
 							}
 
 							n->State = 1.0f;
-
 						}
 
 						n->Reload -= FPSfactor;
-
 					}
 
 					RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
@@ -4095,7 +4072,6 @@ void UpdateNPCs() {
 							// Animate2(n\obj, AnimTime(n\obj), 647, 683, n\CurrSpeed*25, False)
 
 							MoveEntity(n->Collider, 0.0f, 0.0f, -n->CurrSpeed * FPSfactor);
-
 						}
 					}
 				} else if (bbEq(n->State, 3.0f)) {
@@ -4123,7 +4099,6 @@ void UpdateNPCs() {
 
 						// Animate2(n\obj, AnimTime(n\obj), 684, 647, -n\CurrSpeed*25)
 					}
-
 				}
 
 				if (n->State > 1.0f) {
@@ -4234,7 +4209,6 @@ void UpdateNPCs() {
 
 						n->State = Max(n->State, 8.0f);
 						n->State3 = 1000.0f;
-
 					}
 
 					if (Stamina < 10.0f) {
@@ -4433,7 +4407,6 @@ void UpdateNPCs() {
 									n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
 
 									if (dist < 1.0f) n->State = 10.0f;
-
 								}
 							} else {
 								if (double(MilliSecs2()) > n->State2 && dist < 16.0f) {
@@ -4450,7 +4423,6 @@ void UpdateNPCs() {
 								}
 
 								n->CurrSpeed = CurveValue(n->Speed * 0.5f, n->CurrSpeed, 20.0f);
-
 							}
 
 							if ((prevFrame < 604.0f && n->Frame >= 604.0f) || (prevFrame < 627.0f && n->Frame >= 627.0f)) {
@@ -4491,7 +4463,6 @@ void UpdateNPCs() {
 										break;
 									}
 								}
-
 							}
 						} else {
 							//								If n\Frame <= 2191 Then
@@ -4527,7 +4498,6 @@ void UpdateNPCs() {
 
 						n->Angle = VectorYaw(EntityX(Collider) - EntityX(n->Collider), 0.0f, EntityZ(Collider) - EntityZ(n->Collider));
 						RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 30.0f), 0.0f);
-
 					}
 				} else {
 					HideEntity(n->obj);
@@ -5261,7 +5231,6 @@ void UpdateNPCs() {
 		}
 
 		CatchErrors(Chr(34) + n->NVName + Chr(34) + " NPC");
-
 	}
 
 	if (MTF_CameraCheckTimer > 0.0f && MTF_CameraCheckTimer < 6300.0f) {
@@ -5282,7 +5251,6 @@ void UpdateNPCs() {
 			PlayerDetected = 0;
 		}
 	}
-
 }
 
 void TeleportCloser(bbRef<NPCs> n) {
@@ -5327,7 +5295,6 @@ void TeleportCloser(bbRef<NPCs> n) {
 			n->PathLocation = 0;
 		}
 	}
-
 }
 
 int OtherNPCSeesMeNPC(bbRef<NPCs> me, bbRef<NPCs> other) {
@@ -5398,7 +5365,6 @@ void TeleportMTFGroup(bbRef<NPCs> n) {
 	}
 
 	DebugLog("Teleported MTF Group (dist:" + bbStr(EntityDistance(n->Collider, Collider)) + ")");
-
 }
 
 void UpdateMTFUnit(bbRef<NPCs> n) {
@@ -6512,7 +6478,6 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 								ResetEntity(n->Collider);
 							}
 						}
-
 					}
 				} else {
 					n->CurrSpeed = 0.0f;
@@ -7130,7 +7095,6 @@ void UpdateMTFUnit(bbRef<NPCs> n) {
 		RotateEntity(n->obj, -90.0f, n->Angle, 0.0f, 1);
 
 		PositionEntity(n->obj, EntityX(n->Collider, 1), EntityY(n->Collider, 1) - 0.15f, EntityZ(n->Collider, 1), 1);
-
 	}
 }
 
@@ -7159,7 +7123,11 @@ void Shoot(float x, float y, float z, float hitProb, int particles, int instaKil
 			if (WearingVest > 0) {
 				if (WearingVest == 1) {
 					switch (Rand(8)) {
-						case 1: case 2: case 3: case 4: case 5: {
+						case 1:
+						case 2:
+						case 3:
+						case 4:
+						case 5: {
 							BlurTimer = 500.0f;
 							Stamina = 0.0f;
 							ShotMessageUpdate = "A bullet penetrated your vest, making you gasp.";
@@ -7291,11 +7259,8 @@ void Shoot(float x, float y, float z, float hitProb, int particles, int instaKil
 				}
 			}
 			FreeEntity(pvt);
-
 		}
-
 	}
-
 }
 
 void PlayMTFSound(int sound, bbRef<NPCs> n) {
@@ -7394,7 +7359,6 @@ int Find860Angle(bbRef<NPCs> n, bbRef<Forest> fr) {
 
 						return bbInt(point_direction(EntityX(n->Collider), EntityZ(n->Collider), TFormedX(), TFormedZ()) + 180.0f);
 					}
-
 				}
 			}
 		}
@@ -7505,7 +7469,6 @@ void Console_SpawnNPC(std::string c_input, std::string c_state) {
 	}
 
 	CreateConsoleMsg(consoleMSG);
-
 }
 
 void ManipulateNPCBones() {
@@ -7577,7 +7540,6 @@ void ManipulateNPCBones() {
 		} else {
 		}
 	}
-
 }
 
 std::string GetNPCManipulationValue(std::string NPC, std::string bone, std::string section, int valuetype) {
@@ -7625,7 +7587,12 @@ int ChangeAngleValueForCorrectBoneAssigning(float value) {
 
 void NPCSpeedChange(bbRef<NPCs> n) {
 	switch (n->NPCtype) {
-		case NPCtype173: case NPCtypeOldMan: case NPCtype096: case NPCtype049: case NPCtype939: case NPCtypeMTF: {
+		case NPCtype173:
+		case NPCtypeOldMan:
+		case NPCtype096:
+		case NPCtype049:
+		case NPCtype939:
+		case NPCtypeMTF: {
 			switch (SelectedDifficulty->otherFactors) {
 				case NORMAL: {
 					n->Speed *= 1.1f;
@@ -7639,7 +7606,6 @@ void NPCSpeedChange(bbRef<NPCs> n) {
 			break;
 		}
 	}
-
 }
 
 int PlayerInReachableRoom(int canSpawnIn049Chamber) {
@@ -7675,7 +7641,6 @@ int PlayerInReachableRoom(int canSpawnIn049Chamber) {
 	}
 	// Return true, this means player is in reachable room
 	return 1;
-
 }
 
 int CheckForNPCInFacility(bbRef<NPCs> n) {
@@ -7729,7 +7694,6 @@ void FindNextElevator(bbRef<NPCs> n) {
 			}
 		}
 	}
-
 }
 
 void GoToElevator(bbRef<NPCs> n) {
@@ -7765,7 +7729,6 @@ void GoToElevator(bbRef<NPCs> n) {
 			}
 		}
 	}
-
 }
 
 void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed) {
@@ -7779,7 +7742,6 @@ void FinishWalking(bbRef<NPCs> n, float startframe, float endframe, float speed)
 			AnimateNPC(n, endframe, startframe, -speed, 0);
 		}
 	}
-
 }
 
 void ChangeNPCTextureID(bbRef<NPCs> n, int textureid) {
@@ -7801,7 +7763,6 @@ void ChangeNPCTextureID(bbRef<NPCs> n, int textureid) {
 	MeshCullBox(n->obj, -MeshWidth(ClassDObj), -MeshHeight(ClassDObj), -MeshDepth(ClassDObj), MeshWidth(ClassDObj) * 2.0f, MeshHeight(ClassDObj) * 2.0f, MeshDepth(ClassDObj) * 2.0f);
 
 	SetNPCFrame(n, n->Frame);
-
 }
 
 // ~IDEal Editor Parameters:

@@ -32,7 +32,6 @@ void PokeString(int bankHandle, int offset, const std::string &value) {
 
 	// Add the null byte to end of string
 	PokeByte(bankHandle, bankPos, 0);
-
 }
 
 // ;; <summary>Reads a string from a memory bank.</summary>
@@ -60,7 +59,6 @@ std::string PeekString(int bankHandle, int offset) {
 	}
 
 	return peekedString;
-
 }
 
 // ;; <summary>Dumps the contents of a bank to the debuglog. Useful for examining the contents of a bank.</summary>
@@ -90,5 +88,4 @@ void DumpBank(int bankHandle, int rowSize) {
 
 	// Any extra data not dumped.
 	DebugLog(dumpString + "   " + ascString);
-
 }

@@ -3,7 +3,8 @@
 
 int AATextEnable;
 int AASelectedFont;
-int AATextCam; bbVec<int, 151> AATextSprite;
+int AATextCam;
+bbVec<int, 151> AATextSprite;
 int AACharW, AACharH;
 int AATextEnable_Prev;
 
