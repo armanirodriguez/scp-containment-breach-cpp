@@ -68,3 +68,10 @@ foreach(src ${TEST_SOURCES})
   set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE
     PASS_REGULAR_EXPRESSION "${name}: (PASS|all checks passed)")
 endforeach()
+
+# ---- Python tests: the tools of the refactor check themselves. Without Python they are not registered. ----
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME tokdiff_test COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/refactor/test_tokdiff.py)
+  set_tests_properties(tokdiff_test PROPERTIES PASS_REGULAR_EXPRESSION "tokdiff_test: PASS")
+endif()
