@@ -328,25 +328,13 @@ void bbMain() {
 	ErrorFile = ErrorFile + bbStr(ErrorFileInd) + ".txt";
 	VersionNumber = "1.3.11";
 	CompatibleNumber = "1.3.11";
-	EnableSFXRelease = GetINIInt(OptionFile, "audio", "sfx release");
+	game().options.load();
 	EnableSFXRelease_Prev = EnableSFXRelease;
-	CanOpenConsole = GetINIInt(OptionFile, "console", "enabled");
 	ArrowIMG.dim(4);
-	LauncherWidth = bbInt(Min(float(GetINIInt(OptionFile, "launcher", "launcher width")), 1024.0f));
-	LauncherHeight = bbInt(Min(float(GetINIInt(OptionFile, "launcher", "launcher height")), 768.0f));
-	LauncherEnabled = GetINIInt(OptionFile, "launcher", "launcher enabled");
-	GraphicWidth = GetINIInt(OptionFile, "options", "width");
-	GraphicHeight = GetINIInt(OptionFile, "options", "height");
 	Depth = 0;
-	Fullscreen = GetINIInt(OptionFile, "options", "fullscreen");
-	SelectedGFXDriver = bbInt(Max(float(GetINIInt(OptionFile, "options", "gfx driver")), 1.0f));
-	ShowFPS = GetINIInt(OptionFile, "options", "show FPS");
 	TotalGFXModes = CountGfxModes3D();
 	GfxModeWidths.dim(TotalGFXModes);
 	GfxModeHeights.dim(TotalGFXModes);
-	BorderlessWindowed = GetINIInt(OptionFile, "options", "borderless windowed");
-	EnableRoomLights = GetINIInt(OptionFile, "options", "room lights enabled");
-	TextureDetails = GetINIInt(OptionFile, "options", "texture details");
 	switch (TextureDetails) {
 		case 0: {
 			TextureFloat = 0.8f;
@@ -369,9 +357,6 @@ void bbMain() {
 			break;
 		}
 	}
-	ConsoleOpening = GetINIInt(OptionFile, "console", "auto opening");
-	SFXVolume = GetINIFloat(OptionFile, "audio", "sound volume");
-	Bit16Mode = GetINIInt(OptionFile, "options", "16bit");
 
 	bbInclude_AAText();
 
@@ -454,11 +439,7 @@ void bbMain() {
 	MenuScale = float(GraphicHeight) / 1024.0f;
 
 	SetBuffer(BackBuffer());
-	Framelimit = GetINIInt(OptionFile, "options", "framelimit");
-	Vsync = GetINIInt(OptionFile, "options", "vsync");
-	Opt_AntiAlias = GetINIInt(OptionFile, "options", "antialias");
 	CurrFrameLimit = float(Framelimit - 19) / 100.0f;
-	ScreenGamma = GetINIFloat(OptionFile, "options", "screengamma");
 	SeedRnd(MilliSecs());
 	CanSave = 1;
 
@@ -494,23 +475,11 @@ void bbMain() {
 	mouse_right_limit = GraphicsWidth() - 250;
 	mouse_top_limit = 150;
 	mouse_bottom_limit = GraphicsHeight() - 150;
-	KEY_RIGHT = GetINIInt(OptionFile, "binds", "Right key");
-	KEY_LEFT = GetINIInt(OptionFile, "binds", "Left key");
-	KEY_UP = GetINIInt(OptionFile, "binds", "Up key");
-	KEY_DOWN = GetINIInt(OptionFile, "binds", "Down key");
-	KEY_BLINK = GetINIInt(OptionFile, "binds", "Blink key");
-	KEY_SPRINT = GetINIInt(OptionFile, "binds", "Sprint key");
-	KEY_INV = GetINIInt(OptionFile, "binds", "Inventory key");
-	KEY_CROUCH = GetINIInt(OptionFile, "binds", "Crouch key");
-	KEY_SAVE = GetINIInt(OptionFile, "binds", "Save key");
-	KEY_CONSOLE = GetINIInt(OptionFile, "binds", "Console key");
-	MouseSmooth = GetINIFloat(OptionFile, "options", "mouse smoothing", 1.0f);
 	Playable = 1;
 	BlinkEffect = 1.0f;
 	StaminaEffect = 1.0f;
 
 	bbInclude_Achievements();
-	InvertMouse = GetINIInt(OptionFile, "options", "invert mouse y");
 	NoClipSpeed = 2.0f;
 	CoffinDistance = 100.0f;
 	LightsOn = 1;
@@ -557,14 +526,7 @@ void bbMain() {
 	CreateConsoleMsg("  - disable106/enable106");
 	CreateConsoleMsg("  - 173state/106state/096state");
 	CreateConsoleMsg("  - spawn [npc type]");
-	BumpEnabled = GetINIInt("options.ini", "options", "bump mapping enabled");
-	HUDenabled = GetINIInt("options.ini", "options", "HUD enabled");
-	Brightness = bbInt(GetINIFloat("options.ini", "options", "brightness"));
-	CameraFogNear = GetINIFloat("options.ini", "options", "camera fog near");
-	CameraFogFar = GetINIFloat("options.ini", "options", "camera fog far");
 	StoredCameraFogFar = CameraFogFar;
-	MouseSens = GetINIFloat("options.ini", "options", "mouse sensitivity");
-	EnableVRam = GetINIInt("options.ini", "options", "enable vram");
 
 	// Include "Dreamfilter.bb": declarations only
 	LightSpriteTex.dim(10);
@@ -596,7 +558,6 @@ void bbMain() {
 	Music(23) = "Ending";
 	Music(24) = "Credits";
 	Music(25) = "SaveMeFrom";
-	MusicVolume = GetINIFloat(OptionFile, "audio", "music volume");
 	MusicCHN = StreamSound_Strict("SFX\\Music\\" + Music(2) + ".ogg", MusicVolume, Mode);
 	CurrMusicVolume = 1.0f;
 	NowPlaying = 2;
@@ -649,8 +610,6 @@ void bbMain() {
 	NVGImages = LoadAnimImage("GFX\\battery.png", 64, 64, 0, 2);
 	MaskImage(NVGImages, 255, 0, 255);
 	Wearing1499 = 0;
-	EnableUserTracks = GetINIInt(OptionFile, "audio", "enable user tracks");
-	UserTrackMode = GetINIInt(OptionFile, "audio", "user track setting");
 	UserTrackCheck = 0;
 	UserTrackCheck2 = 0;
 	UserTrackMusicAmount = 0;
@@ -669,7 +628,6 @@ void bbMain() {
 	room2gw_z = 0.0f;
 	menuroomscale = 8.0f / 2048.0f;
 	CurrMenu_TestIMG = "";
-	ParticleAmount = GetINIInt(OptionFile, "options", "particle amount");
 	NavImages.dim(5);
 	for (i = 0; i <= 3; i++) {
 		NavImages(i) = LoadImage_Strict("GFX\\navigator\\roomborder" + bbStr(i) + ".png");

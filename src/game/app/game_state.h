@@ -58,6 +58,9 @@ struct Options {
 	float prevMusicVolume = 0.0f; // was PrevMusicVolume
 	float prevSfxVolume = 0.0f; // was PrevSFXVolume
 	int particleAmount = 0; // was ParticleAmount
+
+	void load(); // the options.ini reads at start-up (bbMain)
+	void save(); // was the body of SaveOptionsINI
 };
 
 struct Clock {
