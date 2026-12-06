@@ -14,6 +14,7 @@ bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z) {
 	n->MaxGravity = 0.2f;
 	n->CollRadius = 0.2f;
 	n->FallingPickDistance = 10.0f;
+	if (core::coverage::on()) core::coverage::hit("npc_create", bbStr(NPCtype));
 	switch (NPCtype) {
 		case NPCtype173: {
 			n->NVName = "SCP-173";
@@ -626,6 +627,7 @@ void UpdateNPCs() {
 		// A variable to determine if the NPC is in the facility or not
 		n->InFacility = CheckForNPCInFacility(n);
 
+		if (core::coverage::on() && core::get(n)) core::coverage::hit("npc", bbStr(n->NPCtype));
 		switch (n->NPCtype) {
 			case NPCtype173: {
 

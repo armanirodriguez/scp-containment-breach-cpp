@@ -28,6 +28,7 @@
 #include "core/ini.h"
 #include "core/util.h"
 #include "core/strict_load.h"
+#include "core/coverage.h"
 
 #include "audio/types.h"
 #include "world/types.h"

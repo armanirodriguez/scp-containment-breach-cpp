@@ -21,6 +21,7 @@ void FillRoom(bbRef<Room> r) {
 
 	int t1 = 0; // , Bump
 
+	if (core::coverage::on() && core::get(r) && core::get(r->roomTemplate)) core::coverage::hit("room", r->roomTemplate->Name);
 	do { // flat else-if chain
 		if (r->roomTemplate->Name == "room860") {
 			// the wooden door

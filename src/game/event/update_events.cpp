@@ -36,6 +36,10 @@ void UpdateEvents() {
 	UpdateRooms();
 
 	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		if (core::coverage::on()) {
+			core::coverage::hit("event", e->EventName);
+			if (e->room == PlayerRoom) core::coverage::hit("event_inroom", e->EventName);
+		}
 		do { // flat else-if chain
 			if (e->EventName == "exit1") {
 				if (RemoteDoorOn == 0) {

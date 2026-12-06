@@ -1095,6 +1095,7 @@ void DrawGUI() {
 	} else { // invopen = False
 
 		if (SelectedItem != nullptr) {
+			if (core::coverage::on() && core::get(SelectedItem->itemtemplate)) core::coverage::hit("item", SelectedItem->itemtemplate->tempname);
 			if (SelectedItem->itemtemplate->tempname == "nvgoggles") {
 				if (Wearing1499 == 0 && WearingHazmat == 0) {
 					if (WearingNightVision == 1) {

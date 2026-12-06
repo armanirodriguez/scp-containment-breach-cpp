@@ -9,6 +9,7 @@ void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
 	RefinedItems++;
 
 	bbRef<Item> it2;
+	if (core::coverage::on() && core::get(item) && core::get(item->itemtemplate)) core::coverage::hit("914", item->itemtemplate->name + "|" + setting);
 	if (item->itemtemplate->name == "Gas Mask" || item->itemtemplate->name == "Heavy Gas Mask") {
 		if (setting == "rough" || setting == "coarse") {
 			d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);

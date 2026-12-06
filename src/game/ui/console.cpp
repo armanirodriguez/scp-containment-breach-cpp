@@ -203,6 +203,7 @@ void UpdateConsole() {
 				StrTemp = Lower(ConsoleInput);
 			}
 
+			if (core::coverage::on()) core::coverage::hit("console", Lower(StrTemp));
 			if (std::string sel = Lower(StrTemp); sel == "help") {
 				if (Instr(ConsoleInput, " ") != 0) {
 					StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));

@@ -280,6 +280,7 @@ void QuickLoadEvents() {
 	// might be a good idea to use QuickLoadPercent to determine the "steps" of the loading process
 	// instead of magic values in e\eventState and e\eventStr
 
+	if (core::coverage::on() && core::get(e)) core::coverage::hit("quickload", e->EventName);
 	if (e->EventName == "room2sl") {
 		if (bbEq(e->EventState, 0.0f) && e->EventStr != "") {
 			if ((e->EventStr != "") & (Left(e->EventStr, 4) != "load")) {

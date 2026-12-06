@@ -3,6 +3,7 @@
 
   python tools/regress.py record [scenario ...]   run the scenarios, keep the results as the golden set
   python tools/regress.py check  [scenario ...]   run them again and compare with the golden set
+  python tools/regress.py coverage [scenario ...] merges the coverage files of the last check or record
   python tools/regress.py selftest                checks the trace comparison itself, without running the game
   options: --exe <file> (default build/bin/scpcb.exe), -j <n> scenarios at once (default 4)
 
@@ -11,7 +12,9 @@ a fresh directory build/regress/<golden|check>/<name>/ with BB_DETERMINISTIC=1, 
 (engine/gx/gxtrace.h): one line per presented frame with hashes of its pixels, its sound and its 2D text, followed
 by the text itself. BB_DUMPWORLD=1 makes the game append the world it generated or loaded to worlddump.txt
 (src/game/world/world_dump.cpp). Compared are the traces, frame by frame, and every file the game wrote (Saves/,
-options.ini, worlddump.txt).
+options.ini, worlddump.txt). BB_COVERAGE=coverage.txt makes the game count which keys of its content chains ran
+(src/game/core/coverage.h); check does not compare it, and the command coverage merges the files of the newest
+run of each scenario and lists per chain the keys that were hit, with counts, and those no scenario hit.
 
 On a difference, check reports per scenario the first divergent frame, which hashes differ, the game time, the
 script "log" markers before and after it, the text of that frame from both runs, the first frame whose text differs,
@@ -60,7 +63,8 @@ def run(name, exe, rundir, shots=()):
     shutil.copy(os.path.join(SCENARIOS, name + '.ini'), os.path.join(rundir, 'options.ini'))
     trace = os.path.join(rundir, 'trace.txt')
     env = dict(os.environ, BB_BASEDIR=REPO, BB_AUTOMATION=os.path.join(SCENARIOS, name + '.txt'),
-               BB_DETERMINISTIC='1', BB_TRACE=trace, BB_TRACE_TEXT='1', BB_DUMPWORLD='1')
+               BB_DETERMINISTIC='1', BB_TRACE=trace, BB_TRACE_TEXT='1', BB_DUMPWORLD='1',
+               BB_COVERAGE=os.path.join(rundir, 'coverage.txt'))
     env.pop('BB_AUDIO_CAPTURE', None)
     env.pop('BB_TRACE_SHOTS', None)
     if shots:
@@ -362,6 +366,105 @@ def check(names, exe, jobs):
     return failed, len(names)
 
 
+# ---------------------------------------------------------------- coverage
+# The chains that BB_COVERAGE counts (src/game/core/coverage.h): kind -> (file, function, subject). The keys a
+# chain can choose are the string literals compared with "subject ==" in the function, read with the tokenizer
+# of tools/refactor/tokdiff.py; for the NPC kinds they are the NPCtype constants of npc/npc.h.
+CHAINS = {
+    'event': ('event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
+    'event_inroom': ('event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
+    'quickload': ('event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName'),
+    'room': ('world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name'),
+    'item': ('ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname'),
+    '914': ('item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name'),   # hit key: name|setting
+    'console': ('ui/console.cpp', 'UpdateConsole', 'sel'),
+}
+NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number
+
+
+def _tokens(rel):
+    sys.path.insert(0, os.path.join(REPO, 'tools', 'refactor'))
+    import tokdiff
+    path = os.path.join(REPO, 'src', 'game', rel)
+    with open(path, 'rb') as f:
+        return tokdiff, tokdiff.code(tokdiff.lex(f.read(), path)[0])
+
+
+def chain_keys(rel, function, subject):
+    """The string literals compared with 'subject ==' inside the definition of function in src/game/rel."""
+    tokdiff, toks = _tokens(rel)
+    text = [t.text for t in toks]
+    subj = subject.split()
+    for i in range(len(toks) - 1):   # the definition: name ( ... ) {
+        if text[i] == function and text[i + 1] == '(':
+            depth, j = 0, i + 1
+            while True:
+                depth += {'(': 1, ')': -1}.get(text[j], 0)
+                j += 1
+                if depth == 0:
+                    break
+            if text[j] == '{':
+                break
+    else:
+        sys.exit(f'regress: no definition of {function} in {rel}')
+    depth, end = 0, j
+    while True:
+        depth += {'{': 1, '}': -1}.get(text[end], 0)
+        end += 1
+        if depth == 0:
+            break
+    keys = set()
+    for k in range(j, end - len(subj) - 1):
+        if text[k:k + len(subj)] == subj and text[k + len(subj)] == '==' and toks[k + len(subj) + 1].kind == tokdiff.STRING:
+            if k == 0 or text[k - 1] not in ('->', '.'):
+                keys.add(text[k + len(subj) + 1][1:-1])
+    return keys
+
+
+def npc_kinds():
+    """NPCtype constants of npc/npc.h: number -> name."""
+    tokdiff, toks = _tokens('npc/npc.h')
+    text = [t.text for t in toks]
+    return {text[i + 4]: text[i + 2] for i in range(len(text) - 4)
+            if text[i:i + 2] == ['constexpr', 'int'] and text[i + 2].startswith('NPCtype') and text[i + 3] == '='}
+
+
+def coverage(names):
+    """Merges the coverage files of the newest run of each scenario (build/regress/check or golden)."""
+    hits, used = collections.defaultdict(collections.Counter), []
+    for n in names:
+        files = [p for p in (os.path.join(OUT, d, n, 'coverage.txt') for d in ('check', 'golden')) if os.path.exists(p)]
+        if not files:
+            print(f'{n}: no coverage file')
+            continue
+        path = max(files, key=os.path.getmtime)
+        used.append(f'{n} ({os.path.basename(os.path.dirname(os.path.dirname(path)))})')
+        with open(path, encoding='latin-1') as f:
+            for line in f:
+                kind, key, count = line.rstrip('\n').split('\t')
+                hits[kind][key] += int(count)
+    print('coverage of ' + ', '.join(used))
+    npcs = npc_kinds()
+    for kind in list(CHAINS) + list(NPC_KINDS):
+        got = hits.pop(kind, collections.Counter())
+        if kind in NPC_KINDS:
+            known, label = set(npcs), lambda k: f'{npcs.get(k, "?")} ({k})'
+            branch = dict.fromkeys(got, None)
+        else:
+            known, label = chain_keys(*CHAINS[kind]), lambda k: k
+            branch = {k: k.split('|')[0] if kind == '914' else k for k in got}
+        reached = {branch[k] if branch[k] is not None else k for k in got}
+        missing = sorted(known - reached)
+        print(f'{kind}: {len(known & reached)} of {len(known)} keys hit')
+        for k in sorted(got):
+            extra = '' if (branch[k] if branch[k] is not None else k) in known else '  (no branch of its own)'
+            print(f'    {label(k)}: {got[k]}{extra}')
+        if missing:
+            print(f'  not hit ({len(missing)}): ' + ', '.join(label(k) for k in missing))
+    for kind, got in sorted(hits.items()):
+        print(f'{kind}: (not a known chain) ' + ', '.join(f'{k}: {c}' for k, c in sorted(got.items())))
+
+
 def selftest():
     import tempfile
     def trace(path, rows):
@@ -386,7 +489,7 @@ def selftest():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('command', choices=('record', 'check', 'selftest'))
+    ap.add_argument('command', choices=('record', 'check', 'coverage', 'selftest'))
     ap.add_argument('scenarios', nargs='*')
     ap.add_argument('--exe', default=os.path.join(REPO, 'build', 'bin', 'scpcb.exe'))
     ap.add_argument('-j', type=int, default=4, help='scenarios run at once (default 4)')
@@ -395,6 +498,9 @@ def main():
         selftest()
         return 0
     names = scenario_names(a.scenarios)
+    if a.command == 'coverage':
+        coverage(names)
+        return 0
     start = time.time()
     failed, n = (record if a.command == 'record' else check)(names, os.path.abspath(a.exe), max(1, a.j))
     print(f'REGRESS: {"FAIL" if failed else "PASS"} {n - len(failed)}/{n} {" ".join(failed)}'.rstrip()
