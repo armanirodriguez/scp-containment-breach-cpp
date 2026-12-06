@@ -25,7 +25,9 @@ rand      No statement in src/ with two or more Rand/Rnd calls, apart from those
           in which the original ran them.
           A statement here is what stands between ";", "{" and "}". The head of an if, for, while or switch
           is one of its own, and so is everything inside parentheses, a lambda body and a braced initialiser.
-          Not seen: calls inside a macro body, and two braced temporaries in one expression (T{Rand(2)}).
+          Not seen: calls inside a macro body; a call inside a braced temporary (T{Rand(2)}) next to a call
+          outside it or in another one; a call inside a lambda that has "-> T", mutable or noexcept before
+          its body next to a call outside it.
           A baseline entry is the hash of the statement's tokens, so a statement can move or be reformatted.
           The baseline has no such entry today: the translator gave every call its own statement.
 format    clang-format finds nothing to change in src/ and tests/game/. clang-format is looked for on PATH and
