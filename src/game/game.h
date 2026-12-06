@@ -21,6 +21,7 @@
 #include "core/math.h"
 #include "core/ini.h"
 #include "core/util.h"
+#include "core/strict_load.h"
 
 #include "audio/types.h"
 #include "world/types.h"
