@@ -9,6 +9,7 @@ void testMath(); // math_test.cpp
 void testBlitz(); // blitz_test.cpp
 void testRegistry(); // registry_test.cpp
 void testAchievements(); // achievements_test.cpp
+void testItemTemplates(); // item_templates_test.cpp
 
 static int failures = 0;
 
@@ -23,6 +24,7 @@ int main() {
 	testBlitz();
 	testRegistry();
 	testAchievements();
+	testItemTemplates();
 
 	if (failures != 0) {
 		std::printf("game_tests: FAIL (%d checks failed)\n", failures);

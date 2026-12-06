@@ -1,5 +1,9 @@
 #include "game.h"
 
+#include <algorithm>
+#include <charconv>
+#include <set>
+
 bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath, std::string invimgpath2, int Anim, int texflags) {
 	bbRef<ItemTemplate> it2;
 	bbRef<ItemTemplate> it = bbNew<ItemTemplate>();
@@ -397,4 +401,112 @@ void InitItemTemplates() {
 			it->tex = 0;
 		}
 	}
+}
+
+std::vector<ItemTemplateSpec> parseItemTemplates(std::string_view text, std::string &error) {
+	const auto trim = [](std::string_view s) {
+		const size_t first = s.find_first_not_of(" \t\r");
+		if (first == std::string_view::npos) return std::string_view{};
+		return s.substr(first, s.find_last_not_of(" \t\r") - first + 1);
+	};
+	// The whole value is the number, read as from_chars reads it: a float rounds once, like a literal.
+	const auto number = [](std::string_view s, auto &out) {
+		const auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), out);
+		return ec == std::errc{} && end == s.data() + s.size();
+	};
+
+	std::vector<ItemTemplateSpec> specs;
+	std::set<std::string, std::less<>> sections, keys; // keys: those the current section has given
+	std::string problem;
+	int lineNo = 0, problemLine = 0, sectionLine = 0;
+	// The keys without a default; on a problem, problemLine is the section's line.
+	const auto complete = [&] {
+		for (std::string_view key : {"name", "tempname", "model", "invimg", "scale"}) {
+			if (!keys.contains(key)) {
+				problem = "the section that starts here has no " + std::string(key);
+				problemLine = sectionLine;
+				return false;
+			}
+		}
+		return true;
+	};
+
+	for (size_t pos = 0; pos < text.size() && problem.empty();) {
+		const size_t end = std::min(text.find('\n', pos), text.size());
+		const std::string_view line = trim(text.substr(pos, end - pos));
+		pos = end + 1;
+		problemLine = ++lineNo;
+		if (line.empty() || line.front() == ';') continue;
+
+		if (line.front() == '[') {
+			if (line.back() != ']') {
+				problem = "a section name must end with ]";
+			} else if (specs.empty() || complete()) {
+				if (!sections.emplace(line.substr(1, line.size() - 2)).second) {
+					problem = "the section " + std::string(line) + " is there twice";
+				} else {
+					specs.emplace_back();
+					keys.clear();
+					sectionLine = lineNo;
+				}
+			}
+			continue;
+		}
+
+		const size_t eq = line.find('=');
+		if (eq == std::string_view::npos) {
+			problem = "a line must be [section], key = value or a ; comment";
+			continue;
+		}
+		if (specs.empty()) {
+			problem = "a key before the first section";
+			continue;
+		}
+		const std::string_view key = trim(line.substr(0, eq)), value = trim(line.substr(eq + 1));
+		ItemTemplateSpec &s = specs.back();
+		bool ok = true;
+		if (key == "name")
+			s.name = value;
+		else if (key == "tempname")
+			s.tempname = value;
+		else if (key == "model")
+			s.model = value;
+		else if (key == "invimg")
+			s.invimg = value;
+		else if (key == "img")
+			s.img = value;
+		else if (key == "scale")
+			ok = number(value, s.scale);
+		else if (key == "tex")
+			s.tex = value;
+		else if (key == "invimg2")
+			s.invimg2 = value;
+		else if (key == "anim")
+			ok = number(value, s.anim);
+		else if (key == "texflags")
+			ok = number(value, s.texflags);
+		else if (key == "sound")
+			ok = number(value, s.sound);
+		else if (key == "color") { // r, g, b: three numbers with commas between them
+			s.color.clear();
+			for (std::string_view rest = value; ok;) {
+				const size_t comma = rest.find(',');
+				ok = number(trim(rest.substr(0, comma)), s.color.emplace_back());
+				if (comma == std::string_view::npos) break;
+				rest.remove_prefix(comma + 1);
+			}
+			ok = ok && s.color.size() == 3;
+		} else {
+			problem = "unknown key " + std::string(key);
+			continue;
+		}
+		if (!ok)
+			problem = "the value of " + std::string(key) + " is not " + (key == "color" ? "r, g, b" : "a number");
+		else if (!keys.emplace(key).second)
+			problem = "the key " + std::string(key) + " is there twice";
+	}
+	if (problem.empty() && !specs.empty()) complete();
+	if (problem.empty()) return specs;
+	error = "line " + bbStr(problemLine) + ": " + problem;
+	return {};
 }
