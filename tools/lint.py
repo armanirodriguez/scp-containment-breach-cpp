@@ -16,7 +16,7 @@ globals   The number of mutable namespace-scope variables in src/ must not excee
           baseline. Counted: every name that a variable definition declares outside functions and classes
           unless the object is const or constexpr, with or without inline or extern. A reference does not
           count: it holds no state, and what it names is counted where it is defined or lives in Game. So
-          the legacy aliases of M14 ("inline T &OldName = gGame.sub.member;") are not counted. State belongs
+          the legacy aliases of M14 ("inline constinit T &OldName = gGame.sub.member;") are not counted. State belongs
           in Game (docs/ARCHITECTURE.md 6), so this number may only fall. Lower the baseline when it does.
           A prototype can count too: "bool endsWith(std::string_view, std::string_view);" reads like a variable
           with an initialiser in parentheses until a parameter has a name. "int f(bbRef<Room> r);" is known

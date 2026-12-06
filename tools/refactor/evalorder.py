@@ -82,6 +82,13 @@ WHAT IT DOES NOT COVER.
     coarse as any field: it meets every field of that name, whatever the object.
   - Declarations that mentions() does not recognise (a lambda parameter, a structured binding, a
     declaration behind a case label) count as mentions of the alias: more units, never fewer.
+  - Whether an object is alive. A comparison of a reference with Null or with another reference reads it
+    (bbRef compares live()), but a bare mention of a reference counts as a read of the variable alone;
+    only a field access reads "deleted". So a call that deletes the object is not seen as meeting a
+    comparison of its reference in the same statement: "(R != nullptr) + delR()" is no hit. src/ had no
+    such statement when M14 ran (searched with a stricter copy of the check, in which every "==", "!=" and
+    nullptr, every field access and every mention of an alias of reference type read whether any object
+    is alive and every Delete wrote it).
 """
 import argparse
 import os
@@ -119,9 +126,11 @@ DOMAIN_OF = (           # every row that matches counts: (domain, names that wri
     ('handles', r'bbHandle|bbDelete\w*', r'bbObject'),      # Handle() gives an object its number on first use
     ('engine', r'Flip|Delay|VWait|WaitTimer', r''),
 )
-# Engine functions that return a value and still change the engine's state; every void one does.
+# Engine functions that return a value and still change the engine's state; every void one does. The three
+# getters of the last line make a new brush or texture handle.
 WRITERS = re.compile(r'(Create|Copy|Load|Add|Extract|Play|Emit|Save|Open|Exec|Free|Stop|FSOUND_|BlitzMovie_|api_Set)\w*$'
-                     r'|CameraPick$|EntityPick$|LinePick$|GlobalMemoryStatus$|bbRead\w+$|bbRestore$')
+                     r'|CameraPick$|EntityPick$|LinePick$|GlobalMemoryStatus$|bbRead\w+$|bbRestore$'
+                     r'|Get(Surface|Entity)Brush$|GetBrushTexture$')
 NOCALL = {'if', 'for', 'while', 'switch', 'return', 'sizeof', 'catch'}
 KINDS = ('g', 'f', 'd')                         # globals, fields, domains
 
@@ -524,6 +533,7 @@ void h10(bbRef<T> t) { int a = R->v + delT(t); }
 void h11() { int a = rnd() + rnd(); }
 void h12() { int a = X + [&] { return bump(); }(); }
 void h13() { while ([&] { return X + bump(); }()) {} }
+void h14(int s) { int a = GetSurfaceBrush(s) + GetBrushTexture(s); }
 void n1() { int a = bump(); X = bump(); X += bump(); }
 void n2() { int a = pure(X) + pure(Y); }
 void n3() { int a = pure(bump()) + Y; }
@@ -538,7 +548,7 @@ void n9() { A(pure(X)) = bump(); }
 
 def selftest(root):
     """The rules of mentions() and is_write(), then planted statements of each kind in a one-file tree:
-    exactly h1..h13 must be hits."""
+    exactly h1..h14 must be hits."""
     def run(src, name='G'):
         c = next(c for c in td.chunk(td.code(td.lex(src.encode(), 't')[0]), 't') if c.kind == 'function')
         free, hid = mentions(c, name)
@@ -563,7 +573,7 @@ def selftest(root):
         with open(os.path.join(tmp, 't.cpp'), 'w') as f:
             f.write(SELFTEST)
         hits = scan(root, {'X', 'Y', 'A', 'R'}, tmp)[0]
-    assert {h[1] for h in hits} == {'h%d' % k for k in range(1, 14)}, sorted({h[1] for h in hits})
+    assert {h[1] for h in hits} == {'h%d' % k for k in range(1, 15)}, sorted({h[1] for h in hits})
 
 
 def alias_names(root):
@@ -587,6 +597,8 @@ def main():
         sys.exit('evalorder: no alias found in %s' % os.path.join(a.root, ALIASES))
     hits, pairs, total, funcs = scan(a.root, names)
     for n in a.why:
+        if n not in total:
+            sys.exit('evalorder: no function %s' % n)
         for rw, sets in (('reads', total[n].r), ('writes', total[n].w)):
             for k in KINDS:
                 print('%s %s %s: %s' % (n, rw, k, ' '.join(sorted(sets[k]))))
