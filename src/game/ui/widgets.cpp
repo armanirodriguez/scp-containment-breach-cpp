@@ -764,3 +764,12 @@ int Button(int x, int y, int width, int height, std::string txt, int disabled) {
 	}
 	return 0;
 }
+
+int MouseOn(int x, int y, int width, int height) {
+	if ((ScaledMouseX() > x) & (ScaledMouseX() < x + width)) {
+		if ((ScaledMouseY() > y) & (ScaledMouseY() < y + height)) {
+			return 1;
+		}
+	}
+	return 0;
+}
