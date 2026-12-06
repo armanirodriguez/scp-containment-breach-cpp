@@ -159,6 +159,7 @@ std::vector<ItemTemplateSpec> parseItemTemplates(std::string_view text, std::str
 		return true;
 	};
 
+	if (text.starts_with("\xEF\xBB\xBF")) text.remove_prefix(3); // the byte order mark some editors write
 	for (size_t pos = 0; pos < text.size() && problem.empty();) {
 		const size_t end = std::min(text.find('\n', pos), text.size());
 		const std::string_view line = trim(text.substr(pos, end - pos));
@@ -233,7 +234,11 @@ std::vector<ItemTemplateSpec> parseItemTemplates(std::string_view text, std::str
 		else if (!keys.emplace(key).second)
 			problem = "the key " + std::string(key) + " is there twice";
 	}
-	if (problem.empty() && !specs.empty()) complete();
+	if (problem.empty() && specs.empty()) {
+		error = "no item templates"; // else the game would stop later, at the first CreateItem
+		return {};
+	}
+	if (problem.empty()) complete();
 	if (problem.empty()) return specs;
 	error = "line " + bbStr(problemLine) + ": " + problem;
 	return {};

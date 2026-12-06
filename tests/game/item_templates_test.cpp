@@ -120,6 +120,20 @@ void testParser() {
 	check(failsAt(section + "[c|d]\nname = n\n[e|f]\n" + std::string(kRequired), 7),
 	    "a section without its required keys is an error, reported at the section");
 	check(failsAt(section + "\n[c|d]\nname = n\n", 8), "also the last section");
+
+	const std::string bom = "\xEF\xBB\xBF";
+	std::string bomError;
+	const std::vector<ItemTemplateSpec> withBom = parseItemTemplates(bom + "; saved by Notepad\n" + section, bomError);
+	check(bomError.empty() && withBom.size() == 1 && withBom[0].name == "n", "a leading byte order mark is skipped");
+	check(failsAt(bom + section + "this is no key\n", 7), "after a byte order mark the lines keep their numbers");
+
+	const auto noTemplates = [](const std::string &text) {
+		std::string error;
+		return parseItemTemplates(text, error).empty() && error == "no item templates";
+	};
+	check(noTemplates(""), "an empty file is an error");
+	check(noTemplates("; a comment\n\n  \r\n"), "a file of comments and blank lines is an error");
+	check(noTemplates(bom), "a byte order mark alone is an error");
 }
 
 } // namespace

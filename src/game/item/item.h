@@ -70,7 +70,8 @@ struct Item : bbObj {
 bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath = "", std::string invimgpath2 = "", int Anim = 0, int texflags = 9);
 void InitItemTemplates();
 // The templates of an items.ini text, in file order. On a malformed line it returns nothing and the reason, such
-// as "line 12: unknown key foo", in error; error is left empty on success. No engine calls.
+// as "line 12: unknown key foo", in error, and on a text without any section "no item templates"; error is left
+// empty on success. A leading UTF-8 byte order mark is skipped. No engine calls.
 std::vector<ItemTemplateSpec> parseItemTemplates(std::string_view text, std::string &error);
 bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y, float z, int r = 0, int g = 0, int b = 0, float a = 1.0f, int invSlots = 0);
 void RemoveItem(bbRef<Item> i);

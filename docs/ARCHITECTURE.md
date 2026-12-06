@@ -427,7 +427,7 @@ struct CombineRule {                       // dragging one item onto another; fi
 - Combining stays as ordered rules, because its conditions are nested and use negative lists.
 - Use hooks keep their drawing and their logic interleaved, because DrawGUI consumes Rand between draw calls.
 
-*Status: the templates are data since M28. InitItemTemplates (item/item_templates.cpp) reads `bbResolvePath("Data\\items.ini")` with std::ifstream, parses it with parseItemTemplates (item/item.h; no engine calls) and calls CreateItemTemplate for each section, followed by the unchanged post-processing. A mod replaces the file as a whole through the overlay until M37 merges it. A malformed file stops the game with a RuntimeError that names the line: right for the base file, and M37 decides how a bad section of a mod is skipped instead (15.9). Behaviour: M29-M30.*
+*Status: the templates are data since M28. InitItemTemplates (item/item_templates.cpp) reads `bbResolvePath("Data\\items.ini")` with std::ifstream, parses it with parseItemTemplates (item/item.h; no engine calls) and calls CreateItemTemplate for each section, followed by the unchanged post-processing. A mod replaces the file as a whole through the overlay until M37 merges it. A malformed file stops the game with a RuntimeError that names the line, and a file without any section with one that says "no item templates"; a leading UTF-8 byte order mark is skipped, as the mod manager skips it. That is right for the base file, and M37 decides how a bad section of a mod is skipped instead (15.9). Behaviour: M29-M30.*
 
 ### 7.8 SCP-914
 
