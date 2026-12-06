@@ -54,12 +54,12 @@ target_link_libraries(bbengine PUBLIC bbconfig PRIVATE raylib opengl32 winmm)
 # An OBJECT library, not a static one: the linker takes every object, so it can never drop a file that
 # nothing refers to by name. scpcb.rc gives the exe and its window the game's icon.
 file(GLOB_RECURSE GAME_SOURCES CONFIGURE_DEPENDS src/game/*.cpp)
-list(FILTER GAME_SOURCES EXCLUDE REGEX "/src/game/bbentry\\.cpp$")
+list(FILTER GAME_SOURCES EXCLUDE REGEX "/src/game/app/main\\.cpp$")
 add_library(scpcb_game OBJECT ${GAME_SOURCES})
 target_include_directories(scpcb_game PUBLIC engine/lang src/game)
 target_link_libraries(scpcb_game PUBLIC bbengine)
 
-add_executable(scpcb src/game/bbentry.cpp src/scpcb.rc)
+add_executable(scpcb src/game/app/main.cpp src/scpcb.rc)
 target_link_libraries(scpcb PRIVATE scpcb_game)
 
 # ---- tests: one executable per tests/*.cpp, run from the repo root ----
