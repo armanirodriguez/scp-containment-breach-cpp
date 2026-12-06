@@ -1104,4 +1104,252 @@ frames 5
 wait 17000
 log A10 end screen
 shot fixes_main_18_a10_end.png
+mousemove 675 452
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+log MS credits before fixes2
+key 57 tap
+frames 5
+log MS main menu before fixes2
+wait 22000
+log MS menu music before fixes2
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes2
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes2
+key 1 tap
+wait 500
+key 1 tap
+wait 500
+key 61 tap
+frames 3
+text teleport 895
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 4000
+log MS silence in 895
+key 61 tap
+frames 3
+text ending a1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 17000
+log MS ending after silence
+key 61 tap
+frames 20
+log MS console
+shot fixes_main_19_ms_console.png
+key 61 tap
+frames 5
+mousemove 675 452
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+log MS credits before fixes3
+key 57 tap
+frames 5
+log MS main menu before fixes3
+wait 22000
+log MS menu music before fixes3
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text fixes3
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME fixes3
+key 1 tap
+wait 500
+key 1 tap
+wait 500
+key 61 tap
+frames 3
+text playmusic ../049chase.ogg
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log MS custom music
+key 61 tap
+frames 3
+text ending a1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 12000
+log MS ending with custom music
 quit

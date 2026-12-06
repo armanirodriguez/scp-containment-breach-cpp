@@ -211,4 +211,26 @@ s.inventory(('use', 2)).log('A3b super goggles off')
 s.con('giveachievement 25', 'giveachievement 26', 'giveachievement 34', 'giveachievement 35', 'ending a1')
 s.add('wait 17000').log('A10 end screen').shot('a10_end')
 
+# Music streams cut outside UpdateMusic's fades. The end of the credits stopped the stream but kept its handle, so
+# the main menu's fade wrote "Failed to set stream Sound volume: Unknown Stream" every frame and "Failed to stop
+# stream Sound: Unknown Stream" at its end (the console of the next game shows them). The ending stopped the stream
+# without checking that there was one and did not mark its own as started: after silence (SCP-895's chamber, track
+# 66) it wrote "Unknown Stream" and UpdateMusic started the ending music a second time over it. With custom music
+# on (playmusic) the ending music played over the custom track. The MAIN MENU button, the end of the credits and the
+# menu music after the breath (16.4 s) must sound as before.
+def ending_to_new_game(name):
+    s.click(675, 452).add('wait 2000').log('MS credits before ' + name)   # MAIN MENU on the end screen
+    s.key(57).log('MS main menu before ' + name).add('wait 22000')       # any key ends the credits; the breath,
+    s.log('MS menu music before ' + name).new_game(name=name)           # then the menu music
+    s.pause().pause()   # NullGame left AchievementsMenu at -1, which shows the pause menu, not THE END, until Esc
+
+
+ending_to_new_game('fixes2')
+s.con('teleport 895').add('wait 4000').log('MS silence in 895')
+s.con('ending a1').add('wait 17000').log('MS ending after silence')
+s.add('key 61 tap', 'frames 20').log('MS console').shot('ms_console').key(61)
+ending_to_new_game('fixes3')
+s.con('playmusic ../049chase.ogg').add('wait 3000').log('MS custom music')
+s.con('ending a1').add('wait 12000').log('MS ending with custom music')
+
 s.save()
