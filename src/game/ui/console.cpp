@@ -848,7 +848,7 @@ void UpdateConsole() {
 					}
 					if (customChn != 0) StopChannel(customChn);
 					customChn = 0;
-					StopMusicStream();
+					SwitchMusicStream(66); // with PlayCustomMusic set: the stream stops, as after a fade to silence
 					CustomMusic = LoadSound_Strict("SFX\\Music\\Custom\\" + StrTemp);
 					if (CustomMusic == 0) {
 						PlayCustomMusic = 0;

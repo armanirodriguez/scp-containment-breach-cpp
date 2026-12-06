@@ -49,9 +49,7 @@ void DrawEnding() {
 			CurrMusicVolume = MusicVolume;
 
 			CurrMusicVolume = MusicVolume;
-			StopStream_Strict(MusicCHN);
-			MusicCHN = StreamSound_Strict("SFX\\Music\\" + Music(23) + ".ogg", CurrMusicVolume, 0);
-			NowPlaying = ShouldPlay;
+			SwitchMusicStream(23, CurrMusicVolume, 0);
 
 			PlaySound_Strict(LightSFX);
 		}
@@ -149,16 +147,13 @@ void DrawEnding() {
 
 					if (DrawButton(bbInt(float(x) - 145.0f * MenuScale), bbInt(float(y) - 100.0f * MenuScale), bbInt(390.0f * MenuScale), bbInt(60.0f * MenuScale), "MAIN MENU", 1)) {
 						ShouldPlay = 24;
-						NowPlaying = ShouldPlay;
 						for (i = 0; i <= 9; i++) {
 							if (TempSounds[i] != 0) {
 								FreeSound_Strict(TempSounds[i]);
 								TempSounds[i] = 0;
 							}
 						}
-						StopStream_Strict(MusicCHN);
-						MusicCHN = StreamSound_Strict("SFX\\Music\\" + Music(NowPlaying) + ".ogg", 0.0f, Mode);
-						SetStreamVolume_Strict(MusicCHN, 1.0f * MusicVolume);
+						SwitchMusicStream(24, 1.0f * MusicVolume, Mode); // v1.3.11 started it at 0, then set this volume
 						FlushKeys();
 						EndingTimer = -2000.0f;
 						InitCredits();
@@ -285,7 +280,7 @@ void DrawCredits() {
 		EndingScreen = 0;
 		bbDeleteEach<CreditsLine>();
 		NullGame(0);
-		StopStream_Strict(MusicCHN);
+		SwitchMusicStream(66);
 		ShouldPlay = 21;
 		MenuOpen = 0;
 		MainMenuOpen = 1;

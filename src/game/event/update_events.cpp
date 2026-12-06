@@ -392,9 +392,7 @@ void UpdateEvents() {
 
 								CurrMusicVolume = MusicVolume;
 
-								StopStream_Strict(MusicCHN);
-								MusicCHN = StreamSound_Strict("SFX\\Music\\" + Music(13) + ".ogg", CurrMusicVolume, Mode);
-								NowPlaying = ShouldPlay;
+								SwitchMusicStream(13, CurrMusicVolume, Mode); // ShouldPlay is 13
 
 								PlaySound_Strict(IntroSFX(11));
 								BlurTimer = 500.0f;

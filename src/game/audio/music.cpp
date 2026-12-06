@@ -35,12 +35,21 @@ void UpdateMusic() {
 	}
 }
 
-// Stops the music stream at once and leaves what a fade-out to silence (track 66) leaves, so that once no custom
-// music plays, UpdateMusic fades the track that is due in from its start.
-void StopMusicStream() {
-	if (NowPlaying < 66) StopStream_Strict(MusicCHN);
-	NowPlaying = 66;
+// Cuts the music to `track` at once, outside UpdateMusic's fades, as the intro, the ending and the credits do; track
+// 66 (silence) only stops the stream. The old stream is stopped if there is one, and MusicCHN, NowPlaying and
+// CurrMusic end up as UpdateMusic leaves them for that track, so that it neither touches a freed stream nor starts
+// the track a second time. While custom music plays (playmusic), no stream starts and the state is that of a fade-out
+// to silence, so that once the custom music ends, UpdateMusic fades the track that is due in from its start.
+void SwitchMusicStream(int track, float volume, int mode) {
+	if (MusicCHN != 0) StopStream_Strict(MusicCHN);
 	MusicCHN = 0;
 	CurrMusic = 0;
-	CurrMusicVolume = 0.0f;
+	NowPlaying = 66;
+	if (PlayCustomMusic) {
+		CurrMusicVolume = 0.0f;
+	} else if (track < 66) {
+		MusicCHN = StreamSound_Strict("SFX\\Music\\" + Music(track) + ".ogg", volume, mode);
+		NowPlaying = track;
+		CurrMusic = 1;
+	}
 }
