@@ -240,7 +240,7 @@ Only game.h remains at the top of src/game.
 - Member names: 22 are hand-picked, ten of them because the mechanical name would keep a marker of the old code: appHandle, desktopScreenWidth, desktopScreenHeight, viewportX, viewportY, viewportWidth and viewportHeight (the G_ globals), mapZones (I_Zone), scp427 (I_427) and antiAlias (Opt_AntiAlias). The message of 3f98ce1 lists all 22, and the `// was` comments of app/game_state.h are the whole map from old names to members.
 - The aliases are `inline constinit`, and all 558 are in app/legacy_globals.h, also those of the six globals that had no extern declaration.
 - The lint baseline is 1, `gGame`: no cache is a namespace-scope variable today.
-- The order of evaluation is a risk that the first plan did not see (ARCHITECTURE.md 6.3). evalorder.py passed before the move. It is in tools/refactor for M44-M48, and its self-test is the ctest `evalorder_test`, which makes 12 tests.
+- The order of evaluation is a risk that the first plan did not see (ARCHITECTURE.md 6.3). evalorder.py passed before the move, when it judged the statements that mention a global. It is in tools/refactor for M44-M48 and judges every statement now: cl also reorders the calls of a statement of locals and calls when the globals in the statements before it change shape. The tree before the move passes that check too. Its self-test is the ctest `evalorder_test`, which makes 12 tests.
 - The scripts that chose owners and names and rewrote the files ran once and are not in the repository; the commit messages say what they did.
 
 **Changes.** Three commits:
@@ -248,7 +248,7 @@ Only game.h remains at the top of src/game.
 2. The move. app/game_state.h: the sub-structs Options, Clock, InputState, Player, Hud, WorldState, Assets, Sfx, MusicState, ConsoleState, MenuState, SaveState and Display, and `struct Game` with one member of each. They hold every global with the same type and a camelCase member name that is unique in the whole of Game. Each global goes to the sub-struct that ARCHITECTURE.md 6.1 names for it and otherwise to the one of its main user, following the cross-file usage table, and each member's comment names its old global. Also `extern Game gGame;`, defined in app/game_state.cpp. File statics that are game state (CheckFPS, ElapsedLoops, FPS, ElapsedTime, ErrorFileInd) move in as well. app/legacy_globals.h adds one line per global: `inline constinit T &OldName = gGame.sub.member;`. game.h includes both headers right behind core/forward.h. Delete the old definitions and externs and the files they leave empty. Lower the lint baseline to `gGame` and the remaining caches: the lint does not count the alias references.
 3. `game()` is added to app/game_state.h.
 
-**Keeps.** Same types, dimensions and zero values. The references are constant-initialised, and name lookup and shadowing are unchanged. No use site is edited. cl orders unsequenced operands by their shape, and a global behind a reference is another shape, so before the move evalorder.py must find no statement with a global in which two unsequenced operands have effects that meet.
+**Keeps.** Same types, dimensions and zero values. The references are constant-initialised, and name lookup and shadowing are unchanged. No use site is edited. cl orders unsequenced operands by their shape, and a global behind a reference is another shape, so before the move evalorder.py must find no statement in which two unsequenced operands have effects that meet.
 
 **Accept.** Standard gate for each commit, and `tokdiff functions` against the tree of the commit before:
 1. IDENTICAL with `--expect-changed bbInclude_Achievements`: 352 functions identical and 1 changed, the one that gained the two locals.
@@ -666,7 +666,7 @@ cl reports C4996 once per statement and name, at the first mention, and not once
 
 The rewrite changes the shape of every use, as M14 did, and cl orders unsequenced operands by their shape (ARCHITECTURE.md 6.3). So M14's preflight comes first, here and in each of M45-M48: `python tools/refactor/evalorder.py` must end with `EVALORDER: PASS` on the tree that is about to be rewritten. A hit is pinned with a temporary, in a commit of its own, before the rewrite.
 
-**Keeps.** Only uses that the compiler attributes to the alias are rewritten. Locals that shadow a global are never touched. No statement with an alias has unsequenced operands whose effects meet, so the new shape of a use cannot change what its statement does.
+**Keeps.** Only uses that the compiler attributes to the alias are rewritten. Locals that shadow a global are never touched. No statement has unsequenced operands whose effects meet, so the new shape of a use cannot change what its statement or one near it does.
 
 **Accept.** evalorder.py passes before the rewrite. Standard gate.
 
