@@ -64,7 +64,7 @@ Write floats as round-trip std::format text. The dump code reads only live objec
 
 *Size: M (about 400 lines). Risk: Low. Depends on: M02.*
 
-**Status:** done (9feed04 for the build split and game_tests, 15b304d for the lint). The harness is a `check()` function, not a macro. The lint reads C++ with the tokenizer and chunker of tokdiff.py, which therefore came first (1a344fe). Its baseline is 571 globals and no statement with two Rand/Rnd calls: the translator already gave each call its own statement. The lint counts neither constants nor references (49911d4, dcf0caf): a reference holds no state, so the legacy aliases of M14 are not globals to it. M14 therefore lowers the baseline to `gGame` and the caches, and M44-M48 leave it there.
+**Status:** done (9feed04 for the build split and game_tests, 15b304d for the lint). The harness is a `check()` function, not a macro. The lint reads C++ with the tokenizer and chunker of tokdiff.py, which therefore came first (1a344fe). Its baseline is 571 globals and no statement with two Rand/Rnd calls: the translator already gave each call its own statement. The lint counts neither constants nor references (49911d4, dcf0caf): a reference holds no state, so the legacy aliases of M14 are not globals to it. M14 therefore lowers the baseline to `gGame` and the caches, and M44-M48 leave it there. `python tools/lint.py --globals` lists the names it counts.
 
 **Changes.** CMakeLists.txt:
 - scpcb_game: an OBJECT library from src/game (recursive glob, later also src/content) minus bbentry.cpp.
@@ -700,7 +700,7 @@ First check on a sample that MSVC reports one C4996 per use with columns. If it 
 
 **Keeps.** As M44.
 
-**Accept.** Standard gate. The lint shows no mutable globals except `gGame` and the listed caches.
+**Accept.** Standard gate. The lint shows no mutable globals except `gGame` and the listed caches (`python tools/lint.py --globals`).
 
 ## M49 Naming pass and enums
 

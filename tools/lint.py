@@ -6,6 +6,7 @@ Python 3.11, standard library only. It reads C++ with the tokenizer and chunker 
     python tools/lint.py                    run the checks
     python tools/lint.py --selftest         first make sure that the lint catches each kind of violation
     python tools/lint.py --format           run the format check too (it is off until M06)
+    python tools/lint.py --globals          list what the globals check counts, as "file:line name", and stop
     python tools/lint.py --write-baseline   write tools/lint_baseline.txt from the sources as they are
 
 The last output line is "lint: PASS" or "lint: FAIL (n problems)"; the exit code is 0 or 1.
@@ -18,6 +19,12 @@ globals   The number of mutable namespace-scope variables in src/ must not excee
           count: it holds no state, and what it names is counted where it is defined or lives in Game. So
           the legacy aliases of M14 ("inline T &OldName = gGame.sub.member;") are not counted. State belongs
           in Game (docs/ARCHITECTURE.md 6), so this number may only fall. Lower the baseline when it does.
+          A prototype can count too: "bool endsWith(std::string_view, std::string_view);" reads like a variable
+          with an initialiser in parentheses until a parameter has a name. "int f(bbRef<Rooms> r);" is known
+          as a prototype only because src/ declares Rooms as a type and as nothing else, and tokdiff knows no
+          type of src/ while a file of src/ includes one that is not a C++ source, or includes one inside a
+          block. When the count is too high, the lint names the entries that may be prototypes. What stands
+          in a file that is not a C++ source (an .inc) is not read and not counted.
 rand      No statement in src/ with two or more Rand/Rnd calls, apart from those in the baseline. C++ does not
           fix the order in which the calls of one expression run, and the order of the random stream is part
           of the game (docs/CONVENTIONS.md 4.4 and 4.5). The lint does not try to prove that two calls are
@@ -51,6 +58,7 @@ FORMAT_CHECK = False                        # M06 switches it on, once src/game 
 RANDOM_CALLS = {'Rand', 'Rnd'}
 _HEADS = {'if', 'for', 'while', 'switch'}
 _BRACED_INIT = {'=', 'return'}              # a "{" after one of these opens a braced initialiser, not a block
+_UNSURE = ' (a prototype?)'                 # behind a counted name: the chunker cannot tell what "T name(args);" is
 
 
 def statements(tokens):
@@ -141,8 +149,9 @@ def _reference(c, name):
 
 class Scan:
     """What the checks need to know about the src/ of a repository: globals (the mutable namespace-scope
-    variables as "file:line name"), rand ({hash: [(file, line, text), ...]} of the statements with two or more
-    Rand/Rnd calls) and problems (what the tokenizer or the chunker could not read)."""
+    variables as "file:line name", with a note behind those that may be prototypes), rand ({hash: [(file,
+    line, text), ...]} of the statements with two or more Rand/Rnd calls) and problems (what the tokenizer or
+    the chunker could not read)."""
 
     def __init__(self, root):
         files = tokdiff.load(os.path.join(root, 'src'))
@@ -154,9 +163,9 @@ class Scan:
         self.globals, self.rand = [], {}
         for c, _ in tokdiff._flat(tree.chunks):
             # A "declaration" that is still one may be a variable with an initialiser in parentheses: it counts.
-            if c.kind in ('variable', 'declaration') and not _const(c):
-                self.globals += ['src/%s:%d %s' % (c.file, c.line, name) for name in c.names
-                                 if not _reference(c, name)]
+            if c.kind in ('variable', 'declaration') and 'concept' not in c.head and not _const(c):
+                self.globals += ['src/%s:%d %s%s' % (c.file, c.line, name, _UNSURE * (c.kind == 'declaration'))
+                                 for name in c.names if not _reference(c, name)]
             if c.inner:                             # a conditional block: its branches follow as chunks
                 continue
             for line, text in random_statements(c.tokens):
@@ -195,7 +204,12 @@ def check(scan, count, allowed):
     out = list(scan.problems)
     if len(scan.globals) > count:
         out.append('globals: %d mutable namespace-scope variables in src/, the baseline allows %d. Put new state '
-                   'into Game (docs/ARCHITECTURE.md 6), not into a global.' % (len(scan.globals), count))
+                   'into Game (docs/ARCHITECTURE.md 6), not into a global. "lint.py --globals" lists what is counted.'
+                   % (len(scan.globals), count))
+        unsure = [g for g in scan.globals if g.endswith(_UNSURE)]
+        if unsure:                                  # still one problem, of several lines
+            out[-1] += '\n    '.join(['\n  These may be prototypes. The lint knows one when a parameter has a name '
+                                      '(its docstring says more):'] + unsure)
     for key, hits in sorted(scan.rand.items(), key=lambda item: item[1][0]):
         if len(hits) > allowed[key]:
             out += ['rand: %s:%d: a statement with two or more Rand/Rnd calls that is not in the baseline%s '
@@ -255,7 +269,7 @@ def selftest():
               '}\n')
         found = check(Scan(tmp), count, allowed)[len(clean.problems):]
         assert len(found) == 2, found
-        assert found[0].startswith('globals: %d mutable' % (count + 1)), found[0]
+        assert found[0].startswith('globals: %d mutable' % (count + 1)) and '\n' not in found[0], found[0]
         assert found[1].startswith('rand: src/lint_selftest.cpp:5: '), found[1]
 
         # What counts as a mutable global: (a declaration, the number of names it adds to the count).
@@ -274,10 +288,15 @@ def selftest():
                  ('std::function<void(Game &a)> a;', 1),    # this "&a" is a parameter of the type
                  ('std::map<int, void (*)(Foo &a)> a;', 1),
                  ('std::function<void(Game &a)> &a = b;', 0),
-                 ('int a = b & c, c = 0;', 2))              # this "&" is in an initialiser
+                 ('int a = b & c, c = 0;', 2),              # this "&" is in an initialiser
+                 ('template <class T> concept a = requires(T t) { t.key; };', 0),
+                 ('bool a(std::string_view text, std::string_view end);', 0),
+                 ('bool a(std::string_view, std::string_view);', 1))    # it may be a variable: check() names it
         for text, want in cases:
             write(os.path.join(decl, 'src', 'a.h'), text + '\n')
             assert len(Scan(decl).globals) == want, text
+        found = check(Scan(decl), 0, Counter())
+        assert len(found) == 1 and found[0].endswith('\n    src/a.h:1 a' + _UNSURE), found
 
         # What counts as one statement: (code, the number of statements with two or more calls).
         cases = (('x = Rand(1) + Rnd(2.0f);', 1),
@@ -326,12 +345,16 @@ def main():
     ap = argparse.ArgumentParser(description='Checks of the game sources that the compiler does not make.')
     ap.add_argument('--selftest', action='store_true', help='first make sure that each kind of violation is caught')
     ap.add_argument('--format', action='store_true', help='run the format check too (off until M06)')
+    ap.add_argument('--globals', action='store_true', help='list what the globals check counts, and stop')
     ap.add_argument('--write-baseline', action='store_true', help='write tools/lint_baseline.txt from the sources')
     a = ap.parse_args()
     sys.stdout.reconfigure(errors='backslashreplace')       # a statement may hold bytes the console cannot show
     if a.selftest:
         selftest()
     scan = Scan(ROOT)
+    if a.globals:
+        print('\n'.join(scan.globals))
+        return 0
     if a.write_baseline:
         write_baseline(BASELINE, scan)
         print('lint: wrote %s' % os.path.relpath(BASELINE, ROOT))
