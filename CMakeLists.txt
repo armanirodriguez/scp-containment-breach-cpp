@@ -83,12 +83,15 @@ target_link_libraries(game_tests PRIVATE scpcb_game)
 add_test(NAME game_tests COMMAND game_tests WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 set_tests_properties(game_tests PROPERTIES RUN_SERIAL TRUE PASS_REGULAR_EXPRESSION "game_tests: PASS")
 
-# ---- Python tests: the lint of the game sources, and the tests of the refactor's proof tool. ----
-# Without Python they are not registered. The lint first tests itself, then checks src/.
+# ---- Python tests: the lint of the game sources, and the tests of the refactor's proof tools. ----
+# Without Python they are not registered. The lint first tests itself, then checks src/. evalorder_test is
+# the self-test of evalorder.py alone: its check of src/ is the preflight of M44-M48, not part of the gate.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
   add_test(NAME lint COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/lint.py --selftest)
   set_tests_properties(lint PROPERTIES PASS_REGULAR_EXPRESSION "lint: PASS")
   add_test(NAME tokdiff_test COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/refactor/test_tokdiff.py)
   set_tests_properties(tokdiff_test PROPERTIES PASS_REGULAR_EXPRESSION "tokdiff_test: PASS")
+  add_test(NAME evalorder_test COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/refactor/evalorder.py --selftest)
+  set_tests_properties(evalorder_test PROPERTIES PASS_REGULAR_EXPRESSION "evalorder_test: PASS")
 endif()
