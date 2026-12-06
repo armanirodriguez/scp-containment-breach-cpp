@@ -2,7 +2,7 @@
 #include "game.h"
 
 void UpdateEvents() {
-	int tex = 0, ia = 0, ib = 0, ic = 0, id = 0, tempInt = 0, tempInt2 = 0, ix = 0, iy = 0, oldSeed = 0, dir = 0, firstX = 0, lastX = 0, firstY = 0, lastY = 0, sf = 0, b = 0, t = 0, Achv1074 = 0, aa = 0, prevGenLever = 0, nazi = 0, sound = 0, place = 0;
+	int tex = 0, ia = 0, ib = 0, ic = 0, id = 0, tempInt = 0, tempInt2 = 0, ix = 0, iy = 0, oldSeed = 0, dir = 0, firstX = 0, lastX = 0, firstY = 0, lastY = 0, sf = 0, b = 0, t = 0, aa = 0, prevGenLever = 0, nazi = 0, sound = 0, place = 0;
 	bbRef<Door> do_, dr;
 	bbRef<WayPoint> w, wayp;
 	bbRef<Decal> de, d;
@@ -4893,13 +4893,10 @@ void UpdateEvents() {
 				if (PlayerRoom == e->room) {
 					if (e->Sound == 0) e->Sound = LoadSound_Strict("SFX\\music\\420J.ogg"); // tell me if you can find a better alternative to this
 
-					// BUG: there is no constant Achv1074 (Blitz made it a local, always 0): seeing SCP-1074 unlocks the SCP-008 achievement.
-					GiveAchievement(Achv(Achv1074));
 					if (Wearing714 == 1 || WearingNightVision > 0) {
 						Playable = 1;
 						e->EventState = 0.0f;
 						e->EventState2 = 0.0f;
-						if (EntityInView(e->room->Objects[0], Camera) & EntityVisible(e->room->Objects[0], Camera)) GiveAchievement(Achv(Achv1074));
 					}
 
 					// check if 714 is being used, and choose the right texture---------------
