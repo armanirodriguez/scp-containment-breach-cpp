@@ -628,8 +628,172 @@ static void registerSpeed(BaseNpcTypes &base) {
 static void registerMtfNames(BaseNpcTypes &base) {
 }
 
+static void spawnScp008(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype008, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	n->State = 1.0f;
+	consoleMSG = "SCP-008 infected human spawned.";
+}
+
+static void spawnScp049(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype049, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	n->State = 1.0f;
+	consoleMSG = "SCP-049 spawned.";
+}
+
+static void spawnScp0492(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeZombie, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	n->State = 1.0f;
+	consoleMSG = "SCP-049-2 spawned.";
+}
+
+static void spawnScp066(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype066, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "SCP-066 spawned.";
+}
+
+static void spawnScp096(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype096, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	n->State = 5.0f;
+	if (Curr096 == nullptr) Curr096 = n;
+	consoleMSG = "SCP-096 spawned.";
+}
+
+static void spawnScp106(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeOldMan, EntityX(Collider), EntityY(Collider) - 0.5f, EntityZ(Collider));
+	n->State = -1.0f;
+	consoleMSG = "SCP-106 spawned.";
+}
+
+static void spawnScp173(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype173, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	Curr173 = n;
+	if (bbEq(Curr173->Idle, 3.0f)) Curr173->Idle = 0.0f;
+	consoleMSG = "SCP-173 spawned.";
+}
+
+static void spawnScp372(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype372, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "SCP-372 spawned.";
+}
+
+static void spawnScp5131(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype5131, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "SCP-513-1 spawned.";
+}
+
+static void spawnScp860(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	CreateConsoleMsg("SCP-860-2 cannot be spawned with the console. Sorry!", 255, 0, 0);
+}
+
+static void spawnScp939(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	CreateConsoleMsg("SCP-939 instances cannot be spawned with the console. Sorry!", 255, 0, 0);
+}
+
+static void spawnScp966(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype966, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "SCP-966 instance spawned.";
+}
+
+static void spawnScp1048a(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	CreateConsoleMsg("SCP-1048-A cannot be spawned with the console. Sorry!", 255, 0, 0);
+}
+
+static void spawnScp1499(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtype1499, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "SCP-1499-1 instance spawned.";
+}
+
+static void spawnClassD(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeD, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "D-Class spawned.";
+}
+
+static void spawnGuard(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeGuard, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "Guard spawned.";
+}
+
+static void spawnMtf(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeMTF, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "MTF unit spawned.";
+}
+
+static void spawnApache(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeApache, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "Apache spawned.";
+}
+
+static void spawnTentacle(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeTentacle, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
+	consoleMSG = "SCP-035 tentacle spawned.";
+}
+
+static void spawnClerk(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+	n = CreateNPC(NPCtypeClerk, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+	consoleMSG = "Clerk spawned.";
+}
+
 // The hooks of the chain on the console name, on the types added already.
 static void registerConsoleSpawn(core::Registry<NpcType> &reg) {
+	setConsoleSpawned(reg, "008", spawnScp008);
+	addConsoleName(reg, "008zombie", "008");
+	setConsoleSpawned(reg, "049", spawnScp049);
+	addConsoleName(reg, "scp049", "049");
+	addConsoleName(reg, "scp-049", "049");
+	setConsoleSpawned(reg, "049-2", spawnScp0492);
+	addConsoleName(reg, "0492", "049-2");
+	addConsoleName(reg, "scp-049-2", "049-2");
+	addConsoleName(reg, "scp049-2", "049-2");
+	addConsoleName(reg, "049zombie", "049-2");
+	setConsoleSpawned(reg, "066", spawnScp066);
+	addConsoleName(reg, "scp066", "066");
+	addConsoleName(reg, "scp-066", "066");
+	setConsoleSpawned(reg, "096", spawnScp096);
+	addConsoleName(reg, "scp096", "096");
+	addConsoleName(reg, "scp-096", "096");
+	setConsoleSpawned(reg, "106", spawnScp106);
+	addConsoleName(reg, "scp106", "106");
+	addConsoleName(reg, "scp-106", "106");
+	addConsoleName(reg, "larry", "106");
+	setConsoleSpawned(reg, "173", spawnScp173);
+	addConsoleName(reg, "scp173", "173");
+	addConsoleName(reg, "scp-173", "173");
+	addConsoleName(reg, "statue", "173");
+	setConsoleSpawned(reg, "372", spawnScp372);
+	addConsoleName(reg, "scp372", "372");
+	addConsoleName(reg, "scp-372", "372");
+	setConsoleSpawned(reg, "513-1", spawnScp5131);
+	addConsoleName(reg, "5131", "513-1");
+	addConsoleName(reg, "scp513-1", "513-1");
+	addConsoleName(reg, "scp-513-1", "513-1");
+	setConsoleSpawned(reg, "860-2", spawnScp860);
+	addConsoleName(reg, "8602", "860-2");
+	addConsoleName(reg, "scp860-2", "860-2");
+	addConsoleName(reg, "scp-860-2", "860-2");
+	setConsoleSpawned(reg, "939", spawnScp939);
+	addConsoleName(reg, "scp939", "939");
+	addConsoleName(reg, "scp-939", "939");
+	setConsoleSpawned(reg, "966", spawnScp966);
+	addConsoleName(reg, "scp966", "966");
+	addConsoleName(reg, "scp-966", "966");
+	setConsoleSpawned(reg, "1048-a", spawnScp1048a);
+	addConsoleName(reg, "scp1048-a", "1048-a");
+	addConsoleName(reg, "scp-1048-a", "1048-a");
+	addConsoleName(reg, "scp1048a", "1048-a");
+	addConsoleName(reg, "scp-1048a", "1048-a");
+	setConsoleSpawned(reg, "1499-1", spawnScp1499);
+	addConsoleName(reg, "14991", "1499-1");
+	addConsoleName(reg, "scp-1499-1", "1499-1");
+	addConsoleName(reg, "scp1499-1", "1499-1");
+	setConsoleSpawned(reg, "class-d", spawnClassD);
+	addConsoleName(reg, "classd", "class-d");
+	addConsoleName(reg, "d", "class-d");
+	setConsoleSpawned(reg, "guard", spawnGuard);
+	setConsoleSpawned(reg, "mtf", spawnMtf);
+	setConsoleSpawned(reg, "apache", spawnApache);
+	addConsoleName(reg, "helicopter", "apache");
+	setConsoleSpawned(reg, "tentacle", spawnTentacle);
+	setConsoleSpawned(reg, "clerk", spawnClerk);
 }
 
 // The base types in the order of their NPCtype numbers, each with the hooks base holds for it.

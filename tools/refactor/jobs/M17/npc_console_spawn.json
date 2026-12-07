@@ -1,0 +1,44 @@
+{
+ "source": {
+  "file": "src/game/npc/ai.cpp",
+  "function": "Console_SpawnNPC",
+  "key": "c_input"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(core::Ref<Npc> &n, Game &g, std::string &consoleMSG)",
+  "params": ["n", "g", "consoleMSG"],
+  "prefix": "spawn",
+  "names": {
+   "008": "spawnScp008",
+   "049": "spawnScp049",
+   "049-2": "spawnScp0492",
+   "066": "spawnScp066",
+   "096": "spawnScp096",
+   "106": "spawnScp106",
+   "173": "spawnScp173",
+   "372": "spawnScp372",
+   "513-1": "spawnScp5131",
+   "860-2": "spawnScp860",
+   "939": "spawnScp939",
+   "966": "spawnScp966",
+   "1048-a": "spawnScp1048a",
+   "1499-1": "spawnScp1499",
+   "class-d": "spawnClassD",
+   "guard": "spawnGuard",
+   "mtf": "spawnMtf",
+   "apache": "spawnApache",
+   "tentacle": "spawnTentacle",
+   "clerk": "spawnClerk"
+  },
+  "file": "src/content/npcs/types.cpp"
+ },
+ "subst": {},
+ "replacement": "if (const NpcType *type = findNpcConsoleName(g.reg.npcTypes, c_input); type != nullptr && type->consoleSpawned) {\n\ttype->consoleSpawned(n, g, consoleMSG);\n}",
+ "register": {
+  "file": "src/content/npcs/types.cpp",
+  "function": "registerConsoleSpawn",
+  "line": "setConsoleSpawned(reg, \"KEY\", NAME);",
+  "alias": "addConsoleName(reg, \"ALIAS\", \"KEY\");"
+ }
+}
