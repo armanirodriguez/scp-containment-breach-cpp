@@ -530,15 +530,15 @@ ITEM_ROUNDS = [
 ]
 
 
-def items_use():
+def items_use(name='items_use', rounds=ITEM_ROUNDS):
     # M29: the branches of DrawGUI's selected-item chain (ui/hud.cpp) that no other scenario reaches, on seed
     # path1: each item is spawned, picked up and selected from the inventory with a double click. One tempname of
     # each branch, as far as about 90 s allow; the other tempnames are proven by token identity. "1123" is never
     # picked up (PickItem returns first), so neither its branch nor its early return is reached; nor is the early
-    # return of "scp1499", which needs a hazmat suit on, and with one on no item can be selected. "420s" is left
-    # out: it kills even in godmode, and the random items of the last round make another round after them
-    # unreliable.
-    s = S('items_use')
+    # return of "scp1499", which needs a hazmat suit on, and with one on no item can be selected. "420s" is in
+    # items_420s: without SCP-714 on it kills even in godmode, and the random items of the last round make another
+    # round after them unreliable.
+    s = S(name)
     s.menu()
     s.new_game(name='items')
     s.con('debughud on', 'godmode on', 'notarget on')
@@ -552,7 +552,7 @@ def items_use():
         s.add('key 1 tap', 'frames 3', 'mousemove 640 360', 'frames 3', 'key 1 tap', 'frames 3')
         s.mx, s.my = 640, 360
 
-    for room, items, use, drop in ITEM_ROUNDS:
+    for room, items, use, drop in rounds:
         if room:
             s.con('teleport ' + room).add('wait 500')
         s.con(*['spawnitem ' + t for t in items])
@@ -586,6 +586,13 @@ def items_use():
     s.save()
 
 
+# ---------------------------------------------------------------- items_420s
+def items_420s():
+    # M29: the "420s" branch (the joint), as items_use does it: first put on SCP-714, then smoke the joint, which
+    # with the ring on only shows a message and removes the joint
+    items_use('items_420s', [(None, ['scp714'], [2], ()), (None, ['420s'], [3], ())])
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console, items_use):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s):
         make()
