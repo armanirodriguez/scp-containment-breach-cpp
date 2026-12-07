@@ -412,13 +412,22 @@ def check_target(O, N, fo, fn, helpers, target, strip):
                     need(O[j + 1].text not in ('=', '+=', '-=', '*=', '/=', '++', '--') and O[j - 1].text not in
                          ('++', '--', '&'), '%s may change its value parameter %s' % (h, name))
         region = [s for s in ostm if lo <= s.a and s.b <= hi]
+        before = [s for s in ostm if s.b <= lo]
         rest = [s for s in ostm if s.a >= hi]
+        fresh = []
         for name in sorted(addn):
-            need(seq(O, region, name) != 'R', '%s may read %s before writing it' % (h, name))
+            if seq(O, region, name) == 'R':
+                # Still private if OLD declares it at its top level and names it nowhere else before the region:
+                # the region then starts from the initialiser, as the helper's copy does (ARCHITECTURE.md 7.3).
+                decl = [s for s in before if s.kind == 'simple' and any(x[1] == name for x in declares(O, s.a, s.b) or [])]
+                need(len(decl) == 1 and not any(mentions(O, s.a, s.b, name) for s in before if s is not decl[0]),
+                     '%s may read %s before writing it' % (h, name))
+                fresh.append(name)
             need(seq(O, rest, name) != 'R', 'OLD %s may read %s after the region of %s before writing it'
                  % (target, name, h))
-        lines.append('  %s: OLD lines %d-%d; private %s; parameters %s'
+        lines.append('  %s: OLD lines %d-%d; private %s%s; parameters %s'
                      % (h, O[lo].line, O[hi - 1].line, ', '.join(sorted(addn)) or '-',
+                        ' (%s untouched before it: from the initialiser)' % ', '.join(fresh) if fresh else '',
                         ', '.join(('const ' if c else '') + ty + (' &' if r else ' ') + n for ty, n, r, c in params)))
     return lines, {r[0] for r in regions}
 
