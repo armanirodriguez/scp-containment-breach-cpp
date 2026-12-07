@@ -38,7 +38,7 @@ struct EventScratch {
 	int dir = 0; // carried value read by: nobody
 	int firstX = 0; // carried value read by: nobody
 	int lastX = 0; // BUG?: never reset by updateRoom2tunnel (its -1 resets name firstX and lastY twice); its failure test reads it
-	int firstY = 0; // carried value read by: nobody (never reset either, see lastX, but read only once firstX is set)
+	int firstY = 0; // BUG?: never reset (see lastX); updateRoom2tunnel places Objects[0] with it when no cell qualifies, which its failure test misses
 	int lastY = 0; // carried value read by: nobody
 	int sf = 0; // carried value read by: nobody
 	int b = 0; // carried value read by: nobody
