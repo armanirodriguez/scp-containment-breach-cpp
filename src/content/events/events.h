@@ -88,22 +88,13 @@ struct EventScratch {
 	float angle = 0.0f; // carried value read by: nobody
 };
 
-// The former locals of QuickLoadEvents that the quick-load code uses, zeroed once per call of QuickLoadEvents as
-// they were.
-struct QuickLoadScratch {
-	bbRef<Npc> n;
-	int i = 0;
-	float x = 0.0f;
-	float z = 0.0f;
-};
-
 // An entry of the events registry; the key is the event name. UpdateEvents calls update for every event of that
 // name, every frame. QuickLoadEvents calls quickLoad for the event that is being quick-loaded (QuickLoad_CurrEvent),
 // once a frame until it is done. InitNewGame calls onNewGame for every event of that name, once the events are
 // placed.
 struct EventType {
 	std::function<EventFlow(bbRef<Event> &e, Game &g, EventScratch &s)> update;
-	std::function<void(bbRef<Event> &e, Game &g, QuickLoadScratch &s)> quickLoad;
+	std::function<void(bbRef<Event> &e, Game &g)> quickLoad;
 	std::function<void(bbRef<Event> &e, Game &g)> onNewGame;
 };
 
