@@ -1,5 +1,6 @@
-// The data content of mods: the fill entries of rooms and the spawn rules of events (docs/ARCHITECTURE.md 15.5;
-// mod_manager.h has the formats). Mod files are untrusted (15.9): a bad entry is skipped with a log line.
+// The data content of mods: the fill entries of rooms, the spawn rules of events and the NPC types
+// (docs/ARCHITECTURE.md 15.5; mod_manager.h has the formats). Mod files are untrusted (15.9): a bad entry is skipped
+// with a log line.
 #include "game.h"
 
 #include "bbpath.h"
@@ -7,6 +8,7 @@
 #include <algorithm>
 #include <charconv>
 #include <cmath>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 
@@ -25,11 +27,11 @@ std::string readData(const std::string &name) {
 	return {std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>()};
 }
 
-// The fields of a value, split at | and trimmed.
-std::vector<std::string> fields(const std::string &value) {
+// The fields of a value, split at sep and trimmed.
+std::vector<std::string> fields(const std::string &value, char sep = '|') {
 	std::vector<std::string> out;
 	for (size_t p = 0;;) {
-		const size_t bar = value.find('|', p);
+		const size_t bar = value.find(sep, p);
 		out.push_back(Trim(value.substr(p, bar == std::string::npos ? bar : bar - p)));
 		if (bar == std::string::npos) return out;
 		p = bar + 1;
@@ -195,5 +197,100 @@ void spawnModEvents(Game &g) {
 		else
 			CreateEvent(rule.event, rule.room, rule.id, rule.prob);
 	}
+	report(log);
+}
+
+std::vector<ModNpcType> parseModNpcTypes(std::string_view ini, std::vector<std::string> &log) {
+	std::vector<ModNpcType> types;
+	for (const IniSection &s : iniSections(ini)) {
+		const auto value = [&](std::string_view key) -> const std::string * {
+			const auto it = std::ranges::find_if(s.keys, [&](const auto &k) { return k.first == key; });
+			return it == s.keys.end() ? nullptr : &it->second;
+		};
+		const std::string *base = value("base"), *texture = value("texture"), *scale = value("scale"), *speed = value("speed"),
+		                  *names = value("consolenames");
+		if (base == nullptr) continue;
+		ModNpcType t{.key = s.name, .base = Lower(*base), .texture = texture ? *texture : ""};
+		float f = 0.0f;
+		const bool ok = !t.key.empty() && !t.base.empty() && (scale == nullptr || (toFloat(*scale, t.scale) && t.scale > 0.0f)) &&
+		    (speed == nullptr || toFloat(*speed, f));
+		if (speed != nullptr) t.speed = f;
+		t.consoleNames = names ? fields(Lower(*names), ',') : std::vector<std::string>{t.key};
+		std::erase(t.consoleNames, "");
+		if (ok)
+			types.push_back(std::move(t));
+		else
+			log.push_back("NPCs.ini [" + s.name + "] is skipped: base must name an NPC type, scale be a number above 0 and speed a number");
+	}
+	return types;
+}
+
+void addModNpcTypes(core::Registry<NpcType> &types, const std::vector<ModNpcType> &mods, std::vector<std::string> &log) {
+	for (const ModNpcType &m : mods) {
+		const std::string head = "NPCs.ini [" + m.key + "] ";
+		const NpcType *base = types.find(m.base);
+		int id = 128;
+		for (const NpcType &t : types) id = std::max(id, t.legacyId + 1);
+		const char *skip = types.find(m.key) != nullptr ? "the key is taken"
+		    : base == nullptr || !base->create          ? "base names no NPC type that can be created"
+		    : id > 254                                  ? "no NPC byte is left"
+		                                                : nullptr;
+		if (skip != nullptr) {
+			log.push_back(head + "is skipped: " + skip);
+			continue;
+		}
+		NpcType t = *base;
+		t.legacyId = id;
+		t.modKey = m.key;
+		t.consoleNames.clear();
+		for (const std::string &name : m.consoleNames) {
+			if (name.find_first_of(" \t") != std::string::npos || findNpcConsoleName(types, name) != nullptr ||
+			    std::ranges::find(t.consoleNames, name) != t.consoleNames.end())
+				log.push_back(head + "consoleNames: " + name + " is skipped: it is not one word, or a type has it");
+			else
+				t.consoleNames.push_back(name);
+		}
+		std::string texture = m.texture;
+		std::error_code ec;
+		if (!texture.empty() && !std::filesystem::is_regular_file(bbResolvePath(texture), ec)) {
+			log.push_back(head + "texture is skipped: there is no file " + texture);
+			texture.clear();
+		}
+		t.create = [create = base->create, baseId = base->legacyId, id, texture, scale = m.scale,
+		               speed = m.speed](core::Ref<Npc> &n, Game &g, NpcCreateScratch &s) {
+			n->NPCtype = baseId; // the base hook counts and copies the NPCs of its own kind
+			create(n, g, s);
+			n->NPCtype = id;
+			if (n->obj == 0) return;
+			if (!texture.empty()) {
+				const int tex = LoadTexture(texture);
+				if (tex != 0) {
+					EntityTexture(n->obj, tex);
+					FreeTexture(tex);
+				}
+			}
+			if (scale != 1.0f) { // the length of each axis of the model's matrix is its scale on that axis
+				const auto axis = [&](int row) {
+					const float x = GetMatElement(n->obj, row, 0), y = GetMatElement(n->obj, row, 1), z = GetMatElement(n->obj, row, 2);
+					return std::sqrt(x * x + y * y + z * z);
+				};
+				const float sx = axis(0) * scale, sy = axis(1) * scale, sz = axis(2) * scale;
+				ScaleEntity(n->obj, sx, sy, sz);
+			}
+			if (speed) n->Speed = *speed / 100.0f;
+		};
+		t.consoleSpawned = [id, key = m.key](core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
+			const float x = EntityX(Collider), y = EntityY(Collider) + 0.2f, z = EntityZ(Collider);
+			n = CreateNPC(id, x, y, z);
+			consoleMSG = key + " spawned.";
+		};
+		(void)types.add(m.key, std::move(t));
+	}
+}
+
+void registerModNpcTypes(core::Registry<NpcType> &types, const ModList &mods) {
+	if (mods.active.empty()) return;
+	std::vector<std::string> log;
+	addModNpcTypes(types, parseModNpcTypes(readData("NPCs.ini"), log), log);
 	report(log);
 }

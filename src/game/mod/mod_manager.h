@@ -24,12 +24,14 @@
 // A required mod should have a lower priority than the mod that requires it; otherwise a warning is logged.
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 struct Game;
+struct NpcType;
 
 struct ModInfo {
 	std::string id; // the directory name under mods/
@@ -161,3 +163,32 @@ struct SpawnRule {
 [[nodiscard]] std::vector<SpawnRule> parseSpawnRules(std::string_view ini, std::vector<std::string> &log);
 // Runs the rules of the game's Data/events.ini. Without active mods it does nothing.
 void spawnModEvents(Game &g);
+
+// NPC types of mods, the sections of Data/NPCs.ini that have a key base:
+//   [<key>]                 the type's key, the section's name in lower case
+//   base = <type>           the key of a type registered before it ("guard", "scp939"), which the new type copies:
+//                           its create, update and speed hooks and its mtfName. Create runs as for that type (the
+//                           NPC has its NPCtype meanwhile), then the overrides below apply to the NPC it made
+//   texture = <file>        a texture put on the NPC's model (n->obj)
+//   scale = <factor>        multiplies the size of the NPC's model; a finite number above 0, 1 where left out
+//   speed = <speed>         the NPC's speed in the units of NPCs.ini (n->Speed = speed / 100), before the
+//                           difficulty's factor; the base type's where left out
+//   consoleNames = <names>  the names the spawn command takes, separated by commas: the key where left out, none
+//                           where empty. It puts the NPC where it puts most kinds and says "<key> spawned."
+// The meshes and the AI stay the base type's: the AI uses the animation frames of its mesh. The new types get the
+// NPC bytes 128 to 254 of save.txt in the order they are added; the sidecar of a save (save/save.h) maps them.
+struct ModNpcType {
+	std::string key, base, texture;
+	float scale = 1.0f;
+	std::optional<float> speed;
+	std::vector<std::string> consoleNames; // trimmed and in lower case
+};
+// The types of an INI text. A malformed one is left out, with a log line.
+[[nodiscard]] std::vector<ModNpcType> parseModNpcTypes(std::string_view ini, std::vector<std::string> &log);
+// Adds the types to types after those it holds, each with the next free NPC byte from 128 on. A type whose key is
+// taken, whose base is no type with a create hook, or for which no byte up to 254 is left is skipped; so is a
+// console name that is no single word or that a type has already, and a texture whose file the game cannot find
+// (through the overlay). Each gets a log line.
+void addModNpcTypes(core::Registry<NpcType> &types, const std::vector<ModNpcType> &mods, std::vector<std::string> &log);
+// At the end of content::registerNpcs: adds the types of the game's Data/NPCs.ini. Without active mods it does nothing.
+void registerModNpcTypes(core::Registry<NpcType> &types, const ModList &mods);

@@ -92,6 +92,7 @@ struct NpcType {
 	std::function<void(core::Ref<Npc> &n)> speedChange; // the NPCSpeedChange case
 	// The Console_SpawnNPC branch: spawns the NPC into n and sets the message (or says that it cannot).
 	std::function<void(core::Ref<Npc> &n, Game &g, std::string &consoleMSG)> consoleSpawned;
+	std::string modKey; // the key of a mod's type (legacyId 128 to 254), which the sidecar of a save names; "" for base types
 };
 
 // The base types while the chains on the NPCtype number register their hooks, indexed by that number

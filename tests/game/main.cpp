@@ -17,6 +17,7 @@ void testDataMerge(); // data_merge_test.cpp
 void testSidecar(); // sidecar_test.cpp
 void testModData(); // mod_data_test.cpp
 void testModsHelp(); // mods_help_test.cpp
+void testModNpcTypes(); // mod_npcs_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -40,6 +41,7 @@ int main() {
 	testSidecar();
 	testModData();
 	testModsHelp();
+	testModNpcTypes();
 	testModManager();
 
 	if (failures != 0) {

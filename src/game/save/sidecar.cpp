@@ -2,8 +2,10 @@
 #include "game.h"
 
 #include <algorithm>
+#include <charconv>
 #include <filesystem>
 #include <fstream>
+#include <numeric>
 #include <string.h>
 
 namespace {
@@ -35,7 +37,7 @@ void report(const std::string &line) {
 
 } // namespace
 
-void writeSidecar(const std::string &dir, const ModList &mods, const core::Registry<ModSaveHooks> &hooks) {
+void writeSidecar(const std::string &dir, const ModList &mods, const Registries &reg) {
 	const std::string file = dir + "mods.ini";
 	if (mods.active.empty()) {
 		std::error_code ec;
@@ -44,8 +46,12 @@ void writeSidecar(const std::string &dir, const ModList &mods, const core::Regis
 	}
 	std::string text = "[mods]\n";
 	for (const ModInfo &m : mods.active) text += m.id + "=" + m.version + "\n";
+	std::string npcs;
+	for (const NpcType &t : reg.npcTypes)
+		if (t.legacyId >= 128) npcs += std::to_string(t.legacyId) + "=" + t.modKey + "\n";
+	if (!npcs.empty()) text += "[npcs]\n" + npcs;
 	for (const ModInfo &m : mods.active) {
-		const ModSaveHooks *h = hooks.find(m.id);
+		const ModSaveHooks *h = reg.saveHooks.find(m.id);
 		if (!h || !h->onSave) continue;
 		text += "[mod:" + m.id + "]\n";
 		for (const auto &[key, value] : h->onSave()) {
@@ -83,4 +89,20 @@ void loadSidecar(const std::string &dir, const ModList &mods, const core::Regist
 		const auto it = std::ranges::find_if(sections, [&](const auto &s) { return sameText(s.first, "mod:" + m.id); });
 		h->onLoad(it == sections.end() ? ModValues{} : it->second);
 	}
+}
+
+std::array<int, 256> npcKindMap(const std::string &dir, const ModList &mods, const core::Registry<NpcType> &types) {
+	std::array<int, 256> kinds;
+	std::iota(kinds.begin(), kinds.end(), 0);
+	if (mods.active.empty()) return kinds;
+	std::map<std::string, ModValues> sections = readSidecar(dir + "mods.ini");
+	for (const auto &[byte, key] : sections["npcs"]) {
+		int b = 0;
+		const auto [end, ec] = std::from_chars(byte.data(), byte.data() + byte.size(), b);
+		if (ec != std::errc() || end != byte.data() + byte.size() || b < 128 || b > 254) continue;
+		const NpcType *type = types.find(key);
+		kinds[b] = type != nullptr ? type->legacyId : 0;
+		if (kinds[b] == 0) report("The save's NPC type " + key + " is not there now: its NPCs are loaded without a type");
+	}
+	return kinds;
 }

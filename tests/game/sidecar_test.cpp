@@ -7,6 +7,8 @@
 #include <fstream>
 #include <iterator>
 #include <process.h>
+#include <algorithm>
+#include <array>
 #include <string_view>
 
 namespace fs = std::filesystem;
@@ -44,7 +46,8 @@ void testSidecar() {
 	fs::remove_all(dir, ec);
 
 	const ModList mods = modList({{"a", "1.0"}, {"B", ""}});
-	core::Registry<ModSaveHooks> hooks;
+	Registries reg;
+	core::Registry<ModSaveHooks> &hooks = reg.saveHooks;
 	ModValues got;
 	int loads = 0;
 	const ModValues saved = {{"x", "1"}, {"y", " two = words "}, {"bad=key", "v"}, {"[k", "v"}, {"z", "line\nbreak"}, {"", "e"}};
@@ -55,7 +58,7 @@ void testSidecar() {
 	check(hooks.add("a", {.onSave = [&] { return saved; }, .onLoad = onLoad}) != nullptr, "the hooks of a are registered");
 
 	const std::string s1 = saveDir(dir / "s1");
-	writeSidecar(s1, mods, hooks);
+	writeSidecar(s1, mods, reg);
 	check(read(dir / "s1" / "mods.ini") == "[mods]\na=1.0\nB=\n[mod:a]\nx=1\ny= two = words \n",
 	    "the mods with their versions, then a's data without the pairs that the format cannot hold");
 	loadSidecar(s1, mods, hooks);
@@ -71,9 +74,9 @@ void testSidecar() {
 	check(loads == 2 && got.empty(), "onLoad of a save without a sidecar gets nothing");
 	loadSidecar(s1, {}, hooks);
 	check(loads == 2, "without active mods loading reads nothing and calls nothing");
-	writeSidecar(s2, {}, hooks);
+	writeSidecar(s2, {}, reg);
 	check(!fs::exists(dir / "s2" / "mods.ini"), "without mods nothing is written");
-	writeSidecar(s1, {}, hooks);
+	writeSidecar(s1, {}, reg);
 	check(!fs::exists(dir / "s1" / "mods.ini"), "a save without mods deletes the sidecar of an older save with them");
 
 	write(dir / "s3" / "mods.ini", "garbage\n[\n[mods\nmods]\n=x\n[mods]\r\n\nno equals\n=\n\0=1\nd=1\r\n[mod:A]\nq=\n[mod:a]\nq=later\n"s);
@@ -81,6 +84,35 @@ void testSidecar() {
 	check(missingMods(s3, {}) == "\0, d"s, "a malformed sidecar: the lines that fit the format count");
 	loadSidecar(s3, mods, hooks);
 	check(loads == 3 && got == ModValues{{"q", ""}}, "the first section whose name matches gives the data");
+
+	// The NPC types of mods: their bytes in [npcs], mapped to the bytes the types have when the save is loaded.
+	Registries types;
+	(void)types.npcTypes.add("guard", {.legacyId = 3});
+	(void)types.npcTypes.add("m_x", {.legacyId = 128, .modKey = "m_x"});
+	(void)types.npcTypes.add("m_y", {.legacyId = 129, .modKey = "m_y"});
+	const std::string s4 = saveDir(dir / "s4");
+	writeSidecar(s4, modList({{"m", "2"}}), types);
+	check(read(dir / "s4" / "mods.ini") == "[mods]\nm=2\n[npcs]\n128=m_x\n129=m_y\n", "[npcs] lists the types of mods by byte");
+	check(read(dir / "s1" / "mods.ini").find("[npcs]") == std::string::npos, "no [npcs] without types of mods");
+
+	core::Registry<NpcType> now;
+	(void)now.add("guard", {.legacyId = 3});
+	(void)now.add("m_z", {.legacyId = 128, .modKey = "m_z"});
+	(void)now.add("m_y", {.legacyId = 129, .modKey = "m_y"});
+	(void)now.add("m_x", {.legacyId = 130, .modKey = "m_x"});
+	const auto unchanged = [](const std::array<int, 256> &kinds, std::initializer_list<int> except) {
+		for (int b = 0; b < 256; b++)
+			if (std::ranges::find(except, b) == except.end() && kinds[b] != b) return false;
+		return true;
+	};
+	std::array<int, 256> kinds = npcKindMap(s4, modList({{"m", ""}}), now);
+	check(kinds[128] == 130 && kinds[129] == 129 && unchanged(kinds, {128}), "a byte of [npcs] becomes the byte of its key now");
+	check(unchanged(npcKindMap(s4, {}, now), {}), "without active mods every byte stays");
+	check(unchanged(npcKindMap(s2, modList({{"m", ""}}), now), {}), "without a sidecar every byte stays");
+	write(dir / "s5" / "mods.ini", "[mods]\nm=\n[npcs]\n128=m_gone\n129= m_x\n127=m_x\n255=m_x\nx=m_x\n0130=m_x\n");
+	kinds = npcKindMap(saveDir(dir / "s5"), modList({{"m", ""}}), now);
+	check(kinds[128] == 0 && kinds[129] == 0 && unchanged(kinds, {128, 129}),
+	    "a key no type has now gives 0 (the key is not trimmed); bytes out of 128 to 254 are ignored");
 
 	fs::remove_all(dir, ec);
 	check(!fs::exists(dir), "the temporary directory is gone");

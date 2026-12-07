@@ -344,9 +344,10 @@ void LoadGame(std::string file) {
 
 	if (ReadInt(f) != 113) RuntimeError("Couldn't load the game, save file corrupted (error 2.5)");
 
+	const std::array<int, 256> npcKinds = npcKindMap(file, game().mods, game().reg.npcTypes); // mod types' bytes, as now
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
-		int NPCtype = ReadByte(f);
+		int NPCtype = npcKinds[ReadByte(f)];
 		x = ReadFloat(f);
 		y = ReadFloat(f);
 		z = ReadFloat(f);
@@ -1048,9 +1049,10 @@ void LoadGameQuick(std::string file) {
 		RemoveNPC(n);
 	}
 
+	const std::array<int, 256> npcKinds = npcKindMap(file, game().mods, game().reg.npcTypes); // mod types' bytes, as now
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
-		int NPCtype = ReadByte(f);
+		int NPCtype = npcKinds[ReadByte(f)];
 		x = ReadFloat(f);
 		y = ReadFloat(f);
 		z = ReadFloat(f);
