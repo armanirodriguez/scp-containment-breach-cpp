@@ -22,9 +22,9 @@ static void addConsoleName(core::Registry<NpcType> &reg, const std::string &name
 	content::set(reg, key, &NpcType::consoleNames, std::move(names));
 }
 
-// The branch of Console_SpawnNPC whose first name is key, which is also the key of its type.
-static void setConsoleSpawned(core::Registry<NpcType> &reg, const std::string &key, decltype(NpcType::consoleSpawned) hook) {
-	addConsoleName(reg, key, key);
+// The branch of Console_SpawnNPC whose first name is name, on the type of key.
+static void setConsoleSpawned(core::Registry<NpcType> &reg, const std::string &name, const std::string &key, decltype(NpcType::consoleSpawned) hook) {
+	addConsoleName(reg, name, key);
 	content::set(reg, key, &NpcType::consoleSpawned, std::move(hook));
 }
 
@@ -825,65 +825,65 @@ static void spawnClerk(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
 
 // The hooks of the chain on the console name, on the types added already.
 static void registerConsoleSpawn(core::Registry<NpcType> &reg) {
-	setConsoleSpawned(reg, "008", spawnScp008);
-	addConsoleName(reg, "008zombie", "008");
-	setConsoleSpawned(reg, "049", spawnScp049);
-	addConsoleName(reg, "scp049", "049");
-	addConsoleName(reg, "scp-049", "049");
-	setConsoleSpawned(reg, "049-2", spawnScp0492);
-	addConsoleName(reg, "0492", "049-2");
-	addConsoleName(reg, "scp-049-2", "049-2");
-	addConsoleName(reg, "scp049-2", "049-2");
-	addConsoleName(reg, "049zombie", "049-2");
-	setConsoleSpawned(reg, "066", spawnScp066);
-	addConsoleName(reg, "scp066", "066");
-	addConsoleName(reg, "scp-066", "066");
-	setConsoleSpawned(reg, "096", spawnScp096);
-	addConsoleName(reg, "scp096", "096");
-	addConsoleName(reg, "scp-096", "096");
-	setConsoleSpawned(reg, "106", spawnScp106);
-	addConsoleName(reg, "scp106", "106");
-	addConsoleName(reg, "scp-106", "106");
-	addConsoleName(reg, "larry", "106");
-	setConsoleSpawned(reg, "173", spawnScp173);
-	addConsoleName(reg, "scp173", "173");
-	addConsoleName(reg, "scp-173", "173");
-	addConsoleName(reg, "statue", "173");
-	setConsoleSpawned(reg, "372", spawnScp372);
-	addConsoleName(reg, "scp372", "372");
-	addConsoleName(reg, "scp-372", "372");
-	setConsoleSpawned(reg, "513-1", spawnScp5131);
-	addConsoleName(reg, "5131", "513-1");
-	addConsoleName(reg, "scp513-1", "513-1");
-	addConsoleName(reg, "scp-513-1", "513-1");
-	setConsoleSpawned(reg, "860-2", spawnScp860);
-	addConsoleName(reg, "8602", "860-2");
-	addConsoleName(reg, "scp860-2", "860-2");
-	addConsoleName(reg, "scp-860-2", "860-2");
-	setConsoleSpawned(reg, "939", spawnScp939);
-	addConsoleName(reg, "scp939", "939");
-	addConsoleName(reg, "scp-939", "939");
-	setConsoleSpawned(reg, "966", spawnScp966);
-	addConsoleName(reg, "scp966", "966");
-	addConsoleName(reg, "scp-966", "966");
-	setConsoleSpawned(reg, "1048-a", spawnScp1048a);
-	addConsoleName(reg, "scp1048-a", "1048-a");
-	addConsoleName(reg, "scp-1048-a", "1048-a");
-	addConsoleName(reg, "scp1048a", "1048-a");
-	addConsoleName(reg, "scp-1048a", "1048-a");
-	setConsoleSpawned(reg, "1499-1", spawnScp1499);
-	addConsoleName(reg, "14991", "1499-1");
-	addConsoleName(reg, "scp-1499-1", "1499-1");
-	addConsoleName(reg, "scp1499-1", "1499-1");
-	setConsoleSpawned(reg, "class-d", spawnClassD);
-	addConsoleName(reg, "classd", "class-d");
-	addConsoleName(reg, "d", "class-d");
-	setConsoleSpawned(reg, "guard", spawnGuard);
-	setConsoleSpawned(reg, "mtf", spawnMtf);
-	setConsoleSpawned(reg, "apache", spawnApache);
+	setConsoleSpawned(reg, "008", "scp008", spawnScp008);
+	addConsoleName(reg, "008zombie", "scp008");
+	setConsoleSpawned(reg, "049", "scp049", spawnScp049);
+	addConsoleName(reg, "scp049", "scp049");
+	addConsoleName(reg, "scp-049", "scp049");
+	setConsoleSpawned(reg, "049-2", "scp0492", spawnScp0492);
+	addConsoleName(reg, "0492", "scp0492");
+	addConsoleName(reg, "scp-049-2", "scp0492");
+	addConsoleName(reg, "scp049-2", "scp0492");
+	addConsoleName(reg, "049zombie", "scp0492");
+	setConsoleSpawned(reg, "066", "scp066", spawnScp066);
+	addConsoleName(reg, "scp066", "scp066");
+	addConsoleName(reg, "scp-066", "scp066");
+	setConsoleSpawned(reg, "096", "scp096", spawnScp096);
+	addConsoleName(reg, "scp096", "scp096");
+	addConsoleName(reg, "scp-096", "scp096");
+	setConsoleSpawned(reg, "106", "scp106", spawnScp106);
+	addConsoleName(reg, "scp106", "scp106");
+	addConsoleName(reg, "scp-106", "scp106");
+	addConsoleName(reg, "larry", "scp106");
+	setConsoleSpawned(reg, "173", "scp173", spawnScp173);
+	addConsoleName(reg, "scp173", "scp173");
+	addConsoleName(reg, "scp-173", "scp173");
+	addConsoleName(reg, "statue", "scp173");
+	setConsoleSpawned(reg, "372", "scp372", spawnScp372);
+	addConsoleName(reg, "scp372", "scp372");
+	addConsoleName(reg, "scp-372", "scp372");
+	setConsoleSpawned(reg, "513-1", "scp5131", spawnScp5131);
+	addConsoleName(reg, "5131", "scp5131");
+	addConsoleName(reg, "scp513-1", "scp5131");
+	addConsoleName(reg, "scp-513-1", "scp5131");
+	setConsoleSpawned(reg, "860-2", "scp860", spawnScp860);
+	addConsoleName(reg, "8602", "scp860");
+	addConsoleName(reg, "scp860-2", "scp860");
+	addConsoleName(reg, "scp-860-2", "scp860");
+	setConsoleSpawned(reg, "939", "scp939", spawnScp939);
+	addConsoleName(reg, "scp939", "scp939");
+	addConsoleName(reg, "scp-939", "scp939");
+	setConsoleSpawned(reg, "966", "scp966", spawnScp966);
+	addConsoleName(reg, "scp966", "scp966");
+	addConsoleName(reg, "scp-966", "scp966");
+	setConsoleSpawned(reg, "1048-a", "scp1048a", spawnScp1048a);
+	addConsoleName(reg, "scp1048-a", "scp1048a");
+	addConsoleName(reg, "scp-1048-a", "scp1048a");
+	addConsoleName(reg, "scp1048a", "scp1048a");
+	addConsoleName(reg, "scp-1048a", "scp1048a");
+	setConsoleSpawned(reg, "1499-1", "scp1499", spawnScp1499);
+	addConsoleName(reg, "14991", "scp1499");
+	addConsoleName(reg, "scp-1499-1", "scp1499");
+	addConsoleName(reg, "scp1499-1", "scp1499");
+	setConsoleSpawned(reg, "class-d", "classd", spawnClassD);
+	addConsoleName(reg, "classd", "classd");
+	addConsoleName(reg, "d", "classd");
+	setConsoleSpawned(reg, "guard", "guard", spawnGuard);
+	setConsoleSpawned(reg, "mtf", "mtf", spawnMtf);
+	setConsoleSpawned(reg, "apache", "apache", spawnApache);
 	addConsoleName(reg, "helicopter", "apache");
-	setConsoleSpawned(reg, "tentacle", spawnTentacle);
-	setConsoleSpawned(reg, "clerk", spawnClerk);
+	setConsoleSpawned(reg, "tentacle", "tentacle", spawnTentacle);
+	setConsoleSpawned(reg, "clerk", "clerk", spawnClerk);
 }
 
 // The base types in the order of their NPCtype numbers, each with the hooks base holds for it.
@@ -893,26 +893,26 @@ static void addTypes(core::Registry<NpcType> &reg, BaseNpcTypes &base) {
 		type.legacyId = int(kind);
 		content::add(reg, key, std::move(type));
 	};
-	add("173", NpcKind::Scp173);
-	add("106", NpcKind::Scp106);
+	add("scp173", NpcKind::Scp173);
+	add("scp106", NpcKind::Scp106);
 	add("guard", NpcKind::Guard);
-	add("class-d", NpcKind::ClassD);
-	add("372", NpcKind::Scp372);
+	add("classd", NpcKind::ClassD);
+	add("scp372", NpcKind::Scp372);
 	add("apache", NpcKind::Apache);
 	add("mtf", NpcKind::Mtf);
-	add("096", NpcKind::Scp096);
-	add("049", NpcKind::Scp049);
-	add("049-2", NpcKind::Scp0492);
-	add("513-1", NpcKind::Scp5131);
+	add("scp096", NpcKind::Scp096);
+	add("scp049", NpcKind::Scp049);
+	add("scp0492", NpcKind::Scp0492);
+	add("scp5131", NpcKind::Scp5131);
 	add("tentacle", NpcKind::Tentacle);
-	add("860-2", NpcKind::Scp860);
-	add("939", NpcKind::Scp939);
-	add("066", NpcKind::Scp066);
+	add("scp860", NpcKind::Scp860);
+	add("scp939", NpcKind::Scp939);
+	add("scp066", NpcKind::Scp066);
 	add("pdplane", NpcKind::PdPlane);
-	add("966", NpcKind::Scp966);
-	add("1048-a", NpcKind::Scp1048a);
-	add("1499-1", NpcKind::Scp1499);
-	add("008", NpcKind::Scp008);
+	add("scp966", NpcKind::Scp966);
+	add("scp1048a", NpcKind::Scp1048a);
+	add("scp1499", NpcKind::Scp1499);
+	add("scp008", NpcKind::Scp008);
 	add("clerk", NpcKind::Clerk);
 }
 

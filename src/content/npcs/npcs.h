@@ -46,9 +46,8 @@ struct NpcCreateScratch {
 	int i = 0;
 };
 
-// An entry of the NPC type registry. The key is the first name Console_SpawnNPC accepts for the type ("173",
-// "class-d"); PdPlane, which it has no name for, is "pdplane". Hooks may be empty: a kind without a case in a
-// chain had none there.
+// An entry of the NPC type registry. The key is the name of its NpcKind in lower case ("scp173", "classd",
+// "pdplane"). Hooks may be empty: a kind without a case in a chain had none there.
 struct NpcType {
 	int legacyId = 0; // the NPCtype number (NpcKind), which is also the NPC byte of a save
 	std::vector<std::string> consoleNames; // the names the spawn command accepts, in Console_SpawnNPC's order

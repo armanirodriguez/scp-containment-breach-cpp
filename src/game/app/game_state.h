@@ -639,7 +639,7 @@ struct Display {
 struct Registries {
 	core::Registry<AchievementDef> achievements; // key "s<index>" for the base achievements
 	core::Registry<ConsoleCommand> console; // key = lower-case command name; the other names through alias()
-	core::Registry<NpcType> npcTypes; // key = the first console name ("173"); findNpcType by NPCtype number
+	core::Registry<NpcType> npcTypes; // key = the NpcKind name in lower case ("scp173"); findNpcType by NPCtype number
 };
 
 struct Game {

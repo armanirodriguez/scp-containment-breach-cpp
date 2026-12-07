@@ -34,10 +34,12 @@ void testNpcTypes() {
 	check(type == reg.npcTypes.end(), "21 base types");
 	check(findNpcType(reg.npcTypes, NpcKind(0)) == nullptr && findNpcType(reg.npcTypes, NpcKind(5)) == nullptr,
 	    "no type for 0 and 5");
-	check(reg.npcTypes.find("173") == findNpcType(reg.npcTypes, NpcKind::Scp173) &&
-	        reg.npcTypes.find("class-d") == findNpcType(reg.npcTypes, NpcKind::ClassD) &&
+	check(reg.npcTypes.find("scp173") == findNpcType(reg.npcTypes, NpcKind::Scp173) &&
+	        reg.npcTypes.find("classd") == findNpcType(reg.npcTypes, NpcKind::ClassD) &&
 	        reg.npcTypes.find("pdplane") == findNpcType(reg.npcTypes, NpcKind::PdPlane),
-	    "keys: the first console name, or pdplane");
+	    "keys: the NpcKind name in lower case");
+	check(reg.npcTypes.find("173") == nullptr && findNpcConsoleName(reg.npcTypes, "173") == findNpcType(reg.npcTypes, NpcKind::Scp173),
+	    "a console name is no key");
 
 	// The names of UpdateMTFUnit's realType switch, which no scenario reaches (it ends the program); the MTF, SCP-008
 	// and the clerk had no case.
