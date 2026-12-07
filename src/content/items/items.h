@@ -11,7 +11,30 @@ struct Registries;
 
 // The locals of DrawGUI that the use handlers use, bound by reference: they stay declared in DrawGUI, so each
 // handler sees them as its branch did (CONVENTIONS.md 4.15). extract.py writes the members.
-struct HudScratch {};
+struct HudScratch {
+	int &width;
+	int &height;
+	int &x1;
+	int &y1;
+	int &x3;
+	int &y3;
+	bbRef<Npc> &np;
+	float &dist;
+	bbRef<Room> &r;
+	int &temp;
+	int &x;
+	int &y;
+	int &i;
+	float &yawvalue;
+	float &x2;
+	float &y2;
+	float &z2;
+	int &xtemp;
+	int &ytemp;
+	std::string &strtemp;
+	bbRef<Event> &e;
+	bbRef<Item> &it;
+};
 
 // What a use handler tells DrawGUI. Next: DrawGUI goes on after its selected-item chain, as after any branch.
 // EndHud: DrawGUI returns at once, as the "return;" of the SCP-1123 and SCP-1499 branches did.
