@@ -522,7 +522,7 @@ void DrawMenu() {
 					if (DrawButton(x, bbInt(float(y) + 60.0f * MenuScale), bbInt(390.0f * MenuScale), bbInt(60.0f * MenuScale), "Save & Quit")) {
 						DropSpeed = 0.0f;
 						SaveGame(SavePath + CurrSave + "\\");
-						NullGame();
+						resetSession();
 						MenuOpen = 0;
 						MainMenuOpen = 1;
 						MainMenuTab = 0;
@@ -533,7 +533,7 @@ void DrawMenu() {
 			}
 
 			if (DrawButton(x, bbInt(float(y) + float(QuitButton) * MenuScale), bbInt(390.0f * MenuScale), bbInt(60.0f * MenuScale), "Quit")) {
-				NullGame();
+				resetSession();
 				MenuOpen = 0;
 				MainMenuOpen = 1;
 				MainMenuTab = 0;
@@ -710,7 +710,7 @@ void DrawMenu() {
 					AAText(bbInt(float(x) + 185.0f * MenuScale), bbInt(float(y) + 30.0f * MenuScale), "Load Game", 1, 1);
 				}
 				if (DrawButton(x, bbInt(float(y) + 80.0f * MenuScale), bbInt(390.0f * MenuScale), bbInt(60.0f * MenuScale), "Quit to Menu")) {
-					NullGame();
+					resetSession();
 					MenuOpen = 0;
 					MainMenuOpen = 1;
 					MainMenuTab = 0;

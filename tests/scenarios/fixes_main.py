@@ -223,7 +223,7 @@ def ending_to_new_game(name, esc=True):
     s.key(57).log('MS main menu before ' + name).add('wait 22000')       # any key ends the credits; the breath,
     s.log('MS menu music before ' + name).new_game(name=name)           # then the menu music
     if esc:
-        s.pause().pause()   # NullGame left AchievementsMenu at -1, which showed the pause menu, not THE END, until Esc
+        s.pause().pause()   # resetSession left AchievementsMenu at -1, which showed the pause menu, not THE END, until Esc
 
 
 ending_to_new_game('fixes2')
@@ -234,7 +234,7 @@ ending_to_new_game('fixes3')
 s.con('playmusic ../049chase.ogg').add('wait 3000').log('MS custom music')
 s.con('ending a1').add('wait 12000').log('MS ending with custom music')
 
-# The end screen after a return to the main menu: NullGame sets AchievementsMenu to -1, and the end screen showed its
+# The end screen after a return to the main menu: resetSession sets AchievementsMenu to -1, and the end screen showed its
 # statistics and its ACHIEVEMENTS and MAIN MENU buttons only for 0, while the pause menu treats -1 as closed: unless
 # Esc had been pressed in that game, the end screen drew the pause menu under THE END. A fourth game without Esc.
 s.add('wait 5000').log('AM end screen of fixes3')

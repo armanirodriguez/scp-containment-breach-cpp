@@ -435,7 +435,7 @@ void UpdateMainMenu() {
 
 					LoadEntities();
 					LoadAllSounds();
-					InitNewGame();
+					startNewGame();
 					MainMenuOpen = 0;
 					FlushKeys();
 					FlushMouse();
@@ -534,7 +534,7 @@ void UpdateMainMenu() {
 										LoadAllSounds();
 										LoadGame(SavePath + SaveGames(i - 1) + "\\");
 										CurrSave = SaveGames(i - 1);
-										InitLoadGame();
+										startLoadedGame();
 										MainMenuOpen = 0;
 									}
 								}

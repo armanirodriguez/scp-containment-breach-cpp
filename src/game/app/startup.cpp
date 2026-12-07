@@ -552,7 +552,7 @@ void LoadEntities() {
 	CatchErrors("LoadEntities");
 }
 
-void InitNewGame() {
+void startNewGame() {
 	Game &g = game(); // what the onNewGame handlers of the events receive
 	CatchErrors("Uncaught (InitNewGame)");
 	int i = 0;
@@ -722,7 +722,7 @@ void InitNewGame() {
 	CatchErrors("InitNewGame");
 }
 
-void InitLoadGame() {
+void startLoadedGame() {
 	int i = 0;
 	float x = 0.0f, z = 0.0f;
 	bbRef<Chunk> ch;

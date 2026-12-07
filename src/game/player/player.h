@@ -13,3 +13,4 @@ void MouseLook();
 void Use427();
 void UpdateInfect();
 int CheckForPlayerInFacility();
+void updatePlayerStatus(Game &g);
