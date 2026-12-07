@@ -1,6 +1,7 @@
 #include "game.h"
 
 void FillRoom(bbRef<Room> r) {
+	Game &g = game();
 	bbRef<Emitter> em;
 	int Glasstex = 0, n = 0, temp = 0, tex = 0, chance_ = 0, temp3 = 0, msh = 0, tempint = 0, sf = 0, b = 0, t = 0, terrain = 0, entity = 0, newlt = 0;
 	float x = 0.0f, z = 0.0f, dz = 0.0f, y = 0.0f, angle = 0.0f, scale = 0.0f;
