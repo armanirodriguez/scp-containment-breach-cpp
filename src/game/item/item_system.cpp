@@ -255,10 +255,7 @@ void UpdateItems() {
 
 void PickItem(bbRef<Item> item) {
 	Game &g = game(); // what the pick handlers receive
-	bbRef<Event> e;
-	int z = 0;
 	int n = 0;
-	int canpickitem = 1;
 	int fullINV = 1;
 
 	for (n = 0; n <= MaxItemAmount - 1; n++) {
@@ -278,9 +275,8 @@ void PickItem(bbRef<Item> item) {
 	if (!fullINV) {
 		for (n = 0; n <= MaxItemAmount - 1; n++) {
 			if (Inventory(n) == nullptr) {
-				PickScratch s{e, z, canpickitem};
 				if (const ItemKind *kind = g.reg.itemKinds.find(item->itemtemplate->tempname); kind != nullptr && kind->onPick) {
-					PickResult result = kind->onPick(item, g, s);
+					PickResult result = kind->onPick(item, g);
 					if (result == PickResult::EndPick) return;
 					if (result == PickResult::Leave) break;
 				}

@@ -39,14 +39,6 @@ enum class UseResult {
 	EndHud
 };
 
-// The locals of PickItem that the pick handlers use, bound by reference, as HudScratch. extract.py writes the
-// members.
-struct PickScratch {
-	bbRef<Event> &e;
-	int &z;
-	int &canpickitem;
-};
-
 // What a pick handler tells PickItem. Next: PickItem goes on after its tempname chain and puts the item into the
 // free slot, as after any branch. Leave: PickItem leaves its slot loop without taking the item and still runs its
 // closing CatchErrors, as the "break;" of the "veryfinevest" branch did. EndPick: PickItem returns at once, as the
@@ -67,7 +59,7 @@ enum class PickResult {
 struct ItemKind {
 	std::function<UseResult(core::Ref<Item> &item, Game &g, HudScratch &s)> use;
 	std::function<bool(const core::Ref<Item> &item, const Game &g)> isWorn;
-	std::function<PickResult(core::Ref<Item> &item, Game &g, PickScratch &s)> onPick;
+	std::function<PickResult(core::Ref<Item> &item, Game &g)> onPick;
 	std::function<void(core::Ref<Item> &item, Game &g)> onDrop, onRemove;
 };
 
