@@ -16,6 +16,7 @@ void testSaveIo(); // save_io_test.cpp
 void testDataMerge(); // data_merge_test.cpp
 void testSidecar(); // sidecar_test.cpp
 void testModData(); // mod_data_test.cpp
+void testModsHelp(); // mods_help_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -38,6 +39,7 @@ int main() {
 	testDataMerge();
 	testSidecar();
 	testModData();
+	testModsHelp();
 	testModManager();
 
 	if (failures != 0) {
