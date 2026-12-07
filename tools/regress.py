@@ -367,17 +367,19 @@ def check(names, exe, jobs):
 
 
 # ---------------------------------------------------------------- coverage
-# The chains that BB_COVERAGE counts (src/game/core/coverage.h): kind -> (file, function, subject). The keys a
-# chain can choose are the string literals compared with "subject ==" in the function, read with the tokenizer
-# of tools/refactor/tokdiff.py; for the NPC kinds they are the NPCtype constants of npc/npc.h.
+# The chains that BB_COVERAGE counts (src/game/core/coverage.h): kind -> (file under src/, function, subject).
+# The keys a chain can choose are the string literals compared with "subject ==" in the function, read with the
+# tokenizer of tools/refactor/tokdiff.py. Once extract.py has moved a chain into src/content, subject is None and
+# the function is the one that holds its registration lines: the keys are the first string literal of each line
+# (the key of an add, the new name of an alias). For the NPC kinds they are the NPCtype constants of npc/npc.h.
 CHAINS = {
-    'event': ('event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
-    'event_inroom': ('event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
-    'quickload': ('event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName'),
-    'room': ('world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name'),
-    'item': ('ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname'),
-    '914': ('item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name'),   # hit key: name|setting
-    'console': ('ui/console.cpp', 'UpdateConsole', 'sel'),
+    'event': ('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
+    'event_inroom': ('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
+    'quickload': ('game/event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName'),
+    'room': ('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name'),
+    'item': ('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname'),
+    '914': ('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name'),   # hit key: name|setting
+    'console': ('content/console/commands.cpp', 'registerCommands', None),
 }
 NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number
 
@@ -385,16 +387,17 @@ NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number
 def _tokens(rel):
     sys.path.insert(0, os.path.join(REPO, 'tools', 'refactor'))
     import tokdiff
-    path = os.path.join(REPO, 'src', 'game', rel)
+    path = os.path.join(REPO, 'src', rel)
     with open(path, 'rb') as f:
         return tokdiff, tokdiff.code(tokdiff.lex(f.read(), path)[0])
 
 
 def chain_keys(rel, function, subject):
-    """The string literals compared with 'subject ==' inside the definition of function in src/game/rel."""
+    """The string literals compared with 'subject ==' inside the definition of function in src/rel; with subject
+    None the first string literal of each statement of that function (its registration lines)."""
     tokdiff, toks = _tokens(rel)
     text = [t.text for t in toks]
-    subj = subject.split()
+    subj = subject.split() if subject else []
     for i in range(len(toks) - 1):   # the definition: name ( ... ) {
         if text[i] == function and text[i + 1] == '(':
             depth, j = 0, i + 1
@@ -414,6 +417,15 @@ def chain_keys(rel, function, subject):
         if depth == 0:
             break
     keys = set()
+    if subject is None:
+        first = True
+        for k in range(j + 1, end - 1):
+            if text[k] == ';':
+                first = True
+            elif first and toks[k].kind == tokdiff.STRING:
+                keys.add(text[k][1:-1])
+                first = False
+        return keys
     for k in range(j, end - len(subj) - 1):
         if text[k:k + len(subj)] == subj and text[k + len(subj)] == '==' and toks[k + len(subj) + 1].kind == tokdiff.STRING:
             if k == 0 or text[k - 1] not in ('->', '.'):
@@ -423,7 +435,7 @@ def chain_keys(rel, function, subject):
 
 def npc_kinds():
     """NPCtype constants of npc/npc.h: number -> name."""
-    tokdiff, toks = _tokens('npc/npc.h')
+    tokdiff, toks = _tokens('game/npc/npc.h')
     text = [t.text for t in toks]
     return {text[i + 4]: text[i + 2] for i in range(len(text) - 4)
             if text[i:i + 2] == ['constexpr', 'int'] and text[i + 2].startswith('NPCtype') and text[i + 3] == '='}

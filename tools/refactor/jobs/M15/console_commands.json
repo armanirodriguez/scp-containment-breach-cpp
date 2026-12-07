@@ -1,0 +1,28 @@
+{
+ "source": {
+  "file": "src/game/ui/console.cpp",
+  "function": "UpdateConsole",
+  "key": "sel"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(Game &g, ConsoleScratch &s)",
+  "params": ["g"],
+  "prefix": "run",
+  "file": "src/content/console/commands.cpp"
+ },
+ "scratch": {
+  "struct": "ConsoleScratch",
+  "param": "s",
+  "mode": "refs",
+  "file": "src/content/console/console.h"
+ },
+ "subst": {},
+ "replacement": "if (const ConsoleCommand *cmd = g.reg.console.find(Lower(StrTemp)); cmd != nullptr && cmd->run) {\n\tcmd->run(g, s);\n}",
+ "register": {
+  "file": "src/content/console/commands.cpp",
+  "function": "registerCommands",
+  "line": "content::add(reg, \"KEY\", {.run = NAME});",
+  "alias": "content::alias(reg, \"ALIAS\", \"KEY\");"
+ }
+}
