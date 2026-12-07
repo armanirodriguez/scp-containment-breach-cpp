@@ -385,7 +385,7 @@ CHAINS = {
              ('content/items/use_radio.cpp', 'registerRadio', None),
              ('content/items/use_navigator.cpp', 'registerNavigator', None),
              ('content/items/use_scp.cpp', 'registerScp', None)],
-    '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting
+    '914': [('content/items/recipes914.cpp', 'registerRefineByName', None)],   # hit key: name|setting
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
 NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number

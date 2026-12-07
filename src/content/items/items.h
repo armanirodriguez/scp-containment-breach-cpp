@@ -97,7 +97,15 @@ struct CombineRule {
 };
 
 // The locals of Use914 that the recipes use, bound by reference, as HudScratch. extract.py writes the members.
-struct Refine914Scratch {};
+struct Refine914Scratch {
+	bbRef<Decal> &d;
+	bbRef<Npc> &n;
+	int &i;
+	int &CurrAchvAmount;
+	bbRef<Item> &it;
+	bbRef<Item> &it3;
+	bbRef<Item> &it2;
+};
 
 // A recipe of SCP-914: refine works on the item in the intake booth with the knob at setting ("rough", "coarse",
 // "1:1", "fine" or "very fine"), puts what comes out at (x, y, z) in the output booth and returns the new item, or
