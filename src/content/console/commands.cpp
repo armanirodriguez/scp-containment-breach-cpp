@@ -487,10 +487,10 @@ static void runReset096(Game &g, ConsoleScratch &s) {
 		if (n->NPCtype == NPCtype096) {
 			n->State = 0.0f;
 			StopStream_Strict(n->SoundChn);
-			n->SoundChn = 0;
+			n->SoundChn = {};
 			if (n->SoundChn2 != 0) {
 				StopStream_Strict(n->SoundChn2);
-				n->SoundChn2 = 0;
+				n->SoundChn2 = {};
 			}
 			break;
 		}

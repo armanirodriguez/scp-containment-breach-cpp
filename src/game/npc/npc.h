@@ -26,7 +26,7 @@ constexpr int NPCtypeClerk = 22;
 // ---- NPCs.bb
 
 struct Npc : bbObj {
-	int obj = 0, obj2 = 0, obj3 = 0, obj4 = 0, Collider = 0;
+	eng::Entity obj, obj2, obj3, obj4, Collider;
 	int NPCtype = 0, ID = 0;
 	float DropSpeed = 0.0f;
 	int Gravity = 0;
@@ -37,9 +37,11 @@ struct Npc : bbObj {
 	float Frame = 0.0f;
 
 	float Angle = 0.0f;
-	int Sound = 0, SoundChn = 0;
+	audio::SoundId Sound;
+	eng::Channel SoundChn;
 	float SoundTimer = 0.0f;
-	int Sound2 = 0, SoundChn2 = 0;
+	audio::SoundId Sound2;
+	eng::Channel SoundChn2;
 
 	float Speed = 0.0f, CurrSpeed = 0.0f;
 

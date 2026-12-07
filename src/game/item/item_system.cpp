@@ -13,7 +13,7 @@ bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y,
 		if (Lower(it->name) == name) {
 			if (Lower(it->tempname) == tempname) {
 				i->itemtemplate = it;
-				i->collider = CreatePivot();
+				i->collider = eng::CreatePivot();
 				EntityRadius(i->collider, 0.01f);
 				EntityPickMode(i->collider, 1, 0);
 				i->model = CopyEntity(it->obj, i->collider);
@@ -81,7 +81,7 @@ void RemoveItem(bbRef<Item> i) {
 	int n = 0;
 	FreeEntity(i->model);
 	FreeEntity(i->collider);
-	i->collider = 0;
+	i->collider = {};
 
 	for (n = 0; n <= MaxItemAmount - 1; n++) {
 		if (Inventory(n) == i) {
@@ -98,7 +98,7 @@ void RemoveItem(bbRef<Item> i) {
 	}
 	if (i->itemtemplate->img != 0) {
 		FreeImage(i->itemtemplate->img);
-		i->itemtemplate->img = 0;
+		i->itemtemplate->img = {};
 	}
 	bbDelete(i);
 

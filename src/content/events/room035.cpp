@@ -95,7 +95,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 								e->room->NPC[0]->State = 0.0f;
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Gased1.ogg");
 								e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -103,7 +103,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 								if (e->EventState3 - FPSfactor <= 1050.0f) {
 									if (e->room->NPC[0]->Sound != 0) {
 										FreeSound_Strict(e->room->NPC[0]->Sound);
-										e->room->NPC[0]->Sound = 0;
+										e->room->NPC[0]->Sound = {};
 									}
 									e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Gased2.ogg");
 									e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -125,7 +125,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 								if (e->EventState3 - FPSfactor <= 2450.0f) {
 									if (e->room->NPC[0]->Sound != 0) {
 										FreeSound_Strict(e->room->NPC[0]->Sound);
-										e->room->NPC[0]->Sound = 0;
+										e->room->NPC[0]->Sound = {};
 									}
 									e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\GasedKilled1.ogg");
 									e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -180,7 +180,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 							if (e->EventState3 < -2450.0f) { // the host is dead
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\GasedKilled2.ogg");
 								e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -188,7 +188,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 							} else {
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								if (e->EventState3 < -1400.0f) {
 									e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\GasedStop2.ogg");
@@ -205,7 +205,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 							if (e->EventState > 280.0f && e->EventState - FPSfactor <= 280.0f) {
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Help1.ogg");
 								e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -213,21 +213,21 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 							} else if (e->EventState > 1400.0f && e->EventState - FPSfactor <= 1400.0f) {
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Help2.ogg");
 								e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 							} else if (e->EventState > 2800.0f && e->EventState - FPSfactor <= 2800.0f) {
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle1.ogg");
 								e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 							} else if (e->EventState > 3500.0f && e->EventState - FPSfactor <= 3500.0f) {
 								if (e->room->NPC[0]->Sound != 0) {
 									FreeSound_Strict(e->room->NPC[0]->Sound);
-									e->room->NPC[0]->Sound = 0;
+									e->room->NPC[0]->Sound = {};
 								}
 								e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle2.ogg");
 								e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -238,21 +238,21 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 									if (e->EventState3 < -2100.0f) { // the host is dead
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\GasedCloset.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 									} else if (bbEq(e->EventState3, 0.0f)) { // the gas valves haven't been opened
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Closet1.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 									} else { // gas valves have been opened but 035 isn't dead
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\GasedCloset.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -264,7 +264,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 									if (bbInt(e->EventState2)) {
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Closet2.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -272,7 +272,7 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 									} else {
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle3.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -281,14 +281,14 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 									if (bbInt(e->EventState2)) {
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Closet2.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 									} else {
 										if (e->room->NPC[0]->Sound != 0) {
 											FreeSound_Strict(e->room->NPC[0]->Sound);
-											e->room->NPC[0]->Sound = 0;
+											e->room->NPC[0]->Sound = {};
 										}
 										e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle4.ogg");
 										e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -296,14 +296,14 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 								} else if (e->EventState > 10500.0f && e->EventState - FPSfactor <= 10500.0f) {
 									if (e->room->NPC[0]->Sound != 0) {
 										FreeSound_Strict(e->room->NPC[0]->Sound);
-										e->room->NPC[0]->Sound = 0;
+										e->room->NPC[0]->Sound = {};
 									}
 									e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle5.ogg");
 									e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 								} else if (e->EventState > 14000.0f && e->EventState - FPSfactor <= 14000.0f) {
 									if (e->room->NPC[0]->Sound != 0) {
 										FreeSound_Strict(e->room->NPC[0]->Sound);
-										e->room->NPC[0]->Sound = 0;
+										e->room->NPC[0]->Sound = {};
 									}
 									e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Idle6.ogg");
 									e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
@@ -328,21 +328,21 @@ static EventFlow updateRoom035(bbRef<Event> &e, Game &g, EventScratch &s) {
 						if (bbEq(e->EventState3, 0.0f)) {
 							if (e->room->NPC[0]->Sound != 0) {
 								FreeSound_Strict(e->room->NPC[0]->Sound);
-								e->room->NPC[0]->Sound = 0;
+								e->room->NPC[0]->Sound = {};
 							}
 							e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\Escape.ogg");
 							e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 						} else if (bbAbs(e->EventState3) > 2450.0f) {
 							if (e->room->NPC[0]->Sound != 0) {
 								FreeSound_Strict(e->room->NPC[0]->Sound);
-								e->room->NPC[0]->Sound = 0;
+								e->room->NPC[0]->Sound = {};
 							}
 							e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\KilledEscape.ogg");
 							e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);
 						} else {
 							if (e->room->NPC[0]->Sound != 0) {
 								FreeSound_Strict(e->room->NPC[0]->Sound);
-								e->room->NPC[0]->Sound = 0;
+								e->room->NPC[0]->Sound = {};
 							}
 							e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\SCP\\035\\GasedEscape.ogg");
 							e->room->NPC[0]->SoundChn = PlaySound_Strict(e->room->NPC[0]->Sound);

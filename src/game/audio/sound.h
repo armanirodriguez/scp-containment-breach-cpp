@@ -17,7 +17,7 @@ void LoadAllSounds();
 eng::Channel PlaySound2(int SoundHandle, int cam, int entity, float range = 10.0f, float volume = 1.0f);
 eng::Channel LoopSound2(int SoundHandle, int Chn, int cam, int entity, float range = 10.0f, float volume = 1.0f);
 int LoadTempSound(std::string file);
-int LoadEventSound(bbRef<Event> e, std::string file, int num = 0);
+audio::SoundId LoadEventSound(bbRef<Event> e, std::string file, int num = 0);
 void UpdateMusic();
 void SwitchMusicStream(int track, float volume = 0.0f, int mode = 0);
 void PauseSounds();

@@ -15,7 +15,7 @@ eng::Image LoadImage_Strict(const std::string &file) {
 	return eng::Image(tmp2);
 }
 
-eng::Entity LoadMesh_Strict(const std::string &File, int parent) {
+eng::Entity LoadMesh_Strict(const std::string &File, eng::Entity parent) {
 	int tmp = 0;
 	if (FileType(File) != 1) RuntimeError("3D Mesh " + File + " not found.");
 	tmp = LoadMesh(File, parent);
@@ -23,7 +23,7 @@ eng::Entity LoadMesh_Strict(const std::string &File, int parent) {
 	return eng::Entity(tmp);
 }
 
-eng::Entity LoadAnimMesh_Strict(const std::string &File, int parent) {
+eng::Entity LoadAnimMesh_Strict(const std::string &File, eng::Entity parent) {
 	int tmp = 0;
 	DebugLog(File);
 	if (FileType(File) != 1) RuntimeError("3D Animated Mesh " + File + " not found.");

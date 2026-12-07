@@ -300,7 +300,7 @@ void UpdateDimension1499() {
 								if (i == 2) {
 									if (e->room->NPC[i]->Sound != 0) {
 										FreeSound_Strict(e->room->NPC[i]->Sound);
-										e->room->NPC[i]->Sound = 0;
+										e->room->NPC[i]->Sound = {};
 									}
 									e->room->NPC[i]->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Triggered.ogg");
 									e->room->NPC[i]->SoundChn = PlaySound2(e->room->NPC[i]->Sound, Camera, e->room->NPC[i]->Collider, 50.0f);
@@ -325,7 +325,7 @@ void UpdateDimension1499() {
 							if (NowPlaying == 66) {
 								if (e->SoundCHN == 0) {
 									e->Sound2 = LoadSound_Strict("SFX\\Music\\HaveMercyOnMe(Choir).ogg");
-									e->SoundCHN = StreamSound_Strict("SFX\\Music\\HaveMercyOnMe(NoChoir).ogg", MusicVolume);
+									e->SoundCHN = eng::Channel(StreamSound_Strict("SFX\\Music\\HaveMercyOnMe(NoChoir).ogg", MusicVolume)); // a stream handle in a channel field, as in the original
 									e->SoundCHN_isStream = 1;
 								}
 								// If e\SoundCHN2<>0 Then
@@ -340,12 +340,12 @@ void UpdateDimension1499() {
 							if (e->SoundCHN != 0) {
 								StopStream_Strict(e->SoundCHN);
 								StopChannel(e->SoundCHN2);
-								e->SoundCHN = 0;
-								e->SoundCHN2 = 0;
+								e->SoundCHN = {};
+								e->SoundCHN2 = {};
 							}
 							if (e->Sound2 != 0) {
 								FreeSound_Strict(e->Sound2);
-								e->Sound2 = 0;
+								e->Sound2 = {};
 							}
 						}
 					}
@@ -369,8 +369,8 @@ void UpdateDimension1499() {
 					if (e->SoundCHN != 0) {
 						StopStream_Strict(e->SoundCHN);
 						StopChannel(e->SoundCHN2);
-						e->SoundCHN = 0;
-						e->SoundCHN2 = 0;
+						e->SoundCHN = {};
+						e->SoundCHN2 = {};
 					}
 					HideEntity(NTF_1499Sky);
 					HideChunks();
@@ -390,7 +390,7 @@ void UpdateDimension1499() {
 					e->EventState = 1.0f;
 					if (e->Sound2 != 0) {
 						FreeSound_Strict(e->Sound2);
-						e->Sound2 = 0;
+						e->Sound2 = {};
 					}
 				}
 			}

@@ -139,7 +139,7 @@ static EventFlow updateRoom2sl(bbRef<Event> &e, Game &g, EventScratch &s) {
 						} else {
 							if (!ChannelPlaying(e->room->NPC[0]->SoundChn2)) {
 								e->room->NPC[0]->PathTimer = 1.0f;
-								e->room->NPC[0]->SoundChn2 = 0;
+								e->room->NPC[0]->SoundChn2 = {};
 							}
 						}
 					} else if (e->room->NPC[0]->PrevState == 2) {
@@ -150,7 +150,7 @@ static EventFlow updateRoom2sl(bbRef<Event> &e, Game &g, EventScratch &s) {
 							} else {
 								if (!ChannelPlaying(e->room->NPC[0]->SoundChn2)) {
 									e->room->NPC[0]->PathTimer = 1.0f;
-									e->room->NPC[0]->SoundChn2 = 0;
+									e->room->NPC[0]->SoundChn2 = {};
 								}
 							}
 						} else {

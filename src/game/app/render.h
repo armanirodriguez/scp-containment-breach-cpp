@@ -12,7 +12,7 @@ void bbInclude_fullscreen_window_fix();
 void CreateBlurImage();
 void UpdateBlur(float power);
 int Graphics3DExt(int width, int height, int depth = 32, int mode = 2);
-int ResizeImage2(int image, int width, int height);
+eng::Image ResizeImage2(int image, int width, int height);
 void RenderWorld2();
 void ScaleRender(float x, float y, float hscale = 1.0f, float vscale = 1.0f);
 void InitFastResize();

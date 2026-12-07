@@ -37,15 +37,15 @@ void RemoveNPC(bbRef<Npc> n) {
 
 	if (n->obj2 != 0) {
 		FreeEntity(n->obj2);
-		n->obj2 = 0;
+		n->obj2 = {};
 	}
 	if (n->obj3 != 0) {
 		FreeEntity(n->obj3);
-		n->obj3 = 0;
+		n->obj3 = {};
 	}
 	if (n->obj4 != 0) {
 		FreeEntity(n->obj4);
-		n->obj4 = 0;
+		n->obj4 = {};
 	}
 
 	if (!n->SoundChn_IsStream) {
@@ -72,9 +72,9 @@ void RemoveNPC(bbRef<Npc> n) {
 	if (n->Sound2 != 0) FreeSound_Strict(n->Sound2);
 
 	FreeEntity(n->obj);
-	n->obj = 0;
+	n->obj = {};
 	FreeEntity(n->Collider);
-	n->Collider = 0;
+	n->Collider = {};
 
 	bbDelete(n);
 }

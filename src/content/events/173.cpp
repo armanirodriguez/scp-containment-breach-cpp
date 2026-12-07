@@ -467,7 +467,7 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 						if (ChannelPlaying(e->room->NPC[7]->SoundChn)) {
 							StopChannel(e->room->NPC[7]->SoundChn);
 							FreeSound_Strict(e->room->NPC[7]->Sound);
-							e->room->NPC[7]->Sound = 0;
+							e->room->NPC[7]->Sound = {};
 						}
 					}
 
@@ -577,7 +577,7 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 					if (e->room->NPC[7]->SoundChn != 0) {
 						if (!ChannelPlaying(e->room->NPC[7]->SoundChn)) {
 							FreeSound_Strict(e->room->NPC[7]->Sound);
-							e->room->NPC[7]->Sound = 0;
+							e->room->NPC[7]->Sound = {};
 						}
 					}
 
@@ -589,7 +589,7 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 				if (e->room->NPC[i]->Sound != 0) {
 					if (ChannelPlaying(e->room->NPC[i]->SoundChn) == 0) {
 						FreeSound_Strict(e->room->NPC[i]->Sound);
-						e->room->NPC[i]->Sound = 0;
+						e->room->NPC[i]->Sound = {};
 					} else {
 						e->room->NPC[i]->SoundChn = LoopSound2(e->room->NPC[i]->Sound, e->room->NPC[i]->SoundChn, Camera, e->room->NPC[i]->Collider);
 					}
@@ -874,7 +874,7 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 						if (e->room->NPC[0]->Sound != 0) {
 							StopChannel(e->room->NPC[0]->SoundChn);
 							FreeSound_Strict(e->room->NPC[0]->Sound);
-							e->room->NPC[0]->Sound = 0;
+							e->room->NPC[0]->Sound = {};
 						}
 						e->room->NPC[0]->Angle = 180.0f;
 						e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\Room\\Intro\\Guard\\Balcony\\WTF" + bbStr(Rand(1, 2)) + ".ogg");
@@ -937,7 +937,7 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 							if (e->room->NPC[0]->Sound != 0) {
 								StopChannel(e->room->NPC[0]->SoundChn);
 								FreeSound_Strict(e->room->NPC[0]->Sound);
-								e->room->NPC[0]->Sound = 0;
+								e->room->NPC[0]->Sound = {};
 							}
 							e->room->NPC[0]->Sound = LoadSound_Strict("SFX\\Room\\Intro\\Guard\\Balcony\\OhSh.ogg");
 							e->room->NPC[0]->SoundChn = PlaySound2(e->room->NPC[0]->Sound, Camera, e->room->NPC[0]->Collider, 20.0f);

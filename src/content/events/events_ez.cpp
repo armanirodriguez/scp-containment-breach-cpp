@@ -391,8 +391,8 @@ static EventFlow updateDimension1499(bbRef<Event> &e, Game &g, EventScratch &s) 
 		if (e->SoundCHN != 0) {
 			StopStream_Strict(e->SoundCHN);
 			StopChannel(e->SoundCHN2);
-			e->SoundCHN = 0;
-			e->SoundCHN2 = 0;
+			e->SoundCHN = {};
+			e->SoundCHN2 = {};
 		}
 		HideEntity(NTF_1499Sky);
 		HideChunks();
@@ -412,7 +412,7 @@ static EventFlow updateDimension1499(bbRef<Event> &e, Game &g, EventScratch &s) 
 		e->EventState = 1.0f;
 		if (e->Sound2 != 0) {
 			FreeSound_Strict(e->Sound2);
-			e->Sound2 = 0;
+			e->Sound2 = {};
 		}
 	}
 	return EventFlow::Next;
@@ -764,7 +764,7 @@ static EventFlow updateRoom079(bbRef<Event> &e, Game &g, EventScratch &s) {
 					// e\Sound = LoadSound_Strict("SFX\SCP\079\Speech.ogg")
 					// LoadEventSound(e,"SFX\SCP\079\Speech.ogg")
 					// e\SoundCHN = PlaySound_Strict (e\Sound)
-					e->SoundCHN = StreamSound_Strict("SFX\\SCP\\079\\Speech.ogg", SFXVolume, 0);
+					e->SoundCHN = eng::Channel(StreamSound_Strict("SFX\\SCP\\079\\Speech.ogg", SFXVolume, 0)); // a stream handle in a channel field, as in the original
 					e->SoundCHN_isStream = 1;
 				}
 				// ElseIf e\EventState = 3
@@ -781,7 +781,7 @@ static EventFlow updateRoom079(bbRef<Event> &e, Game &g, EventScratch &s) {
 					// If e\Sound <> 0 Then FreeSound_Strict e\Sound : e\Sound = 0
 					if (e->SoundCHN != 0) {
 						StopStream_Strict(e->SoundCHN);
-						e->SoundCHN = 0;
+						e->SoundCHN = {};
 					}
 					EntityTexture(e->room->Objects[1], OldAiPics(1));
 					ShowEntity(e->room->Objects[1]);
@@ -795,9 +795,9 @@ static EventFlow updateRoom079(bbRef<Event> &e, Game &g, EventScratch &s) {
 					// e\SoundCHN = PlaySound_Strict (e\Sound)
 					if (e->SoundCHN != 0) {
 						StopStream_Strict(e->SoundCHN);
-						e->SoundCHN = 0;
+						e->SoundCHN = {};
 					}
-					e->SoundCHN = StreamSound_Strict("SFX\\SCP\\079\\Refuse.ogg", SFXVolume, 0);
+					e->SoundCHN = eng::Channel(StreamSound_Strict("SFX\\SCP\\079\\Refuse.ogg", SFXVolume, 0)); // a stream handle in a channel field, as in the original
 					// EntityTexture(e\room\Objects[1], OldAiPics(1))
 					// ShowEntity (e\room\Objects[1])
 				}
@@ -805,7 +805,7 @@ static EventFlow updateRoom079(bbRef<Event> &e, Game &g, EventScratch &s) {
 		} else {
 			if (e->SoundCHN != 0) {
 				if (!IsStreamPlaying_Strict(e->SoundCHN)) {
-					e->SoundCHN = 0;
+					e->SoundCHN = {};
 					EntityTexture(e->room->Objects[1], OldAiPics(1));
 					ShowEntity(e->room->Objects[1]);
 				} else {
@@ -826,9 +826,9 @@ static EventFlow updateRoom079(bbRef<Event> &e, Game &g, EventScratch &s) {
 			// e\SoundCHN = PlaySound_Strict (e\Sound)
 			if (e->SoundCHN != 0) {
 				StopStream_Strict(e->SoundCHN);
-				e->SoundCHN = 0;
+				e->SoundCHN = {};
 			}
-			e->SoundCHN = StreamSound_Strict("SFX\\SCP\\079\\GateB.ogg", SFXVolume, 0);
+			e->SoundCHN = eng::Channel(StreamSound_Strict("SFX\\SCP\\079\\GateB.ogg", SFXVolume, 0)); // a stream handle in a channel field, as in the original
 			e->SoundCHN_isStream = 1;
 			e->EventState2 = 2.0f;
 

@@ -9,13 +9,13 @@ struct Event : bbObj {
 	bbRef<Room> room;
 
 	float EventState = 0.0f, EventState2 = 0.0f, EventState3 = 0.0f;
-	int SoundCHN = 0, SoundCHN2 = 0;
-	int Sound = 0, Sound2 = 0;
+	eng::Channel SoundCHN, SoundCHN2;
+	audio::SoundId Sound, Sound2;
 	int SoundCHN_isStream = 0, SoundCHN2_isStream = 0;
 
 	std::string EventStr;
 
-	int img = 0;
+	eng::Image img;
 };
 
 bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, float prob = 0.0f);

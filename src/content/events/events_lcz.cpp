@@ -549,7 +549,7 @@ static EventFlow update106victim(bbRef<Event> &e, Game &g, EventScratch &s) {
 					if (e->EventState > 400.0f) {
 						if (e->Sound != 0) {
 							FreeSound_Strict(e->Sound);
-							e->Sound = 0;
+							e->Sound = {};
 						}
 						RemoveEvent(e);
 					}
@@ -1103,7 +1103,7 @@ static EventFlow updateRoom2test1074(bbRef<Event> &e, Game &g, EventScratch &s) 
 			}
 			if (e->SoundCHN != 0) {
 				StopChannel(e->SoundCHN);
-				e->SoundCHN = 0;
+				e->SoundCHN = {};
 			}
 			aa = GetSurfaceBrush(e->room->NonFreeAble[0]);
 			BrushTexture(aa, e->room->Textures[0], 0, 1);
@@ -1208,7 +1208,7 @@ static EventFlow updateRoom2test1074(bbRef<Event> &e, Game &g, EventScratch &s) 
 				ForceMove = 0.0f;
 				if (e->SoundCHN != 0) {
 					StopChannel(e->SoundCHN);
-					e->SoundCHN = 0;
+					e->SoundCHN = {};
 				}
 				Playable = 1;
 				// FreeTexture r\Objects[2]
@@ -1222,7 +1222,7 @@ static EventFlow updateRoom2test1074(bbRef<Event> &e, Game &g, EventScratch &s) 
 		} else {
 			if (e->SoundCHN != 0) {
 				StopChannel(e->SoundCHN);
-				e->SoundCHN = 0;
+				e->SoundCHN = {};
 			}
 		}
 	}
@@ -1275,7 +1275,7 @@ static EventFlow updateRoom3storage(bbRef<Event> &e, Game &g, EventScratch &s) {
 						e->room->RoomDoors[4]->open = 1;
 						if (e->Sound2 != 0) {
 							FreeSound_Strict(e->Sound2);
-							e->Sound2 = 0;
+							e->Sound2 = {};
 						}
 						e->Sound2 = LoadSound_Strict("SFX\\Door\\Door2Open1_dist.ogg");
 						e->SoundCHN2 = PlaySound2(e->Sound2, Camera, e->room->RoomDoors[4]->obj, 400.0f);
@@ -1284,7 +1284,7 @@ static EventFlow updateRoom3storage(bbRef<Event> &e, Game &g, EventScratch &s) {
 						e->room->RoomDoors[4]->open = 1;
 						if (e->Sound2 != 0) {
 							FreeSound_Strict(e->Sound2);
-							e->Sound2 = 0;
+							e->Sound2 = {};
 						}
 						e->Sound2 = LoadSound_Strict("SFX\\Door\\Door2Open1_dist.ogg");
 						e->SoundCHN2 = PlaySound2(e->Sound2, Camera, e->room->RoomDoors[4]->obj, 400.0f);
@@ -1928,7 +1928,7 @@ static EventFlow updateRoom1123(bbRef<Event> &e, Game &g, EventScratch &s) {
 			scale = 0.5f / MeshWidth(nazi);
 
 			FreeEntity(e->room->NPC[0]->obj);
-			e->room->NPC[0]->obj = CopyEntity(nazi);
+			e->room->NPC[0]->obj = eng::CopyEntity(eng::Entity(nazi));
 			ScaleEntity(e->room->NPC[0]->obj, scale, scale, scale);
 
 			// FreeEntity e\room\NPC[1]\obj
@@ -2071,7 +2071,7 @@ static EventFlow updateRoom1123(bbRef<Event> &e, Game &g, EventScratch &s) {
 						PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Gunshot.ogg"));
 						e->EventState = 7.0f;
 						FreeSound_Strict(e->room->NPC[0]->Sound);
-						e->room->NPC[0]->Sound = 0;
+						e->room->NPC[0]->Sound = {};
 					}
 				}
 
@@ -2718,16 +2718,16 @@ static EventFlow updateRoomGw(bbRef<Event> &e, Game &g, EventScratch &s) {
 				if (brokendoor) {
 					if (e->Sound2 != 0) {
 						FreeSound_Strict(e->Sound2);
-						e->Sound2 = 0;
+						e->Sound2 = {};
 					}
 					e->Sound2 = LoadSound_Strict("SFX\\Door\\DoorSparks.ogg");
 					e->SoundCHN2 = PlaySound2(e->Sound2, Camera, e->room->Objects[1], 5.0f);
 				}
 				StopChannel(e->SoundCHN);
-				e->SoundCHN = 0;
+				e->SoundCHN = {};
 				if (e->Sound != 0) {
 					FreeSound_Strict(e->Sound);
-					e->Sound = 0;
+					e->Sound = {};
 				}
 				e->Sound = LoadSound_Strict("SFX\\Door\\Airlock.ogg");
 				e->room->RoomDoors[0]->locked = 0;

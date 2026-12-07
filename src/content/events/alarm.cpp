@@ -274,7 +274,7 @@ static EventFlow updateAlarm(bbRef<Event> &e, Game &g, EventScratch &s) {
 
 				if (e->Sound2 != 0) {
 					FreeSound_Strict(e->Sound2);
-					e->Sound2 = 0;
+					e->Sound2 = {};
 				}
 
 				e->Sound2 = LoadSound_Strict("SFX\\Alarm\\Alarm2_" + bbStr(bbInt(e->EventState3)) + ".ogg");

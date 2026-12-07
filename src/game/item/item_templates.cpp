@@ -47,7 +47,7 @@ bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, s
 			it->texpath = texturepath;
 		}
 		EntityTexture(it->obj, texture);
-		it->tex = texture;
+		it->tex = eng::Texture(texture);
 	}
 
 	it->scale = scale;
@@ -75,7 +75,7 @@ bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, s
 			MaskImage(it->invimg2, 255, 0, 255);
 		}
 	} else {
-		it->invimg2 = 0;
+		it->invimg2 = {};
 	}
 
 	it->imgpath = imgpath;
@@ -120,12 +120,12 @@ void InitItemTemplates() {
 			if (it->texpath != "") {
 				for (core::Ref<ItemTemplate> it2 : core::each<ItemTemplate>()) {
 					if (it2 != it && it2->tex == it->tex) {
-						it2->tex = 0;
+						it2->tex = {};
 					}
 				}
 			}
 			FreeTexture(it->tex);
-			it->tex = 0;
+			it->tex = {};
 		}
 	}
 }

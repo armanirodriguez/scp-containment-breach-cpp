@@ -14,18 +14,18 @@ struct ItemTemplate : bbObj {
 
 	int found = 0;
 
-	int obj = 0;
+	eng::Entity obj;
 	std::string objpath, parentobjpath;
-	int invimg = 0, invimg2 = 0;
+	eng::Image invimg, invimg2;
 	std::string invimgpath;
 	std::string imgpath;
-	int img = 0;
+	eng::Image img;
 
 	int isAnim = 0;
 
 	float scale = 0.0f;
 	// Field bumptex%
-	int tex = 0;
+	eng::Texture tex;
 	std::string texpath;
 };
 
@@ -42,7 +42,7 @@ struct ItemTemplateSpec {
 
 struct Item : bbObj {
 	std::string name;
-	int collider = 0, model = 0;
+	eng::Entity collider, model;
 	bbRef<ItemTemplate> itemtemplate;
 	float DropSpeed = 0.0f;
 
@@ -51,7 +51,7 @@ struct Item : bbObj {
 
 	int level = 0;
 
-	int SoundChn = 0;
+	eng::Channel SoundChn;
 
 	float dist = 0.0f, disttimer = 0.0f;
 
@@ -59,7 +59,7 @@ struct Item : bbObj {
 
 	int Picked = 0, Dropped = 0;
 
-	int invimg = 0;
+	eng::Image invimg;
 	int WontColl = 0; // Blitz3D ignores the Field initialiser "= 0"
 	float xspeed = 0.0f, zspeed = 0.0f;
 	bbVec<bbRef<Item>, 21> SecondInv;

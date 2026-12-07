@@ -801,13 +801,13 @@ static EventFlow updateCoffin(bbRef<Event> &e, Game &g, EventScratch &s) {
 			} else if (e->room->NPC[0]->PrevState == 2) {
 				if (!ChannelPlaying(e->SoundCHN) && e->Sound != 0) {
 					FreeSound_Strict(e->Sound);
-					e->Sound = 0;
-					e->SoundCHN = 0;
+					e->Sound = {};
+					e->SoundCHN = {};
 				}
 				if (!ChannelPlaying(e->room->NPC[0]->SoundChn) && e->room->NPC[0]->Sound != 0) {
 					FreeSound_Strict(e->room->NPC[0]->Sound);
-					e->room->NPC[0]->Sound = 0;
-					e->room->NPC[0]->SoundChn = 0;
+					e->room->NPC[0]->Sound = {};
+					e->room->NPC[0]->SoundChn = {};
 				}
 				if (e->room->NPC[0]->Sound2 == 0) {
 					e->room->NPC[0]->Sound2 = LoadSound_Strict("SFX\\Room\\895Chamber\\GuardRadio.ogg");

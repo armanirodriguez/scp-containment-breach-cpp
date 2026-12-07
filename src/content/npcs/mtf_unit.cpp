@@ -152,7 +152,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 											Curr173->IsDead = 1;
 											if (n->Sound != 0) {
 												FreeSound_Strict(n->Sound);
-												n->Sound = 0;
+												n->Sound = {};
 											}
 											n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\173\\Cont" + bbStr(Rand(1, 4)) + ".ogg");
 											PlayMTFSound(n->Sound, n);
@@ -311,7 +311,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 						if (temp < 2) {
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\ThereHeIs" + bbStr(Rand(1, 6)) + ".ogg");
 							PlayMTFSound(n->Sound, n);
@@ -320,7 +320,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 						if (temp == 1) {
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\Stop" + bbStr(Rand(1, 6)) + ".ogg");
 							PlayMTFSound(n->Sound, n);
@@ -366,7 +366,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							DebugLog("173 spotted :" + bbStr(n->State2));
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\173\\Spotted" + bbStr(Rand(1, 2)) + ".ogg");
 							PlayMTFSound(n->Sound, n);
@@ -390,7 +390,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							// If n\MTFLeader=Null
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\106\\Spotted" + bbStr(Rand(1, 3)) + ".ogg");
 							PlayMTFSound(n->Sound, n);
@@ -414,7 +414,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							// If n\MTFLeader=Null
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\096\\Spotted" + bbStr(Rand(1, 2)) + ".ogg");
 							PlayMTFSound(n->Sound, n);
@@ -439,7 +439,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 								DebugLog("049 spotted :" + bbStr(n->State2));
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Spotted" + bbStr(Rand(1, 5)) + ".ogg");
 								PlayMTFSound(n->Sound, n);
@@ -462,7 +462,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 								DebugLog("049-2 spotted :" + bbStr(n->State2));
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Player0492_1.ogg");
 								PlayMTFSound(n->Sound, n);
@@ -741,7 +741,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							DebugLog("173 spotted :" + bbStr(n->State2));
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\173\\Spotted3.ogg");
 							PlayMTFSound(n->Sound, n);
@@ -768,7 +768,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							if (n->MTFLeader == nullptr) {
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\106\\Spotted4.ogg");
 								PlayMTFSound(n->Sound, n);
@@ -792,7 +792,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							if (n->MTFLeader == nullptr) {
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\096\\Spotted" + bbStr(Rand(1, 2)) + ".ogg");
 								PlayMTFSound(n->Sound, n);
@@ -817,7 +817,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 								DebugLog("049 spotted :" + bbStr(n->State2));
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Spotted" + bbStr(Rand(1, 5)) + ".ogg");
 								PlayMTFSound(n->Sound, n);
@@ -841,7 +841,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 								// If n\MTFLeader=Null
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Player0492_1.ogg");
 								PlayMTFSound(n->Sound, n);
@@ -886,7 +886,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 									if (n->MTFLeader == nullptr) Curr173->Target = n;
 									if (n->Sound != 0) {
 										FreeSound_Strict(n->Sound);
-										n->Sound = 0;
+										n->Sound = {};
 									}
 									n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\173\\Box" + bbStr(Rand(1, 3)) + ".ogg");
 									PlayMTFSound(n->Sound, n);
@@ -1511,7 +1511,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 								if (!n->Target->IsDead) {
 									if (n->Sound != 0) {
 										FreeSound_Strict(n->Sound);
-										n->Sound = 0;
+										n->Sound = {};
 									}
 									if (n->Target->NPCtype == NPCtypeZombie) {
 										n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\049\\Player0492_2.ogg");

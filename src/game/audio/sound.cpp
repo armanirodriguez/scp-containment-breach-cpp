@@ -323,23 +323,23 @@ int LoadTempSound(std::string file) {
 	return TempSound;
 }
 
-int LoadEventSound(bbRef<Event> e, std::string file, int num) {
+audio::SoundId LoadEventSound(bbRef<Event> e, std::string file, int num) {
 	if (num == 0) {
 		if (e->Sound != 0) {
 			FreeSound_Strict(e->Sound);
-			e->Sound = 0;
+			e->Sound = {};
 		}
 		e->Sound = LoadSound_Strict(file);
 		return e->Sound;
 	} else if (num == 1) {
 		if (e->Sound2 != 0) {
 			FreeSound_Strict(e->Sound2);
-			e->Sound2 = 0;
+			e->Sound2 = {};
 		}
 		e->Sound2 = LoadSound_Strict(file);
 		return e->Sound2;
 	}
-	return 0;
+	return {};
 }
 
 void PauseSounds() {
@@ -720,12 +720,12 @@ void UpdateStreamSounds() {
 				for (core::Ref<Event> e : core::each<Event>()) {
 					if (int(e->SoundCHN != 0) & e->SoundCHN_isStream) {
 						StopStream_Strict(e->SoundCHN);
-						e->SoundCHN = 0;
+						e->SoundCHN = {};
 						e->SoundCHN_isStream = 0;
 					}
 					if (int(e->SoundCHN2 != 0) & e->SoundCHN2_isStream) {
 						StopStream_Strict(e->SoundCHN2);
-						e->SoundCHN = 0;
+						e->SoundCHN = {};
 						e->SoundCHN_isStream = 0;
 					}
 				}

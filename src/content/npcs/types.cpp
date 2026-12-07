@@ -31,7 +31,7 @@ static void setConsoleSpawned(core::Registry<NpcType> &reg, const std::string &n
 static void createScp173(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "SCP-173";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.23f, 0.32f);
 	EntityType(n->Collider, HIT_PLAYER);
 	n->Gravity = 1;
@@ -62,7 +62,7 @@ static void createScp173(core::Ref<Npc> &n, Game &g) {
 static void createScp106(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "SCP-106";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	n->GravityMult = 0.0f;
 	n->MaxGravity = 0.0f;
 	EntityRadius(n->Collider, 0.2f);
@@ -76,7 +76,7 @@ static void createScp106(core::Ref<Npc> &n, Game &g) {
 
 	n->Speed = GetINIFloat("DATA\\NPCs.ini", "SCP-106", "speed") / 100.0f;
 
-	n->obj2 = CreateSprite();
+	n->obj2 = eng::CreateSprite();
 	ScaleSprite(n->obj2, 0.03f, 0.03f);
 	EntityTexture(n->obj2, OldManEyes);
 	EntityBlend(n->obj2, 3);
@@ -89,7 +89,7 @@ static void createScp106(core::Ref<Npc> &n, Game &g) {
 static void createGuard(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Human";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	// EntityRadius Collider, 0.15, 0.30
 	EntityType(n->Collider, HIT_PLAYER);
@@ -106,7 +106,7 @@ static void createGuard(core::Ref<Npc> &n, Game &g) {
 static void createMtf(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Human";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	// EntityRadius Collider, 0.15, 0.30
 	EntityType(n->Collider, HIT_PLAYER);
@@ -154,7 +154,7 @@ static void createMtf(core::Ref<Npc> &n, Game &g) {
 static void createClassD(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Human";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.32f);
 	EntityType(n->Collider, HIT_PLAYER);
 
@@ -172,7 +172,7 @@ static void createClassD(core::Ref<Npc> &n, Game &g) {
 
 static void createScp372(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	n->obj = LoadAnimMesh_Strict("GFX\\npcs\\372.b3d");
 
@@ -183,7 +183,7 @@ static void createScp372(core::Ref<Npc> &n, Game &g) {
 static void createScp5131(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "SCP-513-1";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	n->obj = LoadAnimMesh_Strict("GFX\\npcs\\bll.b3d");
 
@@ -198,7 +198,7 @@ static void createScp5131(core::Ref<Npc> &n, Game &g) {
 static void createScp096(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "SCP-096";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.26f);
 	EntityType(n->Collider, HIT_PLAYER);
 	n->obj = LoadAnimMesh_Strict("GFX\\npcs\\scp096.b3d");
@@ -216,7 +216,7 @@ static void createScp096(core::Ref<Npc> &n, Game &g) {
 static void createScp049(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "SCP-049";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	EntityType(n->Collider, HIT_PLAYER);
 	// n\obj = LoadAnimMesh_Strict("GFX\npcs\scp-049.b3d")
@@ -237,7 +237,7 @@ static void createScp049(core::Ref<Npc> &n, Game &g) {
 static void createScp0492(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Human";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	EntityType(n->Collider, HIT_PLAYER);
 
@@ -273,7 +273,7 @@ static void createApache(core::Ref<Npc> &n, Game &g) {
 	n->NVName = "Human";
 	n->GravityMult = 0.0f;
 	n->MaxGravity = 0.0f;
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	n->obj = CopyEntity(ApacheObj); // LoadAnimMesh_Strict("GFX\apache.b3d")
 
@@ -314,7 +314,7 @@ static void createApache(core::Ref<Npc> &n, Game &g) {
 static void createTentacle(core::Ref<Npc> &n, Game &g) {
 	n->NVName = "Unidentified";
 
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 
 	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) {
@@ -337,7 +337,7 @@ static void createScp860(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Unidentified";
 
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.25f);
 	EntityType(n->Collider, HIT_PLAYER);
 	n->obj = LoadAnimMesh_Strict("GFX\\npcs\\forestmonster.b3d");
@@ -346,7 +346,7 @@ static void createScp860(core::Ref<Npc> &n, Game &g) {
 
 	tex = LoadTexture_Strict("GFX\\npcs\\860_eyes.png", 1 + 2);
 
-	n->obj2 = CreateSprite();
+	n->obj2 = eng::CreateSprite();
 	ScaleSprite(n->obj2, 0.1f, 0.1f);
 	EntityTexture(n->obj2, tex);
 	FreeTexture(tex);
@@ -384,7 +384,7 @@ static void createScp939(core::Ref<Npc> &n, Game &g) {
 	if (amount939 == 2) i = 96;
 	n->NVName = "SCP-939-" + bbStr(i);
 
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.3f);
 	EntityType(n->Collider, HIT_PLAYER);
 	for (core::Ref<Npc> n2 : core::each<Npc>()) {
@@ -437,7 +437,7 @@ static void createScp939(core::Ref<Npc> &n, Game &g) {
 static void createScp066(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "SCP-066";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	EntityType(n->Collider, HIT_PLAYER);
 
@@ -467,7 +467,7 @@ static void createScp966(core::Ref<Npc> &n, Game &g) {
 	}
 	n->NVName = "SCP-966-" + bbStr(i);
 
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 
 	for (core::Ref<Npc> n2 : core::each<Npc>()) {
@@ -508,7 +508,7 @@ static void createScp1048a(core::Ref<Npc> &n, Game &g) {
 static void createScp1499(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Unidentified";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	EntityType(n->Collider, HIT_PLAYER);
 	for (core::Ref<Npc> n2 : core::each<Npc>()) {
@@ -535,7 +535,7 @@ static void createScp1499(core::Ref<Npc> &n, Game &g) {
 static void createScp008(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Human";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	EntityType(n->Collider, HIT_PLAYER);
 
@@ -558,7 +558,7 @@ static void createScp008(core::Ref<Npc> &n, Game &g) {
 static void createClerk(core::Ref<Npc> &n, Game &g) {
 	float temp = 0.0f;
 	n->NVName = "Human";
-	n->Collider = CreatePivot();
+	n->Collider = eng::CreatePivot();
 	EntityRadius(n->Collider, 0.32f);
 	EntityType(n->Collider, HIT_PLAYER);
 

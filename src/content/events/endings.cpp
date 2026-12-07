@@ -156,7 +156,7 @@ void UpdateEndings() {
 							} else if (e->EventState > 35.0f * 70.0f && e->EventState < 36.5f * 70.0f) {
 								CameraShake = 1.5f;
 								if (e->EventState - FPSfactor <= 35.0f * 70.0f) {
-									e->SoundCHN = StreamSound_Strict("SFX\\Ending\\GateB\\DetonatingAlphaWarheads.ogg", SFXVolume, 0);
+									e->SoundCHN = eng::Channel(StreamSound_Strict("SFX\\Ending\\GateB\\DetonatingAlphaWarheads.ogg", SFXVolume, 0)); // a stream handle in a channel field, as in the original
 									e->SoundCHN_isStream = 1;
 								}
 							} else if (e->EventState > 39.5f * 70.0f && e->EventState < 39.8f * 70.0f) {
@@ -178,7 +178,7 @@ void UpdateEndings() {
 						if (e->EventState >= 45.0f * 70.0f) {
 							if (e->EventState < 75.0f * 70.0f) {
 								if (e->SoundCHN2 == 0) {
-									e->SoundCHN2 = StreamSound_Strict("SFX\\Ending\\GateB\\Siren.ogg", SFXVolume, Mode);
+									e->SoundCHN2 = eng::Channel(StreamSound_Strict("SFX\\Ending\\GateB\\Siren.ogg", SFXVolume, Mode)); // a stream handle in a channel field, as in the original
 									e->SoundCHN2_isStream = 1;
 								}
 							} else {
@@ -662,7 +662,7 @@ void UpdateEndings() {
 											SetNPCFrame(Curr106, 259.0f);
 											if (e->Sound != 0) {
 												FreeSound_Strict(e->Sound);
-												e->Sound = 0;
+												e->Sound = {};
 											}
 											LoadEventSound(e, "SFX\\Ending\\GateA\\106Retreat.ogg");
 											e->SoundCHN = PlaySound2(e->Sound, Camera, Curr106->Collider, 35.0f);

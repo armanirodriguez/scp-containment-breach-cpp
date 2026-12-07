@@ -81,7 +81,7 @@ void DrawGUI() {
 						} else {
 							if (e->img != 0) {
 								FreeImage(e->img);
-								e->img = 0;
+								e->img = {};
 							}
 						}
 
@@ -106,7 +106,7 @@ void DrawGUI() {
 					} else {
 						if (e->img != 0) {
 							FreeImage(e->img);
-							e->img = 0;
+							e->img = {};
 						}
 						if (BlinkTimer < -3.0f) {
 							if (!ChannelPlaying(e->SoundCHN)) {
@@ -928,7 +928,7 @@ void DrawGUI() {
 									if (a_it->itemtemplate->img != 0) {
 										if (a_it->itemtemplate->img != SelectedItem->itemtemplate->img) {
 											FreeImage(a_it->itemtemplate->img);
-											a_it->itemtemplate->img = 0;
+											a_it->itemtemplate->img = {};
 										}
 									}
 								}
@@ -944,7 +944,7 @@ void DrawGUI() {
 				IN = SelectedItem->itemtemplate->tempname;
 				if (IN == "scp1025") {
 					if (SelectedItem->itemtemplate->img != 0) FreeImage(SelectedItem->itemtemplate->img);
-					SelectedItem->itemtemplate->img = 0;
+					SelectedItem->itemtemplate->img = {};
 				} else if (IN == "firstaid" || IN == "finefirstaid" || IN == "firstaid2") {
 					SelectedItem->state = 0.0f;
 				} else if (IN == "vest" || IN == "finevest") {

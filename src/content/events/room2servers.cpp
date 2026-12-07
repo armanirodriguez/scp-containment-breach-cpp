@@ -211,7 +211,7 @@ static EventFlow updateRoom2servers(bbRef<Event> &e, Game &g, EventScratch &s) {
 
 			if ((AnimTime(Curr096->obj) > 25.0f) & (AnimTime(Curr096->obj) < 150.0f)) {
 				FreeSound_Strict(e->Sound);
-				e->Sound = 0;
+				e->Sound = {};
 				e->Sound = LoadSound_Strict("SFX\\Character\\Guard\\096ServerRoom2.ogg");
 				e->SoundCHN = PlaySound_Strict(e->Sound);
 
@@ -254,7 +254,7 @@ static EventFlow updateRoom2servers(bbRef<Event> &e, Game &g, EventScratch &s) {
 
 				Curr096->State = 5.0f;
 				StopStream_Strict(Curr096->SoundChn);
-				Curr096->SoundChn = 0;
+				Curr096->SoundChn = {};
 
 				RemoveNPC(e->room->NPC[0]);
 				e->room->NPC[0] = nullptr;
@@ -266,7 +266,7 @@ static EventFlow updateRoom2servers(bbRef<Event> &e, Game &g, EventScratch &s) {
 				UseDoor(e->room->RoomDoors[0], 0);
 				UseDoor(e->room->RoomDoors[1], 0);
 				FreeSound_Strict(e->Sound);
-				e->Sound = 0;
+				e->Sound = {};
 				e->room->RoomDoors[0]->locked = 1;
 				e->room->RoomDoors[1]->locked = 1;
 			}
@@ -285,12 +285,12 @@ static EventFlow updateRoom2servers(bbRef<Event> &e, Game &g, EventScratch &s) {
 				if (e->room->angle == 0 || e->room->angle == 180) { // lock the player inside
 					if (bbAbs(EntityX(Collider) - EntityX(e->room->obj, 1)) > 1.3f) {
 						e->EventState = 3500.0f;
-						e->Sound = 0;
+						e->Sound = {};
 					}
 				} else {
 					if (bbAbs(EntityZ(Collider) - EntityZ(e->room->obj, 1)) > 1.3f) {
 						e->EventState = 3500.0f;
-						e->Sound = 0;
+						e->Sound = {};
 					}
 				}
 			}

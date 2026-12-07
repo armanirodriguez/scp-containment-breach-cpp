@@ -10,7 +10,7 @@ int Graphics3DExt(int width, int height, int depth, int mode) {
 	return 0;
 }
 
-int ResizeImage2(int image, int width, int height) {
+eng::Image ResizeImage2(int image, int width, int height) {
 	int img = 0, oldWidth = 0, oldHeight = 0;
 	img = CreateImage(width, height);
 
@@ -24,7 +24,7 @@ int ResizeImage2(int image, int width, int height) {
 	CopyRect((RealGraphicWidth >> 1) - (width >> 1), (RealGraphicHeight >> 1) - (height >> 1), width, height, 0, 0, BackBuffer(), ImageBuffer(img));
 
 	FreeImage(image);
-	return img;
+	return eng::Image(img);
 }
 
 void RenderWorld2() {

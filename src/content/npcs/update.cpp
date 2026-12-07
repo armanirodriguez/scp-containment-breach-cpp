@@ -608,7 +608,7 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 			//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 8.0, 1.0)
 			// EndIf
 			if (n->SoundChn == 0) {
-				n->SoundChn = StreamSound_Strict("SFX\\Music\\096.ogg", 0.0f);
+				n->SoundChn = eng::Channel(StreamSound_Strict("SFX\\Music\\096.ogg", 0.0f)); // a stream handle in a channel field, as in the original
 				n->SoundChn_IsStream = 1;
 			} else {
 				UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 8.0f, 1.0f);
@@ -652,8 +652,8 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 									n->Frame = 194.0f;
 									// n\Frame = 307
 									StopStream_Strict(n->SoundChn);
-									n->SoundChn = 0;
-									n->Sound = 0;
+									n->SoundChn = {};
+									n->Sound = {};
 									n->State = 1.0f;
 									n->State3 = 0.0f;
 								}
@@ -673,7 +673,7 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 			//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 7.5, 1.0)
 			// EndIf
 			if (n->SoundChn == 0) {
-				n->SoundChn = StreamSound_Strict("SFX\\SCP\\096\\Scream.ogg", 0.0f);
+				n->SoundChn = eng::Channel(StreamSound_Strict("SFX\\SCP\\096\\Scream.ogg", 0.0f)); // a stream handle in a channel field, as in the original
 				n->SoundChn_IsStream = 1;
 			} else {
 				UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 7.5f, 1.0f);
@@ -690,7 +690,7 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 			//	EndIf
 			// EndIf
 			if (n->SoundChn2 == 0) {
-				n->SoundChn2 = StreamSound_Strict("SFX\\Music\\096Chase.ogg", 0.0f);
+				n->SoundChn2 = eng::Channel(StreamSound_Strict("SFX\\Music\\096Chase.ogg", 0.0f)); // a stream handle in a channel field, as in the original
 				n->SoundChn2_IsStream = 2;
 			} else {
 				SetStreamVolume_Strict(n->SoundChn2, Min(Max(8.0f - dist, 0.6f), 1.0f) * SFXVolume);
@@ -854,7 +854,7 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 		//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 10.0, 1.0)
 		// EndIf
 		if (n->SoundChn == 0) {
-			n->SoundChn = StreamSound_Strict("SFX\\Music\\096Angered.ogg", 0.0f);
+			n->SoundChn = eng::Channel(StreamSound_Strict("SFX\\Music\\096Angered.ogg", 0.0f)); // a stream handle in a channel field, as in the original
 			n->SoundChn_IsStream = 1;
 		} else {
 			UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 10.0f, 1.0f);
@@ -900,7 +900,7 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 				if (n->Frame > 846.9f) { // 1000.9
 					n->State = 4.0f;
 					StopStream_Strict(n->SoundChn);
-					n->SoundChn = 0;
+					n->SoundChn = {};
 				}
 			} else {
 				AnimateNPC(n, 737.0f, 822.0f, 0.3f);
@@ -919,7 +919,7 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 			//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 14.0, 1.0)
 			// EndIf
 			if (n->SoundChn == 0) {
-				n->SoundChn = StreamSound_Strict("SFX\\Music\\096.ogg", 0.0f);
+				n->SoundChn = eng::Channel(StreamSound_Strict("SFX\\Music\\096.ogg", 0.0f)); // a stream handle in a channel field, as in the original
 				n->SoundChn_IsStream = 1;
 			} else {
 				UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 14.0f, 1.0f);
@@ -999,8 +999,8 @@ static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 										n->Frame = 677.0f; // 833
 									}
 									StopStream_Strict(n->SoundChn);
-									n->SoundChn = 0;
-									n->Sound = 0;
+									n->SoundChn = {};
+									n->Sound = {};
 									n->State = 1.0f; // State 1 plays the 677-736 reaction (after the stand-up) before crying
 								}
 							}
@@ -2581,7 +2581,7 @@ static void updateTentacle(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 				if (n->Frame > 388.0f) {
 					n->State = 1.0f;
 					FreeSound_Strict(n->Sound2);
-					n->Sound2 = 0;
+					n->Sound2 = {};
 				}
 			} else {
 				if (dist < 2.5f) {
@@ -2596,7 +2596,7 @@ static void updateTentacle(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 		} else if (bbEq(n->State, 1.0f)) { // idle
 			if (n->Sound2 == 0) {
 				FreeSound_Strict(n->Sound2);
-				n->Sound2 = 0;
+				n->Sound2 = {};
 				n->Sound2 = LoadSound_Strict("SFX\\Room\\035Chamber\\TentacleIdle.ogg");
 			}
 			n->SoundChn2 = LoopSound2(n->Sound2, n->SoundChn2, Camera, n->Collider);
@@ -2606,7 +2606,7 @@ static void updateTentacle(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 					n->State = 2.0f;
 					if (n->Sound != 0) {
 						FreeSound_Strict(n->Sound);
-						n->Sound = 0;
+						n->Sound = {};
 					}
 					// If n\Sound2<>0 Then FreeSound_Strict n\Sound2 : n\Sound2 = 0
 				}
@@ -2630,7 +2630,7 @@ static void updateTentacle(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 					// SetAnimTime(n\obj,2)
 					if (n->Sound2 != 0) {
 						FreeSound_Strict(n->Sound2);
-						n->Sound2 = 0;
+						n->Sound2 = {};
 					}
 					n->Frame = 2.0f;
 					n->Sound = LoadSound_Strict("SFX\\Room\\035Chamber\\TentacleAttack" + bbStr(Rand(1, 2)) + ".ogg");
@@ -3116,7 +3116,7 @@ static void updateScp939(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 					if (temp) {
 						if (n->Sound != 0) {
 							FreeSound_Strict(n->Sound);
-							n->Sound = 0;
+							n->Sound = {};
 						}
 						n->Sound = LoadSound_Strict("SFX\\SCP\\939\\" + bbStr(n->ID % 3) + "Lure" + bbStr(Rand(1, 10)) + ".ogg");
 						n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider);
@@ -3234,7 +3234,7 @@ static void updateScp939(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 				if (bbEq(n->State3, 0.0f)) {
 					if (n->Sound != 0) {
 						FreeSound_Strict(n->Sound);
-						n->Sound = 0;
+						n->Sound = {};
 					}
 					n->Sound = LoadSound_Strict("SFX\\SCP\\939\\" + bbStr(n->ID % 3) + "Attack" + bbStr(Rand(1, 3)) + ".ogg");
 					n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider);
@@ -3248,7 +3248,7 @@ static void updateScp939(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 				if (bbNe(n->State, 1.0f) && n->Reload <= 0.0f) {
 					if (n->Sound != 0) {
 						FreeSound_Strict(n->Sound);
-						n->Sound = 0;
+						n->Sound = {};
 					}
 					n->Sound = LoadSound_Strict("SFX\\SCP\\939\\" + bbStr(n->ID % 3) + "Alert" + bbStr(Rand(1, 3)) + ".ogg");
 					n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider);
@@ -3440,7 +3440,7 @@ static void updateScp066(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 			n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
 		}
 	} else if (n->SoundChn != 0 && !ChannelPlaying(n->SoundChn)) {
-		n->SoundChn = 0; // the rolling sound has ended: let the next roll play it again
+		n->SoundChn = {}; // the rolling sound has ended: let the next roll play it again
 	}
 
 	// If n\SoundChn2<>0 Then
@@ -4055,7 +4055,7 @@ static void updateScp1499(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 						if (dist < 20.0f) {
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Idle" + bbStr(Rand(1, 4)) + ".ogg");
 							n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
@@ -4072,7 +4072,7 @@ static void updateScp1499(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 							if (dist < 5.0f) {
 								if (n->Sound != 0) {
 									FreeSound_Strict(n->Sound);
-									n->Sound = 0;
+									n->Sound = {};
 								}
 								n->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Triggered.ogg");
 								n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
@@ -4103,7 +4103,7 @@ static void updateScp1499(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 						if (EntityVisible(n->Collider, Collider)) {
 							if (n->Sound != 0) {
 								FreeSound_Strict(n->Sound);
-								n->Sound = 0;
+								n->Sound = {};
 							}
 							n->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Triggered.ogg");
 							n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
@@ -4440,9 +4440,9 @@ static void updateScp008(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 	} else {
 		if (n->SoundChn != 0) {
 			StopChannel(n->SoundChn);
-			n->SoundChn = 0;
+			n->SoundChn = {};
 			FreeSound_Strict(n->Sound);
-			n->Sound = 0;
+			n->Sound = {};
 		}
 		AnimateNPC(n, 344.0f, 363.0f, 0.5f, 0);
 	}
