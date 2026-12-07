@@ -1,6 +1,7 @@
 #include "game.h"
 
 void Use914(bbRef<Item> item, std::string setting, float x, float y, float z) {
+	Game &g = game(); // what the recipes receive
 	bbRef<Decal> d;
 	bbRef<Npc> n;
 	int i = 0, CurrAchvAmount = 0;

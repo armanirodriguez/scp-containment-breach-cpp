@@ -12,4 +12,5 @@ void content::registerItems(Registries &reg) {
 	registerItemsScp(reg);
 	registerItemsInventory(reg);
 	registerItemsCombine(reg);
+	registerItemsRecipes914(reg);
 }

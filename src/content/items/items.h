@@ -1,10 +1,11 @@
 #pragma once
 
-// The item kinds of the base game (docs/ARCHITECTURE.md 7.7), keyed by tempname, and the rules for combining two
-// items. game.h includes this header in front of app/game_state.h, because Registries holds the item kind registry
-// and the combining rules by value. The use handlers and their registration are in content/items/use_*.cpp, one
-// file per group of items; the worn checks and the pick, drop and remove handlers in content/items/inventory.cpp;
-// the combining rules in content/items/combine.cpp; content/items/register.cpp has content::registerItems.
+// The item kinds of the base game (docs/ARCHITECTURE.md 7.7), keyed by tempname, the rules for combining two items
+// and SCP-914's recipes (7.8). game.h includes this header in front of app/game_state.h, because Registries holds
+// the item kind registry, the combining rules and the recipe registries by value. The use handlers and their
+// registration are in content/items/use_*.cpp, one file per group of items; the worn checks and the pick, drop and
+// remove handlers in content/items/inventory.cpp; the combining rules in content/items/combine.cpp; the recipes in
+// content/items/recipes914.cpp; content/items/register.cpp has content::registerItems.
 #include <functional>
 
 struct Game;
@@ -95,6 +96,18 @@ struct CombineRule {
 	std::function<UseResult(core::Ref<Item> &held, core::Ref<Item> &target, Game &g, CombineScratch &s)> apply;
 };
 
+// The locals of Use914 that the recipes use, bound by reference, as HudScratch. extract.py writes the members.
+struct Refine914Scratch {};
+
+// A recipe of SCP-914: refine works on the item in the intake booth with the knob at setting ("rough", "coarse",
+// "1:1", "fine" or "very fine"), puts what comes out at (x, y, z) in the output booth and returns the new item, or
+// Null. Use914 looks the item up in refineByName by its template's name, where its chain on the name stood; if
+// that gives no entry with refine, in refineByKind by its tempname; if that gives none either, it leaves the item
+// at (x, y, z), as the final else of the tempname chain did. A branch of several names has one entry for each.
+struct Refine914 {
+	std::function<core::Ref<Item>(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s)> refine;
+};
+
 namespace content {
 
 // The register functions of the handler files, which content::registerItems calls in this order.
@@ -106,5 +119,6 @@ void registerItemsNavigator(Registries &reg); // content/items/use_navigator.cpp
 void registerItemsScp(Registries &reg); // content/items/use_scp.cpp
 void registerItemsInventory(Registries &reg); // content/items/inventory.cpp
 void registerItemsCombine(Registries &reg); // content/items/combine.cpp
+void registerItemsRecipes914(Registries &reg); // content/items/recipes914.cpp
 
 } // namespace content
