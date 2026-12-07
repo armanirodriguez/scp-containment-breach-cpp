@@ -17,7 +17,69 @@ enum class EventFlow {
 
 // The former locals of UpdateEvents that the update code uses, zeroed once per call of UpdateEvents as they were:
 // a value can flow from one event's update into the next one's (CONVENTIONS.md 4.15).
-struct EventScratch {};
+struct EventScratch {
+	int tex = 0;
+	int ia = 0;
+	int ib = 0;
+	int ic = 0;
+	int id = 0;
+	int tempInt = 0;
+	int tempInt2 = 0;
+	int ix = 0;
+	int iy = 0;
+	int oldSeed = 0;
+	int dir = 0;
+	int firstX = 0;
+	int lastX = 0;
+	int firstY = 0;
+	int lastY = 0;
+	int sf = 0;
+	int b = 0;
+	int t = 0;
+	int aa = 0;
+	int prevGenLever = 0;
+	int nazi = 0;
+	int sound = 0;
+	int place = 0;
+	bbRef<Door> do_;
+	bbRef<Door> dr;
+	bbRef<WayPoint> w;
+	bbRef<WayPoint> wayp;
+	bbRef<Decal> de;
+	bbRef<Decal> d;
+	float fdir = 0.0f;
+	float tempF = 0.0f;
+	float tempF2 = 0.0f;
+	float tempF3 = 0.0f;
+	float bb = 0.0f;
+	float cc = 0.0f;
+	float ang = 0.0f;
+	float scale = 0.0f;
+	float xspawn = 0.0f;
+	float zspawn = 0.0f;
+	bbVec<int, 8> Meshes;
+	std::string texname;
+	bbRef<ItemTemplate> itt;
+	bbRef<Dummy1499> du;
+	float dist = 0.0f;
+	int i = 0;
+	int temp = 0;
+	int pvt = 0;
+	std::string strtemp;
+	bbRef<Particle> p;
+	bbRef<Npc> n;
+	bbRef<Room> r;
+	bbRef<Event> e2;
+	bbRef<Item> it;
+	bbRef<Item> it2;
+	bbRef<Emitter> em;
+	bbRef<SecurityCam> sc;
+	std::string CurrTrigger = "";
+	float x = 0.0f;
+	float y = 0.0f;
+	float z = 0.0f;
+	float angle = 0.0f;
+};
 
 // An entry of the events registry; the key is the event name. UpdateEvents calls update for every event of that
 // name, every frame.
