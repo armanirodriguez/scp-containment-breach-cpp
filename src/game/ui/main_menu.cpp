@@ -572,6 +572,7 @@ void UpdateMainMenu() {
 						// AAText(x + 20 * MenuScale, y + 15 * MenuScale, "Are you sure you want to delete this save?")
 						if (DrawButton(bbInt(float(x) + 50.0f * MenuScale), bbInt(float(y) + 150.0f * MenuScale), bbInt(100.0f * MenuScale), bbInt(30.0f * MenuScale), "Yes", 0)) {
 							DeleteFile(CurrentDir() + SavePath + SaveMSG + "\\save.txt");
+							DeleteFile(CurrentDir() + SavePath + SaveMSG + "\\mods.ini"); // the sidecar of a save made with mods
 							DeleteDir(CurrentDir() + SavePath + SaveMSG);
 							SaveMSG = "";
 							LoadSaveGames();
