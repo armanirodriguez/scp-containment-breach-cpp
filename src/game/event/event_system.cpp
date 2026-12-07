@@ -62,7 +62,7 @@ bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, fl
 // those of mods. Then come the NPCs that mods put in rooms (Data/rooms.ini), now that every room is turned.
 void InitEvents() {
 	content::baseSpawnRules();
-	// the spawn rules of mods (Data/events.ini, docs/ARCHITECTURE.md 15.5) will run here
+	spawnModEvents(game()); // the spawn rules of mods (Data/events.ini, docs/ARCHITECTURE.md 15.5)
 	spawnRoomNpcs(game());
 }
 

@@ -123,9 +123,11 @@ struct IniSection {
 //   it holds, so they do not come again.
 // An entry whose item template or NPC type does not exist is skipped, with a log line in the console.
 struct RoomFillEntry {
-	enum class Kind { Item,
+	enum class Kind {
+		Item,
 		Door,
-		Npc };
+		Npc,
+	};
 	Kind kind = Kind::Item;
 	std::string key; // "item1": for the log
 	std::string name, tempname; // item: the template's name and tempname; npc: the type's key, in lower case
@@ -140,3 +142,22 @@ using RoomFill = std::map<std::string, std::vector<RoomFillEntry>, std::less<>>;
 void fillRoomFromData(const bbRef<Room> &r, Game &g);
 // Creates the NPCs of the entries of every room. Without active mods it does nothing.
 void spawnRoomNpcs(Game &g);
+
+// Spawn rules, the sections of Data/events.ini that have a key spawn:
+//   [<event>]
+//   spawn = <room>  the name of a room template
+//   id = <n>        as CreateEvent takes it: the n-th room of that name that has no event yet; 0 where left out
+//   prob = <p>      as CreateEvent takes it: the chance per room, which overrides id; 0 where left out
+// The event's name is the section's (in lower case), and the room's is put in lower case. The rules run after the
+// base game's (InitEvents, so on a generated map), in the order of their sections. id is a decimal int and prob a
+// finite decimal float. A rule whose event has no registered code, or whose room does not exist, is skipped with a
+// log line in the console.
+struct SpawnRule {
+	std::string event, room;
+	int id = 0;
+	float prob = 0.0f;
+};
+// The rules of an INI text. A malformed one is left out, with a log line.
+[[nodiscard]] std::vector<SpawnRule> parseSpawnRules(std::string_view ini, std::vector<std::string> &log);
+// Runs the rules of the game's Data/events.ini. Without active mods it does nothing.
+void spawnModEvents(Game &g);

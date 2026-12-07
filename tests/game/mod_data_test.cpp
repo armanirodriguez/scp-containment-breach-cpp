@@ -1,5 +1,5 @@
 // The data content of mods (mod/mod_data.cpp): the sections as GetINIString reads them, and the room fill entries
-// of the test mod tests/data/mods/m38lab merged into the game's data files.
+// and spawn rules of the test mod tests/data/mods/m38lab merged into the game's data files.
 #include "check.h"
 #include "game.h"
 
@@ -66,13 +66,33 @@ void testRoomFill(const std::string &base, const std::string &merged) {
 	}
 }
 
+void testSpawnRules(const std::string &base, const std::string &merged) {
+	std::vector<std::string> log;
+	check(parseSpawnRules(base, log).empty() && log.empty(), "the game's Data/events.ini has no spawn rules");
+
+	const std::vector<SpawnRule> rules = parseSpawnRules(merged, log);
+	check(rules.size() == 3, "the three good rules");
+	if (rules.size() == 3) {
+		check(rules[0].event == "alarm" && rules[0].room == "start" && rules[0].id == 0 && rules[0].prob == 0.0f,
+		    "spawn added to a base section; id and prob 0 where left out");
+		check(rules[1].event == "m38lab_flicker" && rules[1].room == "room2" && rules[1].id == 0 && rules[1].prob == 0.5f,
+		    "a new section, the names in lower case, a chance");
+		check(rules[2].event == "173" && rules[2].room == "lockroom" && rules[2].id == 2 && rules[2].prob == 0.0f,
+		    "a base event in a new section, by id");
+	}
+	const std::string bad = " is skipped: spawn must name a room, id be a whole number and prob a number";
+	check(log == std::vector<std::string>{"events.ini [m38lab_nospawn]" + bad, "events.ini [m38lab_badid]" + bad, "events.ini [m38lab_badprob]" + bad},
+	    "each malformed rule is logged");
+}
+
 } // namespace
 
 void testModData() {
 	testIniSections();
 	std::vector<std::string> log;
-	const std::string rooms = read("Data/rooms.ini");
-	check(!rooms.empty(), "Data/rooms.ini is read");
+	const std::string rooms = read("Data/rooms.ini"), events = read("Data/events.ini");
+	check(!rooms.empty() && !events.empty(), "Data/rooms.ini and Data/events.ini are read");
 	testRoomFill(rooms, mergeIni(rooms, {{"m38lab", read("tests/data/mods/m38lab/Data/rooms.ini")}}, log));
+	testSpawnRules(events, mergeIni(events, {{"m38lab", read("tests/data/mods/m38lab/Data/events.ini")}}, log));
 	check(log.empty(), "the test mod merges without problems");
 }

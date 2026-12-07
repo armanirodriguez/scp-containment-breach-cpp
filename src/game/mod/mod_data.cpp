@@ -1,9 +1,10 @@
-// The data content of mods: the fill entries of rooms (docs/ARCHITECTURE.md 15.5; mod_manager.h has the formats).
-// Mod files are untrusted (15.9): a bad entry is skipped with a log line.
+// The data content of mods: the fill entries of rooms and the spawn rules of events (docs/ARCHITECTURE.md 15.5;
+// mod_manager.h has the formats). Mod files are untrusted (15.9): a bad entry is skipped with a log line.
 #include "game.h"
 
 #include "bbpath.h"
 
+#include <algorithm>
 #include <charconv>
 #include <cmath>
 #include <fstream>
@@ -57,6 +58,12 @@ bool numbered(const std::string &key, std::string_view prefix) {
 bool hasItemTemplate(const std::string &name, const std::string &tempname) {
 	for (bbRef<ItemTemplate> it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it))
 		if (Lower(it->name) == Lower(name) && Lower(it->tempname) == Lower(tempname)) return true;
+	return false;
+}
+
+bool hasRoomTemplate(const std::string &name) {
+	for (bbRef<RoomTemplate> rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt))
+		if (rt->Name == name) return true;
 	return false;
 }
 
@@ -157,4 +164,36 @@ void spawnRoomNpcs(Game &g) {
 			CreateNPC(g.reg.npcTypes.find(e.name)->legacyId, TFormedX(), TFormedY(), TFormedZ());
 		}
 	}
+}
+
+std::vector<SpawnRule> parseSpawnRules(std::string_view ini, std::vector<std::string> &log) {
+	std::vector<SpawnRule> rules;
+	for (const IniSection &s : iniSections(ini)) {
+		const auto value = [&](std::string_view key) -> const std::string * {
+			const auto it = std::ranges::find_if(s.keys, [&](const auto &k) { return k.first == key; });
+			return it == s.keys.end() ? nullptr : &it->second;
+		};
+		const std::string *spawn = value("spawn"), *id = value("id"), *prob = value("prob");
+		if (spawn == nullptr) continue;
+		SpawnRule rule{.event = s.name, .room = Lower(*spawn)};
+		if (!rule.room.empty() && (id == nullptr || toInt(*id, rule.id)) && (prob == nullptr || toFloat(*prob, rule.prob)))
+			rules.push_back(std::move(rule));
+		else
+			log.push_back("events.ini [" + s.name + "] is skipped: spawn must name a room, id be a whole number and prob a number");
+	}
+	return rules;
+}
+
+void spawnModEvents(Game &g) {
+	if (g.mods.active.empty()) return;
+	std::vector<std::string> log;
+	for (const SpawnRule &rule : parseSpawnRules(readData("events.ini"), log)) {
+		if (g.reg.events.find(rule.event) == nullptr)
+			log.push_back("events.ini [" + rule.event + "] is skipped: no code is registered for the event " + rule.event);
+		else if (!hasRoomTemplate(rule.room))
+			log.push_back("events.ini [" + rule.event + "] is skipped: there is no room " + rule.room);
+		else
+			CreateEvent(rule.event, rule.room, rule.id, rule.prob);
+	}
+	report(log);
 }
