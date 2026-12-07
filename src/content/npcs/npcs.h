@@ -37,7 +37,14 @@ enum class NpcKind : std::uint8_t {
 };
 
 // The locals of CreateNPC that the create hooks use (CONVENTIONS.md 4.15). extract.py writes the members.
-struct NpcCreateScratch {};
+struct NpcCreateScratch {
+	bbRef<Room> r;
+	int tex = 0;
+	int BLEND_ADD = 0;
+	bbRef<Npc> n2;
+	float temp = 0.0f;
+	int i = 0;
+};
 
 // An entry of the NPC type registry. The key is the first name Console_SpawnNPC accepts for the type ("173",
 // "class-d"); PdPlane, which it has no name for, is "pdplane". Hooks may be empty: a kind without a case in a

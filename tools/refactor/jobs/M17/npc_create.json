@@ -1,0 +1,50 @@
+{
+ "source": {
+  "file": "src/game/npc/npc_system.cpp",
+  "function": "CreateNPC",
+  "key": "NPCtype"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(core::Ref<Npc> &n, Game &g, NpcCreateScratch &s)",
+  "params": ["n", "g"],
+  "prefix": "create",
+  "names": {
+   "NPCtype173": "createScp173",
+   "NPCtypeOldMan": "createScp106",
+   "NPCtypeGuard": "createGuard",
+   "NPCtypeMTF": "createMtf",
+   "NPCtypeD": "createClassD",
+   "NPCtype372": "createScp372",
+   "NPCtype5131": "createScp5131",
+   "NPCtype096": "createScp096",
+   "NPCtype049": "createScp049",
+   "NPCtypeZombie": "createScp0492",
+   "NPCtypeApache": "createApache",
+   "NPCtypeTentacle": "createTentacle",
+   "NPCtype860": "createScp860",
+   "NPCtype939": "createScp939",
+   "NPCtype066": "createScp066",
+   "NPCtype966": "createScp966",
+   "NPCtype1048a": "createScp1048a",
+   "NPCtype1499": "createScp1499",
+   "NPCtype008": "createScp008",
+   "NPCtypeClerk": "createClerk"
+  },
+  "file": "src/content/npcs/types.cpp"
+ },
+ "scratch": {
+  "struct": "NpcCreateScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/npcs/npcs.h"
+ },
+ "subst": {},
+ "replacement": "if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(NPCtype)); type != nullptr && type->create) {\n\ttype->create(n, g, s);\n}",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/npcs/types.cpp",
+  "function": "registerCreate",
+  "line": "base[KEY].create = NAME;"
+ }
+}
