@@ -97,14 +97,11 @@ struct CombineRule {
 };
 
 // The locals of Use914 that the recipes use, bound by reference, as HudScratch. extract.py writes the members.
+// Use914 runs one recipe per call, so by the rule of docs/ARCHITECTURE.md 7.3 every local that Use914 itself does
+// not use and whose declaration has no effect is a local of the recipes (M32: tools/refactor/extract.py analyse).
+// Only it2, the result, is left.
 struct Refine914Scratch {
-	bbRef<Decal> &d;
-	bbRef<Npc> &n;
-	int &i;
-	int &CurrAchvAmount;
-	bbRef<Item> &it;
-	bbRef<Item> &it3;
-	bbRef<Item> &it2;
+	bbRef<Item> &it2; // carried value read by: the recipes that return it on a path that does not set it (Null then: Use914 declares it right before the lookup); Use914 assigns the result to it
 };
 
 // A recipe of SCP-914: refine works on the item in the intake booth with the knob at setting ("rough", "coarse",
