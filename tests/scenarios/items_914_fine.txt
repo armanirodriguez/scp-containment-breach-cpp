@@ -1,0 +1,518 @@
+# items_914_fine: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text refine
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME refine
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport 914
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+mousemove 557 360
+wait 250
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+mouse 1 down
+frames 2
+mousemove 584 360
+frames 3
+mouse 1 up
+wait 500
+mousemove 557 360
+wait 250
+log knob at fine
+key 61 tap
+frames 3
+text tele 50.78 0.3 117.5
+key 28 tap
+frames 3
+text spawnitem gasmask
+key 28 tap
+frames 3
+text spawnitem supergasmask
+key 28 tap
+frames 3
+text spawnitem gasmask3
+key 28 tap
+frames 3
+text spawnitem vest
+key 28 tap
+frames 3
+text spawnitem clipboard
+key 28 tap
+frames 3
+text spawnitem supernv
+key 28 tap
+frames 3
+text spawnitem nvgoggles
+key 28 tap
+frames 3
+text spawnitem finenvgoggles
+key 28 tap
+frames 3
+text spawnitem hand
+key 28 tap
+frames 3
+text spawnitem hand2
+key 28 tap
+frames 3
+text spawnitem firstaid
+key 28 tap
+frames 3
+text spawnitem firstaid2
+key 28 tap
+frames 3
+text spawnitem hazmatsuit
+key 28 tap
+frames 3
+text spawnitem hazmatsuit2
+key 28 tap
+frames 3
+text spawnitem scp513
+key 28 tap
+frames 3
+text spawnitem cup
+key 28 tap
+frames 3
+text spawnitem paper
+key 28 tap
+frames 3
+text spawnitem origami
+key 28 tap
+frames 3
+text spawnitem key1
+key 28 tap
+frames 3
+text spawnitem key2
+key 28 tap
+frames 3
+text spawnitem key3
+key 28 tap
+frames 3
+text spawnitem key4
+key 28 tap
+frames 3
+text spawnitem key5
+key 28 tap
+frames 3
+text spawnitem key6
+key 28 tap
+frames 3
+text spawnitem misc
+key 28 tap
+frames 3
+text spawnitem coin
+key 28 tap
+frames 3
+text spawnitem 25ct
+key 28 tap
+frames 3
+text spawnitem mastercard
+key 28 tap
+frames 3
+text spawnitem nav
+key 28 tap
+frames 3
+text spawnitem s-nav 310 navigator
+key 28 tap
+frames 3
+text spawnitem s-nav navigator
+key 28 tap
+frames 3
+text spawnitem s-nav navigator ultimate
+key 28 tap
+frames 3
+text spawnitem radio
+key 28 tap
+frames 3
+text spawnitem fineradio
+key 28 tap
+frames 3
+text spawnitem veryfineradio
+key 28 tap
+frames 3
+text spawnitem 18vradio
+key 28 tap
+frames 3
+text spawnitem 420
+key 28 tap
+frames 3
+text spawnitem cigarette
+key 28 tap
+frames 3
+text spawnitem bat
+key 28 tap
+frames 3
+text spawnitem 18vbat
+key 28 tap
+frames 3
+text spawnitem killbat
+key 28 tap
+frames 3
+text spawnitem eyedrops
+key 28 tap
+frames 3
+text spawnitem supereyedrops
+key 28 tap
+frames 3
+text spawnitem revision eyedrops
+key 28 tap
+frames 3
+text spawnitem redvision eyedrops
+key 28 tap
+frames 3
+text spawnitem syringe
+key 28 tap
+frames 3
+text spawnitem finesyringe
+key 28 tap
+frames 3
+text spawnitem veryfinesyringe
+key 28 tap
+frames 3
+text spawnitem scp500
+key 28 tap
+frames 3
+text spawnitem scp500death
+key 28 tap
+frames 3
+text spawnitem pill
+key 28 tap
+frames 3
+text spawnitem scp1499
+key 28 tap
+frames 3
+text spawnitem super1499
+key 28 tap
+frames 3
+text spawnitem scp148
+key 28 tap
+frames 3
+text spawnitem scp148ingot
+key 28 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+text seteventstate 830 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log refined on fine
+key 61 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+mouse 1 down
+frames 2
+mousemove 617 360
+frames 3
+mouse 1 up
+wait 500
+mousemove 557 360
+wait 250
+log knob at very fine
+key 61 tap
+frames 3
+text tele 50.78 0.3 117.5
+key 28 tap
+frames 3
+text spawnitem gasmask
+key 28 tap
+frames 3
+text spawnitem supergasmask
+key 28 tap
+frames 3
+text spawnitem gasmask3
+key 28 tap
+frames 3
+text spawnitem vest
+key 28 tap
+frames 3
+text spawnitem clipboard
+key 28 tap
+frames 3
+text spawnitem supernv
+key 28 tap
+frames 3
+text spawnitem nvgoggles
+key 28 tap
+frames 3
+text spawnitem finenvgoggles
+key 28 tap
+frames 3
+text spawnitem hand
+key 28 tap
+frames 3
+text spawnitem hand2
+key 28 tap
+frames 3
+text spawnitem firstaid
+key 28 tap
+frames 3
+text spawnitem firstaid2
+key 28 tap
+frames 3
+text spawnitem hazmatsuit
+key 28 tap
+frames 3
+text spawnitem hazmatsuit2
+key 28 tap
+frames 3
+text spawnitem scp513
+key 28 tap
+frames 3
+text spawnitem cup
+key 28 tap
+frames 3
+text spawnitem paper
+key 28 tap
+frames 3
+text spawnitem origami
+key 28 tap
+frames 3
+text spawnitem key1
+key 28 tap
+frames 3
+text spawnitem key2
+key 28 tap
+frames 3
+text spawnitem key3
+key 28 tap
+frames 3
+text spawnitem key4
+key 28 tap
+frames 3
+text spawnitem key5
+key 28 tap
+frames 3
+text spawnitem key6
+key 28 tap
+frames 3
+text spawnitem misc
+key 28 tap
+frames 3
+text spawnitem coin
+key 28 tap
+frames 3
+text spawnitem 25ct
+key 28 tap
+frames 3
+text spawnitem mastercard
+key 28 tap
+frames 3
+text spawnitem nav
+key 28 tap
+frames 3
+text spawnitem s-nav 310 navigator
+key 28 tap
+frames 3
+text spawnitem s-nav navigator
+key 28 tap
+frames 3
+text spawnitem s-nav navigator ultimate
+key 28 tap
+frames 3
+text spawnitem radio
+key 28 tap
+frames 3
+text spawnitem fineradio
+key 28 tap
+frames 3
+text spawnitem veryfineradio
+key 28 tap
+frames 3
+text spawnitem 18vradio
+key 28 tap
+frames 3
+text spawnitem 420
+key 28 tap
+frames 3
+text spawnitem cigarette
+key 28 tap
+frames 3
+text spawnitem bat
+key 28 tap
+frames 3
+text spawnitem 18vbat
+key 28 tap
+frames 3
+text spawnitem killbat
+key 28 tap
+frames 3
+text spawnitem eyedrops
+key 28 tap
+frames 3
+text spawnitem supereyedrops
+key 28 tap
+frames 3
+text spawnitem revision eyedrops
+key 28 tap
+frames 3
+text spawnitem redvision eyedrops
+key 28 tap
+frames 3
+text spawnitem syringe
+key 28 tap
+frames 3
+text spawnitem finesyringe
+key 28 tap
+frames 3
+text spawnitem veryfinesyringe
+key 28 tap
+frames 3
+text spawnitem scp500
+key 28 tap
+frames 3
+text spawnitem scp500death
+key 28 tap
+frames 3
+text spawnitem pill
+key 28 tap
+frames 3
+text spawnitem scp1499
+key 28 tap
+frames 3
+text spawnitem super1499
+key 28 tap
+frames 3
+text spawnitem scp148
+key 28 tap
+frames 3
+text spawnitem scp148ingot
+key 28 tap
+frames 3
+text tele 48 0.3 119.2
+key 28 tap
+frames 3
+text seteventstate 830 keep keep
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+log refined on very fine
+key 61 tap
+frames 3
+text tele 45.16 0.3 118.6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+mousemove 557 571
+wait 250
+wait 500
+shot items_914_fine_01_output.png
+quit

@@ -738,6 +738,58 @@ def items_wear():
     item_rounds('items_wear', WEAR_ROUNDS)
 
 
+# ---------------------------------------------------------------- items_914_rough, items_914_fine
+# M31: SCP-914's recipes (Use914, item/scp914.cpp), as fixes_main reaches them on seed path1: the room is at
+# (48, 120), turned 180; the intake booth's centre is at (50.78, 117.5); from (48, 119.2) facing yaw 180 the camera
+# points at the knob, which turns 1.5 degrees per pixel moved to the left and stops at rough and very fine;
+# "seteventstate 830" starts a run that ends 10 ticks later. A run refines every item within 0.7 (180 * RoomScale)
+# of the intake's centre. One item of each template whose name has a recipe ("Key Card" and "Cowbell" have no
+# template), the cup, a document and an item that no recipe takes, each by the shortest name or tempname that
+# spawnitem finds that template by (the console types a character a frame). They are spawned in the intake and the
+# player goes to the knob before the console closes: items push each other apart only within 1.6 of the camera, so
+# they stay where they were spawned. The metal panel and the ingot come last: they take an item that lies in either
+# booth; the SCP-1499s and the very fine syringe make NPCs on very fine.
+ITEMS_914 = ['gasmask', 'supergasmask', 'gasmask3', 'vest', 'clipboard', 'supernv', 'nvgoggles', 'finenvgoggles',
+             'hand', 'hand2', 'firstaid', 'firstaid2', 'hazmatsuit', 'hazmatsuit2', 'scp513', 'cup', 'paper', 'origami',
+             'key1', 'key2', 'key3', 'key4', 'key5', 'key6', 'misc', 'coin', '25ct', 'mastercard', 'nav',
+             's-nav 310 navigator', 's-nav navigator', 's-nav navigator ultimate', 'radio', 'fineradio',
+             'veryfineradio', '18vradio', '420', 'cigarette', 'bat', '18vbat', 'killbat', 'eyedrops', 'supereyedrops',
+             'revision eyedrops', 'redvision eyedrops', 'syringe', 'finesyringe', 'veryfinesyringe', 'scp500',
+             'scp500death', 'pill', 'scp1499', 'super1499', 'scp148', 'scp148ingot']
+
+
+def items_914(name, settings):
+    # M31: all the items through each setting in turn; settings: (setting, pixels to move the knob before it)
+    s = S(name)
+    s.menu()
+    s.new_game(name='refine')
+    s.con('debughud on', 'godmode on', 'notarget on', 'teleport 914').add('wait 1000')
+    s.look(right=-15)                                 # yaw 165 at the start: 180
+    for setting, px in settings:
+        if px:
+            # the knob, grabbed and turned; the camera turned with it: back to yaw 180
+            s.con('tele 48 0.3 119.2').add('wait 500')
+            s.mx += px
+            s.add('mouse 1 down', 'frames 2', f'mousemove {s.mx} {s.my}', 'frames 3', 'mouse 1 up', 'wait 500')
+            s.look(right=-0.18 * px).log('knob at ' + setting)
+        s.con('tele 50.78 0.3 117.5', *['spawnitem ' + t for t in ITEMS_914], 'tele 48 0.3 119.2',
+              'seteventstate 830 keep keep')
+        s.add('wait 1000').log('refined on ' + setting)
+    s.con('tele 45.16 0.3 118.6').add('wait 500').look(down=38).add('wait 500').shot('output')
+    s.save()
+
+
+def items_914_rough():
+    # 1:1 (where the knob starts), coarse and rough
+    items_914('items_914_rough', (('1:1', 0), ('coarse', -27), ('rough', -40)))
+
+
+def items_914_fine():
+    # fine and very fine
+    items_914('items_914_fine', (('fine', 27), ('very fine', 60)))
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s, items_combine, items_wear):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s, items_combine, items_wear,
+                 items_914_rough, items_914_fine):
         make()
