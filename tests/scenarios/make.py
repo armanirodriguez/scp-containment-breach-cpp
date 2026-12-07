@@ -877,8 +877,9 @@ def events_pocket_gates():
     # its own. The pocket dimension: teleported into its starting room (136, 136) with its state2 and state3 reset,
     # then 7 away from its centre, where it sends the player somewhere else at random. Gate B: exit1 is at (88, 16),
     # angle 180; the MTF spawn there first (near gateaentrance), so that Gate B removes them as it sets itself up (MTF
-    # that spawn after that crash the game), then tele to the outside of the upper elevator, above 1040 * RoomScale,
-    # where UpdateEndings takes over from UpdateEvents. Both gates show a loading screen that waits for a key.
+    # that spawned after that crashed the game until UpdateMTF stopped spawning them on the surface), then tele to the
+    # outside of the upper elevator, above 1040 * RoomScale, where UpdateEndings takes over from UpdateEvents. Both
+    # gates show a loading screen that waits for a key.
     s = S('events_pocket_gates')
     s.menu()
     s.new_game(seed='path1')
