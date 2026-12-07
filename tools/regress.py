@@ -376,9 +376,11 @@ def check(names, exe, jobs):
 # (handler file, registration function, None) per batch. For the NPC kinds they are the NPCtype constants of npc/npc.h.
 CHAINS = {
     'event': [('game/event/update_events.cpp', 'legacy_update_event', 'e -> EventName'),
-              ('content/events/events_lcz.cpp', 'registerUpdates', None)],
+              ('content/events/events_lcz.cpp', 'registerUpdates', None),
+              ('content/events/events_hcz.cpp', 'registerUpdates', None)],
     'event_inroom': [('game/event/update_events.cpp', 'legacy_update_event', 'e -> EventName'),
-                     ('content/events/events_lcz.cpp', 'registerUpdates', None)],
+                     ('content/events/events_lcz.cpp', 'registerUpdates', None),
+                     ('content/events/events_hcz.cpp', 'registerUpdates', None)],
     'quickload': [('game/event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName')],
     'room': [('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name')],
     'item': [('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname')],

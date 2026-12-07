@@ -1,0 +1,54 @@
+{
+ "source": {
+  "file": "src/game/event/update_events.cpp",
+  "function": "legacy_update_event",
+  "key": "e->EventName"
+ },
+ "branches": [
+  "tunnel106",
+  "tunnel2smoke",
+  "tunnel2",
+  "room3pitduck",
+  "room3pit1048",
+  "room3tunnel",
+  "682roar",
+  "room2nuke",
+  "room2pipes106",
+  "room2pit",
+  "testroom",
+  "room966",
+  "room2pit106",
+  "008",
+  "room2shaft",
+  "room4tunnels"
+ ],
+ "handler": {
+  "signature": "static EventFlow NAME(bbRef<Event> &e, Game &g, EventScratch &s)",
+  "params": [
+   "e",
+   "g"
+  ],
+  "prefix": "update",
+  "file": "src/content/events/events_hcz.cpp"
+ },
+ "scratch": {
+  "struct": "EventScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/events/events.h"
+ },
+ "subst": {
+  "end": "return EventFlow::Next;",
+  "break": "return EventFlow::Next;",
+  "goto": {
+   "bb_exit1": "return EventFlow::StopAll;"
+  }
+ },
+ "replacement": "",
+ "register": {
+  "file": "src/content/events/events_hcz.cpp",
+  "function": "registerUpdates",
+  "line": "content::add(reg, \"KEY\", {.update = NAME});",
+  "alias": "content::alias(reg, \"ALIAS\", \"KEY\");"
+ }
+}
