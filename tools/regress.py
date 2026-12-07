@@ -381,7 +381,8 @@ CHAINS = {
     'room': [('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name'),
              ('content/rooms/rooms_ez.cpp', 'registerFills', None),
              ('content/rooms/rooms_lcz.cpp', 'registerFills', None),
-             ('content/rooms/rooms_hcz.cpp', 'registerFills', None)],
+             ('content/rooms/rooms_hcz.cpp', 'registerFills', None),
+             ('content/rooms/rooms_special.cpp', 'registerFills', None)],
     'item': [('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname')],
     '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
