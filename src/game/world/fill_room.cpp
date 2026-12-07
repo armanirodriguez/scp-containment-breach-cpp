@@ -100,104 +100,6 @@ void FillRoom(bbRef<Room> r) {
 			// sc\FollowPlayer = True
 			break;
 		}
-		if (r->roomTemplate->Name == "room2offices") {
-			it = CreateItem("Document SCP-106", "paper", r->x + 404.0f * RoomScale, r->y + 145.0f * RoomScale, r->z + 559.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("Level 2 Key Card", "key2", r->x - 156.0f * RoomScale, r->y + 151.0f * RoomScale, r->z + 72.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("S-NAV 300 Navigator", "nav", r->x + 305.0f * RoomScale, r->y + 153.0f * RoomScale, r->z + 944.0f * RoomScale);
-			it->state = 20.0f;
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("Notification", "paper", r->x - 137.0f * RoomScale, r->y + 153.0f * RoomScale, r->z + 464.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			w = CreateWaypoint(r->x - 32.0f * RoomScale, r->y + 66.0f * RoomScale, r->z + 288.0f * RoomScale, nullptr, r);
-			w2 = CreateWaypoint(r->x, r->y + 66.0f * RoomScale, r->z - 448.0f * RoomScale, nullptr, r);
-			w->connected[0] = w2;
-			w->dist[0] = EntityDistance(w->obj, w2->obj);
-			w2->connected[0] = w;
-			w2->dist[0] = w->dist[0];
-			break;
-		}
-		if (r->roomTemplate->Name == "room2offices2") {
-			it = CreateItem("Level 1 Key Card", "key1", r->x - 368.0f * RoomScale, r->y - 48.0f * RoomScale, r->z + 80.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("Document SCP-895", "paper", r->x - 800.0f * RoomScale, r->y - 48.0f * RoomScale, r->z + 368.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-			if (Rand(2) == 1) {
-				it = CreateItem("Document SCP-860", "paper", r->x - 800.0f * RoomScale, r->y - 48.0f * RoomScale, r->z - 464.0f * RoomScale);
-			} else {
-				it = CreateItem("SCP-093 Recovered Materials", "paper", r->x - 800.0f * RoomScale, r->y - 48.0f * RoomScale, r->z - 464.0f * RoomScale);
-			}
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("S-NAV 300 Navigator", "nav", r->x - 336.0f * RoomScale, r->y - 48.0f * RoomScale, r->z - 480.0f * RoomScale);
-			it->state = 28.0f;
-			EntityParent(it->collider, r->obj);
-
-			r->Objects[0] = LoadMesh_Strict("GFX\\npcs\\duck_low_res.b3d");
-			ScaleEntity(r->Objects[0], 0.07f, 0.07f, 0.07f);
-
-			EntityParent(r->Objects[0], r->obj);
-
-			r->Objects[1] = CreatePivot(r->obj);
-			PositionEntity(r->Objects[1], r->x - 808.0f * RoomScale, -72.0f * RoomScale, r->z - 40.0f * RoomScale, 1);
-			r->Objects[2] = CreatePivot(r->obj);
-			PositionEntity(r->Objects[2], r->x - 488.0f * RoomScale, 160.0f * RoomScale, r->z + 700.0f * RoomScale, 1);
-			r->Objects[3] = CreatePivot(r->obj);
-			PositionEntity(r->Objects[3], r->x - 488.0f * RoomScale, 160.0f * RoomScale, r->z - 668.0f * RoomScale, 1);
-			r->Objects[4] = CreatePivot(r->obj);
-			PositionEntity(r->Objects[4], r->x - 572.0f * RoomScale, 350.0f * RoomScale, r->z - 4.0f * RoomScale, 1);
-
-			temp = Rand(1, 4);
-			PositionEntity(r->Objects[0], EntityX(r->Objects[temp], 1), EntityY(r->Objects[temp], 1), EntityZ(r->Objects[temp], 1), 1);
-			break;
-		}
-		if (r->roomTemplate->Name == "room2offices3") {
-			if (Rand(2) == 1) {
-				it = CreateItem("Mobile Task Forces", "paper", r->x + 744.0f * RoomScale, r->y + 240.0f * RoomScale, r->z + 944.0f * RoomScale);
-				EntityParent(it->collider, r->obj);
-			} else {
-				it = CreateItem("Security Clearance Levels", "paper", r->x + 680.0f * RoomScale, r->y + 240.0f * RoomScale, r->z + 944.0f * RoomScale);
-				EntityParent(it->collider, r->obj);
-			}
-
-			it = CreateItem("Object Classes", "paper", r->x + 160.0f * RoomScale, r->y + 240.0f * RoomScale, r->z + 568.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("Document", "paper", r->x - 1440.0f * RoomScale, r->y + 624.0f * RoomScale, r->z + 152.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			it = CreateItem("Radio Transceiver", "radio", r->x - 1184.0f * RoomScale, r->y + 480.0f * RoomScale, r->z - 800.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			for (i = 0; i <= Rand(0, 1); i++) {
-				it = CreateItem("ReVision Eyedrops", "eyedrops", r->x - 1529.0f * RoomScale, r->y + 563.0f * RoomScale, r->z - 572.0f * RoomScale + float(i) * 0.05f);
-				EntityParent(it->collider, r->obj);
-			}
-
-			it = CreateItem("9V Battery", "bat", r->x - 1545.0f * RoomScale, r->y + 603.0f * RoomScale, r->z - 372.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-			if (Rand(2) == 1) {
-				it = CreateItem("9V Battery", "bat", r->x - 1540.0f * RoomScale, r->y + 603.0f * RoomScale, r->z - 340.0f * RoomScale);
-				EntityParent(it->collider, r->obj);
-			}
-			if (Rand(2) == 1) {
-				it = CreateItem("9V Battery", "bat", r->x - 1529.0f * RoomScale, r->y + 603.0f * RoomScale, r->z - 308.0f * RoomScale);
-				EntityParent(it->collider, r->obj);
-			}
-
-			r->RoomDoors[0] = CreateDoor(r->zone, r->x - 1056.0f * RoomScale, 384.0f * RoomScale, r->z + 290.0f * RoomScale, 90.0f, r, 1);
-			r->RoomDoors[0]->AutoClose = 0;
-			r->RoomDoors[0]->open = 1;
-			PositionEntity(r->RoomDoors[0]->buttons[0], EntityX(r->RoomDoors[0]->buttons[0], 1), EntityY(r->RoomDoors[0]->buttons[0], 1), r->z + 161.0f * RoomScale, 1);
-			PositionEntity(r->RoomDoors[0]->buttons[1], EntityX(r->RoomDoors[0]->buttons[1], 1), EntityY(r->RoomDoors[0]->buttons[1], 1), r->z + 161.0f * RoomScale, 1);
-			break;
-		}
 		if (r->roomTemplate->Name == "start") {
 			// the containment doors
 			r->RoomDoors[1] = CreateDoor(r->zone, r->x + 4000.0f * RoomScale, 384.0f * RoomScale, r->z + 1696.0f * RoomScale, 90.0f, r, 1, 1);
@@ -878,39 +780,6 @@ void FillRoom(bbRef<Room> r) {
 			r->Objects[10] = LoadMesh_Strict("GFX\\map\\intro_labels.b3d", r->obj);
 			break;
 		}
-		if (r->roomTemplate->Name == "room2ccont") {
-			d = CreateDoor(r->zone, r->x + 64.0f * RoomScale, 0.0f, r->z + 368.0f * RoomScale, 180.0f, r, 0, 0, 2);
-			d->AutoClose = 0;
-			d->open = 0;
-
-			it = CreateItem("Note from Daniel", "paper", r->x - 400.0f * RoomScale, 1040.0f * RoomScale, r->z + 115.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-
-			for (n = 0; n <= 2; n++) {
-				r->Objects[n * 2] = CopyEntity(LeverBaseOBJ);
-				r->Objects[n * 2 + 1] = CopyEntity(LeverOBJ);
-
-				r->Levers[n] = r->Objects[n * 2 + 1];
-
-				for (i = 0; i <= 1; i++) {
-					ScaleEntity(r->Objects[n * 2 + i], 0.04f, 0.04f, 0.04f);
-					PositionEntity(r->Objects[n * 2 + i], r->x - 240.0f * RoomScale, r->y + 1104.0f * RoomScale, r->z + (632.0f - 64.0f * float(n)) * RoomScale, 1);
-
-					EntityParent(r->Objects[n * 2 + i], r->obj);
-				}
-				RotateEntity(r->Objects[n * 2], 0.0f, -90.0f, 0.0f);
-				RotateEntity(r->Objects[n * 2 + 1], 10.0f, -270.0f, 0.0f);
-
-				EntityPickMode(r->Objects[n * 2 + 1], 1, 0);
-				EntityRadius(r->Objects[n * 2 + 1], 0.1f);
-			}
-
-			sc = CreateSecurityCam(r->x - 265.0f * RoomScale, r->y + 1280.0f * RoomScale, r->z + 105.0f * RoomScale, r);
-			sc->angle = 45.0f;
-			sc->turn = 45.0f;
-			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
-			break;
-		}
 		if (r->roomTemplate->Name == "room106") {
 			it = CreateItem("Level 5 Key Card", "key5", r->x - 752.0f * RoomScale, r->y - 592.0f * RoomScale, r->z + 3026.0f * RoomScale);
 			EntityParent(it->collider, r->obj);
@@ -1408,48 +1277,9 @@ void FillRoom(bbRef<Room> r) {
 			FreeEntity(hallway);
 			break;
 		}
-		if (r->roomTemplate->Name == "room3z3") {
-			sc = CreateSecurityCam(r->x - 320.0f * RoomScale, r->y + 384.0f * RoomScale, r->z + 512.25f * RoomScale, r);
-			sc->angle = 225.0f;
-			sc->turn = 45.0f;
-			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
-			// sc\FollowPlayer = True
-			break;
-		}
 		if (r->roomTemplate->Name == "room2_3" || r->roomTemplate->Name == "room3_3") {
 			w = CreateWaypoint(r->x, r->y + 66.0f * RoomScale, r->z, nullptr, r);
 			// New rooms (in SCP:CB 1.3) - ENDSHN
-			break;
-		}
-		if (r->roomTemplate->Name == "room1lifts") {
-			r->Objects[0] = CreateButton(r->x + 96.0f * RoomScale, r->y + 160.0f * RoomScale, r->z + 64.0f * RoomScale, 0.0f, 0.0f, 0.0f);
-			EntityParent(r->Objects[0], r->obj);
-			r->Objects[1] = CreateButton(r->x - 96.0f * RoomScale, r->y + 160.0f * RoomScale, r->z + 64.0f * RoomScale, 0.0f, 0.0f, 0.0f);
-			EntityParent(r->Objects[1], r->obj);
-
-			sc = CreateSecurityCam(r->x + 384.0f * RoomScale, r->y + 384.0f * RoomScale, r->z - 960.0f * RoomScale, r, 1);
-			sc->angle = 45.0f;
-			sc->turn = 45.0f;
-			sc->room = r;
-			TurnEntity(sc->CameraObj, 20.0f, 0.0f, 0.0f);
-			EntityParent(sc->obj, r->obj);
-
-			w = CreateWaypoint(r->x, r->y + 66.0f * RoomScale, r->z, nullptr, r);
-			break;
-		}
-		if (r->roomTemplate->Name == "room2servers2") {
-			d = CreateDoor(r->zone, r->x + 264.0f * RoomScale, 0.0f, r->z + 672.0f * RoomScale, 270.0f, r, 0, 0, 3);
-			PositionEntity(d->buttons[0], r->x + 224.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 510.0f * RoomScale, 1);
-			PositionEntity(d->buttons[1], r->x + 304.0f * RoomScale, EntityY(d->buttons[1], 1), r->z + 840.0f * RoomScale, 1);
-			TurnEntity(d->buttons[1], 0.0f, 0.0f, 0.0f, 1);
-			d = CreateDoor(r->zone, r->x - 512.0f * RoomScale, -768.0f * RoomScale, r->z - 336.0f * RoomScale, 0.0f, r, 0, 0, 3);
-			d = CreateDoor(r->zone, r->x - 509.0f * RoomScale, -768.0f * RoomScale, r->z - 1037.0f * RoomScale, 0.0f, r, 0, 0, 3);
-			d->locked = 1;
-			d->DisableWaypoint = 1;
-			it = CreateItem("Night Vision Goggles", "nvgoggles", r->x + 56.0154f * RoomScale, r->y - 648.0f * RoomScale, r->z + 749.638f * RoomScale);
-			it->state = 200.0f;
-			RotateEntity(it->collider, 0.0f, float(r->angle + Rand(245)), 0.0f);
-			EntityParent(it->collider, r->obj);
 			break;
 		}
 		if (r->roomTemplate->Name == "room2gw" || r->roomTemplate->Name == "room2gw_b") {
@@ -1530,53 +1360,6 @@ void FillRoom(bbRef<Room> r) {
 			}
 			break;
 		}
-		if (r->roomTemplate->Name == "room3gw") {
-			d = CreateDoor(r->zone, r->x - 728.0f * RoomScale, 0.0f, r->z - 458.0f * RoomScale, 0.0f, r, 0, 0, 3);
-			d->AutoClose = 0;
-			d->open = 0;
-			d->locked = 0;
-
-			d = CreateDoor(r->zone, r->x - 223.0f * RoomScale, 0.0f, r->z - 736.0f * RoomScale, -90.0f, r, 0, 0, 3);
-			d->AutoClose = 0;
-			d->open = 0;
-			d->locked = 0;
-
-			r->RoomDoors[0] = CreateDoor(r->zone, r->x - 459.0f * RoomScale, 0.0f, r->z + 339.0f * RoomScale, 90.0f, r, 0, 0);
-			PositionEntity(r->RoomDoors[0]->buttons[0], r->x + 580.822f * RoomScale, EntityY(r->RoomDoors[0]->buttons[0], 1), r->z - 606.679f * RoomScale, 1);
-			PositionEntity(r->RoomDoors[0]->buttons[1], r->x + 580.822f * RoomScale, EntityY(r->RoomDoors[0]->buttons[1], 1), r->z - 606.679f * RoomScale, 1);
-			r->RoomDoors[0]->dir = 0;
-			r->RoomDoors[0]->AutoClose = 0;
-			r->RoomDoors[0]->open = 1;
-			r->RoomDoors[0]->locked = 1;
-			r->RoomDoors[0]->MTFClose = 0;
-
-			r->RoomDoors[1] = CreateDoor(r->zone, r->x + 385.0f * RoomScale, 0.0f, r->z + 339.0f * RoomScale, 270.0f, r, 0, 0);
-			PositionEntity(r->RoomDoors[1]->buttons[0], r->x + 580.822f * RoomScale, EntityY(r->RoomDoors[1]->buttons[0], 1), r->z - 606.679f * RoomScale, 1);
-			PositionEntity(r->RoomDoors[1]->buttons[1], r->x + 580.822f * RoomScale, EntityY(r->RoomDoors[1]->buttons[1], 1), r->z - 606.679f * RoomScale, 1);
-			r->RoomDoors[1]->dir = 0;
-			r->RoomDoors[1]->AutoClose = 0;
-			r->RoomDoors[1]->open = 1;
-			r->RoomDoors[1]->locked = 1;
-			r->RoomDoors[1]->MTFClose = 0;
-			FreeEntity(r->RoomDoors[1]->obj2);
-			r->RoomDoors[1]->obj2 = 0;
-
-			r->Objects[0] = CreatePivot();
-			PositionEntity(r->Objects[0], r->x - 48.0f * RoomScale, 128.0f * RoomScale, r->z + 320.0f * RoomScale);
-			EntityParent(r->Objects[0], r->obj);
-
-			for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
-				if (r2 != r) {
-					if (r2->roomTemplate->Name == "room3gw") {
-						r->Objects[3] = CopyEntity(r2->Objects[3], r->obj); // don't load the mesh again
-						break;
-					}
-				}
-			}
-			if (r->Objects[3] == 0) r->Objects[3] = LoadMesh_Strict("GFX\\map\\room3gw_pipes.b3d", r->obj);
-			EntityPickMode(r->Objects[3], 2);
-			break;
-		}
 		if (r->roomTemplate->Name == "room1162") {
 			d = CreateDoor(r->zone, r->x + 248.0f * RoomScale, 0.0f, r->z - 736.0f * RoomScale, 90.0f, r, 0, 0, 2);
 			r->Objects[0] = CreatePivot();
@@ -1626,30 +1409,6 @@ void FillRoom(bbRef<Room> r) {
 			sc->turn = 30.0f;
 			TurnEntity(sc->CameraObj, 30.0f, 0.0f, 0.0f);
 			EntityParent(sc->obj, r->obj);
-			break;
-		}
-		if (r->roomTemplate->Name == "room3offices") {
-			d = CreateDoor(r->zone, r->x + 736.0f * RoomScale, 0.0f, r->z + 240.0f * RoomScale, 0.0f, r, 0, 0, 3);
-			PositionEntity(d->buttons[0], r->x + 892.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 224.0f * RoomScale, 1);
-			PositionEntity(d->buttons[1], r->x + 892.0f * RoomScale, EntityY(d->buttons[1], 1), r->z + 255.0f * RoomScale, 1);
-			FreeEntity(d->obj2);
-			d->obj2 = 0;
-
-			r->Objects[0] = LoadMesh_Strict("GFX\\map\\room3offices_hb.b3d", r->obj);
-			EntityPickMode(r->Objects[0], 2);
-			EntityType(r->Objects[0], HIT_MAP);
-			EntityAlpha(r->Objects[0], 0.0f);
-			break;
-		}
-		if (r->roomTemplate->Name == "room2offices4") {
-			d = CreateDoor(0, r->x - 240.0f * RoomScale, 0.0f, r->z, 90.0f, r, 0);
-			PositionEntity(d->buttons[0], r->x - 230.0f * RoomScale, EntityY(d->buttons[0], 1), EntityZ(d->buttons[0], 1), 1);
-			PositionEntity(d->buttons[1], r->x - 250.0f * RoomScale, EntityY(d->buttons[1], 1), EntityZ(d->buttons[1], 1), 1);
-			d->open = 0;
-			d->AutoClose = 0;
-
-			it = CreateItem("Sticky Note", "paper", r->x - 991.0f * RoomScale, r->y - 242.0f * RoomScale, r->z + 904.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
 			break;
 		}
 		if (r->roomTemplate->Name == "room2sl") {
@@ -1894,28 +1653,6 @@ void FillRoom(bbRef<Room> r) {
 			ScaleEntity(r->Objects[1], scale, scale, scale);
 			PositionEntity(r->Objects[1], r->x + 96.0f * RoomScale, 1.1f, r->z - 668.0f * RoomScale, 1);
 			EntityParent(r->Objects[1], r->obj);
-			break;
-		}
-		if (r->roomTemplate->Name == "medibay") {
-			r->Objects[0] = LoadMesh_Strict("GFX\\map\\medibay_props.b3d", r->obj);
-			EntityType(r->Objects[0], HIT_MAP);
-			EntityPickMode(r->Objects[0], 2);
-
-			r->Objects[1] = CreatePivot(r->obj);
-			PositionEntity(r->Objects[1], r->x - 762.0f * RoomScale, r->y + 0.0f * RoomScale, r->z - 346.0f * RoomScale, 1);
-			r->Objects[2] = CreatePivot(r->obj);
-			PositionEntity(r->Objects[2], EntityX(r->Objects[1], 1) + 126.0f * RoomScale, EntityY(r->Objects[1], 1), EntityZ(r->Objects[1], 1), 1);
-			it = CreateItem("First Aid Kit", "firstaid", r->x - 506.0f * RoomScale, r->y + 192.0f * RoomScale, r->z - 322.0f * RoomScale);
-			EntityParent(it->collider, r->obj);
-			it = CreateItem("Syringe", "syringe", r->x - 333.0f * RoomScale, r->y + 100.0f * RoomScale, r->z + 97.3f * RoomScale);
-			EntityParent(it->collider, r->obj);
-			it = CreateItem("Syringe", "syringe", r->x - 340.0f * RoomScale, r->y + 100.0f * RoomScale, r->z + 52.3f * RoomScale);
-			EntityParent(it->collider, r->obj);
-			r->RoomDoors[0] = CreateDoor(r->zone, r->x - 264.0f * RoomScale, r->y - 0.0f * RoomScale, r->z + 640.0f * RoomScale, 90.0f, r, 0, 0, 3);
-
-			r->Objects[3] = CreatePivot(r->obj);
-			// PositionEntity r\Objects[3],r\x-926.891*RoomScale,r\y,r\z-318.399*RoomScale,True
-			PositionEntity(r->Objects[3], r->x - 820.0f * RoomScale, r->y, r->z - 318.399f * RoomScale, 1);
 			break;
 		}
 		if (r->roomTemplate->Name == "room2cpit") {
