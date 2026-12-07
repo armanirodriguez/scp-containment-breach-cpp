@@ -202,4 +202,134 @@ key 57 tap
 wait 2000
 log L loaded from the menu
 wait 2000
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 299
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+log S2 saved and quit
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text deleted
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME deleted
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 299
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+log S3 saved and quit
+mousemove 252 295
+frames 3
+mouse 1 click
+frames 10
+mousemove 443 303
+frames 3
+mouse 1 click
+frames 5
+log D delete
+shot mods_example_04_delete.png
+mousemove 591 380
+frames 3
+mouse 1 click
+frames 10
+log D2 deleted
+shot mods_example_05_deleted.png
 quit

@@ -976,7 +976,9 @@ def mods_example():
     # janitor of the mod's fill entries, where the mod's event example_lab shows its message and gives the achievement
     # example_visitor; the janitor spawned by its console name; the Example Note through SCP-914 on 1:1, which the
     # mod's recipe turns into a Level 1 Key Card (the 914 moves as in items_914). Save & Quit writes save.txt and the
-    # sidecar mods.ini; the save is loaded from the menu's list.
+    # sidecar mods.ini; the save is loaded from the menu's list. Then Save & Quit again, and a second game, "deleted",
+    # saved and quit the same way and deleted from the load list (the first row, before "example"), which removes its
+    # folder with the sidecar in it.
     s = S('mods_example')
     s.menu()
     s.new_game(name='example')
@@ -993,6 +995,11 @@ def mods_example():
     s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S saved and quit')
     s.click(252, 295, 10).shot('loadlist').click(359, 303, 2)     # LOAD GAME, the save
     s.loaded('L loaded from the menu').add('wait 2000')
+    s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S2 saved and quit')
+    s.new_game(name='deleted')
+    s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S3 saved and quit')
+    s.click(252, 295, 10).click(443, 303).log('D delete').shot('delete')       # LOAD GAME, Delete of "deleted"
+    s.click(591, 380, 10).log('D2 deleted').shot('deleted')                     # Yes
     s.save()
 
 
