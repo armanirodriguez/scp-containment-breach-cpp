@@ -1,9 +1,11 @@
 #include "game.h"
 #include "content/register_base.h"
 
-// The fill hooks of the rooms outside the three zones: the gates, the checkpoints between the zones and the
-// dimensions (docs/ARCHITECTURE.md 7.6). extract.py moves them here from FillRoom (world/fill_room.cpp) with the
-// jobs in tools/refactor/jobs/M26 and M27. Each handler is the body of its branch, token for token.
+// The fill hooks of the rooms of no one zone: the gates, the checkpoints between the zones, the rooms that several
+// zones share (endroom, the tesla gates), the intro room 173, the dimensions, and endroomc and room2test1074, which
+// Data/rooms.ini has no section for (docs/ARCHITECTURE.md 7.6). extract.py moves them here from FillRoom
+// (world/fill_room.cpp) with the jobs in tools/refactor/jobs/M26 and M27. Each handler is the body of its branch,
+// token for token.
 
 static void fillGatea(bbRef<Room> &r, Game &g, FillScratch &s) {
 	bbRef<Door> &d2 = s.d2;

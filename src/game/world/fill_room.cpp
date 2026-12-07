@@ -48,12 +48,9 @@ void FillRoom(bbRef<Room> r) {
 	int t1 = 0; // , Bump
 
 	if (core::coverage::on() && core::get(r) && core::get(r->roomTemplate)) core::coverage::hit("room", r->roomTemplate->Name);
-	do { // flat else-if chain
-		if (const RoomType *type = g.reg.rooms.find(r->roomTemplate->Name); type != nullptr && type->fill) {
-			type->fill(r, g, s);
-			break;
-		}
-	} while (0);
+	if (const RoomType *type = g.reg.rooms.find(r->roomTemplate->Name); type != nullptr && type->fill) {
+		type->fill(r, g, s);
+	}
 
 	for (lt = bbFirst<LightTemplate>(); lt != nullptr; lt = bbAfter(lt)) {
 		if (lt->roomtemplate == r->roomTemplate) {
