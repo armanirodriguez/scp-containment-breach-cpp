@@ -569,25 +569,8 @@ int ChangeAngleValueForCorrectBoneAssigning(float value) {
 
 void NPCSpeedChange(bbRef<Npc> n) {
 	Game &g = game();
-	switch (n->NPCtype) {
-		case NPCtype173:
-		case NPCtypeOldMan:
-		case NPCtype096:
-		case NPCtype049:
-		case NPCtype939:
-		case NPCtypeMTF: {
-			switch (SelectedDifficulty->otherFactors) {
-				case NORMAL: {
-					n->Speed *= 1.1f;
-					break;
-				}
-				case HARD: {
-					n->Speed *= 1.2f;
-					break;
-				}
-			}
-			break;
-		}
+	if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->speedChange) {
+		type->speedChange(n);
 	}
 }
 

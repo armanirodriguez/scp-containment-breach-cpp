@@ -1,0 +1,24 @@
+{
+ "source": {
+  "file": "src/game/npc/ai.cpp",
+  "function": "NPCSpeedChange",
+  "key": "n->NPCtype"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(core::Ref<Npc> &n)",
+  "params": ["n"],
+  "prefix": "speed",
+  "names": {"NPCtype173": "speedByDifficulty"},
+  "file": "src/content/npcs/types.cpp"
+ },
+ "subst": {},
+ "replacement": "if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->speedChange) {\n\ttype->speedChange(n);\n}",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/npcs/types.cpp",
+  "function": "registerSpeed",
+  "line": "base[KEY].speedChange = NAME;",
+  "alias": "base[ALIAS].speedChange = NAME;"
+ }
+}

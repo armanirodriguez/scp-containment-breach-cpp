@@ -603,7 +603,26 @@ static void registerCreate(BaseNpcTypes &base) {
 	base[NPCtypeClerk].create = createClerk;
 }
 
+static void speedByDifficulty(core::Ref<Npc> &n) {
+	switch (SelectedDifficulty->otherFactors) {
+		case NORMAL: {
+			n->Speed *= 1.1f;
+			break;
+		}
+		case HARD: {
+			n->Speed *= 1.2f;
+			break;
+		}
+	}
+}
+
 static void registerSpeed(BaseNpcTypes &base) {
+	base[NPCtype173].speedChange = speedByDifficulty;
+	base[NPCtypeOldMan].speedChange = speedByDifficulty;
+	base[NPCtype096].speedChange = speedByDifficulty;
+	base[NPCtype049].speedChange = speedByDifficulty;
+	base[NPCtype939].speedChange = speedByDifficulty;
+	base[NPCtypeMTF].speedChange = speedByDifficulty;
 }
 
 static void registerMtfNames(BaseNpcTypes &base) {
