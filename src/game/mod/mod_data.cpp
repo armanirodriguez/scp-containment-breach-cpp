@@ -1,11 +1,12 @@
-// The data content of mods: the fill entries of rooms, the spawn rules of events and the NPC types
-// (docs/ARCHITECTURE.md 15.5; mod_manager.h has the formats). Mod files are untrusted (15.9): a bad entry is skipped
-// with a log line.
+// The data content of mods: the fill entries of rooms, the spawn rules of events, the NPC types and the SCP-914
+// recipes (docs/ARCHITECTURE.md 15.5; mod_manager.h has the formats). Mod files are untrusted (15.9): a bad entry is
+// skipped with a log line.
 #include "game.h"
 
 #include "bbpath.h"
 
 #include <algorithm>
+#include <array>
 #include <charconv>
 #include <cmath>
 #include <filesystem>
@@ -61,6 +62,40 @@ bool hasItemTemplate(const std::string &name, const std::string &tempname) {
 	for (bbRef<ItemTemplate> it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it))
 		if (Lower(it->name) == Lower(name) && Lower(it->tempname) == Lower(tempname)) return true;
 	return false;
+}
+
+// Runs the step of a mod's recipe for setting where Use914 would run a base recipe, and returns the new item or Null.
+core::Ref<Item> refineFromData(const ModRecipe914 &r, core::Ref<Item> &item, const std::string &setting, float x, float y,
+    float z, Game &g) {
+	using Kind = Recipe914Step::Kind;
+	const auto found = r.steps.find(setting);
+	const Recipe914Step keep, &step = found == r.steps.end() ? keep : found->second;
+	const NpcType *type = step.kind == Kind::Npc ? g.reg.npcTypes.find(step.name) : nullptr;
+	std::string missing;
+	if (step.kind == Kind::Item && !hasItemTemplate(step.name, step.tempname))
+		missing = "there is no item template " + step.name + "|" + step.tempname;
+	else if (step.kind == Kind::Npc && (type == nullptr || !type->create))
+		missing = "there is no NPC type " + step.name;
+	if (!missing.empty())
+		report({"scp914.ini [" + std::string(r.byKind ? "kind:" : "") + r.key + "] " + setting + " keeps the item: " + missing});
+	const Kind kind = missing.empty() ? step.kind : Kind::Keep;
+	if (kind == Kind::Keep) { // as the final else of Use914
+		PositionEntity(item->collider, x, y, z);
+		ResetEntity(item->collider);
+		return nullptr;
+	}
+	core::Ref<Item> it2;
+	if (kind == Kind::Decal) { // as the base recipes make their decals
+		bbRef<Decal> d = CreateDecal(step.decal, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
+		d->Size = step.size;
+		ScaleSprite(d->obj, d->Size, d->Size);
+	} else if (kind == Kind::Item) {
+		it2 = CreateItem(step.name, step.tempname, x, y, z);
+	} else if (kind == Kind::Npc) {
+		CreateNPC(type->legacyId, x, y, z);
+	}
+	RemoveItem(item);
+	return it2;
 }
 
 bool hasRoomTemplate(const std::string &name) {
@@ -293,4 +328,75 @@ void registerModNpcTypes(core::Registry<NpcType> &types, const ModList &mods) {
 	std::vector<std::string> log;
 	addModNpcTypes(types, parseModNpcTypes(readData("NPCs.ini"), log), log);
 	report(log);
+}
+
+std::vector<ModRecipe914> parseRecipes914(std::string_view ini, std::vector<std::string> &log) {
+	using Kind = Recipe914Step::Kind;
+	static const std::string settings[] = {"rough", "coarse", "1:1", "fine", "very fine"};
+	std::vector<ModRecipe914> recipes;
+	for (const IniSection &s : iniSections(ini)) {
+		ModRecipe914 r{.key = s.name, .byKind = s.name.starts_with("kind:")};
+		if (r.byKind) r.key.erase(0, 5);
+		if (r.key.empty()) {
+			log.push_back("scp914.ini [" + s.name + "] is skipped: it names no item");
+			continue;
+		}
+		for (const auto &[setting, value] : s.keys) {
+			const std::string head = "scp914.ini [" + s.name + "] " + setting;
+			if (std::ranges::find(settings, setting) == std::end(settings)) {
+				log.push_back(head + " is skipped: the settings are rough, coarse, 1:1, fine and very fine");
+				continue;
+			}
+			const size_t space = value.find(' ');
+			const std::string verb = Lower(value.substr(0, space)), rest = space == std::string::npos ? "" : Trim(value.substr(space));
+			Recipe914Step step;
+			bool ok = false;
+			if (verb == "keep" || verb == "remove") {
+				step.kind = verb == "keep" ? Kind::Keep : Kind::Remove;
+				ok = rest.empty();
+			} else if (verb == "decal") {
+				step.kind = Kind::Decal;
+				const size_t gap = rest.find(' ');
+				ok = toInt(rest.substr(0, gap), step.decal) && step.decal >= 0 && step.decal <= 20 &&
+				    (gap == std::string::npos || (toFloat(Trim(rest.substr(gap)), step.size) && step.size > 0.0f));
+			} else if (verb == "item") {
+				step.kind = Kind::Item;
+				const std::vector<std::string> f = fields(rest);
+				ok = f.size() == 2 && !f[0].empty() && !f[1].empty();
+				if (ok) {
+					step.name = f[0];
+					step.tempname = f[1];
+				}
+			} else if (verb == "npc") {
+				step.kind = Kind::Npc;
+				step.name = Lower(rest);
+				ok = !rest.empty();
+			}
+			if (ok)
+				r.steps[setting] = std::move(step);
+			else
+				log.push_back(head + " = " + value +
+				    " is skipped: it must be keep, remove, decal <id 0 to 20> [size], item <name>|<tempname> or npc <type>");
+		}
+		recipes.push_back(std::move(r));
+	}
+	return recipes;
+}
+
+const Refine914 *modRecipe914(const Game &g, const std::string &key, bool byKind) {
+	if (g.mods.active.empty()) return nullptr;
+	// The recipes of the game's Data/scp914.ini by name and by tempname, read at the first use.
+	static const std::array<std::map<std::string, Refine914, std::less<>>, 2> recipes = [] {
+		std::vector<std::string> log;
+		std::array<std::map<std::string, Refine914, std::less<>>, 2> out;
+		for (const ModRecipe914 &r : parseRecipes914(readData("scp914.ini"), log)) {
+			const auto refine = [r](core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &gm,
+			                        Refine914Scratch &) { return refineFromData(r, item, setting, x, y, z, gm); };
+			out[r.byKind].emplace(r.key, Refine914{.refine = refine});
+		}
+		report(log);
+		return out;
+	}();
+	const auto it = recipes[byKind].find(Lower(key));
+	return it == recipes[byKind].end() ? nullptr : &it->second;
 }

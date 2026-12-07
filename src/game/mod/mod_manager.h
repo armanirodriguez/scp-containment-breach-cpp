@@ -32,6 +32,7 @@
 
 struct Game;
 struct NpcType;
+struct Refine914;
 
 struct ModInfo {
 	std::string id; // the directory name under mods/
@@ -192,3 +193,41 @@ struct ModNpcType {
 void addModNpcTypes(core::Registry<NpcType> &types, const std::vector<ModNpcType> &mods, std::vector<std::string> &log);
 // At the end of content::registerNpcs: adds the types of the game's Data/NPCs.ini. Without active mods it does nothing.
 void registerModNpcTypes(core::Registry<NpcType> &types, const ModList &mods);
+
+// SCP-914 recipes of mods, the sections of Data/scp914.ini, a file that only mods have:
+//   [<item name>]           a recipe for the items whose template has that name
+//   [kind:<tempname>]       a recipe for the items whose template has that tempname
+//   rough = <step>          and coarse, 1:1, fine and very fine: what the setting makes of the item
+// A step is one of
+//   keep                    the item comes out as it went in; also where a setting is left out
+//   remove                  the item is gone
+//   decal <id> [size]       the item is gone and a decal lies in the output booth: id 0 to 20 as CreateDecal takes
+//                           it, size a finite number above 0, 0.12 where left out
+//   item <name>|<tempname>  the item becomes one of that template
+//   npc <type>              the item is gone and an NPC of that type (its key) stands in the output booth
+// Names and tempnames are matched in any case. Use914 asks for a recipe of the item's name, then for one of its
+// tempname, and a mod's recipe comes before the registered one of its key: a data recipe replaces the base recipe.
+// A step whose item template or NPC type does not exist when it runs keeps the item, with a log line in the console.
+struct Recipe914Step {
+	enum class Kind {
+		Keep,
+		Remove,
+		Decal,
+		Item,
+		Npc,
+	};
+	Kind kind = Kind::Keep;
+	int decal = 0;
+	float size = 0.12f;
+	std::string name, tempname; // item: the template's name and tempname; npc: the type's key, in lower case
+};
+struct ModRecipe914 {
+	std::string key; // the item name or tempname, in lower case
+	bool byKind = false; // [kind:<tempname>]
+	std::map<std::string, Recipe914Step> steps; // by setting
+};
+// The recipes of an INI text. A malformed recipe or step is left out, with a log line.
+[[nodiscard]] std::vector<ModRecipe914> parseRecipes914(std::string_view ini, std::vector<std::string> &log);
+// The recipe of the game's Data/scp914.ini for an item name, or for a tempname (byKind), or nullptr. Without active
+// mods it is nullptr.
+[[nodiscard]] const Refine914 *modRecipe914(const Game &g, const std::string &key, bool byKind);
