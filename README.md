@@ -83,17 +83,21 @@ The game reads its files relative to the working directory, and `run.bat` starts
 
 ## Modding
 
-**Replacing files without touching the game:** put a file under `mods\<ModName>\` at the same relative path as the game file it replaces. For example, `mods\MyMod\GFX\npcs\173texture.png` replaces `GFX\npcs\173texture.png`.
+A mod is a folder `mods\<id>\`, and a mod never needs the game's code to be edited. It can replace any file the game reads, add to the data files in `Data\`, and bring C++ code that is compiled into the game. `tests\data\mods\example` is an example of each kind. `mods\` is git-ignored, so installed mods stay local.
 
-- This works for every file the game reads: textures, models (`.b3d`, `.x`, `.rmesh`), sounds and music, fonts, and the `.ini` files in `Data\`.
-- The first mod in the load order that has the file wins. Without a load order, mods are in alphabetical order of their folder names.
-- Folder listings, such as the custom maps under `Map Creator\Maps`, include files that only a mod adds.
-- Folders whose names start with a dot are not mods.
-- `mods\` is git-ignored, so installed mods stay local.
+```
+mods\<id>\
+  mod.ini        name, version and requirements (optional)
+  GFX\ SFX\ ...  files that replace the game's files
+  Data\*.ini     merged into the game's data files
+  src\*.cpp      C++ code, compiled in on request
+```
 
-**Load order:** `mods\load_order.txt` lists mod folder names, one per line, highest priority first. A line `-<name>` disables that mod, and lines that start with `;` are comments. Mods the file does not list follow the listed ones in alphabetical order.
+- The id is the folder name. Folders whose names start with a dot are not mods (`mods\.merged` is the game's own), and folders whose names start with `[` or hold `=` are disabled, because a save could not name them.
+- What a mod adds by name (events, rooms, NPC types, item kinds, achievements, console commands) should start with its id and an underscore, such as `example_lab`, so that two mods cannot collide.
+- A bad entry of a mod is skipped with a message in the console. Only `items.ini` is strict: a malformed item stops the game with an error, as one in the game's own file does.
 
-**mod.ini:** a mod may describe itself in `mods\<ModName>\mod.ini`:
+**mod.ini:**
 
 ```ini
 [mod]
@@ -102,9 +106,88 @@ version = 1.2
 requires = base, util
 ```
 
-`requires` names other mods by folder name. A mod whose required mod is missing or disabled is disabled too, and the game says why in the console at startup. A required mod should come after the mods that need it in `load_order.txt`; otherwise the game warns at every startup, which alphabetical order does whenever the required mod's name sorts first.
+`requires` names other mods by folder name. A mod whose required mod is missing or disabled is disabled too, and so are mods that require each other in a circle. The game says why in the console at startup.
 
-The console command `mods` lists the active mods and the disabled ones with the reason.
+**Load order:** `mods\load_order.txt` lists mod folder names, one per line, highest priority first. A line `-<id>` disables that mod, and lines that start with `;` are comments. Mods the file does not list follow the listed ones in alphabetical order, and without the file all mods are in that order.
+
+- The mod listed first wins: its files replace those of the others, and its data and code are applied last, so it has the last word.
+- A required mod should come after the mods that need it. Otherwise the game warns at every startup, which alphabetical order does whenever the required mod's name sorts first.
+- The console command `mods` lists the active mods and the disabled ones with the reason. `help mods` also lists the console commands that mods add.
+
+**Replacing files:** `mods\<id>\<path>` replaces `<path>`, for every file the game reads: textures, models (`.b3d`, `.x`, `.rmesh`), sounds and music, fonts and loading screens. For example, `mods\MyMod\GFX\npcs\173texture.jpg` replaces `GFX\npcs\173texture.jpg`. Folder listings, such as the custom maps under `Map Creator\Maps`, include files that only a mod adds.
+
+**Data files:** a `Data\<file>.ini` of a mod is merged into the game's file instead of replacing it. At startup the game writes the merged copies to `mods\.merged\Data\` and reads those.
+
+- In a section that the game's file has, the keys the mod gives are changed in place, and keys the section lacks are added to it. Everything else stays.
+- `remove = 1` in a section deletes that section.
+- A new section is appended at the end, so the game's rooms and items keep their numbers in saves.
+- Section and key names are matched without regard to case, as the game reads them. Mods are applied lowest priority first.
+
+So a mod can change one NPC's speed without copying the whole file:
+
+```ini
+; mods\MyMod\Data\NPCs.ini
+[SCP-173]
+speed = 40
+```
+
+**What data alone can add:**
+
+| Content | File: format |
+|---|---|
+| Item | `items.ini`: a section `[<name>\|<tempname>]` with the keys the comment at the top of the game's file describes. The tempname decides what the item does, so a new item can reuse a kind: `paper` is a document that shows its `img`, `key1` to `key6` are key cards. |
+| Room | `rooms.ini`: a section with the keys of the game's rooms (mesh path, shape, zones, commonness). |
+| Things in a room | `rooms.ini`, in a new room or a game's room: `item<n> = name\|tempname\|x\|y\|z`, `door<n> = x\|y\|z\|angle[\|open[\|big[\|keycard[\|code]]]]` (open 0 or 1, big 0 to 3) and `npc<n> = type\|x\|y\|z`, in room units from the room's centre, turned with the room. They come after the room's own fill code. |
+| Event placement | `events.ini`: a section `[<event>]` with `spawn = <room>`, and `id = <n>` (the n-th room of that name, or the next one after it, that has no event yet) or `prob = <chance for each room of that name>`. A room that has an event gets no other. These rules run after the game's own placement of a generated map. The event needs code, the game's or a source mod's. |
+| NPC type | `NPCs.ini`: a section `[<type>]` with `base = <type>` (`classd`, `guard`, `scp173`, ...). The new type has the model and the behaviour of its base, and `texture = <file>`, `scale = <factor>`, `speed = <speed>` and `consoleNames = <names separated by commas>` for the `spawn` command change it. |
+| SCP-914 recipe | `scp914.ini`, a file only mods have: a section `[<item name>]` or `[kind:<tempname>]` with `rough`, `coarse`, `1:1`, `fine` and `very fine`, each `keep`, `remove`, `decal <id> [size]`, `item <name>\|<tempname>` or `npc <type>`. It replaces the game's recipe for that item. |
+| Achievement | `achievementstrings.ini`: a section `[<id>_<name>]` with `string1` (the title), `AchvDesc` and `image` (a file in `GFX\menu\achievements`, without `.jpg`). Code gives it with `GiveAchievement("<id>_<name>")`, and the achievements menu lists it after the game's. |
+| SCP-294 drinks, materials, room ambience, the chunks of the SCP-1499 dimension | `SCP-294.ini`, `materials.ini`, the section `[room ambience]` of `rooms.ini`, `1499chunks.ini`: merged like the others. (`Loadingscreens\loadingscreens.ini` is not in `Data\`, so a mod replaces it whole.) |
+
+`src\game\mod\mod_manager.h` describes each format in full.
+
+**Source mods:** the C++ files in `mods\<id>\src\` are compiled into the game when CMake is configured with `SCPCB_SOURCE_MODS` on. `SCPCB_MODS_DIR` names another folder of mods than `mods`.
+
+```bat
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DSCPCB_SOURCE_MODS=ON
+cmake --build build
+```
+
+- The id of a source mod must be a C++ identifier. The mod includes `mod/mod_api.h`, puts its code in a namespace named after its id, and defines `void register_<id>(ModContext &ctx)`.
+- That function registers the mod's content into `ctx.reg`, as `src\content` registers the game's: the hooks of events, room fills, NPC types, items and SCP-914, console commands, and `saveHooks` for data the mod keeps in saves. The game calls it once at startup, after its own content and the data of the mods, lowest priority first, and only while the mod is active: installed in `mods\` and not disabled.
+- `add` of a key that is taken returns `nullptr` and changes nothing. `ctx.log` writes a line to the debug log and the console.
+- Without the option nothing is compiled in, and `scpcb.exe` is the plain game. DLL plugins are not supported.
+- The code a mod sees is the game's own, which is still being refactored, so the API is not stable yet.
+
+From the example mod, `tests\data\mods\example\src\example.cpp` (shortened):
+
+```cpp
+#include "mod/mod_api.h"
+
+namespace example {
+EventFlow updateLab(bbRef<Event> &e, Game &g, EventScratch &) {
+	if (e->room == g.world.playerRoom && bbEq(e->EventState, 0.0f)) {
+		e->EventState = 1.0f;
+		g.hud.msg = "Someone left a note and a janitor here.";
+		g.hud.msgTimer = 70.0f * 6.0f;
+		GiveAchievement("example_visitor");
+	}
+	return EventFlow::Next;
+}
+} // namespace example
+
+void register_example(ModContext &ctx) {
+	if (ctx.reg.events.add("example_lab", {.update = example::updateLab}) == nullptr) ctx.log("the event example_lab is taken");
+}
+```
+
+**The example mod** in `tests\data\mods\example` has one of each: the document Example Note; fill entries that put the note, an open door and a janitor into the room `room2scps`; the event `example_lab`, which a spawn rule places there and `src\example.cpp` codes; the console command `example_hello`; an SCP-914 recipe for the note; the achievement `example_visitor`; and the NPC type `example_janitor`. Every build makes `build\bin\scpcb_example.exe`, the game with the example's code compiled in. To try it, copy the folder to `mods\example` and start that exe from the repository folder. The regression scenario `mods_example` plays it.
+
+**Saves with mods:** `save.txt` keeps the format of v1.3.11. When mods are active, a save also gets a `mods.ini` in its folder, with the active mods and their versions, the NPC types of mods (they use the NPC numbers 128 to 254 in `save.txt`), the unlocked achievements of mods, and the data of each mod's `saveHooks`.
+
+- A save whose mods are not all active shows "Missing mods: <ids>" in the load list and cannot be loaded, and neither can one whose NPC types of mods are gone.
+- A save made without mods loads with mods.
+- A map seed gives the same map only with the same mods in the same order.
 
 **Changing the game itself:** the code is in `src/game`, one directory per module.
 
@@ -118,8 +201,8 @@ The console command `mods` lists the active mods and the disabled ones with the 
 | `item/` | item templates (read from `Data\items.ini`), picking up and dropping, SCP-914 and SCP-294 |
 | `ui/` | HUD and inventory, console, menus and the launcher |
 | `audio/` | sounds and music |
-| `save/` | saving and loading |
-| `mod/` | the mod manager: `mod.ini`, `load_order.txt` and requirements |
+| `save/` | saving and loading, and the `mods.ini` of a save made with mods |
+| `mod/` | the mod manager (`mod.ini`, `load_order.txt`, requirements), the merge of the data files of mods, what mods add through data, the registration of source mods, and `mod_api.h`, the header a source mod includes |
 | `core/` | math, INI and file-name helpers, and the `_Strict` loaders of images, meshes, textures, brushes and fonts |
 
 What each kind of content does is in `src/content`, one function per branch of the old code, registered under its name the way a mod would register it (`docs/ARCHITECTURE.md`, section 7):
