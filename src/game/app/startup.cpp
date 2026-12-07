@@ -553,6 +553,7 @@ void LoadEntities() {
 }
 
 void InitNewGame() {
+	Game &g = game(); // what the onNewGame handlers of the events receive
 	CatchErrors("Uncaught (InitNewGame)");
 	int i = 0;
 	bbRef<Decal> de;

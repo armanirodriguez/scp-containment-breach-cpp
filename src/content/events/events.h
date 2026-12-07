@@ -4,7 +4,8 @@
 // app/game_state.h, because Registries holds the events registry by value. The update handlers are in
 // content/events/events_lcz.cpp, events_hcz.cpp and events_ez.cpp, and in a file of their own for the events over
 // about 300 lines (alarm.cpp, 173.cpp, room2tunnel.cpp, pocketdimension.cpp, room2servers.cpp, room035.cpp,
-// room2sl.cpp); content/events/register.cpp registers them.
+// room2sl.cpp); the quick-load handlers are in content/events/quick_load.cpp and the new-game presets in
+// new_game.cpp. content/events/register.cpp registers them.
 #include <functional>
 
 struct Game;
@@ -83,10 +84,18 @@ struct EventScratch {
 	float angle = 0.0f;
 };
 
+// The former locals of QuickLoadEvents that the quick-load code uses, zeroed once per call of QuickLoadEvents as
+// they were.
+struct QuickLoadScratch {};
+
 // An entry of the events registry; the key is the event name. UpdateEvents calls update for every event of that
-// name, every frame.
+// name, every frame. QuickLoadEvents calls quickLoad for the event that is being quick-loaded (QuickLoad_CurrEvent),
+// once a frame until it is done. InitNewGame calls onNewGame for every event of that name, once the events are
+// placed.
 struct EventType {
 	std::function<EventFlow(bbRef<Event> &e, Game &g, EventScratch &s)> update;
+	std::function<void(bbRef<Event> &e, Game &g, QuickLoadScratch &s)> quickLoad;
+	std::function<void(bbRef<Event> &e, Game &g)> onNewGame;
 };
 
 namespace content {
@@ -100,4 +109,6 @@ void registerEventsPocketdimension(Registries &reg); // content/events/pocketdim
 void registerEventsRoom2servers(Registries &reg); // content/events/room2servers.cpp
 void registerEventsRoom035(Registries &reg); // content/events/room035.cpp
 void registerEventsRoom2sl(Registries &reg); // content/events/room2sl.cpp
+void registerEventsQuickLoad(Registries &reg); // content/events/quick_load.cpp
+void registerEventsNewGame(Registries &reg); // content/events/new_game.cpp
 } // namespace content

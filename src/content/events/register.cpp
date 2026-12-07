@@ -14,4 +14,6 @@ void content::registerEvents(Registries &reg) {
 	registerEventsRoom2servers(reg);
 	registerEventsRoom035(reg);
 	registerEventsRoom2sl(reg);
+	registerEventsQuickLoad(reg); // after the update handlers: content::set adds the hook to their entries
+	registerEventsNewGame(reg);
 }

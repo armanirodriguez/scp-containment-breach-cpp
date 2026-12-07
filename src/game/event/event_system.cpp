@@ -260,6 +260,7 @@ void RemoveEvent(bbRef<Event> e) {
 }
 
 void QuickLoadEvents() {
+	Game &g = game(); // what the quick-load handlers receive
 	CatchErrors("Uncaught (QuickLoadEvents)");
 
 	if (QuickLoad_CurrEvent == nullptr) {
