@@ -1689,10 +1689,10 @@ int UpdateMTF() {
 
 	// mtf ei viela spawnannut, spawnataan jos pelaaja menee tarpeeksi lahelle gate b:ta
 	if (bbEq(MTFtimer, 0.0f)) {
-		// Not on Gate B's surface: Gate B removes every NPC as it sets itself up there and leaves Curr173 and Curr106
-		// Null, and a unit spawned after that crashed the game when it first looked for SCP-173.
-		if (Rand(30) == 1 && PlayerRoom->roomTemplate->Name != "dimension1499" &&
-		    !(PlayerRoom->roomTemplate->Name == "exit1" && EntityY(Collider) > 1040.0f * RoomScale)) {
+		// Not once Gate B has set itself up on its surface: it removes every NPC and leaves Curr173 Null for the rest of
+		// the game, and a unit spawned after that (on the surface, or back down with the console) crashed the game when
+		// it first looked for SCP-173.
+		if (Rand(30) == 1 && PlayerRoom->roomTemplate->Name != "dimension1499" && Curr173 != nullptr) {
 			bbRef<Room> entrance = nullptr;
 			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 				if (Lower(r->roomTemplate->Name) == "gateaentrance") {
