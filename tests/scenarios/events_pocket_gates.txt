@@ -1,0 +1,274 @@
+# events_pocket_gates: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME 
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport pocketdimension
+key 28 tap
+frames 3
+text seteventstate keep 0 0
+key 28 tap
+frames 3
+text tele 143 0.5 136
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log P0 pocket dimension
+shot events_pocket_gates_01_pocket0.png
+key 61 tap
+frames 3
+text teleport pocketdimension
+key 28 tap
+frames 3
+text seteventstate keep 0 0
+key 28 tap
+frames 3
+text tele 143 0.5 136
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log P1 pocket dimension
+shot events_pocket_gates_02_pocket1.png
+key 61 tap
+frames 3
+text teleport pocketdimension
+key 28 tap
+frames 3
+text seteventstate keep 0 0
+key 28 tap
+frames 3
+text tele 143 0.5 136
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log P2 pocket dimension
+shot events_pocket_gates_03_pocket2.png
+key 61 tap
+frames 3
+text teleport pocketdimension
+key 28 tap
+frames 3
+text seteventstate keep 0 0
+key 28 tap
+frames 3
+text tele 143 0.5 136
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log P3 pocket dimension
+shot events_pocket_gates_04_pocket3.png
+key 61 tap
+frames 3
+text teleport pocketdimension
+key 28 tap
+frames 3
+text seteventstate keep 0 0
+key 28 tap
+frames 3
+text tele 143 0.5 136
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log P4 pocket dimension
+shot events_pocket_gates_05_pocket4.png
+key 61 tap
+frames 3
+text teleport pocketdimension
+key 28 tap
+frames 3
+text seteventstate keep 0 0
+key 28 tap
+frames 3
+text tele 143 0.5 136
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log P5 pocket dimension
+shot events_pocket_gates_06_pocket5.png
+key 61 tap
+frames 3
+text teleport exit1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 3000
+log G0 exit1, MTF spawned
+key 61 tap
+frames 3
+text tele 109.19 42.6 22.64
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+key 57 tap
+wait 2000
+log G1 gate B
+mousemove 1140 360
+wait 250
+mousemove 1140 360
+wait 250
+wait 4000
+shot events_pocket_gates_07_gateb.png
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 299
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME 
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport gatea
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2500
+key 57 tap
+wait 2000
+log G2 gate A
+wait 5000
+shot events_pocket_gates_08_gatea.png
+quit

@@ -557,6 +557,33 @@ def events_mid():
     s.save()
 
 
+# ---------------------------------------------------------------- events_pocket_gates
+def events_pocket_gates():
+    # the events of M24 that no other scenario runs with the player in their room, on seed path1 (the map of play),
+    # godmode and notarget on: the pocket dimension, Gate B and Gate A (both UpdateEndings), each gate in a game of
+    # its own. The pocket dimension: teleported into its starting room (136, 136) with its state2 and state3 reset,
+    # then 7 away from its centre, where it sends the player somewhere else at random. Gate B: exit1 is at (88, 16),
+    # angle 180; the MTF spawn there first (near gateaentrance), so that Gate B removes them as it sets itself up (MTF
+    # that spawn after that crash the game), then tele to the outside of the upper elevator, above 1040 * RoomScale,
+    # where UpdateEndings takes over from UpdateEvents. Both gates show a loading screen that waits for a key.
+    s = S('events_pocket_gates')
+    s.menu()
+    s.new_game(seed='path1')
+    s.con('debughud on', 'godmode on', 'notarget on')
+    for n in range(6):
+        s.con('teleport pocketdimension', 'seteventstate keep 0 0', 'tele 143 0.5 136').add('wait 3000')
+        s.log(f'P{n} pocket dimension').shot(f'pocket{n}')
+    s.con('teleport exit1').add('wait 3000').log('G0 exit1, MTF spawned')
+    s.con('tele 109.19 42.6 22.64')
+    s.loaded('G1 gate B').look(right=180).add('wait 4000').shot('gateb')
+    s.pause().click(659, 529).add('wait 900')         # Quit
+    s.click(659, 299).add('wait 2000')                # Quit (the game cannot be saved here)
+    s.new_game(seed='path1')
+    s.con('debughud on', 'godmode on', 'notarget on', 'teleport gatea')
+    s.loaded('G2 gate A').add('wait 5000').shot('gatea')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small, events_mid):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small, events_mid, events_pocket_gates):
         make()
