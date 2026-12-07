@@ -6,7 +6,6 @@
 // tools/refactor/jobs/M29/use_medical.json. Each handler is the body of its branch, token for token.
 
 static UseResult useVeryfinefirstaid(core::Ref<Item> &item, Game &g, HudScratch &s) {
-	bbRef<Room> r;
 	if (CanUseItem(0, 0, 1)) {
 		switch (Rand(5)) {
 			case 1: {
@@ -44,7 +43,7 @@ static UseResult useVeryfinefirstaid(core::Ref<Item> &item, Game &g, HudScratch 
 					Msg = "You started bleeding heavily.";
 					MsgTimer = 490.0f;
 				} else {
-					for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+					for (core::Ref<Room> r : core::each<Room>()) {
 						if (r->roomTemplate->Name == "pocketdimension") {
 							PositionEntity(Collider, EntityX(r->obj), 0.8f, EntityZ(r->obj));
 							ResetEntity(Collider);

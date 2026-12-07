@@ -270,7 +270,6 @@ static UseResult useScp714(core::Ref<Item> &item, Game &g, HudScratch &s) {
 static UseResult useScp1499(core::Ref<Item> &item, Game &g, HudScratch &s) {
 	int &width = s.width;
 	int &height = s.height;
-	bbRef<Room> r;
 	int &x = s.x;
 	int &y = s.y;
 	int &i = s.i;
@@ -317,7 +316,7 @@ static UseResult useScp1499(core::Ref<Item> &item, Game &g, HudScratch &s) {
 			if (WearingNightVision) CameraFogFar = StoredCameraFogFar;
 			WearingGasMask = 0;
 			WearingNightVision = 0;
-			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+			for (core::Ref<Room> r : core::each<Room>()) {
 				if (r->roomTemplate->Name == "dimension1499") {
 					BlinkTimer = -1.0f;
 					NTF_1499PrevRoom = PlayerRoom;

@@ -138,14 +138,13 @@ static core::Ref<Item> refineNightVisionGoggles(core::Ref<Item> &item, const std
 }
 
 static core::Ref<Item> refineMetalPanel(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Item> it;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		it2 = CreateItem("SCP-148 Ingot", "scp148ingot", x, y, z);
 		RemoveItem(item);
 	} else if (setting == "1:1" || setting == "fine" || setting == "very fine") {
 		it2 = nullptr;
-		for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+		for (core::Ref<Item> it : core::each<Item>()) {
 			if (it != item && it->collider != 0 && it->Picked == 0) {
 				if (Distance(EntityX(it->collider, 1), EntityZ(it->collider, 1), EntityX(item->collider, 1), EntityZ(item->collider, 1)) < 180.0f * RoomScale) {
 					it2 = it;
@@ -515,11 +514,10 @@ static core::Ref<Item> refineRadioTransceiver(core::Ref<Item> &item, const std::
 
 static core::Ref<Item> refineSCP513(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
 	bbRef<Decal> d;
-	bbRef<Npc> n;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\914Refine.ogg"));
-		for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+		for (core::Ref<Npc> n : core::each<Npc>()) {
 			if (n->NPCtype == NPCtype5131) RemoveNPC(n);
 		}
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -661,7 +659,6 @@ static core::Ref<Item> refineSyringe(core::Ref<Item> &item, const std::string &s
 
 static core::Ref<Item> refineSCP50001(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
 	bbRef<Decal> d;
-	bbRef<Item> it3;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -674,7 +671,7 @@ static core::Ref<Item> refineSCP50001(core::Ref<Item> &item, const std::string &
 		RemoveItem(item);
 	} else if (setting == "fine") {
 		int no427Spawn = 0;
-		for (it3 = bbFirst<Item>(); it3 != nullptr; it3 = bbAfter(it3)) {
+		for (core::Ref<Item> it3 : core::each<Item>()) {
 			if (it3->itemtemplate->tempname == "scp427") {
 				no427Spawn = 1;
 				break;

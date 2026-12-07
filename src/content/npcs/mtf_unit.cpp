@@ -6,13 +6,12 @@
 // PlayMTFSound. They keep their Blitz names and their declarations in npc/npc.h.
 
 void TeleportMTFGroup(bbRef<Npc> n) {
-	bbRef<Npc> n2;
 
 	if (n->MTFLeader != nullptr) return;
 
 	TeleportCloser(n);
 
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n2->NPCtype == NPCtypeMTF) {
 			if (n2->MTFLeader != nullptr) {
 				PositionEntity(n2->Collider, EntityX(n2->MTFLeader->Collider), EntityY(n2->MTFLeader->Collider) + 0.1f, EntityZ(n2->MTFLeader->Collider));
@@ -27,7 +26,6 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 	Game &g = game();
 	int pvt = 0, sound = 0, playerDist = 0, prev = 0;
 	float SoundVol173 = 0.0f;
-	bbRef<WayPoint> wp;
 
 	if (n->NPCtype != NPCtypeMTF) {
 		std::string realType = "";
@@ -38,9 +36,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 	}
 
 	float x = 0.0f, y = 0.0f, z = 0.0f;
-	bbRef<Room> r;
 	float prevDist = 0.0f, newDist = 0.0f;
-	bbRef<Npc> n2;
 
 	bbRef<Particle> p;
 	int target = 0;
@@ -97,7 +93,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 					} else { // i am the leader
 						if (bbNe(Curr173->Idle, 2.0f)) {
 							if (bbEq(Curr173->Idle, 3.0f)) { // 173 recontained: close its chamber once nobody is near it
-								for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+								for (core::Ref<Room> r : core::each<Room>()) {
 									if (r->roomTemplate->Name == "start") {
 										float cx = EntityX(r->obj, 1) + 4736.0f * RoomScale, cz = EntityZ(r->obj, 1) + 1692.0f * RoomScale;
 										// the door has no buttons: never shut the player in
@@ -108,7 +104,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 									}
 								}
 							}
-							for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+							for (core::Ref<Room> r : core::each<Room>()) {
 								if (((bbAbs(r->x - EntityX(n->Collider, 1)) > 12.0f) | (bbAbs(r->z - EntityZ(n->Collider, 1)) > 12.0f)) & int(Rand(1, bbInt(Max(float(4 - bbInt(bbAbs(r->z - EntityZ(n->Collider, 1) / 8.0f))), 2.0f))) == 1)) {
 									x = r->x;
 									y = 0.1f;
@@ -126,7 +122,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							}
 
 							if (!tmp) {
-								for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+								for (core::Ref<Room> r : core::each<Room>()) {
 									if (r->roomTemplate->Name == "start") {
 										int foundChamber = 0;
 										pvt = CreatePivot();
@@ -427,7 +423,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 					}
 				}
 
-				for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+				for (core::Ref<Npc> n2 : core::each<Npc>()) {
 					if (n2->NPCtype == NPCtype049) {
 						if (OtherNPCSeesMeNPC(n2, n)) {
 							if (EntityVisible(n->Collider, n2->Collider)) {
@@ -538,7 +534,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 							}
 						}
 
-						for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+						for (core::Ref<Npc> n2 : core::each<Npc>()) {
 							if (n2->NPCtype == NPCtypeMTF && n2 != n) {
 								if (bbEq(n2->State, 0.0f)) {
 									if (EntityDistance(n->Collider, n2->Collider) < 6.0f) {
@@ -681,7 +677,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 								}
 								FinishWalking(n, 488.0f, 522.0f, n->Speed * 26.0f);
 								if (Rand(1, 35) == 1) {
-									for (wp = bbFirst<WayPoint>(); wp != nullptr; wp = bbAfter(wp)) {
+									for (core::Ref<WayPoint> wp : core::each<WayPoint>()) {
 										if (Rand(1, 3) == 1) {
 											if (EntityDistance(wp->obj, n->Collider) < 6.0f) {
 												n->EnemyX = EntityX(wp->obj, 1);
@@ -805,7 +801,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 					}
 				}
 
-				for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+				for (core::Ref<Npc> n2 : core::each<Npc>()) {
 					if (n2->NPCtype == NPCtype049) {
 						if (OtherNPCSeesMeNPC(n2, n)) {
 							if (EntityVisible(n->Collider, n2->Collider)) {
@@ -864,7 +860,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 				if (bbEq(Curr173->Idle, 2.0f)) {
 					n->State = 0.0f;
 				} else {
-					for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+					for (core::Ref<Npc> n2 : core::each<Npc>()) {
 						if (n2 != n) {
 							if (n2->NPCtype == NPCtypeMTF) {
 								n2->State = 2.0f;
@@ -1141,7 +1137,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 						if (n->MTFLeader != nullptr) {
 							n->PathStatus = FindPath(n, EntityX(n->MTFLeader->Collider, 1), EntityY(n->MTFLeader->Collider, 1) + 0.1f, EntityZ(n->MTFLeader->Collider, 1));
 						} else {
-							for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+							for (core::Ref<Room> r : core::each<Room>()) {
 								if (((bbAbs(r->x - EntityX(n->Collider, 1)) > 12.0f) | (bbAbs(r->z - EntityZ(n->Collider, 1)) > 12.0f)) & int(Rand(1, bbInt(Max(float(4 - bbInt(bbAbs(r->z - EntityZ(n->Collider, 1) / 8.0f))), 2.0f))) == 1)) {
 									if (EntityDistance(r->obj, n->Target->Collider) > 6.0f) {
 										x = r->x;
@@ -1343,7 +1339,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 					if (n->MTFLeader != nullptr) { // i'll follow the leader
 						n->PathStatus = FindPath(n, EntityX(n->MTFLeader->Collider, 1), EntityY(n->MTFLeader->Collider, 1) + 0.1f, EntityZ(n->MTFLeader->Collider, 1)); // whatever you say boss
 					} else { // i am the leader
-						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+						for (core::Ref<Room> r : core::each<Room>()) {
 							if (((bbAbs(r->x - EntityX(n->Collider, 1)) > 12.0f) | (bbAbs(r->z - EntityZ(n->Collider, 1)) > 12.0f)) & int(Rand(1, bbInt(Max(float(4 - bbInt(bbAbs(r->z - EntityZ(n->Collider, 1) / 8.0f))), 2.0f))) == 1)) {
 								x = r->x;
 								y = 0.1f;
@@ -1637,7 +1633,7 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 					TranslateEntity(n->Collider, Cos(EntityYaw(n->Collider, 1) - 45.0f) * 0.01f * FPSfactor, 0.0f, Sin(EntityYaw(n->Collider, 1) - 45.0f) * 0.01f * FPSfactor, 1);
 				}
 			} else {
-				for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+				for (core::Ref<Npc> n2 : core::each<Npc>()) {
 					if (n2 != n && n2->IsDead == 0) {
 						if (bbAbs(DeltaYaw(n->Collider, n2->Collider)) < 80.0f) {
 							if (EntityDistance(n->Collider, n2->Collider) < 0.7f) {
@@ -1682,7 +1678,6 @@ void PlayMTFSound(int sound, bbRef<Npc> n) {
 int UpdateMTF() {
 	if (PlayerRoom->roomTemplate->Name == "gateaentrance") return 0;
 
-	bbRef<Room> r;
 	bbRef<Npc> n;
 	float dist = 0.0f;
 	int i = 0;
@@ -1694,7 +1689,7 @@ int UpdateMTF() {
 		// it first looked for SCP-173.
 		if (Rand(30) == 1 && PlayerRoom->roomTemplate->Name != "dimension1499" && Curr173 != nullptr) {
 			bbRef<Room> entrance = nullptr;
-			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+			for (core::Ref<Room> r : core::each<Room>()) {
 				if (Lower(r->roomTemplate->Name) == "gateaentrance") {
 					entrance = r;
 					break;

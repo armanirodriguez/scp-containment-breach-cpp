@@ -652,7 +652,6 @@ static void fillRoom2servers2(bbRef<Room> &r, Game &g, FillScratch &s) {
 
 static void fillRoom3gw(bbRef<Room> &r, Game &g, FillScratch &s) {
 	bbRef<Door> d;
-	bbRef<Room> r2;
 	d = CreateDoor(r->zone, r->x - 728.0f * RoomScale, 0.0f, r->z - 458.0f * RoomScale, 0.0f, r, 0, 0, 3);
 	d->AutoClose = 0;
 	d->open = 0;
@@ -687,7 +686,7 @@ static void fillRoom3gw(bbRef<Room> &r, Game &g, FillScratch &s) {
 	PositionEntity(r->Objects[0], r->x - 48.0f * RoomScale, 128.0f * RoomScale, r->z + 320.0f * RoomScale);
 	EntityParent(r->Objects[0], r->obj);
 
-	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+	for (core::Ref<Room> r2 : core::each<Room>()) {
 		if (r2 != r) {
 			if (r2->roomTemplate->Name == "room3gw") {
 				r->Objects[3] = CopyEntity(r2->Objects[3], r->obj); // don't load the mesh again

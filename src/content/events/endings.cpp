@@ -5,18 +5,14 @@
 
 void UpdateEndings() {
 	int temp = 0, ent = 0, obj = 0;
-	bbRef<Event> e2;
-	bbRef<Npc> n2;
 	float angle = 0.0f, xtemp = 0.0f, ztemp = 0.0f, dist = 0.0f;
 	bbRef<Emitter> em;
 	bbRef<Decal> de;
-	bbRef<Event> e;
 	bbRef<Npc> n;
-	bbRef<Room> r;
 	int i = 0, pvt = 0;
 	bbRef<Particle> p;
 
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->EventName == "exit1") {
 			if (PlayerRoom == e->room) {
 				if (EntityY(Collider) > 1040.0f * RoomScale) {
@@ -37,7 +33,7 @@ void UpdateEndings() {
 							}
 						}
 
-						for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+						for (core::Ref<Npc> n : core::each<Npc>()) {
 							RemoveNPC(n);
 						}
 						Curr173 = nullptr;
@@ -77,7 +73,7 @@ void UpdateEndings() {
 
 						e->EventState = 1.0f;
 
-						for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+						for (core::Ref<Npc> n : core::each<Npc>()) {
 							if (n->NPCtype == NPCtypeMTF) {
 								RemoveNPC(n);
 							}
@@ -193,7 +189,7 @@ void UpdateEndings() {
 									StopStream_Strict(e->SoundCHN2);
 
 									temp = 1;
-									for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
+									for (core::Ref<Event> e2 : core::each<Event>()) {
 										if (e2->EventName == "room2nuke") {
 											temp = bbInt(e2->EventState);
 											break;
@@ -214,7 +210,7 @@ void UpdateEndings() {
 
 										n = CreateNPC(NPCtypeMTF, EntityX(e->room->RoomDoors[2]->obj, 1), EntityY(e->room->RoomDoors[2]->obj, 1) + 0.29f, (EntityZ(e->room->RoomDoors[2]->obj, 1) + EntityZ(e->room->RoomDoors[3]->obj, 1)) / 2.0f);
 
-										for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+										for (core::Ref<Npc> n : core::each<Npc>()) {
 											if (n->NPCtype == NPCtypeMTF) {
 												n->LastSeen = bbInt(70.0f * Rnd(30.0f, 35.0f));
 												n->State = 3.0f;
@@ -248,7 +244,7 @@ void UpdateEndings() {
 
 										// Update the MTF Units everytime they cannot detect the player
 										if (bbEq(e->EventState3, 0.0f)) {
-											for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+											for (core::Ref<Npc> n : core::each<Npc>()) {
 												if (n->NPCtype == NPCtypeMTF) {
 													if (bbEq(n->State, 5.0f)) {
 														n->State = 3.0f;
@@ -266,13 +262,13 @@ void UpdateEndings() {
 											}
 										}
 
-										for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+										for (core::Ref<Npc> n : core::each<Npc>()) {
 											if (n->NPCtype == NPCtypeMTF) {
 												if (bbEq(n->State, 5.0f) & (EntityDistance(n->Collider, Collider) < 3.0f)) {
 													if (bbEq(e->EventState3, 0.0f)) {
 														PlaySound_Strict(LoadTempSound("SFX\\Ending\\GateB\\PlayerDetect.ogg"));
 														e->EventState3 += FPSfactor;
-														for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+														for (core::Ref<Npc> n2 : core::each<Npc>()) {
 															if (n2->NPCtype == n->NPCtype) {
 																n2->State = 5.0f;
 																n2->PathStatus = 0;
@@ -289,7 +285,7 @@ void UpdateEndings() {
 										if (e->EventState3 > 0.0f && e->EventState3 <= 500.0f) {
 											e->EventState3 += FPSfactor;
 											UnableToMove = 1;
-											for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+											for (core::Ref<Npc> n : core::each<Npc>()) {
 												if (n->NPCtype == NPCtypeMTF) {
 													n->EnemyX = EntityX(Collider);
 													n->EnemyY = EntityY(Collider);
@@ -315,7 +311,7 @@ void UpdateEndings() {
 											Kill();
 											BlinkTimer = -10.0f;
 
-											for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+											for (core::Ref<Npc> n : core::each<Npc>()) {
 												if (n->NPCtype == NPCtypeMTF) {
 													RemoveNPC(n);
 												}
@@ -442,7 +438,7 @@ void UpdateEndings() {
 			}
 		} else if (e->EventName == "gatea") {
 			if (PlayerRoom == e->room) {
-				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				for (core::Ref<Room> r : core::each<Room>()) {
 					HideEntity(r->obj);
 				}
 				ShowEntity(e->room->obj);
@@ -464,7 +460,7 @@ void UpdateEndings() {
 						}
 					}
 
-					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+					for (core::Ref<Npc> n : core::each<Npc>()) {
 						if (n != Curr106 && n != Curr173) {
 							RemoveNPC(n);
 						}

@@ -104,7 +104,6 @@ static void createGuard(core::Ref<Npc> &n, Game &g) {
 }
 
 static void createMtf(core::Ref<Npc> &n, Game &g) {
-	bbRef<Room> r;
 	float temp = 0.0f;
 	n->NVName = "Human";
 	n->Collider = CreatePivot();
@@ -132,7 +131,7 @@ static void createMtf(core::Ref<Npc> &n, Game &g) {
 		MTFSFX(6) = LoadSound_Strict("SFX\\Character\\MTF\\Breath.ogg");
 	}
 	if (MTFrooms[6] == nullptr) {
-		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		for (core::Ref<Room> r : core::each<Room>()) {
 			if (std::string sel = Lower(r->roomTemplate->Name); sel == "room106") {
 				MTFrooms[0] = r;
 			} else if (sel == "roompj") {
@@ -313,12 +312,11 @@ static void createApache(core::Ref<Npc> &n, Game &g) {
 }
 
 static void createTentacle(core::Ref<Npc> &n, Game &g) {
-	bbRef<Npc> n2;
 	n->NVName = "Unidentified";
 
 	n->Collider = CreatePivot();
 
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) {
 			n->obj = CopyEntity(n2->obj);
 			break;
@@ -368,7 +366,6 @@ static void createScp860(core::Ref<Npc> &n, Game &g) {
 }
 
 static void createScp939(core::Ref<Npc> &n, Game &g) {
-	bbRef<Npc> n2;
 	float temp = 0.0f;
 	int i = 0;
 	// i = 53
@@ -377,7 +374,7 @@ static void createScp939(core::Ref<Npc> &n, Game &g) {
 	// Next
 	// n\NVName = "SCP-939-"+i
 	int amount939 = 0;
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) {
 			amount939++;
 		}
@@ -390,7 +387,7 @@ static void createScp939(core::Ref<Npc> &n, Game &g) {
 	n->Collider = CreatePivot();
 	EntityRadius(n->Collider, 0.3f);
 	EntityType(n->Collider, HIT_PLAYER);
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) {
 			n->obj = CopyEntity(n2->obj);
 			break;
@@ -462,11 +459,10 @@ static void createScp066(core::Ref<Npc> &n, Game &g) {
 }
 
 static void createScp966(core::Ref<Npc> &n, Game &g) {
-	bbRef<Npc> n2;
 	float temp = 0.0f;
 	int i = 0;
 	i = 1;
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) i++;
 	}
 	n->NVName = "SCP-966-" + bbStr(i);
@@ -474,7 +470,7 @@ static void createScp966(core::Ref<Npc> &n, Game &g) {
 	n->Collider = CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) {
 			n->obj = CopyEntity(n2->obj);
 			break;
@@ -510,13 +506,12 @@ static void createScp1048a(core::Ref<Npc> &n, Game &g) {
 }
 
 static void createScp1499(core::Ref<Npc> &n, Game &g) {
-	bbRef<Npc> n2;
 	float temp = 0.0f;
 	n->NVName = "Unidentified";
 	n->Collider = CreatePivot();
 	EntityRadius(n->Collider, 0.2f);
 	EntityType(n->Collider, HIT_PLAYER);
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n->NPCtype == n2->NPCtype && n != n2) {
 			n->obj = CopyEntity(n2->obj);
 			break;

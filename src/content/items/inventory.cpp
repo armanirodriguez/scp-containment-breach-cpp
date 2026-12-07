@@ -93,7 +93,6 @@ static void registerWorn(core::Registry<ItemKind> &reg) {
 }
 
 static PickResult pick1123(core::Ref<Item> &item, Game &g) {
-	bbRef<Event> e;
 	if (!(Wearing714 == 1)) {
 		if (PlayerRoom->roomTemplate->Name != "room1123") {
 			ShowEntity(Light);
@@ -105,7 +104,7 @@ static PickResult pick1123(core::Ref<Item> &item, Game &g) {
 			DeathMSG += "exactly SCP-1123 was removed from its containment chamber is still unknown.";
 			Kill();
 		}
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->EventName == "room1123") {
 				if (bbEq(e->EventState, 0.0f)) {
 					ShowEntity(Light);

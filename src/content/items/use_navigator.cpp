@@ -12,7 +12,6 @@ static UseResult useNavigator(core::Ref<Item> &item, Game &g, HudScratch &s) {
 	int y1 = 0;
 	int x3 = 0;
 	int y3 = 0;
-	bbRef<Npc> np;
 	float dist = 0.0f;
 	int &x = s.x;
 	int &y = s.y;
@@ -176,7 +175,7 @@ static UseResult useNavigator(core::Ref<Item> &item, Game &g, HudScratch &s) {
 						SCPs_found++;
 					}
 				}
-				for (np = bbFirst<Npc>(); np != nullptr; np = bbAfter(np)) {
+				for (core::Ref<Npc> np : core::each<Npc>()) {
 					if (np->NPCtype == NPCtype049) {
 						dist = EntityDistance(Camera, np->obj);
 						if (dist < 8.0f * 4.0f) {

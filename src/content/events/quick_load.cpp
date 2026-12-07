@@ -7,7 +7,6 @@
 // with the job tools/refactor/jobs/M25/quick_load.json. Each handler is the body of its branch, token for token.
 
 static void quickLoadRoom2sl(bbRef<Event> &e, Game &g) {
-	bbRef<Npc> n;
 	if (bbEq(e->EventState, 0.0f) && e->EventStr != "") {
 		if ((e->EventStr != "") & (Left(e->EventStr, 4) != "load")) {
 			QuickLoadPercent += 5;
@@ -20,7 +19,7 @@ static void quickLoadRoom2sl(bbRef<Event> &e, Game &g) {
 			// For SCP-049
 			int skip = 0;
 			if (e->room->NPC[0] == nullptr) {
-				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+				for (core::Ref<Npc> n : core::each<Npc>()) {
 					if (n->NPCtype == NPCtype049) {
 						// e\room\NPC[0] = n
 						skip = 1;
@@ -133,7 +132,7 @@ static void quickLoadRoom049(bbRef<Event> &e, Game &g) {
 			QuickLoadPercent = 60;
 			e->EventStr = "load2";
 		} else if (e->EventStr == "load2") {
-			for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+			for (core::Ref<Npc> n : core::each<Npc>()) {
 				if (n->NPCtype == NPCtype049) {
 					e->room->NPC[0] = n;
 					e->room->NPC[0]->State = 2.0f;

@@ -978,8 +978,7 @@ static void fillRoom106(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom3z2(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Room> r2;
-	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+	for (core::Ref<Room> r2 : core::each<Room>()) {
 		if (r2->roomTemplate->Name == r->roomTemplate->Name && r2 != r) {
 			r->Objects[0] = CopyEntity(r2->Objects[0], r->obj);
 			break;

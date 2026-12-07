@@ -5,17 +5,14 @@
 
 void UpdateDimension1499() {
 	int tex = 0;
-	bbRef<Event> e;
 	bbRef<Npc> n, n2;
-	bbRef<Room> r;
-	bbRef<Item> it;
 	int i = 0, j = 0;
 	bbRef<Dummy1499> du, du2;
 	int temp = 0;
 	float scale = 0.0f;
 	int x = 0, y = 0;
 
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->EventName == "dimension1499") {
 			// e\EventState: If player entered dimension (will be resetted after the player leaves it)
 			// 0: The player never entered SCP-1499
@@ -117,7 +114,7 @@ void UpdateDimension1499() {
 						for (x = 0; x <= 7; x++) {
 							for (y = 0; y <= 2; y++) {
 								du = bbNew<Dummy1499>();
-								for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+								for (core::Ref<Npc> n : core::each<Npc>()) {
 									if (n->NPCtype == NPCtype1499 && n->PrevState != 2) {
 										du->obj = CopyEntity(n->obj);
 										break;
@@ -139,7 +136,7 @@ void UpdateDimension1499() {
 						for (x = 0; x <= 6; x++) {
 							for (y = 0; y <= 2; y++) {
 								du = bbNew<Dummy1499>();
-								for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+								for (core::Ref<Npc> n : core::each<Npc>()) {
 									if (n->NPCtype == NPCtype1499 && n->PrevState != 2) {
 										du->obj = CopyEntity(n->obj);
 										break;
@@ -204,7 +201,7 @@ void UpdateDimension1499() {
 					CameraRange(Camera, 0.05f, 120.0f);
 				}
 
-				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				for (core::Ref<Room> r : core::each<Room>()) {
 					HideEntity(r->obj);
 				}
 				ShowEntity(e->room->obj);
@@ -218,7 +215,7 @@ void UpdateDimension1499() {
 						ResetEntity(Collider);
 					}
 					// A hacky fix to make items not fall that are in dimension1499
-					for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+					for (core::Ref<Item> it : core::each<Item>()) {
 						if (EntityY(it->collider) > 750.0f) {
 							if (EntityY(it->collider) < 800.0f) {
 								PositionEntity(it->collider, EntityX(it->collider), 800.5f, EntityZ(it->collider));
@@ -226,7 +223,7 @@ void UpdateDimension1499() {
 							}
 						}
 					}
-					for (du = bbFirst<Dummy1499>(); du != nullptr; du = bbAfter(du)) {
+					for (core::Ref<Dummy1499> du : core::each<Dummy1499>()) {
 						if (e->EventState3 < 2100.0f) {
 							if (du->anim == 0) {
 								// 321-361
@@ -354,11 +351,11 @@ void UpdateDimension1499() {
 					}
 
 					if (EntityDistance(Collider, e->room->obj) > 40.0f) {
-						for (du = bbFirst<Dummy1499>(); du != nullptr; du = bbAfter(du)) {
+						for (core::Ref<Dummy1499> du : core::each<Dummy1499>()) {
 							HideEntity(du->obj);
 						}
 					} else {
-						for (du = bbFirst<Dummy1499>(); du != nullptr; du = bbAfter(du)) {
+						for (core::Ref<Dummy1499> du : core::each<Dummy1499>()) {
 							ShowEntity(du->obj);
 						}
 					}
@@ -377,13 +374,13 @@ void UpdateDimension1499() {
 					}
 					HideEntity(NTF_1499Sky);
 					HideChunks();
-					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+					for (core::Ref<Npc> n : core::each<Npc>()) {
 						if (n->NPCtype == NPCtype1499) {
 							RemoveNPC(n);
 							// n\Idle = True
 						}
 					}
-					for (du = bbFirst<Dummy1499>(); du != nullptr; du = bbAfter(du)) {
+					for (core::Ref<Dummy1499> du : core::each<Dummy1499>()) {
 						FreeEntity(du->obj);
 						bbDelete(du);
 					}

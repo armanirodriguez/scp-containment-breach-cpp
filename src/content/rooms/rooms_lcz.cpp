@@ -402,8 +402,7 @@ static void fillRoom3storage(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom22(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Room> r2;
-	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+	for (core::Ref<Room> r2 : core::each<Room>()) {
 		if (r2 != r) {
 			if (r2->roomTemplate->Name == "room2_2") {
 				r->Objects[0] = CopyEntity(r2->Objects[0]); // don't load the mesh again
@@ -1130,7 +1129,6 @@ static void fillRoom23(bbRef<Room> &r, Game &g, FillScratch &s) {
 
 static void fillRoom2gw(bbRef<Room> &r, Game &g, FillScratch &s) {
 	bbRef<Decal> de;
-	bbRef<Room> r2;
 	if (r->roomTemplate->Name == "room2gw_b") {
 		r->Objects[2] = CreatePivot(r->obj);
 		PositionEntity(r->Objects[2], r->x - 156.825f * RoomScale, -37.3458f * RoomScale, r->z + 121.364f * RoomScale, 1);
@@ -1165,7 +1163,7 @@ static void fillRoom2gw(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[1]->locked = 1;
 	r->RoomDoors[1]->MTFClose = 0;
 
-	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+	for (core::Ref<Room> r2 : core::each<Room>()) {
 		if (r2 != r) {
 			if (r2->roomTemplate->Name == "room2gw" || r2->roomTemplate->Name == "room2gw_b") {
 				r->Objects[3] = CopyEntity(r2->Objects[3], r->obj); // don't load the mesh again

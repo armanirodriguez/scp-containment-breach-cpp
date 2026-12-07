@@ -9,7 +9,6 @@
 
 static void fillGatea(bbRef<Room> &r, Game &g, FillScratch &s) {
 	bbRef<Door> d2;
-	bbRef<Room> r2;
 	r->RoomDoors[2] = CreateDoor(r->zone, r->x - 4064.0f * RoomScale, r->y - 1280.0f * RoomScale, r->z + 3952.0f * RoomScale, 0.0f, r, 0);
 	r->RoomDoors[2]->AutoClose = 0;
 	r->RoomDoors[2]->open = 0;
@@ -48,7 +47,7 @@ static void fillGatea(bbRef<Room> &r, Game &g, FillScratch &s) {
 	PositionEntity(d2->buttons[1], r->x - 1584.0f * RoomScale, EntityY(d2->buttons[0], 1), r->z + 4232.0f * RoomScale, 1);
 	RotateEntity(d2->buttons[1], 0.0f, 90.0f, 0.0f, 1);
 
-	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+	for (core::Ref<Room> r2 : core::each<Room>()) {
 		if (r2->roomTemplate->Name == "exit1") {
 			r->Objects[1] = r2->Objects[1];
 			r->Objects[2] = r2->Objects[2];
@@ -224,7 +223,6 @@ static void fillEndroomc(bbRef<Room> &r, Game &g, FillScratch &s) {
 static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
 	bbRef<WayPoint> w;
 	bbRef<WayPoint> w2;
-	bbRef<Room> r2;
 	r->Objects[0] = CreatePivot();
 	PositionEntity(r->Objects[0], r->x - 114.0f * RoomScale, 0.0f, r->z);
 	EntityParent(r->Objects[0], r->obj);
@@ -272,7 +270,7 @@ static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
 	PositionEntity(r->Objects[6], r->x, 0.0f, r->z + 800.0f * RoomScale);
 	EntityParent(r->Objects[6], r->obj);
 
-	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+	for (core::Ref<Room> r2 : core::each<Room>()) {
 		if (r2 != r) {
 			if (r2->roomTemplate->Name == "room2tesla" || r2->roomTemplate->Name == "room2tesla_lcz" || r2->roomTemplate->Name == "room2tesla_hcz") {
 				r->Objects[7] = CopyEntity(r2->Objects[7], r->obj); // don't load the mesh again

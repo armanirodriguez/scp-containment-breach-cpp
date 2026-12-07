@@ -281,7 +281,6 @@ static void runAsd(Game &g, ConsoleScratch &s) {
 }
 
 static void runStatus(Game &g, ConsoleScratch &s) {
-	bbRef<Event> ev;
 	ConsoleR = 0;
 	ConsoleG = 255;
 	ConsoleB = 0;
@@ -296,7 +295,7 @@ static void runStatus(Game &g, ConsoleScratch &s) {
 	CreateConsoleMsg("    - camera: " + bbStr(EntityPitch(Camera)) + ", " + bbStr(EntityYaw(Camera)) + ", " + bbStr(EntityRoll(Camera)));
 
 	CreateConsoleMsg("Room: " + PlayerRoom->roomTemplate->Name);
-	for (ev = bbFirst<Event>(); ev != nullptr; ev = bbAfter(ev)) {
+	for (core::Ref<Event> ev : core::each<Event>()) {
 		if (ev->room == PlayerRoom) {
 			CreateConsoleMsg("Room event: " + ev->EventName);
 			CreateConsoleMsg("-    state: " + bbStr(ev->EventState));
@@ -381,8 +380,6 @@ static void runHeal(Game &g, ConsoleScratch &s) {
 
 static void runTeleport(Game &g, ConsoleScratch &s) {
 	std::string &StrTemp = s.StrTemp;
-	bbRef<Room> r;
-	bbRef<Item> it;
 	StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 	if (StrTemp == "895" || StrTemp == "scp-895") {
@@ -393,14 +390,14 @@ static void runTeleport(Game &g, ConsoleScratch &s) {
 		StrTemp = "room2offices";
 	}
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		if (r->roomTemplate->Name == StrTemp) {
 			// PositionEntity (Collider, EntityX(r\obj), 0.7, EntityZ(r\obj))
 			PositionEntity(Collider, EntityX(r->obj), EntityY(r->obj) + 0.7f, EntityZ(r->obj));
 			ResetEntity(Collider);
 			UpdateDoors();
 			UpdateRooms();
-			for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+			for (core::Ref<Item> it : core::each<Item>()) {
 				it->disttimer = 0.0f;
 			}
 			PlayerRoom = r;
@@ -412,13 +409,12 @@ static void runTeleport(Game &g, ConsoleScratch &s) {
 }
 
 static void runSpawnitem(Game &g, ConsoleScratch &s) {
-	bbRef<ItemTemplate> itt;
 	std::string &StrTemp = s.StrTemp;
 	int temp = 0;
 	bbRef<Item> it;
 	StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	temp = 0;
-	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (core::Ref<ItemTemplate> itt : core::each<ItemTemplate>()) {
 		if (Lower(itt->name) == StrTemp) {
 			temp = 1;
 			CreateConsoleMsg(itt->name + " spawned.");
@@ -487,8 +483,7 @@ static void run106state(Game &g, ConsoleScratch &s) {
 }
 
 static void runReset096(Game &g, ConsoleScratch &s) {
-	bbRef<Npc> n;
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		if (n->NPCtype == NPCtype096) {
 			n->State = 0.0f;
 			StopStream_Strict(n->SoundChn);
@@ -676,10 +671,8 @@ static void runDebughud(Game &g, ConsoleScratch &s) {
 }
 
 static void runStopsound(Game &g, ConsoleScratch &s) {
-	bbRef<Sound> snd;
-	bbRef<Event> e;
 	int i = 0;
-	for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+	for (core::Ref<Sound> snd : core::each<Sound>()) {
 		for (i = 0; i <= 31; i++) {
 			if (snd->channels[i] != 0) {
 				StopChannel(snd->channels[i]);
@@ -687,7 +680,7 @@ static void runStopsound(Game &g, ConsoleScratch &s) {
 		}
 	}
 
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->EventName == "alarm") {
 			if (e->room->NPC[0] != nullptr) RemoveNPC(e->room->NPC[0]);
 			if (e->room->NPC[1] != nullptr) RemoveNPC(e->room->NPC[1]);
@@ -768,8 +761,7 @@ static void runAsd2(Game &g, ConsoleScratch &s) {
 }
 
 static void runToggleWarheadLever(Game &g, ConsoleScratch &s) {
-	bbRef<Event> e;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->EventName == "room2nuke") {
 			e->EventState = float(bbEq(e->EventState, 0.0f));
 			break;
@@ -778,12 +770,11 @@ static void runToggleWarheadLever(Game &g, ConsoleScratch &s) {
 }
 
 static void runUnlockexits(Game &g, ConsoleScratch &s) {
-	bbRef<Event> e;
 	std::string &StrTemp = s.StrTemp;
 	StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 	if (StrTemp == "a") {
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->EventName == "gateaentrance") {
 				e->EventState3 = 1.0f;
 				e->room->RoomDoors[1]->open = 1;
@@ -792,7 +783,7 @@ static void runUnlockexits(Game &g, ConsoleScratch &s) {
 		}
 		CreateConsoleMsg("Gate A is now unlocked.");
 	} else if (StrTemp == "b") {
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->EventName == "exit1") {
 				e->EventState3 = 1.0f;
 				e->room->RoomDoors[4]->open = 1;
@@ -801,7 +792,7 @@ static void runUnlockexits(Game &g, ConsoleScratch &s) {
 		}
 		CreateConsoleMsg("Gate B is now unlocked.");
 	} else {
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->EventName == "gateaentrance") {
 				e->EventState3 = 1.0f;
 				e->room->RoomDoors[1]->open = 1;
@@ -883,8 +874,7 @@ static void runPlaymusic(Game &g, ConsoleScratch &s) {
 }
 
 static void runTp(Game &g, ConsoleScratch &s) {
-	bbRef<Npc> n;
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		if (n->NPCtype == NPCtypeMTF) {
 			if (n->MTFLeader == nullptr) {
 				PositionEntity(Collider, EntityX(n->Collider), EntityY(n->Collider) + 5.0f, EntityZ(n->Collider));
@@ -964,7 +954,6 @@ static void runSeteventstate(Game &g, ConsoleScratch &s) {
 	std::string args;
 	std::string StrTemp2;
 	std::string StrTemp3;
-	bbRef<Event> e;
 	std::string &StrTemp = s.StrTemp;
 	args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	StrTemp = Piece(args, 1, " ");
@@ -974,7 +963,7 @@ static void runSeteventstate(Game &g, ConsoleScratch &s) {
 	if (StrTemp == "" || StrTemp2 == "" || StrTemp3 == "") {
 		CreateConsoleMsg("Too few parameters. This command requires 3.", 255, 150, 0);
 	} else {
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->room == PlayerRoom) {
 				if (Lower(StrTemp) != "keep") {
 					e->EventState = bbFloat(StrTemp);
