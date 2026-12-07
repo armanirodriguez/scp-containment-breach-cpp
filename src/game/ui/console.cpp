@@ -41,7 +41,7 @@ void UpdateConsole() {
 
 		int consoleHeight = 0;
 		int scrollbarHeight = 0;
-		for (cm = bbFirst<ConsoleMsg>(); cm != nullptr; cm = bbAfter(cm)) {
+		for (core::Ref<ConsoleMsg> cm : core::each<ConsoleMsg>()) {
 			consoleHeight = bbInt(float(consoleHeight) + 15.0f * MenuScale);
 		}
 		scrollbarHeight = bbInt(float(height) / float(consoleHeight) * float(height));
@@ -208,7 +208,7 @@ void UpdateConsole() {
 
 		int TempY = bbInt(float(y + height) - 25.0f * MenuScale - ConsoleScroll);
 		int count = 0;
-		for (cm = bbFirst<ConsoleMsg>(); cm != nullptr; cm = bbAfter(cm)) {
+		for (core::Ref<ConsoleMsg> cm : core::each<ConsoleMsg>()) {
 			count++;
 			if (count > 1000) {
 				bbDelete(cm);

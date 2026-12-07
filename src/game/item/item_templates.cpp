@@ -9,12 +9,11 @@
 #include <set>
 
 bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, std::string objpath, std::string invimgpath, std::string imgpath, float scale, std::string texturepath, std::string invimgpath2, int Anim, int texflags) {
-	bbRef<ItemTemplate> it2;
 	bbRef<ItemTemplate> it = bbNew<ItemTemplate>();
 	int n = 0;
 
 	// if another item shares the same object, copy it
-	for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
+	for (core::Ref<ItemTemplate> it2 : core::each<ItemTemplate>()) {
 		if (it2->objpath == objpath && it2->obj != 0) {
 			it->obj = CopyEntity(it2->obj);
 			it->parentobjpath = it2->objpath;
@@ -37,7 +36,7 @@ bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, s
 	int texture = 0;
 
 	if (texturepath != "") {
-		for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
+		for (core::Ref<ItemTemplate> it2 : core::each<ItemTemplate>()) {
 			if (it2->texpath == texturepath && it2->tex != 0) {
 				texture = it2->tex;
 				break;
@@ -55,7 +54,7 @@ bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, s
 	ScaleEntity(it->obj, scale, scale, scale, 1);
 
 	// if another item shares the same object, copy it
-	for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
+	for (core::Ref<ItemTemplate> it2 : core::each<ItemTemplate>()) {
 		if (it2->invimgpath == invimgpath && it2->invimg != 0) {
 			it->invimg = it2->invimg; // CopyImage()
 			if (it2->invimg2 != 0) {
@@ -100,7 +99,7 @@ bbRef<ItemTemplate> CreateItemTemplate(std::string name, std::string tempname, s
 }
 
 void InitItemTemplates() {
-	bbRef<ItemTemplate> it, it2;
+	bbRef<ItemTemplate> it;
 
 	// The templates are the sections of Data/items.ini, created in file order with the arguments and the
 	// assignments of the CreateItemTemplate calls that stood here until M28.
@@ -116,10 +115,10 @@ void InitItemTemplates() {
 		if (!s.color.empty()) EntityColor(it->obj, s.color[0], s.color[1], s.color[2]);
 	}
 
-	for (it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<ItemTemplate> it : core::each<ItemTemplate>()) {
 		if (it->tex != 0) {
 			if (it->texpath != "") {
-				for (it2 = bbFirst<ItemTemplate>(); it2 != nullptr; it2 = bbAfter(it2)) {
+				for (core::Ref<ItemTemplate> it2 : core::each<ItemTemplate>()) {
 					if (it2 != it && it2->tex == it->tex) {
 						it2->tex = 0;
 					}

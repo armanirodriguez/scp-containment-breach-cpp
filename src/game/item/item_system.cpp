@@ -5,12 +5,11 @@ bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y,
 	CatchErrors("Uncaught (CreateItem)");
 
 	bbRef<Item> i = bbNew<Item>();
-	bbRef<ItemTemplate> it;
 
 	name = Lower(name);
 	tempname = Lower(tempname);
 
-	for (it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<ItemTemplate> it : core::each<ItemTemplate>()) {
 		if (Lower(it->name) == name) {
 			if (Lower(it->tempname) == tempname) {
 				i->itemtemplate = it;
@@ -137,7 +136,6 @@ void UpdateItems() {
 	float ed = 0.0f;
 	CatchErrors("Uncaught (UpdateItems)");
 	int n = 0;
-	bbRef<Item> i, i2;
 	float xtemp = 0.0f, ytemp = 0.0f, ztemp = 0.0f;
 	int temp = 0;
 	bbRef<Npc> np;
@@ -147,7 +145,7 @@ void UpdateItems() {
 	int deletedItem = 0;
 
 	ClosestItem = nullptr;
-	for (i = bbFirst<Item>(); i != nullptr; i = bbAfter(i)) {
+	for (core::Ref<Item> i : core::each<Item>()) {
 		i->Dropped = 0;
 
 		if (!i->Picked) {
@@ -200,7 +198,7 @@ void UpdateItems() {
 				}
 
 				if (i->dist < float(HideDist) * 0.2f) {
-					for (i2 = bbFirst<Item>(); i2 != nullptr; i2 = bbAfter(i2)) {
+					for (core::Ref<Item> i2 : core::each<Item>()) {
 						if (i != i2 && !i2->Picked && i2->dist < float(HideDist) * 0.2f) {
 							xtemp = EntityX(i2->collider, 1) - EntityX(i->collider, 1);
 							ytemp = EntityY(i2->collider, 1) - EntityY(i->collider, 1);

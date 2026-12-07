@@ -61,11 +61,10 @@ void AASpriteScale(int ind, int w, int h) {
 }
 
 void ReloadAAFont() { // CALL ONLY AFTER CLEARWORLD
-	bbRef<AAFont> font;
 	int ix = 0, iy = 0, px = 0;
 	if (AATextEnable) {
 		InitAAFont();
-		for (font = bbFirst<AAFont>(); font != nullptr; font = bbAfter(font)) {
+		for (core::Ref<AAFont> font : core::each<AAFont>()) {
 			if (font->isAA) {
 				font->texture = CreateTexture(1024, 1024, 3);
 				LockBuffer(ImageBuffer(font->backup));

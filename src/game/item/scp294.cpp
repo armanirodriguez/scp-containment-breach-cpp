@@ -258,8 +258,7 @@ void Use294() {
 				MouseZSpeed();
 				mouse_x_speed_1 = 0.0f;
 				mouse_y_speed_1 = 0.0f;
-				bbRef<Event> e;
-				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+				for (core::Ref<Event> e : core::each<Event>()) {
 					if (e->room == PlayerRoom) {
 						e->EventState2 = 0.0f;
 						break;

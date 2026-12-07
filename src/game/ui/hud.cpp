@@ -46,11 +46,7 @@
 void DrawGUI() {
 	Game &g = game(); // what the item use handlers receive
 	int width = 0, height = 0, offset = 0, pvt = 0;
-	bbRef<Event> ev;
-	bbRef<Npc> npc;
-	bbRef<Chunk> ch;
 	float projY = 0.0f, scale = 0.0f;
-	bbRef<Item> a_it;
 	std::string IN;
 	CatchErrors("Uncaught (DrawGUI)");
 
@@ -253,7 +249,7 @@ void DrawGUI() {
 			AAText(x - 50, 100, "Player Rotation: (" + f2s(EntityPitch(Collider), 3) + ", " + f2s(EntityYaw(Collider), 3) + ", " + f2s(EntityRoll(Collider), 3) + ")");
 			AAText(x - 50, 120, "Camera Rotation: (" + f2s(EntityPitch(Camera), 3) + ", " + f2s(EntityYaw(Camera), 3) + ", " + f2s(EntityRoll(Camera), 3) + ")");
 			AAText(x - 50, 150, "Room: " + PlayerRoom->roomTemplate->Name);
-			for (ev = bbFirst<Event>(); ev != nullptr; ev = bbAfter(ev)) {
+			for (core::Ref<Event> ev : core::each<Event>()) {
 				if (ev->room == PlayerRoom) {
 					AAText(x - 50, 170, "Room event: " + ev->EventName);
 					AAText(x - 50, 190, "state: " + bbStr(ev->EventState));
@@ -281,7 +277,7 @@ void DrawGUI() {
 				AAText(x - 50, 510, "SCP - 106 State: " + bbStr(Curr106->State));
 			}
 			offset = 0;
-			for (npc = bbFirst<Npc>(); npc != nullptr; npc = bbAfter(npc)) {
+			for (core::Ref<Npc> npc : core::each<Npc>()) {
 				if (npc->NPCtype == NPCtype096) {
 					AAText(x - 50, 530, "SCP - 096 Position: (" + f2s(EntityX(npc->obj), 3) + ", " + f2s(EntityY(npc->obj), 3) + ", " + f2s(EntityZ(npc->obj), 3) + ")");
 					AAText(x - 50, 550, "SCP - 096 Idle: " + bbStr(npc->Idle));
@@ -298,7 +294,7 @@ void DrawGUI() {
 			if (PlayerRoom->roomTemplate->Name == "dimension1499") {
 				AAText(x + 350, 50, "Current Chunk X/Z: (" + bbStr(bbInt((EntityX(Collider) + 20.0f) / 40.0f)) + ", " + bbStr(bbInt((EntityZ(Collider) + 20.0f) / 40.0f)) + ")");
 				int CH_Amount = 0;
-				for (ch = bbFirst<Chunk>(); ch != nullptr; ch = bbAfter(ch)) {
+				for (core::Ref<Chunk> ch : core::each<Chunk>()) {
 					CH_Amount++;
 				}
 				AAText(x + 350, 70, "Current Chunk Amount: " + bbStr(CH_Amount));
@@ -925,7 +921,7 @@ void DrawGUI() {
 				if (SelectedItem->itemtemplate->img != 0) {
 					IN = SelectedItem->itemtemplate->tempname;
 					if (IN == "paper" || IN == "badge" || IN == "oldpaper" || IN == "ticket") {
-						for (a_it = bbFirst<Item>(); a_it != nullptr; a_it = bbAfter(a_it)) {
+						for (core::Ref<Item> a_it : core::each<Item>()) {
 							if (a_it != SelectedItem) {
 								std::string IN2 = a_it->itemtemplate->tempname;
 								if (IN2 == "paper" || IN2 == "badge" || IN2 == "oldpaper" || IN2 == "ticket") {

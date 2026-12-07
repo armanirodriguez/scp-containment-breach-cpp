@@ -10,14 +10,13 @@ void UpdateEvents() {
 	CatchErrors("Uncaught (UpdateEvents)");
 	int j = 0, k = 0;
 
-	bbRef<Event> e;
 	bbRef<SecurityCam> sc2;
 
 	CurrStepSFX = 0;
 
 	UpdateRooms();
 
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (core::coverage::on()) {
 			core::coverage::hit("event", e->EventName);
 			if (e->room == PlayerRoom) core::coverage::hit("event_inroom", e->EventName);

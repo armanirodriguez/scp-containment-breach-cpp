@@ -12,14 +12,13 @@ bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, fl
 	// the id-variable is ignored if prob <> 0.0
 
 	int i = 0, temp = 0;
-	bbRef<Event> e, e2;
-	bbRef<Room> r;
+	bbRef<Event> e;
 
 	if (bbEq(prob, 0.0f)) {
-		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		for (core::Ref<Room> r : core::each<Room>()) {
 			if (roomname == "" || roomname == r->roomTemplate->Name) {
 				temp = 0;
-				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				for (core::Ref<Event> e2 : core::each<Event>()) {
 					if (e2->room == r) {
 						temp = 1;
 						break;
@@ -36,10 +35,10 @@ bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, fl
 			}
 		}
 	} else {
-		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		for (core::Ref<Room> r : core::each<Room>()) {
 			if (roomname == "" || roomname == r->roomTemplate->Name) {
 				temp = 0;
-				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				for (core::Ref<Event> e2 : core::each<Event>()) {
 					if (e2->room == r) {
 						temp = 1;
 						break;

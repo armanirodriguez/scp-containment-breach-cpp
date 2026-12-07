@@ -3,11 +3,10 @@
 void TeleportCloser(bbRef<Npc> n) {
 	float closestDist = 0.0f;
 	bbRef<WayPoint> closestWaypoint;
-	bbRef<WayPoint> w;
 
 	float xtemp = 0.0f, ztemp = 0.0f;
 
-	for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
+	for (core::Ref<WayPoint> w : core::each<WayPoint>()) {
 		if (w->door == nullptr) {
 			xtemp = bbAbs(EntityX(w->obj, 1) - EntityX(n->Collider, 1));
 			if (xtemp < 10.0f && xtemp > 1.0f) {
@@ -262,9 +261,8 @@ void Shoot(float x, float y, float z, float hitProb, int particles, int instaKil
 }
 
 void MoveToPocketDimension() {
-	bbRef<Room> r;
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		if (r->roomTemplate->Name == "pocketdimension") {
 			FallTimer = 0.0f;
 			UpdateDoors();
@@ -288,11 +286,10 @@ void MoveToPocketDimension() {
 }
 
 int FindFreeNPCID() {
-	bbRef<Npc> n2;
 	int id = 1;
 	while (1) {
 		int taken = 0;
-		for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+		for (core::Ref<Npc> n2 : core::each<Npc>()) {
 			if (n2->ID == id) {
 				taken = 1;
 				break;
@@ -307,10 +304,9 @@ int FindFreeNPCID() {
 }
 
 void ForceSetNPCID(bbRef<Npc> n, int newID) {
-	bbRef<Npc> n2;
 	n->ID = newID;
 
-	for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+	for (core::Ref<Npc> n2 : core::each<Npc>()) {
 		if (n2 != n && n2->ID == newID) {
 			n2->ID = FindFreeNPCID();
 		}
@@ -372,14 +368,13 @@ void Console_SpawnNPC(std::string c_input, std::string c_state) {
 }
 
 void ManipulateNPCBones() {
-	bbRef<Npc> n;
 	int bone = 0, pvt = 0;
 	std::string bonename;
 	float maxvalue = 0.0f, minvalue = 0.0f, offset = 0.0f, smooth = 0.0f;
 	int i = 0;
 	float tovalue = 0.0f;
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		if (n->ManipulateBone) {
 			bonename = GetNPCManipulationValue(n->NPCNameInSection, n->BoneToManipulate, "bonename", 0);
 			if (bonename != "") {
@@ -494,7 +489,6 @@ void NPCSpeedChange(bbRef<Npc> n) {
 
 int PlayerInReachableRoom(int canSpawnIn049Chamber) {
 	std::string RN = PlayerRoom->roomTemplate->Name;
-	bbRef<Event> e;
 	int temp = 0;
 
 	// Player is in these rooms, returning false
@@ -507,7 +501,7 @@ int PlayerInReachableRoom(int canSpawnIn049Chamber) {
 	}
 	// Player is in 860's test room and inside the forest, returning false
 	temp = 0;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->EventName == "room860" && bbEq(e->EventState, 1.0f)) {
 			temp = 1;
 			break;
@@ -546,12 +540,11 @@ int CheckForNPCInFacility(bbRef<Npc> n) {
 }
 
 void FindNextElevator(bbRef<Npc> n) {
-	bbRef<ElevatorObj> eo, eo2;
 
-	for (eo = bbFirst<ElevatorObj>(); eo != nullptr; eo = bbAfter(eo)) {
+	for (core::Ref<ElevatorObj> eo : core::each<ElevatorObj>()) {
 		if (eo->InFacility == n->InFacility) {
 			if (bbAbs(EntityY(eo->obj, 1) - EntityY(n->Collider)) < 10.0f) {
-				for (eo2 = bbFirst<ElevatorObj>(); eo2 != nullptr; eo2 = bbAfter(eo2)) {
+				for (core::Ref<ElevatorObj> eo2 : core::each<ElevatorObj>()) {
 					if (eo2 != eo) {
 						if (eo2->InFacility == n->InFacility) {
 							if (bbAbs(EntityY(eo2->obj, 1) - EntityY(n->Collider)) < 10.0f) {

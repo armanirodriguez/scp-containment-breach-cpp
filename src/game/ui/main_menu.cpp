@@ -5,8 +5,6 @@ void UpdateMainMenu() {
 	int i = 0, n = 0, Dir = 0, test = 0, key = 0;
 	std::string txt, file;
 	float tx = 0.0f, ty = 0.0f, tw = 0.0f, th = 0.0f;
-	bbRef<Sound> snd;
-	bbRef<AAFont> font;
 	int x = 0, y = 0, width = 0, height = 0, temp = 0;
 
 	Color(0, 0, 0);
@@ -781,7 +779,7 @@ void UpdateMainMenu() {
 					EnableSFXRelease = DrawTick(bbInt(float(x) + 310.0f * MenuScale), bbInt(float(y) + MenuScale), EnableSFXRelease);
 					if (EnableSFXRelease_Prev != EnableSFXRelease) {
 						if (EnableSFXRelease) {
-							for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+							for (core::Ref<Sound> snd : core::each<Sound>()) {
 								for (i = 0; i <= 31; i++) {
 									if (snd->channels[i] != 0) {
 										if (ChannelPlaying(snd->channels[i])) {
@@ -796,7 +794,7 @@ void UpdateMainMenu() {
 								snd->releaseTime = 0;
 							}
 						} else {
-							for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+							for (core::Ref<Sound> snd : core::each<Sound>()) {
 								if (snd->internalHandle == 0) snd->internalHandle = LoadSound(snd->name);
 							}
 						}
@@ -1053,7 +1051,7 @@ void UpdateMainMenu() {
 					AAText(bbInt(float(x) + 20.0f * MenuScale), y, "Antialiased text:");
 					AATextEnable = DrawTick(bbInt(float(x) + 310.0f * MenuScale), bbInt(float(y) + MenuScale), AATextEnable);
 					if (AATextEnable_Prev != AATextEnable) {
-						for (font = bbFirst<AAFont>(); font != nullptr; font = bbAfter(font)) {
+						for (core::Ref<AAFont> font : core::each<AAFont>()) {
 							FreeFont(font->lowResFont);
 							if (!AATextEnable) {
 								FreeTexture(font->texture);

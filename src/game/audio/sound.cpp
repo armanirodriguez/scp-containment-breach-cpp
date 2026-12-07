@@ -11,8 +11,7 @@
 
 void AutoReleaseSounds() {
 	int i = 0;
-	bbRef<Sound> snd;
-	for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+	for (core::Ref<Sound> snd : core::each<Sound>()) {
 		int tryRelease = 1;
 		for (i = 0; i <= 31; i++) {
 			if (snd->channels[i] != 0) {
@@ -344,11 +343,7 @@ int LoadEventSound(bbRef<Event> e, std::string file, int num) {
 }
 
 void PauseSounds() {
-	bbRef<Event> e;
-	bbRef<Npc> n;
-	bbRef<Door> d;
-	bbRef<DevilEmitter> dem;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->SoundCHN != 0) {
 			if (!e->SoundCHN_isStream) {
 				if (ChannelPlaying(e->SoundCHN)) PauseChannel(e->SoundCHN);
@@ -365,7 +360,7 @@ void PauseSounds() {
 		}
 	}
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		if (n->SoundChn != 0) {
 			if (!n->SoundChn_IsStream) {
 				if (ChannelPlaying(n->SoundChn)) PauseChannel(n->SoundChn);
@@ -386,13 +381,13 @@ void PauseSounds() {
 		}
 	}
 
-	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Door> d : core::each<Door>()) {
 		if (d->SoundCHN != 0) {
 			if (ChannelPlaying(d->SoundCHN)) PauseChannel(d->SoundCHN);
 		}
 	}
 
-	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (core::Ref<DevilEmitter> dem : core::each<DevilEmitter>()) {
 		if (dem->SoundCHN != 0) {
 			if (ChannelPlaying(dem->SoundCHN)) PauseChannel(dem->SoundCHN);
 		}
@@ -412,11 +407,7 @@ void PauseSounds() {
 }
 
 void ResumeSounds() {
-	bbRef<Event> e;
-	bbRef<Npc> n;
-	bbRef<Door> d;
-	bbRef<DevilEmitter> dem;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->SoundCHN != 0) {
 			if (!e->SoundCHN_isStream) {
 				if (ChannelPlaying(e->SoundCHN)) ResumeChannel(e->SoundCHN);
@@ -433,7 +424,7 @@ void ResumeSounds() {
 		}
 	}
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		if (n->SoundChn != 0) {
 			if (!n->SoundChn_IsStream) {
 				if (ChannelPlaying(n->SoundChn)) ResumeChannel(n->SoundChn);
@@ -454,13 +445,13 @@ void ResumeSounds() {
 		}
 	}
 
-	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Door> d : core::each<Door>()) {
 		if (d->SoundCHN != 0) {
 			if (ChannelPlaying(d->SoundCHN)) ResumeChannel(d->SoundCHN);
 		}
 	}
 
-	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (core::Ref<DevilEmitter> dem : core::each<DevilEmitter>()) {
 		if (dem->SoundCHN != 0) {
 			if (ChannelPlaying(dem->SoundCHN)) ResumeChannel(dem->SoundCHN);
 		}
@@ -481,11 +472,6 @@ void ResumeSounds() {
 
 void KillSounds() {
 	int i = 0;
-	bbRef<Event> e;
-	bbRef<Npc> n;
-	bbRef<Door> d;
-	bbRef<DevilEmitter> dem;
-	bbRef<Sound> snd;
 
 	for (i = 0; i <= 9; i++) {
 		if (TempSounds[i] != 0) {
@@ -493,7 +479,7 @@ void KillSounds() {
 			TempSounds[i] = 0;
 		}
 	}
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->SoundCHN != 0) {
 			if (!e->SoundCHN_isStream) {
 				if (ChannelPlaying(e->SoundCHN)) StopChannel(e->SoundCHN);
@@ -509,7 +495,7 @@ void KillSounds() {
 			}
 		}
 	}
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		if (n->SoundChn != 0) {
 			if (!n->SoundChn_IsStream) {
 				if (ChannelPlaying(n->SoundChn)) StopChannel(n->SoundChn);
@@ -525,12 +511,12 @@ void KillSounds() {
 			}
 		}
 	}
-	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Door> d : core::each<Door>()) {
 		if (d->SoundCHN != 0) {
 			if (ChannelPlaying(d->SoundCHN)) StopChannel(d->SoundCHN);
 		}
 	}
-	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (core::Ref<DevilEmitter> dem : core::each<DevilEmitter>()) {
 		if (dem->SoundCHN != 0) {
 			if (ChannelPlaying(dem->SoundCHN)) StopChannel(dem->SoundCHN);
 		}
@@ -546,7 +532,7 @@ void KillSounds() {
 		IntercomStreamCHN = 0;
 	}
 	if (EnableSFXRelease) {
-		for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+		for (core::Ref<Sound> snd : core::each<Sound>()) {
 			if (snd->internalHandle != 0) {
 				FreeSound(snd->internalHandle);
 				snd->internalHandle = 0;
@@ -555,7 +541,7 @@ void KillSounds() {
 		}
 	}
 
-	for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+	for (core::Ref<Sound> snd : core::each<Sound>()) {
 		for (i = 0; i <= 31; i++) {
 			if (snd->channels[i] != 0) {
 				StopChannel(snd->channels[i]);
@@ -569,7 +555,6 @@ void KillSounds() {
 int GetStepSound(int entity) {
 	int picker = 0, brush = 0, texture = 0;
 	std::string name;
-	bbRef<Material> mat;
 
 	picker = LinePick(EntityX(entity), EntityY(entity), EntityZ(entity), 0.0f, -1.0f, 0.0f);
 	if (picker != 0) {
@@ -580,7 +565,7 @@ int GetStepSound(int entity) {
 			if (texture != 0) {
 				name = StripPath(TextureName(texture));
 				if (name != "") FreeTexture(texture);
-				for (mat = bbFirst<Material>(); mat != nullptr; mat = bbAfter(mat)) {
+				for (core::Ref<Material> mat : core::each<Material>()) {
 					if (mat->name == name) {
 						if (mat->StepSound > 0) {
 							FreeBrush(brush);
@@ -594,7 +579,7 @@ int GetStepSound(int entity) {
 			if (texture != 0) {
 				name = StripPath(TextureName(texture));
 				if (name != "") FreeTexture(texture);
-				for (mat = bbFirst<Material>(); mat != nullptr; mat = bbAfter(mat)) {
+				for (core::Ref<Material> mat : core::each<Material>()) {
 					if (mat->name == name) {
 						if (mat->StepSound > 0) {
 							FreeBrush(brush);
@@ -609,7 +594,7 @@ int GetStepSound(int entity) {
 				name = StripPath(TextureName(texture));
 				if (name != "") FreeTexture(texture);
 				FreeBrush(brush);
-				for (mat = bbFirst<Material>(); mat != nullptr; mat = bbAfter(mat)) {
+				for (core::Ref<Material> mat : core::each<Material>()) {
 					if (mat->name == name) {
 						if (mat->StepSound > 0) {
 							return mat->StepSound - 1;
@@ -661,10 +646,9 @@ void UpdateSoundOrigin(int Chn, int cam, int entity, float range, float volume) 
 }
 
 void ControlSoundVolume() {
-	bbRef<Sound> snd;
 	int i = 0;
 
-	for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
+	for (core::Ref<Sound> snd : core::each<Sound>()) {
 		for (i = 0; i <= 31; i++) {
 			// If snd\channels[i]<>0 Then
 			//	ChannelVolume snd\channels[i],SFXVolume#
@@ -707,13 +691,12 @@ void PlayAnnouncement(std::string file) { // This function streams the announcem
 }
 
 void UpdateStreamSounds() {
-	bbRef<Event> e;
 
 	if (FPSfactor > 0.0f) {
 		if (IntercomStreamCHN != 0) {
 			SetStreamVolume_Strict(IntercomStreamCHN, SFXVolume);
 		}
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->SoundCHN != 0) {
 				if (e->SoundCHN_isStream) {
 					SetStreamVolume_Strict(e->SoundCHN, SFXVolume);
@@ -734,7 +717,7 @@ void UpdateStreamSounds() {
 				IntercomStreamCHN = 0;
 			}
 			if (PlayerRoom->roomTemplate->Name != "dimension1499") {
-				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+				for (core::Ref<Event> e : core::each<Event>()) {
 					if (int(e->SoundCHN != 0) & e->SoundCHN_isStream) {
 						StopStream_Strict(e->SoundCHN);
 						e->SoundCHN = 0;

@@ -2,8 +2,6 @@
 
 void DrawMenu() {
 	int i = 0, key = 0, z = 0;
-	bbRef<AAFont> font;
-	bbRef<Room> r;
 	CatchErrors("Uncaught (DrawMenu)");
 
 	int x = 0, y = 0, width = 0, height = 0;
@@ -480,7 +478,7 @@ void DrawMenu() {
 					AAText(x, y, "Antialiased text:");
 					AATextEnable = DrawTick(bbInt(float(x) + 270.0f * MenuScale), bbInt(float(y) + MenuScale), AATextEnable);
 					if (AATextEnable_Prev != AATextEnable) {
-						for (font = bbFirst<AAFont>(); font != nullptr; font = bbAfter(font)) {
+						for (core::Ref<AAFont> font : core::each<AAFont>()) {
 							FreeFont(font->lowResFont);
 							if (!AATextEnable) {
 								FreeTexture(font->texture);
@@ -626,7 +624,7 @@ void DrawMenu() {
 
 							UpdateRooms();
 
-							for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+							for (core::Ref<Room> r : core::each<Room>()) {
 								x = bbInt(bbAbs(EntityX(Collider) - EntityX(r->obj)));
 								z = bbInt(bbAbs(EntityZ(Collider) - EntityZ(r->obj)));
 
@@ -682,7 +680,7 @@ void DrawMenu() {
 
 						UpdateRooms();
 
-						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+						for (core::Ref<Room> r : core::each<Room>()) {
 							x = bbInt(bbAbs(EntityX(Collider) - EntityX(r->obj)));
 							z = bbInt(bbAbs(EntityZ(Collider) - EntityZ(r->obj)));
 

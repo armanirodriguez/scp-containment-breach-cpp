@@ -49,7 +49,6 @@ void InitLoadingScreens(std::string file) {
 
 void DrawLoading(int percent, int shortloading) {
 	int temp = 0, firstloop = 0, i = 0;
-	bbRef<LoadingScreen> ls;
 	std::string strtemp;
 
 	int x = 0, y = 0;
@@ -58,7 +57,7 @@ void DrawLoading(int percent, int shortloading) {
 		LoadingScreenText = 0;
 
 		temp = Rand(1, LoadingScreenAmount);
-		for (ls = bbFirst<LoadingScreen>(); ls != nullptr; ls = bbAfter(ls)) {
+		for (core::Ref<LoadingScreen> ls : core::each<LoadingScreen>()) {
 			if (ls->ID == temp) {
 				if (ls->img == 0) ls->img = LoadImage_Strict("Loadingscreens\\" + ls->imgpath);
 				SelectedLoadingScreen = ls;

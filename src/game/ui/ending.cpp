@@ -17,8 +17,6 @@ void DrawEnding() {
 	if (!UsedConsole) GiveAchievement(Achv::Console);
 	if (SelectedDifficulty->name == "Keter") GiveAchievement(Achv::Keter);
 	int x = 0, y = 0, width = 0, height = 0, temp = 0;
-	bbRef<ItemTemplate> itt;
-	bbRef<Room> r;
 
 	if (std::string sel = Lower(SelectedEnding); sel == "b2" || sel == "a1") {
 		ClsColor(bbInt(Max(255.0f + EndingTimer * 2.8f, 0.0f)), bbInt(Max(255.0f + EndingTimer * 2.8f, 0.0f)), bbInt(Max(255.0f + EndingTimer * 2.8f, 0.0f)));
@@ -94,13 +92,13 @@ void DrawEnding() {
 					y = bbInt(float(y) + 122.0f * MenuScale);
 
 					int roomamount = 0, roomsfound = 0;
-					for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+					for (core::Ref<Room> r : core::each<Room>()) {
 						roomamount++;
 						roomsfound += r->found;
 					}
 
 					int docamount = 0, docsfound = 0;
-					for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
+					for (core::Ref<ItemTemplate> itt : core::each<ItemTemplate>()) {
 						if (itt->tempname == "paper") {
 							docamount++;
 							docsfound += itt->found;
@@ -199,7 +197,6 @@ void InitCredits() {
 
 void DrawCredits() {
 	float credits_Y = (EndingTimer + 2000.0f) / 2.0f + float(GraphicHeight + 10);
-	bbRef<CreditsLine> cl;
 	int id = 0;
 	int endlinesamount = 0;
 	bbRef<CreditsLine> LastCreditLine;
@@ -214,7 +211,7 @@ void DrawCredits() {
 	endlinesamount = 0;
 	LastCreditLine = nullptr;
 	Color(255, 255, 255);
-	for (cl = bbFirst<CreditsLine>(); cl != nullptr; cl = bbAfter(cl)) {
+	for (core::Ref<CreditsLine> cl : core::each<CreditsLine>()) {
 		cl->id = id;
 		if (Left(cl->txt, 1) == "*") {
 			SetFont(CreditsFont2);
@@ -257,7 +254,7 @@ void DrawCredits() {
 		DebugLog(bbStr(CreditsTimer));
 	}
 	if (bbNe(CreditsTimer, 0.0f)) {
-		for (cl = bbFirst<CreditsLine>(); cl != nullptr; cl = bbAfter(cl)) {
+		for (core::Ref<CreditsLine> cl : core::each<CreditsLine>()) {
 			if (cl->stay) {
 				SetFont(CreditsFont);
 				if (Left(cl->txt, 1) == "/") {

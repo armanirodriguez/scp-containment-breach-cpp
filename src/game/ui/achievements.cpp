@@ -102,17 +102,16 @@ bbRef<AchievementMsg> CreateAchievementMsg(int id, std::string txt) {
 }
 
 void UpdateAchievementMsg() {
-	bbRef<AchievementMsg> amsg, amsg2;
 	float scale = float(GraphicHeight) / 768.0f;
 	int width = bbInt(264.0f * scale);
 	int height = bbInt(84.0f * scale);
 	int x = 0, y = 0;
 
-	for (amsg = bbFirst<AchievementMsg>(); amsg != nullptr; amsg = bbAfter(amsg)) {
+	for (core::Ref<AchievementMsg> amsg : core::each<AchievementMsg>()) {
 		if (bbNe(amsg->msgtime, 0.0f)) {
 			x = bbInt(float(GraphicWidth) + amsg->msgx);
 			y = GraphicHeight - height;
-			for (amsg2 = bbFirst<AchievementMsg>(); amsg2 != nullptr; amsg2 = bbAfter(amsg2)) {
+			for (core::Ref<AchievementMsg> amsg2 : core::each<AchievementMsg>()) {
 				if (amsg2 != amsg) {
 					if (amsg2->msgID > amsg->msgID) {
 						y -= height;

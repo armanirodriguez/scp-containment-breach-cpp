@@ -100,7 +100,6 @@ void UpdateNPCs() {
 	bbRef<Room> &closestRoom = s.closestRoom;
 	bbRef<Particle> &p = s.p;
 	CatchErrors("Uncaught (UpdateNPCs)");
-	bbRef<Npc> n;
 	bbRef<Npc> &n2 = s.n2;
 	bbRef<Door> &d = s.d;
 	bbRef<Decal> &de = s.de;
@@ -118,7 +117,7 @@ void UpdateNPCs() {
 
 	int &target = s.target;
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		// A variable to determine if the NPC is in the facility or not
 		n->InFacility = CheckForNPCInFacility(n);
 
