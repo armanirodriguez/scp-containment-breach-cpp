@@ -368,7 +368,7 @@ void Console_SpawnNPC(std::string c_input, std::string c_state) {
 		}
 	}
 
-	CreateConsoleMsg(consoleMSG);
+	CreateConsoleMsg(consoleMSG); // BUG?: after the refusal of 860-2, 939 or 1048-a consoleMSG is empty, so an empty line follows the refusal in the console. Kept: the original does the same.
 }
 
 void ManipulateNPCBones() {

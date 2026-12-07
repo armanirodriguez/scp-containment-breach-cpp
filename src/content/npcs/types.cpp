@@ -354,7 +354,7 @@ static void createScp860(core::Ref<Npc> &n, Game &g, NpcCreateScratch &s) {
 	FreeTexture(tex);
 
 	EntityFX(n->obj2, 1 + 8);
-	EntityBlend(n->obj2, BLEND_ADD);
+	EntityBlend(n->obj2, BLEND_ADD); // BUG?: BLEND_ADD is an undeclared variable in NPCs.bb, not a constant (here the scratch int, always 0), so the eyes of SCP-860-2 get blend mode 0 instead of the additive mode 3. Kept: the original does the same.
 	SpriteViewMode(n->obj2, 2);
 
 	n->Speed = GetINIFloat("DATA\\NPCs.ini", "forestmonster", "speed") / 100.0f;
