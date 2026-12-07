@@ -292,9 +292,9 @@ void addModNpcTypes(core::Registry<NpcType> &types, const std::vector<ModNpcType
 			texture.clear();
 		}
 		t.create = [create = base->create, baseId = base->legacyId, id, texture, scale = m.scale,
-		               speed = m.speed](core::Ref<Npc> &n, Game &g, NpcCreateScratch &s) {
+		               speed = m.speed](core::Ref<Npc> &n, Game &g) {
 			n->NPCtype = baseId; // the base hook counts and copies the NPCs of its own kind
-			create(n, g, s);
+			create(n, g);
 			n->NPCtype = id;
 			if (n->obj == 0) return;
 			if (!texture.empty()) {

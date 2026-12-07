@@ -50,7 +50,7 @@ struct ModList {
 	std::vector<ModInfo> disabled; // in the same order as they would have had
 	std::vector<std::string> log; // the problems found, one line each, for the log and the console
 	// The mod achievements unlocked in the current game, by key (GiveAchievement in ui/achievements.h); the save's
-	// sidecar holds them, NullGame empties the set.
+	// sidecar holds them, resetSession empties the set.
 	std::set<std::string, std::less<>> achievements;
 };
 
