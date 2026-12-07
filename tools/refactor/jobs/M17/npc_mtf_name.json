@@ -1,0 +1,42 @@
+{
+ "source": {
+  "file": "src/game/npc/mtf.cpp",
+  "function": "UpdateMTFUnit",
+  "key": "n->NPCtype"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(std::string &realType)",
+  "params": ["realType"],
+  "prefix": "mtfName",
+  "names": {
+   "NPCtype173": "mtfNameScp173",
+   "NPCtypeOldMan": "mtfNameScp106",
+   "NPCtypeGuard": "mtfNameGuard",
+   "NPCtypeD": "mtfNameClassD",
+   "NPCtype372": "mtfNameScp372",
+   "NPCtypeApache": "mtfNameApache",
+   "NPCtype096": "mtfNameScp096",
+   "NPCtype049": "mtfNameScp049",
+   "NPCtypeZombie": "mtfNameScp0492",
+   "NPCtype5131": "mtfNameScp5131",
+   "NPCtypeTentacle": "mtfNameTentacle",
+   "NPCtype860": "mtfNameScp860",
+   "NPCtype939": "mtfNameScp939",
+   "NPCtype066": "mtfNameScp066",
+   "NPCtypePdPlane": "mtfNamePdPlane",
+   "NPCtype966": "mtfNameScp966",
+   "NPCtype1048a": "mtfNameScp1048a",
+   "NPCtype1499": "mtfNameScp1499"
+  },
+  "file": "src/content/npcs/types.cpp"
+ },
+ "subst": {},
+ "replacement": "if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr) {\n\trealType = type->mtfName;\n}",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/npcs/types.cpp",
+  "function": "registerMtfNames",
+  "line": "base[KEY].mtfName = mtfNameOf(NAME);"
+ }
+}

@@ -3,6 +3,9 @@
 #include "game.h"
 #include "content/register_base.h"
 
+#include <algorithm>
+#include <iterator>
+
 // NpcKind has the values of the NPCtype constants, which are the NPC bytes of a save.
 static_assert(int(NpcKind::Scp173) == NPCtype173 && int(NpcKind::Scp106) == NPCtypeOldMan &&
     int(NpcKind::Guard) == NPCtypeGuard && int(NpcKind::ClassD) == NPCtypeD &&
@@ -35,6 +38,14 @@ void testNpcTypes() {
 	        reg.npcTypes.find("class-d") == findNpcType(reg.npcTypes, NpcKind::ClassD) &&
 	        reg.npcTypes.find("pdplane") == findNpcType(reg.npcTypes, NpcKind::PdPlane),
 	    "keys: the first console name, or pdplane");
+
+	// The names of UpdateMTFUnit's realType switch, which no scenario reaches (it ends the program); the MTF, SCP-008
+	// and the clerk had no case.
+	const char *mtfNames[] = {"173", "106", "guard", "d", "372", "apache", "", "096", "049", "zombie", "513-1",
+	    "tentacle", "860", "939", "066", "PDPlane", "966", "1048-A", "1499-1", "", ""};
+	check(std::equal(reg.npcTypes.begin(), reg.npcTypes.end(), std::begin(mtfNames), std::end(mtfNames),
+	          [](const NpcType &t, const char *name) { return t.mtfName == name; }),
+	    "mtfName: what the realType switch called each kind");
 
 	core::Registry<NpcType> types;
 	(void)types.add("a", {.legacyId = 1, .consoleNames = {"x", "y"}});

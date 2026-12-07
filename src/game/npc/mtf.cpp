@@ -26,79 +26,8 @@ void UpdateMTFUnit(bbRef<Npc> n) {
 
 	if (n->NPCtype != NPCtypeMTF) {
 		std::string realType = "";
-		switch (n->NPCtype) {
-			case NPCtype173: {
-				realType = "173";
-				break;
-			}
-			case NPCtypeOldMan: {
-				realType = "106";
-				break;
-			}
-			case NPCtypeGuard: {
-				realType = "guard";
-				break;
-			}
-			case NPCtypeD: {
-				realType = "d";
-				break;
-			}
-			case NPCtype372: {
-				realType = "372";
-				break;
-			}
-			case NPCtypeApache: {
-				realType = "apache";
-				break;
-			}
-			case NPCtype096: {
-				realType = "096";
-				break;
-			}
-			case NPCtype049: {
-				realType = "049";
-				break;
-			}
-			case NPCtypeZombie: {
-				realType = "zombie";
-				break;
-			}
-			case NPCtype5131: {
-				realType = "513-1";
-				break;
-			}
-			case NPCtypeTentacle: {
-				realType = "tentacle";
-				break;
-			}
-			case NPCtype860: {
-				realType = "860";
-				break;
-			}
-			case NPCtype939: {
-				realType = "939";
-				break;
-			}
-			case NPCtype066: {
-				realType = "066";
-				break;
-			}
-			case NPCtypePdPlane: {
-				realType = "PDPlane";
-				break;
-			}
-			case NPCtype966: {
-				realType = "966";
-				break;
-			}
-			case NPCtype1048a: {
-				realType = "1048-A";
-				break;
-			}
-			case NPCtype1499: {
-				realType = "1499-1";
-				break;
-			}
+		if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr) {
+			realType = type->mtfName;
 		}
 		RuntimeError("Called UpdateMTFUnit on " + realType);
 	}

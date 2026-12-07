@@ -625,7 +625,97 @@ static void registerSpeed(BaseNpcTypes &base) {
 	base[NPCtypeMTF].speedChange = speedByDifficulty;
 }
 
+static void mtfNameScp173(std::string &realType) {
+	realType = "173";
+}
+
+static void mtfNameScp106(std::string &realType) {
+	realType = "106";
+}
+
+static void mtfNameGuard(std::string &realType) {
+	realType = "guard";
+}
+
+static void mtfNameClassD(std::string &realType) {
+	realType = "d";
+}
+
+static void mtfNameScp372(std::string &realType) {
+	realType = "372";
+}
+
+static void mtfNameApache(std::string &realType) {
+	realType = "apache";
+}
+
+static void mtfNameScp096(std::string &realType) {
+	realType = "096";
+}
+
+static void mtfNameScp049(std::string &realType) {
+	realType = "049";
+}
+
+static void mtfNameScp0492(std::string &realType) {
+	realType = "zombie";
+}
+
+static void mtfNameScp5131(std::string &realType) {
+	realType = "513-1";
+}
+
+static void mtfNameTentacle(std::string &realType) {
+	realType = "tentacle";
+}
+
+static void mtfNameScp860(std::string &realType) {
+	realType = "860";
+}
+
+static void mtfNameScp939(std::string &realType) {
+	realType = "939";
+}
+
+static void mtfNameScp066(std::string &realType) {
+	realType = "066";
+}
+
+static void mtfNamePdPlane(std::string &realType) {
+	realType = "PDPlane";
+}
+
+static void mtfNameScp966(std::string &realType) {
+	realType = "966";
+}
+
+static void mtfNameScp1048a(std::string &realType) {
+	realType = "1048-A";
+}
+
+static void mtfNameScp1499(std::string &realType) {
+	realType = "1499-1";
+}
+
 static void registerMtfNames(BaseNpcTypes &base) {
+	base[NPCtype173].mtfName = mtfNameOf(mtfNameScp173);
+	base[NPCtypeOldMan].mtfName = mtfNameOf(mtfNameScp106);
+	base[NPCtypeGuard].mtfName = mtfNameOf(mtfNameGuard);
+	base[NPCtypeD].mtfName = mtfNameOf(mtfNameClassD);
+	base[NPCtype372].mtfName = mtfNameOf(mtfNameScp372);
+	base[NPCtypeApache].mtfName = mtfNameOf(mtfNameApache);
+	base[NPCtype096].mtfName = mtfNameOf(mtfNameScp096);
+	base[NPCtype049].mtfName = mtfNameOf(mtfNameScp049);
+	base[NPCtypeZombie].mtfName = mtfNameOf(mtfNameScp0492);
+	base[NPCtype5131].mtfName = mtfNameOf(mtfNameScp5131);
+	base[NPCtypeTentacle].mtfName = mtfNameOf(mtfNameTentacle);
+	base[NPCtype860].mtfName = mtfNameOf(mtfNameScp860);
+	base[NPCtype939].mtfName = mtfNameOf(mtfNameScp939);
+	base[NPCtype066].mtfName = mtfNameOf(mtfNameScp066);
+	base[NPCtypePdPlane].mtfName = mtfNameOf(mtfNamePdPlane);
+	base[NPCtype966].mtfName = mtfNameOf(mtfNameScp966);
+	base[NPCtype1048a].mtfName = mtfNameOf(mtfNameScp1048a);
+	base[NPCtype1499].mtfName = mtfNameOf(mtfNameScp1499);
 }
 
 static void spawnScp008(core::Ref<Npc> &n, Game &g, std::string &consoleMSG) {
