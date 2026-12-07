@@ -8,26 +8,12 @@
 struct Game;
 
 // The locals of UpdateConsole that the run handlers use, bound by reference: they stay declared in UpdateConsole,
-// so each handler sees them as its branch did (CONVENTIONS.md 4.15). extract.py writes the members.
+// so each handler sees them as its branch did (CONVENTIONS.md 4.15). extract.py writes the members. UpdateConsole runs
+// one command per call, so by the rule of docs/ARCHITECTURE.md 7.3 every local that UpdateConsole itself does not use
+// and whose declaration has no effect is a local of the run handlers (M32: tools/refactor/extract.py analyse). Only
+// StrTemp is left.
 struct ConsoleScratch {
-	int &c;
-	int &sf;
-	int &b;
-	int &t;
-	std::string &texname;
-	std::string &args;
-	std::string &StrTemp2;
-	std::string &StrTemp3;
-	bbRef<ItemTemplate> &itt;
-	bbRef<Npc> &n;
-	bbRef<Sound> &snd;
-	bbRef<Event> &e;
-	std::string &StrTemp;
-	int &temp;
-	int &i;
-	bbRef<Event> &ev;
-	bbRef<Room> &r;
-	bbRef<Item> &it;
+	std::string &StrTemp; // carried value read by: nobody (UpdateConsole sets it to the command name; every run handler that binds it writes it before reading it)
 };
 
 // An entry of the console registry. The key is the lower-case command name, and the other names of a command are

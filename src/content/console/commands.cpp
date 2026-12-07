@@ -258,7 +258,7 @@ static void runAsd(Game &g, ConsoleScratch &s) {
 }
 
 static void runStatus(Game &g, ConsoleScratch &s) {
-	bbRef<Event> &ev = s.ev;
+	bbRef<Event> ev;
 	ConsoleR = 0;
 	ConsoleG = 255;
 	ConsoleB = 0;
@@ -293,11 +293,11 @@ static void runStatus(Game &g, ConsoleScratch &s) {
 }
 
 static void runCamerapick(Game &g, ConsoleScratch &s) {
-	int &c = s.c;
-	int &sf = s.sf;
-	int &b = s.b;
-	int &t = s.t;
-	std::string &texname = s.texname;
+	int c = 0;
+	int sf = 0;
+	int b = 0;
+	int t = 0;
+	std::string texname;
 	ConsoleR = 0;
 	ConsoleG = 255;
 	ConsoleB = 0;
@@ -358,8 +358,8 @@ static void runHeal(Game &g, ConsoleScratch &s) {
 
 static void runTeleport(Game &g, ConsoleScratch &s) {
 	std::string &StrTemp = s.StrTemp;
-	bbRef<Room> &r = s.r;
-	bbRef<Item> &it = s.it;
+	bbRef<Room> r;
+	bbRef<Item> it;
 	StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
 	if (StrTemp == "895" || StrTemp == "scp-895") {
@@ -389,10 +389,10 @@ static void runTeleport(Game &g, ConsoleScratch &s) {
 }
 
 static void runSpawnitem(Game &g, ConsoleScratch &s) {
-	bbRef<ItemTemplate> &itt = s.itt;
+	bbRef<ItemTemplate> itt;
 	std::string &StrTemp = s.StrTemp;
-	int &temp = s.temp;
-	bbRef<Item> &it = s.it;
+	int temp = 0;
+	bbRef<Item> it;
 	StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	temp = 0;
 	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
@@ -464,7 +464,7 @@ static void run106state(Game &g, ConsoleScratch &s) {
 }
 
 static void runReset096(Game &g, ConsoleScratch &s) {
-	bbRef<Npc> &n = s.n;
+	bbRef<Npc> n;
 	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->NPCtype == NPCtype096) {
 			n->State = 0.0f;
@@ -529,8 +529,8 @@ static void runSanic(Game &g, ConsoleScratch &s) {
 }
 
 static void runScp420J(Game &g, ConsoleScratch &s) {
-	int &i = s.i;
-	bbRef<Item> &it = s.it;
+	int i = 0;
+	bbRef<Item> it;
 	for (i = 1; i <= 20; i++) {
 		if (Rand(2) == 1) {
 			float tmp = Rnd(0.3f, 0.5f);
@@ -621,7 +621,7 @@ static void runShowfps(Game &g, ConsoleScratch &s) {
 }
 
 static void run096state(Game &g, ConsoleScratch &s) {
-	bbRef<Npc> &n = s.n;
+	bbRef<Npc> n;
 	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->NPCtype == NPCtype096) {
 			CreateConsoleMsg("SCP-096");
@@ -653,9 +653,9 @@ static void runDebughud(Game &g, ConsoleScratch &s) {
 }
 
 static void runStopsound(Game &g, ConsoleScratch &s) {
-	bbRef<Sound> &snd = s.snd;
-	bbRef<Event> &e = s.e;
-	int &i = s.i;
+	bbRef<Sound> snd;
+	bbRef<Event> e;
+	int i = 0;
 	for (snd = bbFirst<Sound>(); snd != nullptr; snd = bbAfter(snd)) {
 		for (i = 0; i <= 31; i++) {
 			if (snd->channels[i] != 0) {
@@ -685,7 +685,7 @@ static void runStopsound(Game &g, ConsoleScratch &s) {
 }
 
 static void runCamerafog(Game &g, ConsoleScratch &s) {
-	std::string &args = s.args;
+	std::string args;
 	args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	CameraFogNear = bbFloat(Piece(args, 1));
 	CameraFogFar = bbFloat(Piece(args, 2));
@@ -700,8 +700,8 @@ static void runGamma(Game &g, ConsoleScratch &s) {
 }
 
 static void runSpawn(Game &g, ConsoleScratch &s) {
-	std::string &args = s.args;
-	std::string &StrTemp2 = s.StrTemp2;
+	std::string args;
+	std::string StrTemp2;
 	std::string &StrTemp = s.StrTemp;
 	args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	StrTemp = Piece(args, 1);
@@ -745,7 +745,7 @@ static void runAsd2(Game &g, ConsoleScratch &s) {
 }
 
 static void runToggleWarheadLever(Game &g, ConsoleScratch &s) {
-	bbRef<Event> &e = s.e;
+	bbRef<Event> e;
 	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
 		if (e->EventName == "room2nuke") {
 			e->EventState = float(bbEq(e->EventState, 0.0f));
@@ -755,7 +755,7 @@ static void runToggleWarheadLever(Game &g, ConsoleScratch &s) {
 }
 
 static void runUnlockexits(Game &g, ConsoleScratch &s) {
-	bbRef<Event> &e = s.e;
+	bbRef<Event> e;
 	std::string &StrTemp = s.StrTemp;
 	StrTemp = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 
@@ -860,7 +860,7 @@ static void runPlaymusic(Game &g, ConsoleScratch &s) {
 }
 
 static void runTp(Game &g, ConsoleScratch &s) {
-	bbRef<Npc> &n = s.n;
+	bbRef<Npc> n;
 	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
 		if (n->NPCtype == NPCtypeMTF) {
 			if (n->MTFLeader == nullptr) {
@@ -873,9 +873,9 @@ static void runTp(Game &g, ConsoleScratch &s) {
 }
 
 static void runTele(Game &g, ConsoleScratch &s) {
-	std::string &args = s.args;
-	std::string &StrTemp2 = s.StrTemp2;
-	std::string &StrTemp3 = s.StrTemp3;
+	std::string args;
+	std::string StrTemp2;
+	std::string StrTemp3;
 	std::string &StrTemp = s.StrTemp;
 	args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	StrTemp = Piece(args, 1, " ");
@@ -908,14 +908,14 @@ static void runNotarget(Game &g, ConsoleScratch &s) {
 }
 
 static void runSpawnradio(Game &g, ConsoleScratch &s) {
-	bbRef<Item> &it = s.it;
+	bbRef<Item> it;
 	it = CreateItem("Radio Transceiver", "fineradio", EntityX(Collider), EntityY(Camera, 1), EntityZ(Collider));
 	EntityType(it->collider, HIT_ITEM);
 	it->state = 101.0f;
 }
 
 static void runSpawnnvg(Game &g, ConsoleScratch &s) {
-	bbRef<Item> &it = s.it;
+	bbRef<Item> it;
 	it = CreateItem("Night Vision Goggles", "nvgoggles", EntityX(Collider), EntityY(Camera, 1), EntityZ(Collider));
 	EntityType(it->collider, HIT_ITEM);
 	it->state = 1000.0f;
@@ -926,7 +926,7 @@ static void runSpawnpumpkin(Game &g, ConsoleScratch &s) {
 }
 
 static void runSpawnnav(Game &g, ConsoleScratch &s) {
-	bbRef<Item> &it = s.it;
+	bbRef<Item> it;
 	it = CreateItem("S-NAV Navigator Ultimate", "nav", EntityX(Collider), EntityY(Camera, 1), EntityZ(Collider));
 	EntityType(it->collider, HIT_ITEM);
 	it->state = 101.0f;
@@ -938,10 +938,10 @@ static void runTeleport173(Game &g, ConsoleScratch &s) {
 }
 
 static void runSeteventstate(Game &g, ConsoleScratch &s) {
-	std::string &args = s.args;
-	std::string &StrTemp2 = s.StrTemp2;
-	std::string &StrTemp3 = s.StrTemp3;
-	bbRef<Event> &e = s.e;
+	std::string args;
+	std::string StrTemp2;
+	std::string StrTemp3;
+	bbRef<Event> e;
 	std::string &StrTemp = s.StrTemp;
 	args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	StrTemp = Piece(args, 1, " ");
@@ -1018,7 +1018,7 @@ static void runTeleport106(Game &g, ConsoleScratch &s) {
 }
 
 static void runSetblinkeffect(Game &g, ConsoleScratch &s) {
-	std::string &args = s.args;
+	std::string args;
 	args = Lower(Right(ConsoleInput, Len(ConsoleInput) - Instr(ConsoleInput, " ")));
 	BlinkEffect = bbFloat(Piece(args, 1));
 	BlinkEffectTimer = bbFloat(Piece(args, 2));
