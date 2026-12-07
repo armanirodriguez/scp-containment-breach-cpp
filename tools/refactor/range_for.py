@@ -31,7 +31,10 @@ holds, read from the tokens and erring on the side of KEEP:
     hook (a std::function member) only if every function and lambda of the tree that could be its handler is:
     the same number of parameters, a non-const Ref<T> & (or auto &) at that place, and no non-const
     reference parameter of another type than the hook's (an over-approximation of the handlers; the sources
-    of the mods in tests/data/mods and the game tests are read for them too). Never inside a lambda in BODY;
+    of the mods in tests/data/mods and the game tests are read for them too). Types are compared without
+    "N::"; a word that is not a builtin type, a struct, class, union or enum of the sources (not an alias)
+    or a name of std makes the type unknown ("struct Game &" too), and an unknown type (an alias, a template
+    parameter) may be any type, a non-const reference too. Never inside a lambda in BODY;
   - no other mention of x in the function could let the body see the outer x through another name: none is
     in a lambda (not even "x = ...", as BODY may call the lambda), and each one outside the loop is an
     assignment "x = ..." or passes the same test as a mention in BODY (so x is not bound to a reference, put
@@ -97,8 +100,43 @@ def split_top(toks, lo, hi, sep=','):
     return out
 
 
+def canon(core):
+    """core without the qualifiers "N::", and whether the tool knows every name in it: a builtin type, a type
+    that the sources define (Param.types), Ref, bbRef or a name of std (so not "struct Game")."""
+    out, known = [], True
+    for j, x in enumerate(core):
+        if x == '::' or core[j + 1:j + 2] == ['::']:
+            continue
+        if (x[:1].isalpha() or x[:1] == '_') and x not in td._BUILTIN and x not in Param.types and x not in (
+                'auto', 'Ref', 'bbRef') and not (j >= 2 and core[j - 2:j] == ['std', '::']):
+            known = False
+        out.append(x)
+    return tuple(out), known
+
+
+def type_names(codes):
+    """The names that the token lists define as a struct, class, union or enum and never as an alias."""
+    names, aliases = set(), set()
+    for toks in codes:
+        for i in range(len(toks) - 2):
+            x = toks[i].text
+            if x in td._CLASS_KEYS and toks[i + 1].kind == td.IDENT and toks[i + 2].text in ('{', ':', ';', 'final'):
+                names.add(toks[i + 1].text)
+            elif x == 'using' and toks[i + 2].text == '=':
+                aliases.add(toks[i + 1].text)
+            elif x == 'typedef':
+                k = i + 1
+                while k < len(toks) and toks[k].text != ';':
+                    aliases.add(toks[k].text)
+                    k += 1
+    return names - aliases
+
+
 class Param:
-    """name ('' if none), ref ('' not a reference, 'const', 'mut'), of (T of a Ref<T>, '*' for auto, '')."""
+    """name ('' if none), ref ('' not a reference, 'const', 'mut'), of (T of a Ref<T>, '*' for auto, '').
+    A type with a name the tool does not know (an alias, a template parameter) may be any type, also a
+    non-const reference: of '*', and ref 'mut' unless it is a pointer or a const reference."""
+    types = frozenset()                                 # set by Tree: type_names of everything it reads
 
     def __init__(self, toks, a, b):
         ts = [t.text for t in toks[a:b]]
@@ -113,25 +151,27 @@ class Param:
         if ts and ts[-1] in ('&', '&&'):
             self.ref = 'const' if 'const' in ts and '*' not in ts or ts[-2:-1] == ['const'] else 'mut'
         core = [x for x in ts if x not in ('const', '&', '&&')]
-        self.norm = tuple(core)
+        self.norm, self.known = canon(core)
         self.of = ''
-        if core == ['auto']:
+        if self.norm == ('auto',):
             self.of = '*'
-        else:
-            for pre in (['bbRef', '<'], ['core', '::', 'Ref', '<'], ['Ref', '<']):
-                if core[:len(pre)] == pre and core[-1:] == ['>'] and len(core) == len(pre) + 2:
-                    self.of = core[len(pre)]
-                    self.norm = ('bbRef', '<', self.of, '>')
+        elif len(self.norm) == 4 and self.norm[0] in ('bbRef', 'Ref') and self.norm[1] == '<' and self.norm[3] == '>':
+            self.of = self.norm[2]
+            self.norm = ('bbRef', '<', self.of, '>')
+        if not self.known:
+            self.of = '*'
+            if not self.ref and '*' not in core:
+                self.ref = 'mut'
 
     def takes(self, of):
-        """False if an argument of type Ref<of> cannot be passed to this parameter."""
-        return self.of in ('', '*', of)
+        """False if an argument of type Ref<of> ('*': of any type) cannot be passed to this parameter."""
+        return self.of in ('', '*', of) or of == '*'
 
     def binds(self, hook):
         """False if the hook's argument for this place cannot be passed to this parameter of a handler: a
-        non-const reference needs the same type (no struct of the game derives from another, apart from the
-        Types from bbObj, which no hook passes by reference)."""
-        return self.ref != 'mut' or self.of == '*' or self.norm == hook.norm
+        non-const reference needs the same type, if the tool knows both (no struct of the game derives from
+        another, apart from the Types from bbObj, which no hook passes by reference)."""
+        return self.ref != 'mut' or self.of == '*' or not hook.known or self.norm == hook.norm
 
 
 def params_of(toks, pa, pb):
@@ -181,17 +221,17 @@ class Tree:
         self.hooks = {}                                 # member name -> [params]
         self.lambda_names = set()                       # names that a lambda is assigned to ("auto f = [...")
         self.units = {}                                 # rel path -> (Source, [Func])
-        srcdir = os.path.join(root, 'src')
-        for rel, s in td.load(srcdir).items():
-            self._read(s, 'src/' + rel, True)
+        sources = [(s, 'src/' + rel, True) for rel, s in td.load(os.path.join(root, 'src')).items()]
         for d in extra_sources:
             if os.path.isdir(os.path.join(root, d)):
-                for rel, s in td.load(os.path.join(root, d)).items():
-                    self._read(s, d + '/' + rel, False)
+                sources += [(s, d + '/' + rel, False) for rel, s in td.load(os.path.join(root, d)).items()]
         for rel in ENGINE_HEADERS:
             p = os.path.join(root, rel)
             if os.path.isfile(p):
-                self._read(td.load(p)[os.path.basename(p)], rel, False)
+                sources.append((td.load(p)[os.path.basename(p)], rel, False))
+        Param.types = type_names(s.code for s, rel, own in sources)
+        for s, rel, own in sources:
+            self._read(s, rel, own)
 
     def _read(self, s, rel, own):
         funcs = []
@@ -1008,6 +1048,27 @@ void nestedLabel(int c) {
 		c--;
 	}
 }
+struct Game {};
+struct Tag {};
+using NpcRef = bbRef<Npc>;
+using NpcRefRef = bbRef<Npc> &;
+struct Hooks { std::function<void(bbRef<Npc> &n, Game &g)> nudge; std::function<void(bbRef<Npc> &n, Game &g, Tag &t)> shove; std::function<void(NpcRef &n, Tag &t)> tug; };
+void nudger(NpcRef &n, Game &g) { n = nullptr; }
+void shover(bbRef<Npc> &n, struct Game &g, Tag &t) { n = nullptr; }
+void tugger(bbRef<Npc> &n, Tag &t) { n = nullptr; }
+void pushes(NpcRefRef n) { n = nullptr; }
+template <class T> void zap(bbRef<T> &r) { r = nullptr; }
+void clearNpc(bbRef<Npc> &n) { n = nullptr; }
+void forwards(auto &n) { clearNpc(n); }
+void spelled(Hooks *t, Game &g, Tag &k) {
+	bbRef<Npc> a, b, c, d, e, f;
+	for (a = bbFirst<Npc>(); a != nullptr; a = bbAfter(a)) t->nudge(a, g);
+	for (b = bbFirst<Npc>(); b != nullptr; b = bbAfter(b)) t->shove(b, g, k);
+	for (c = bbFirst<Npc>(); c != nullptr; c = bbAfter(c)) pushes(c);
+	for (d = bbFirst<Npc>(); d != nullptr; d = bbAfter(d)) zap(d);
+	for (e = bbFirst<Npc>(); e != nullptr; e = bbAfter(e)) forwards(e);
+	for (f = bbFirst<Npc>(); f != nullptr; f = bbAfter(f)) t->tug(f, k);
+}
 '''
 
 EXPECT = {
@@ -1017,6 +1078,9 @@ EXPECT = {
     'hooked': 'CONVERT e|KEEP n: the body: n is passed to the hook poke', 'inHead': 'CONVERT k',
     'aliased': 'KEEP n: outside the loop n is used as "{ n }"', 'otherHook': 'CONVERT n',
     'lambdaAssigns': 'KEEP n: n is mentioned in a lambda', 'nestedLabel': 'KEEP n: cannot follow the paths',
+    'spelled': 'KEEP a: the body: a is passed to the hook nudge|KEEP b: the body: b is passed to the hook shove'
+               '|KEEP c: the body: c is passed to pushes|KEEP d: the body: d is passed to zap'
+               '|KEEP e: the body: e is passed to forwards|KEEP f: the body: f is passed to the hook tug',
 }
 
 
@@ -1048,9 +1112,9 @@ def selftest():
         assert '\tbbRef<Npc> m;\n\tfor (core::Ref<Npc> n' in new, new   # n left the list of declarators
         assert 'for (core::Ref<Npc> k : core::each<Npc>()) byValue(k);' in new, new
         assert 'for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { n = nullptr; }' in new, new
-        assert lines[-1] == 'RANGE_FOR: 7 converted, 10 kept, 4 declarations deleted', lines[-1]
+        assert lines[-1] == 'RANGE_FOR: 7 converted, 16 kept, 4 declarations deleted', lines[-1]
         again = run(tmp, [], False, extra=())
-        assert again[-1] == 'RANGE_FOR: 0 converted, 10 kept, 0 declarations deleted (nothing written)', again
+        assert again[-1] == 'RANGE_FOR: 0 converted, 16 kept, 0 declarations deleted (nothing written)', again
     finally:
         shutil.rmtree(tmp)
     print('range_for_test: PASS')
