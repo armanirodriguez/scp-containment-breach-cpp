@@ -443,34 +443,7 @@ void DropItem(bbRef<Item> item, int playdropsound) {
 	for (z = 0; z <= MaxItemAmount - 1; z++) {
 		if (Inventory(z) == item) Inventory(z) = nullptr;
 	}
-	if (item->itemtemplate->tempname == "gasmask" || item->itemtemplate->tempname == "supergasmask" || item->itemtemplate->tempname == "gasmask3") {
-		WearingGasMask = 0;
-	} else if (item->itemtemplate->tempname == "hazmatsuit" || item->itemtemplate->tempname == "hazmatsuit2" || item->itemtemplate->tempname == "hazmatsuit3") {
-		WearingHazmat = 0;
-	} else if (item->itemtemplate->tempname == "vest" || item->itemtemplate->tempname == "finevest") {
-		WearingVest = 0;
-	} else if (item->itemtemplate->tempname == "nvgoggles") {
-		if (WearingNightVision == 1) {
-			CameraFogFar = StoredCameraFogFar;
-			WearingNightVision = 0;
-		}
-	} else if (item->itemtemplate->tempname == "supernv") {
-		if (WearingNightVision == 2) {
-			CameraFogFar = StoredCameraFogFar;
-			WearingNightVision = 0;
-		}
-	} else if (item->itemtemplate->tempname == "finenvgoggles") {
-		if (WearingNightVision == 3) {
-			CameraFogFar = StoredCameraFogFar;
-			WearingNightVision = 0;
-		}
-	} else if (item->itemtemplate->tempname == "scp714") {
-		Wearing714 = 0;
-	} else if (item->itemtemplate->tempname == "scp1499" || item->itemtemplate->tempname == "super1499") {
-		Wearing1499 = 0;
-	} else if (item->itemtemplate->tempname == "scp427") {
-		I_427->Using = 0;
-	}
+	if (const ItemKind *kind = g.reg.itemKinds.find(item->itemtemplate->tempname); kind != nullptr && kind->onDrop) kind->onDrop(item, g);
 
 	CatchErrors("DropItem");
 }

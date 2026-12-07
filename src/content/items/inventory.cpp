@@ -95,7 +95,67 @@ static void registerWorn(core::Registry<ItemKind> &reg) {
 static void registerPick(core::Registry<ItemKind> &reg) {
 }
 
+static void dropGasmask(core::Ref<Item> &item, Game &g) {
+	WearingGasMask = 0;
+}
+
+static void dropHazmatsuit(core::Ref<Item> &item, Game &g) {
+	WearingHazmat = 0;
+}
+
+static void dropVest(core::Ref<Item> &item, Game &g) {
+	WearingVest = 0;
+}
+
+static void dropNvgoggles(core::Ref<Item> &item, Game &g) {
+	if (WearingNightVision == 1) {
+		CameraFogFar = StoredCameraFogFar;
+		WearingNightVision = 0;
+	}
+}
+
+static void dropSupernv(core::Ref<Item> &item, Game &g) {
+	if (WearingNightVision == 2) {
+		CameraFogFar = StoredCameraFogFar;
+		WearingNightVision = 0;
+	}
+}
+
+static void dropFinenvgoggles(core::Ref<Item> &item, Game &g) {
+	if (WearingNightVision == 3) {
+		CameraFogFar = StoredCameraFogFar;
+		WearingNightVision = 0;
+	}
+}
+
+static void dropScp714(core::Ref<Item> &item, Game &g) {
+	Wearing714 = 0;
+}
+
+static void dropScp1499(core::Ref<Item> &item, Game &g) {
+	Wearing1499 = 0;
+}
+
+static void dropScp427(core::Ref<Item> &item, Game &g) {
+	I_427->Using = 0;
+}
+
 static void registerDrop(core::Registry<ItemKind> &reg) {
+	content::set(reg, "gasmask", &ItemKind::onDrop, dropGasmask);
+	content::set(reg, "supergasmask", &ItemKind::onDrop, dropGasmask);
+	content::set(reg, "gasmask3", &ItemKind::onDrop, dropGasmask);
+	content::set(reg, "hazmatsuit", &ItemKind::onDrop, dropHazmatsuit);
+	content::set(reg, "hazmatsuit2", &ItemKind::onDrop, dropHazmatsuit);
+	content::set(reg, "hazmatsuit3", &ItemKind::onDrop, dropHazmatsuit);
+	content::set(reg, "vest", &ItemKind::onDrop, dropVest);
+	content::set(reg, "finevest", &ItemKind::onDrop, dropVest);
+	content::set(reg, "nvgoggles", &ItemKind::onDrop, dropNvgoggles);
+	content::set(reg, "supernv", &ItemKind::onDrop, dropSupernv);
+	content::set(reg, "finenvgoggles", &ItemKind::onDrop, dropFinenvgoggles);
+	content::set(reg, "scp714", &ItemKind::onDrop, dropScp714);
+	content::set(reg, "scp1499", &ItemKind::onDrop, dropScp1499);
+	content::set(reg, "super1499", &ItemKind::onDrop, dropScp1499);
+	content::set(reg, "scp427", &ItemKind::onDrop, dropScp427);
 }
 
 static void registerRemove(core::Registry<ItemKind> &reg) {
