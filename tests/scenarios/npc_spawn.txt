@@ -1,0 +1,304 @@
+# npc_spawn: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text npc_spawn
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME npc_spawn
+key 61 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+text teleport room2storage
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text spawn 008
+key 28 tap
+frames 3
+text spawn 008zombie
+key 28 tap
+frames 3
+text spawn 049
+key 28 tap
+frames 3
+text spawn scp049
+key 28 tap
+frames 3
+text spawn scp-049
+key 28 tap
+frames 3
+text spawn 049-2
+key 28 tap
+frames 3
+text spawn 0492
+key 28 tap
+frames 3
+text spawn scp-049-2
+key 28 tap
+frames 3
+text spawn scp049-2
+key 28 tap
+frames 3
+text spawn 049zombie
+key 28 tap
+frames 3
+text spawn 066
+key 28 tap
+frames 3
+text spawn scp066
+key 28 tap
+frames 3
+text spawn scp-066
+key 28 tap
+frames 3
+text spawn 096
+key 28 tap
+frames 3
+text spawn scp096
+key 28 tap
+frames 3
+text spawn scp-096
+key 28 tap
+frames 3
+text spawn 106
+key 28 tap
+frames 3
+text spawn scp106
+key 28 tap
+frames 3
+text spawn scp-106
+key 28 tap
+frames 3
+text spawn larry
+key 28 tap
+frames 3
+text spawn 173
+key 28 tap
+frames 3
+text spawn scp173
+key 28 tap
+frames 3
+text spawn scp-173
+key 28 tap
+frames 3
+text spawn statue
+key 28 tap
+frames 3
+text spawn 372
+key 28 tap
+frames 3
+text spawn scp372
+key 28 tap
+frames 3
+text spawn scp-372
+key 28 tap
+frames 3
+text spawn 513-1
+key 28 tap
+frames 3
+text spawn 5131
+key 28 tap
+frames 3
+text spawn scp513-1
+key 28 tap
+frames 3
+text spawn scp-513-1
+key 28 tap
+frames 3
+text spawn 860-2
+key 28 tap
+frames 3
+text spawn 8602
+key 28 tap
+frames 3
+text spawn scp860-2
+key 28 tap
+frames 3
+text spawn scp-860-2
+key 28 tap
+frames 3
+text spawn 939
+key 28 tap
+frames 3
+text spawn scp939
+key 28 tap
+frames 3
+text spawn scp-939
+key 28 tap
+frames 3
+text spawn 966
+key 28 tap
+frames 3
+text spawn scp966
+key 28 tap
+frames 3
+text spawn scp-966
+key 28 tap
+frames 3
+text spawn 1048-a
+key 28 tap
+frames 3
+text spawn scp1048-a
+key 28 tap
+frames 3
+text spawn scp-1048-a
+key 28 tap
+frames 3
+text spawn scp1048a
+key 28 tap
+frames 3
+text spawn scp-1048a
+key 28 tap
+frames 3
+text spawn 1499-1
+key 28 tap
+frames 3
+text spawn 14991
+key 28 tap
+frames 3
+text spawn scp-1499-1
+key 28 tap
+frames 3
+text spawn scp1499-1
+key 28 tap
+frames 3
+text spawn class-d
+key 28 tap
+frames 3
+text spawn classd
+key 28 tap
+frames 3
+text spawn d
+key 28 tap
+frames 3
+text spawn guard
+key 28 tap
+frames 3
+text spawn mtf
+key 28 tap
+frames 3
+text spawn apache
+key 28 tap
+frames 3
+text spawn helicopter
+key 28 tap
+frames 3
+text spawn tentacle
+key 28 tap
+frames 3
+text spawn clerk
+key 28 tap
+frames 3
+text spawn guard 2
+key 28 tap
+frames 3
+text spawn 939 1
+key 28 tap
+frames 3
+text spawn nonsense
+key 28 tap
+frames 3
+text spawn nonsense 1
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+log N spawned
+wait 3000
+log N watched
+shot npc_spawn_01_spawned.png
+quit

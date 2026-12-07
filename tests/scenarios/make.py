@@ -514,6 +514,28 @@ def console():
     s.save()
 
 
+# ---------------------------------------------------------------- npc_spawn
+# every name Console_SpawnNPC (npc/ai.cpp) accepts, in its order; 860-2, 939 and 1048-a are refused there
+SPAWN_NAMES = ['008', '008zombie', '049', 'scp049', 'scp-049', '049-2', '0492', 'scp-049-2', 'scp049-2', '049zombie',
+               '066', 'scp066', 'scp-066', '096', 'scp096', 'scp-096', '106', 'scp106', 'scp-106', 'larry', '173',
+               'scp173', 'scp-173', 'statue', '372', 'scp372', 'scp-372', '513-1', '5131', 'scp513-1', 'scp-513-1',
+               '860-2', '8602', 'scp860-2', 'scp-860-2', '939', 'scp939', 'scp-939', '966', 'scp966', 'scp-966',
+               '1048-a', 'scp1048-a', 'scp-1048-a', 'scp1048a', 'scp-1048a', '1499-1', '14991', 'scp-1499-1',
+               'scp1499-1', 'class-d', 'classd', 'd', 'guard', 'mtf', 'apache', 'helicopter', 'tentacle', 'clerk']
+
+
+def npc_spawn():
+    # the spawn command with every NPC name, a state, a refused kind with a state and an unknown name, on seed
+    # path1 in room2storage; then the spawned NPCs are watched for three seconds (godmode and notarget on)
+    s = S('npc_spawn')
+    s.menu()
+    s.new_game(name='npc_spawn')
+    s.con('godmode on', 'notarget on', 'teleport room2storage').add('wait 1000')
+    s.con(*['spawn ' + n for n in SPAWN_NAMES], 'spawn guard 2', 'spawn 939 1', 'spawn nonsense', 'spawn nonsense 1')
+    s.log('N spawned').add('wait 3000').log('N watched').shot('spawned')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, npc_spawn):
         make()
