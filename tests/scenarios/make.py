@@ -536,6 +536,22 @@ def npc_spawn():
     s.save()
 
 
+# ---------------------------------------------------------------- npc_quickload
+def npc_quickload():
+    # the two NPC kinds that only QuickLoadEvents (event/event_system.cpp) creates, on seed path1 (godmode and
+    # notarget on): three SCP-939 once the player is below y -4600 * RoomScale in room3storage (x 104, z 128; the
+    # tele goes to its lower elevator, Objects[3]), and SCP-860-2 once room860's event is in state 1 (the player is
+    # in the forest). A quick-load takes about 75 frames.
+    s = S('npc_quickload')
+    s.menu()
+    s.new_game(name='npc_quickload')
+    s.con('godmode on', 'notarget on', 'debughud on', 'teleport room3storage', 'tele 102.22 -20.4 123.56')
+    s.add('wait 3000').log('Q0 939 loaded').shot('939')
+    s.con('teleport room860', 'seteventstate 1 0 0')
+    s.add('wait 3000').log('Q1 860-2 loaded').shot('860')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console, npc_spawn):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, npc_spawn, npc_quickload):
         make()
