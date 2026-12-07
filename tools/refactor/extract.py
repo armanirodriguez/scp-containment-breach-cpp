@@ -6,6 +6,8 @@ Python 3.11, standard library only; uses the tokenizer and chunker of tokdiff.py
     extract.py survey FILE FUNCTION [KEYEXPR]     lists the chains of a function; changes nothing
     extract.py apply JOB ROOT [--dry-run]         does the extraction of JOB in the tree ROOT, then proves it
     extract.py verify OLD_TREE NEW_TREE JOB       proves an extraction from two trees alone; writes nothing
+    extract.py analyse ROOT FILE FUNCTION STRUCT [--write]
+                                                  which members of a scratch struct can be handler locals (M32)
 
 Exit code 0 = proven (survey: listed), 1 = not proven or refused, 2 = usage or internal error. The last
 output line of apply and verify is "EXTRACT: PROVEN n branches ..." or "EXTRACT: FAILED ..." ("EXTRACT: ERROR
@@ -458,8 +460,36 @@ survey after a batch: the placed lookup is a branch without a key that uses the 
 condition or its init statement); a note says so instead of a PROBLEM line. survey without KEYEXPR guesses
 the key from comparisons with literals only: give KEYEXPR for an if chain on named constants.
 apply writes each file under a new temporary name beside it (one no other file has) and then moves it there.
-Not written yet: the analysis that decides which scratch members can become real locals (M32); Stmt (the
-statement tree), scope() and analyse() are what it will build on.
+
+ANALYSE (M32: the rule of docs/ARCHITECTURE.md 7.3 for the loop dispatchers, UpdateEvents and UpdateNPCs)
+FILE (relative to ROOT) holds the dispatcher FUNCTION, which declares the scratch object "STRUCT s;" at the top
+level of its body (mode "own"; a struct with a reference member, mode "refs", is refused). STRUCT is the one
+definition "struct STRUCT {" in the files under ROOT/src, and the handlers are all the functions under ROOT/src
+that take "STRUCT &name". A binding line is a statement "T &x = name.x;" of the top level of a body, with T the
+type of the member x; a handler must not mention its name anywhere else (refused).
+A member is private if the dispatcher does not mention it outside its binding line (by its bound name or as
+"s.x": the prologue, the loop head, the tail; passing s itself is the call of the hooks, which the report
+lists) and the first free mention of it in each handler that binds it (found as apply finds the mentions it
+binds: a variable of that name declared inside the body is another one) is an unconditional write: a statement
+"x = ...;" of the top level of the body, or the init statement of a for loop there ("for (x = ...; ...)"),
+that mentions x nowhere else. Every other first mention counts as a read: a write inside an if, a loop body, a
+switch, a block, a ternary, a short-circuit operand or a lambda; a mention inside a lambda; a compound
+assignment, ++ or --; a call that gets x (a non-const reference) or an address of it. A member that no handler
+binds and the dispatcher does not use is private too.
+The report gives each member: private, with the handlers that write it first; or kept, with what keeps it:
+the dispatcher's mention, the handlers that may read the value they are given (the first mention that no
+write precedes on some path, found by a pass that serves only the report: a branch of an if writes only if
+the other one writes or leaves too, a loop body or a case may not run, every mention but the target of a plain
+"x = ..." statement or for-init reads; a variable x declared in the body makes its first mention the read),
+and the handlers that write it on every path before they read it, but not first at the top level. The last
+line is "ANALYSE: n members of STRUCT: p private, k kept (...); nothing written" (exit code 0), with --write
+"...; written: FILES". A refusal (also a macro of the tree in the dispatcher or a handler) writes nothing.
+--write makes every private member a handler local: its binding line in a handler becomes the declaration of
+the member as the struct has it ("int i = 0;"); its binding line in the dispatcher and its line in the struct
+are deleted (each must stand alone on its lines). Run clang-format afterwards; tokdiff functions
+--expect-changed (those handlers and the dispatcher) proves that nothing but binding lines changed.
+Not written yet: the rule of 7.3 for the single-branch dispatchers (FillRoom, Use914, item use, the console:
+private also if the prologue never writes it and the tail never reads it), and mode "refs".
 """
 import argparse
 import bisect
@@ -4288,6 +4318,269 @@ def survey(fn, ch, n):
         '%s(%d)' % (x, every[x]) for x in sorted(every, key=lambda x: names[x].order)) or '-'))
 
 
+# ---------------------------------------------------------------------------------------------- analyse
+
+def _binding(c, st, inst, members):
+    """The member that the top-level statement st binds ("T &x = inst.x;" with the member's type), or None."""
+    x = texts(c, st.a, st.b)
+    if st.kind != 'simple' or len(x) < 8 or x[-7:-5] != ['&', x[-2]] or x[-5:-2] != ['=', inst, '.'] or x[-1] != ';':
+        return None
+    return x[-2] if x[-2] in members and tuple(x[:-7]) == members[x[-2]][0] else None
+
+
+def _first_mentions(fn, inst, watch, body):
+    """For the statements body of fn (its top level without the binding lines): {name: code index of its first
+    free mention} for the names of watch, in the order analyse() reads a body (shadowing included), the names of
+    watch that the body declares somewhere (another variable there), and the variables of fn ({name: Local})."""
+    c, F = fn.c, fn.src.full
+    names = scope(fn, fn.hi, inst)[0]
+    b = Branch()
+    b.n, b.ba, b.bb, b.cb, b.stmts = 0, body[0].a if body else fn.hi, fn.hi, fn.hi + 1, body
+    b.fa, b.fb, b.fbb, b.line, b.last = F[fn.lo], F[fn.hi] + 1, F[fn.hi], c[fn.lo].line, c[fn.hi].line
+    ch = Chain('elseif', [], fn.lo, fn.hi + 1)
+    ch.branches = [b]
+    info = analyse(fn, ch, b, names, set(watch))
+    return info.mentions, info.decl, names
+
+
+def _writes_first(fn, names, body, m, x):
+    """True if the first free mention c[m] of x in the statements body is an unconditional write: the target
+    of a plain assignment "x = ..." that is a statement of the top level, or the init statement of a for loop
+    there, and that mentions x nowhere else. Anything else is a read: a write inside an if, a loop body, a
+    switch, a block, a ternary, a short-circuit operand or a lambda; a mention inside a lambda; a compound
+    assignment, ++ or --; a reference or address that is taken; a call that gets x."""
+    c = fn.c
+    top = next(st for st in body if st.a <= m < st.b)
+    if top.kind == 'simple':
+        lo, hi = top.a, top.b - 1
+    else:
+        hp = head_parts(c, top) if top.kind == 'for' else []
+        lo, hi = hp[0][:2] if len(hp) >= 3 else (-1, -1)
+    arrows = _arrows(c, body[0].a, fn.hi)
+    return lo == m and hi > m + 1 and c[m + 1].text == '=' and not any(
+        c[j].kind == IDENT and c[j].text == x and _free(c, j, names, arrows) for j in range(m + 1, hi))
+
+
+class _Read(Exception):
+    pass
+
+
+def _carried_read(fn, names, body, x, shadowed):
+    """The code index of the first mention of x in the statements body that may see the value the handler was
+    given (no write before it on some path), or None. For the report only, not for the verdict: a write is a
+    plain assignment statement or for-init "x = ..." that mentions x nowhere else (anything else that mentions
+    x, a lambda, a call, a reference, reads it); a branch of an if writes only if both do (or the other one
+    leaves), a loop body or a case may not run. If the body declares a variable x somewhere (shadowed), the
+    first mention."""
+    c = fn.c
+    arrows = _arrows(c, body[0].a, fn.hi) if body else set()
+
+    def ments(lo, hi):
+        return [j for j in range(lo, hi) if c[j].kind == IDENT and c[j].text == x and _free(c, j, names, arrows)]
+    if shadowed:
+        m = ments(body[0].a, fn.hi) if body else []
+        return m[0] if m else None
+
+    def expr(lo, hi, w):
+        m = [] if w else ments(lo, hi)
+        if m:
+            raise _Read(m[0])
+        return w
+
+    def simple(lo, hi, w):
+        m = ments(lo, hi)
+        return True if m == [lo] and lo + 1 < hi and c[lo + 1].text == '=' else expr(lo, hi, w)
+
+    def seq(items, w):
+        for st in items:
+            w = one(st, w)
+        return w
+
+    def one(st, w):
+        k = st.kind
+        hp = head_parts(c, st) if st.head and k != 'case' else []
+        if k == 'simple':
+            return simple(st.a, st.b - 1, w)
+        if k == 'block':
+            return seq(st.kids, w)
+        if k == 'if':
+            for lo, hi, _ in hp:
+                w = expr(lo, hi, w)
+            outs = [one(kid, w) or _leaves(kid) for kid in st.kids]
+            return all(outs + [w] * (len(outs) == 1))
+        if k == 'for' and len(hp) >= 3:                 # (a continue reaches the increment and the do's condition
+            w = expr(hp[1][0], hp[1][1], simple(hp[0][0], hp[0][1], w))   # with less written: the state before the body)
+            one(st.kids[0], w)
+            for lo, hi, _ in hp[2:]:
+                expr(lo, hi, w)
+            return w
+        if k in ('for', 'while', 'switch', 'catch'):
+            for lo, hi, _ in hp:
+                w = expr(lo, hi, w)
+            kids = st.kids[0].kids if k == 'switch' and st.kids[0].kind == 'block' else st.kids
+            wk = w
+            for kid in kids:                            # (a case label starts again from the head's state)
+                wk = w if kid.kind in _LABELS else one(kid, wk)
+            return w
+        if k == 'do':
+            one(st.kids[0], w)
+            expr(st.head[0], st.head[1], w)
+            return w
+        if k == 'return':
+            expr(st.a, st.b, w)
+        if k in _JUMPS:
+            return True
+        if k == 'try':
+            for kid in st.kids:
+                one(kid, w)
+            return w
+        return seq(st.kids, w)                          # (a label)
+    try:
+        seq(body, False)
+    except _Read as e:
+        return e.args[0]
+    return None
+
+
+def _line_span(src, a, b, what):
+    """The text range of the whole lines of src that hold the code tokens [a, b), which must be alone there."""
+    text = src.text
+    lo, hi = text.rfind('\n', 0, src.code[a].start) + 1, text.find('\n', src.code[b - 1].end)
+    hi = len(text) if hi < 0 else hi + 1
+    if text[lo:src.code[a].start].strip() or text[src.code[b - 1].end:hi].strip():
+        raise Refuse('%s:%d: something else stands on the line of %s' % (src.rel, src.code[a].line, what))
+    return lo, hi
+
+
+def cmd_analyse(a):
+    tree, struct = Tree(a.root), a.struct
+    if not os.path.isfile(os.path.join(a.root, a.file)):
+        raise Usage('no such file: ' + a.file)
+    try:
+        return analyse_scratch(tree, a.file, a.function, struct, a.write)
+    except Refuse as e:
+        return refused(e, 'nothing written')
+
+
+def analyse_scratch(tree, file, function, struct, write):
+    """The analysis of M32 for a loop dispatcher (ARCHITECTURE.md 7.3); see ANALYSE in the module docstring."""
+    rels = []
+    for base, sub, files in os.walk(os.path.join(tree.root, 'src')):
+        sub[:] = sorted(x for x in sub if x[:1] != '.')
+        rels += [os.path.relpath(os.path.join(base, f), tree.root).replace(os.sep, '/') for f in sorted(files)
+                 if os.path.splitext(f)[1].lower() in T.SOURCE_EXT]
+    rels = [r for r in rels if struct.encode('latin-1') in tree.data(r)]
+    macros = macro_table(tree, ['src']) if os.path.isdir(os.path.join(tree.root, 'src')) else {}
+    defs = [(r, d) for r in rels for d in [struct_members(tree.src(r), struct)] if d]
+    if len(defs) != 1:
+        raise Refuse('%d definitions of struct %s under src' % (len(defs), struct))
+    srel, (_, _, _, members) = defs[0]
+    refs = [x for x, m in members.items() if m[1]]
+    if refs:
+        raise Refuse('%s: %s has members that are no plain values (%s): only mode "own" is analysed'
+                     % (srel, struct, ', '.join(refs)))
+    problems = []
+
+    def no_macros(fn):
+        problems.extend('%s: the macro %s, which the tool does not read' % (_where(t), t.text)
+                        for t in fn.c[fn.lo:fn.hi] if t.kind == IDENT and t.text in macros)
+    # the dispatcher: its scratch object, its binding lines, what it mentions besides them
+    dfn = Fn(tree.src(file), function, macros)
+    no_macros(dfn)
+    c = dfn.c
+    decl = [st for st in dfn.stmts if st.kind == 'simple' and len(texts(c, st.a, st.b)) == 3 and c[st.a].text == struct]
+    if len(decl) != 1:
+        raise Refuse('%s: %s declares %d objects "%s name;" at the top level of its body (one is analysed)'
+                     % (file, function, len(decl), struct))
+    inst = c[decl[0].a + 1].text
+    dbinds = {x: st for st in dfn.stmts for x in [_binding(c, st, inst, members)] if x}
+    skip = [(st.a, st.b) for st in list(dbinds.values()) + decl]
+    keep, passes = {}, []
+    for j in range(dfn.lo + 1, dfn.hi):
+        t = c[j]
+        if t.kind != IDENT or any(a <= j < b for a, b in skip) or not _free(c, j, {}):
+            continue
+        if t.text == inst:
+            if c[j + 1].text == '.' and c[j + 2].text in members:
+                keep.setdefault(c[j + 2].text, 'the dispatcher %s (%s:%d)' % (function, file, t.line))
+            else:
+                passes.append(t.line)
+        elif t.text in dbinds:
+            keep.setdefault(t.text, 'the dispatcher %s (%s:%d)' % (function, file, t.line))
+    # the handlers: every function under src that takes "STRUCT &"
+    handlers, uses = [], defaultdict(list)              # uses: {member: [(handler, kind, where)]}
+    for rel in rels:
+        src = tree.src(rel)
+        for k in src.chunks():
+            p = [t.text for t in k.tokens[k.params[0]:k.params[1]]] if k.kind == 'function' else []
+            at = next((n for n in range(len(p) - 2) if p[n:n + 2] == [struct, '&'] and _name(p[n + 2])), None)
+            if at is None:
+                continue
+            fn = Fn(src, k.name, macros)
+            no_macros(fn)
+            hc, P, binds = fn.c, p[at + 2], {}
+            for st in fn.stmts:
+                x = _binding(hc, st, P, members)
+                if x is not None and x not in binds:
+                    binds[x] = st
+            body = [st for st in fn.stmts if all(st is not b for b in binds.values())]
+            problems.extend('%s: %s mentions its scratch parameter %s outside its binding lines' % (
+                _where(hc[j]), fn.name, P) for st in body for j in range(st.a, st.b)
+                if hc[j].kind == IDENT and hc[j].text == P and _free(hc, j, {}))
+            mentions, declared, names = _first_mentions(fn, P, binds, body)
+            handlers.append((fn, binds))
+            for x in binds:                             # (a name bound and never mentioned is written first, vacuously)
+                ok = x not in mentions or _writes_first(fn, names, body, mentions[x], x)
+                r = None if ok else _carried_read(fn, names, body, x, x in declared)
+                uses[x].append((fn.name, ok, '%s:%d' % (rel, hc[mentions[x]].line) if x in mentions else rel,
+                                None if r is None else '%s:%d' % (rel, hc[r].line)))
+    if problems:
+        raise Refuse(*problems)
+    # the verdict per member
+    private, carried = [], 0
+    print('analyse %s: %d members (%s), dispatcher %s in %s, %d handlers in %d files' % (
+        struct, len(members), srel, function, file, len(handlers), len({h[0].src.rel for h in handlers})))
+    print('  the dispatcher binds %s; passes %s at line %s' % (' '.join(dbinds) or 'nothing', inst,
+                                                             ', '.join(map(str, passes)) or '(nowhere)'))
+    for x in members:
+        reads = ['%s (%s)' % (h, r) for h, _, _, r in uses[x] if r]
+        conds = ['%s (%s)' % (h, w) for h, ok, w, r in uses[x] if not ok and not r]
+        if x in keep or reads or conds:
+            carried += bool(reads)
+            print('  kept     %s: %s' % (x, '; '.join(
+                (['used by ' + keep[x]] if x in keep else []) + (['may read the value it is given: ' + ', '.join(reads)] if reads else [])
+                + (['writes it on every path before reading it, but not first at the top level: ' + ', '.join(conds)] if conds else []))))
+        else:
+            private.append(x)
+            print('  private  %s: %s' % (x, '%d handler%s write%s it first (%s)' % (
+                len(uses[x]), 's' * (len(uses[x]) != 1), 's' * (len(uses[x]) == 1), ', '.join(u[0] for u in uses[x]))
+                if uses[x] else 'no handler binds it'))
+    edits = defaultdict(list)                           # {rel: [(start, end, text)]}
+    if write and private:
+        ssrc = tree.src(srel)
+        for x in private:
+            mst = members[x][3]
+            text = ssrc.text[ssrc.code[mst.a].start:ssrc.code[mst.b - 1].end]
+            for fn, binds in handlers:
+                if x in binds:
+                    st = binds[x]
+                    edits[fn.src.rel].append((fn.c[st.a].start, fn.c[st.b - 1].end, text))
+            if x in dbinds:
+                edits[file].append(_line_span(dfn.src, dbinds[x].a, dbinds[x].b, 'the binding of ' + x) + ('',))
+            edits[srel].append(_line_span(ssrc, mst.a, mst.b, 'the member ' + x) + ('',))
+        files = {}
+        for rel, ed in edits.items():
+            out = tree.src(rel).text
+            for lo, hi, new in sorted(ed, reverse=True):
+                out = out[:lo] + new + out[hi:]
+            files[rel] = out.encode('latin-1')
+        _write(tree.root, tree, files)
+    print('ANALYSE: %d members of %s: %d private, %d kept (%d used by the dispatcher, %d maybe read before a handler '
+          'writes them); %s' % (len(members), struct, len(private), len(members) - len(private), len(keep), carried,
+                                'written: %s' % ', '.join(sorted(edits)) if edits else 'nothing written'))
+    return 0
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -4310,6 +4603,13 @@ def main(argv=None):
     s.add_argument('new')
     s.add_argument('job')
     s.set_defaults(fn=cmd_verify)
+    s = sub.add_parser('analyse')
+    s.add_argument('root')
+    s.add_argument('file')
+    s.add_argument('function')
+    s.add_argument('struct')
+    s.add_argument('--write', action='store_true', help='make the private members handler locals')
+    s.set_defaults(fn=cmd_analyse)
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:

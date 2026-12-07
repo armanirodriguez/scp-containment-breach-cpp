@@ -6,8 +6,8 @@ r"""Tests of extract.py. Python 3.11, standard library only.
 Without an argument: every chain shape, every substitution, both scratch modes, a second batch on an
 extracted tree, every refusal (each must write nothing), the proof against tampered results, and one case
 per finding of the adversarial test rounds (t_round1, t_round2, t_round3, t_hardening1, t_hardening2, t_hardening3, t_hardening4, and t_trials for the trial
-extractions: each fails on the tool as it was before its fix), all
-on small C++ inputs this file writes into a temporary directory.
+extractions: each fails on the tool as it was before its fix), and the analysis of M32 (t_analyse: one member per
+case of the rule, --write, the refusals), all on small C++ inputs this file writes into a temporary directory.
 With SNAPSHOT_ROOT (a checkout of commit 0f84260, the state the tool was last checked against; any later commit
 has other chains): also "survey" on every dispatcher of src/game (must not crash, must account for every
 branch, must find the known number of branches), a made-up job that takes every chain as a whole (planned
@@ -3064,6 +3064,205 @@ def t_real(snap):
     check(len([f for f in changed if f.startswith('src/game/')]) == 4, 'the four dispatchers changed', '\n'.join(changed))
 
 
+# ------------------------------------------------------------------------------------------- analyse
+
+AN_STRUCT = cpp('''
+#pragma once
+struct Scratch {
+    int a = 0;
+    int b = 0;
+    int c = 0;
+    int d = 0;
+    int e = 0;
+    int f = 0;
+    int g = 0;
+    int h = 0;
+    int k = 0;
+    int m = 0;
+    int q = 0;
+    int u = 0;
+    int v = 0;
+    int w = 0;
+    int blk = 0;
+    int pro = 0;
+    int tail = 0;
+    int cond = 0;
+    int mixed = 0;
+    int shadow = 0;
+    int lam = 0;
+    std::string str = "";
+    int ifelse = 0;
+    int lv = 0;
+    int carry = 0;
+    int unused = 0;
+};
+''')
+
+AN_DISPATCH = cpp('''
+#include "s.h"
+
+void Dispatch() {
+    Scratch s;
+    int &pro = s.pro;
+    int &a = s.a;
+    int &tail = s.tail;
+    int &cond = s.cond;
+    pro = 1; // prologue
+    for (Ev *ev = first(); ev != nullptr && cond < 3; ev = next(ev)) {
+        hooks(ev)(*ev, s);
+    }
+    tail++; // tail
+}
+''')
+
+AN_HANDLERS = cpp('''
+#include "s.h"
+
+static void hOne(Ev &ev, Scratch &s) {
+    int &a = s.a;
+    int &b = s.b;
+    int &c = s.c;
+    int &d = s.d;
+    int &e = s.e;
+    int &f = s.f;
+    int &g = s.g;
+    int &h = s.h;
+    int &k = s.k;
+    int &m = s.m;
+    int &q = s.q;
+    int &u = s.u;
+    int &v = s.v;
+    int &w = s.w;
+    int &blk = s.blk;
+    int &cond = s.cond;
+    int &mixed = s.mixed;
+    int &shadow = s.shadow;
+    int &lam = s.lam;
+    std::string &str = s.str;
+    int &ifelse = s.ifelse;
+    int &lv = s.lv;
+    int &carry = s.carry;
+    a = ev.x;
+    for (b = 0; b < 3; b++) use(b);
+    if (ev.y) c = 1;
+    while (more()) {
+        d = 1;
+    }
+    use(d); // d after the loop
+    switch (ev.z) {
+        case 1:
+            e = 1;
+            break;
+    }
+    ev.y ? (f = 1) : (f = 2);
+    ev.y && (g = 1);
+    [&] { h = 1; }();
+    [&] { use(k); }();
+    k = 1;
+    fill(m);
+    m = 2;
+    int *pq = &q;
+    q = 1;
+    u += 1;
+    v++;
+    w = w + 1;
+    {
+        blk = 1;
+    }
+    cond = 0;
+    mixed = 1;
+    {
+        int shadow = 2;
+        use(shadow);
+    }
+    shadow = 3;
+    lam = 4;
+    [=] { return lam; }();
+    str = "x";
+    if (ev.y) {
+        ifelse = 1;
+    } else {
+        ifelse = 2;
+    }
+    use(ifelse);
+    if (ev.y) {
+        lv = 1;
+    } else {
+        return;
+    }
+    use(lv);
+    if (ev.y) carry = 1;
+    use(carry); // carry
+}
+
+static void hTwo(Ev &ev, Scratch &s) {
+    int &a = s.a;
+    int &mixed = s.mixed;
+    a = 5;
+    use(mixed); // mixed
+}
+''')
+
+
+def t_analyse():
+    """The analysis of M32: one member per case of the rule, the report, --write, a refusal."""
+    root = tree({'src/game/s.h': AN_STRUCT, 'src/game/d.cpp': AN_DISPATCH, 'src/content/h.cpp': AN_HANDLERS})
+    before = state(root)
+    code, out = run('analyse', root, 'src/game/d.cpp', 'Dispatch', 'Scratch')
+    check(code == 0 and last(out) == 'ANALYSE: 26 members of Scratch: 6 private, 20 kept (3 used by the dispatcher, 12 maybe read before '
+          'a handler writes them); nothing written', 'analyse: the verdict', out)
+    check(state(root) == before, 'analyse without --write wrote something', out)
+    lines = {x.split(':')[0].split()[1]: x.split()[0] for x in out.splitlines() if x.startswith(('  kept ', '  private '))}
+    want = {x: 'private' for x in ('a', 'b', 'shadow', 'lam', 'str', 'unused')}
+    check({x for x, v in lines.items() if v == 'private'} == set(want) and len(lines) == 26, 'analyse: private members', out)
+    h = 'src/content/h.cpp:%d'
+    for needle in ('  private  a: 2 handlers write it first (hOne, hTwo)\n', '  private  unused: no handler binds it\n',
+                   '  kept     pro: used by the dispatcher Dispatch (src/game/d.cpp:%d)\n' % line_of(AN_DISPATCH, 'pro = 1;'),
+                   '  kept     tail: used by the dispatcher Dispatch (src/game/d.cpp:%d)\n' % line_of(AN_DISPATCH, 'tail++;'),
+                   '  kept     cond: used by the dispatcher Dispatch (src/game/d.cpp:%d)\n' % line_of(AN_DISPATCH, 'cond < 3'),
+                   '  kept     ifelse: writes it on every path before reading it, but not first at the top level: hOne (%s)\n'
+                   % h % line_of(AN_HANDLERS, 'ifelse = 1;'),
+                   '  kept     lv: writes it on every path before reading it, but not first at the top level: hOne (%s)\n'
+                   % h % line_of(AN_HANDLERS, 'lv = 1;'),
+                   '  kept     blk: writes it on every path before reading it, but not first at the top level: hOne',
+                   '  kept     carry: may read the value it is given: hOne (%s)\n' % h % line_of(AN_HANDLERS, 'use(carry);'),
+                   '  kept     d: may read the value it is given: hOne (%s)\n' % h % line_of(AN_HANDLERS, 'use(d);'),
+                   '  kept     c: writes it on every path before reading it, but not first at the top level: hOne (%s)\n'
+                   % h % line_of(AN_HANDLERS, 'if (ev.y) c'),
+                   '  kept     e: writes it on every path before reading it, but not first at the top level: hOne (%s)\n'
+                   % h % line_of(AN_HANDLERS, 'e = 1;'),
+                   '  kept     mixed: may read the value it is given: hTwo (%s)\n' % h % line_of(AN_HANDLERS, 'use(mixed)'),
+                   '  kept     k: may read the value it is given: hOne (%s)\n' % h % line_of(AN_HANDLERS, 'use(k)'),
+                   '  kept     w: may read the value it is given: hOne (%s)\n' % h % line_of(AN_HANDLERS, 'w = w + 1;'),
+                   'the dispatcher binds pro a tail cond; passes s at line %d\n' % line_of(AN_DISPATCH, 'hooks(ev)')):
+        check(needle in out, 'analyse: the report lacks "%s"' % needle.strip(), out)
+    for x in ('f', 'g', 'h', 'm', 'q', 'u', 'v'):                       # ternary, &&, lambda, reference, address, +=, ++
+        check('  kept     %s: may read the value it is given: hOne' % x in out, 'analyse: %s is not kept as read' % x, out)
+    # --write: the private members become handler locals; the struct and the dispatcher lose them
+    code, out = run('analyse', root, 'src/game/d.cpp', 'Dispatch', 'Scratch', '--write')
+    check(code == 0 and last(out).endswith('; written: src/content/h.cpp, src/game/d.cpp, src/game/s.h'), 'analyse --write', out)
+    H, D, S = text(root, 'src/content/h.cpp'), text(root, 'src/game/d.cpp'), text(root, 'src/game/s.h')
+    check(H.count('\tint a = 0;\n') == 2 and '\tint b = 0;\n\tint &c = s.c;\n' in H and '\tint shadow = 0;\n\tint lam = 0;\n\tstd::string str = "";\n'
+          in H and 'int &a' not in H, 'analyse --write: the handler locals', H)
+    check('int &a' not in D and '\tScratch s;\n\tint &pro = s.pro;\n\tint &tail = s.tail;\n' in D, 'analyse --write: the dispatcher', D)
+    check(all(' %s = ' % x not in S for x in want) and '\tint c = 0;\n' in S and S.count(' = ') == 20, 'analyse --write: the struct', S)
+    check(not [f for f in state(root) if f.endswith('.extract_tmp')], 'analyse --write left a temporary file')
+    code, out = run('analyse', root, 'src/game/d.cpp', 'Dispatch', 'Scratch')
+    check(code == 0 and last(out).startswith('ANALYSE: 20 members of Scratch: 0 private, 20 kept'), 'analyse after --write', out)
+    # refusals write nothing
+    for name, files, needle in (
+            ('the scratch parameter used otherwise', {'src/content/h.cpp': AN_HANDLERS.replace('use(mixed); // mixed', 'other(s);')},
+             'hTwo mentions its scratch parameter s outside its binding lines'),
+            ('a reference member', {'src/game/s.h': AN_STRUCT.replace('int a = 0;', 'int &a;')}, 'only mode "own" is analysed'),
+            ('no scratch object', {'src/game/d.cpp': AN_DISPATCH.replace('Scratch s;', 'Scratch s{};')}, 'declares 0 objects')):
+        files = dict({'src/game/s.h': AN_STRUCT, 'src/game/d.cpp': AN_DISPATCH, 'src/content/h.cpp': AN_HANDLERS}, **files)
+        root = tree(files)
+        before = state(root)
+        code, out = run('analyse', root, 'src/game/d.cpp', 'Dispatch', 'Scratch', '--write')
+        check(code == 1 and last(out).startswith('EXTRACT: FAILED (refused') and needle in out, 'analyse refuses %s' % name, out)
+        check(state(root) == before, 'analyse --write wrote something although it refused %s' % name, out)
+
+
 def main():
     global TMP
     snap = sys.argv[1] if len(sys.argv) > 1 else None
@@ -3073,7 +3272,7 @@ def main():
     TMP = tempfile.mkdtemp(prefix='extract_test_')
     try:
         for t in (t_flat, t_flat_batches, t_flat_refs_and_crlf, t_elseif, t_elseif_in_loop, t_series, t_switch, t_mentions, t_refusals, t_tamper,
-                  t_survey, t_round1, t_round2, t_round3, t_hardening1, t_hardening2, t_hardening3, t_hardening4, t_trials):
+                  t_survey, t_round1, t_round2, t_round3, t_hardening1, t_hardening2, t_hardening3, t_hardening4, t_trials, t_analyse):
             t()
             print('ok   %s' % t.__name__[2:])
         if snap:
