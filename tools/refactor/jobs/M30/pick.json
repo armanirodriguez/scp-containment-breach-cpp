@@ -1,0 +1,35 @@
+{
+ "source": {
+  "file": "src/game/item/item_system.cpp",
+  "function": "PickItem",
+  "key": "item->itemtemplate->tempname"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static PickResult NAME(core::Ref<Item> &item, Game &g, PickScratch &s)",
+  "params": [
+   "item",
+   "g"
+  ],
+  "prefix": "pick",
+  "file": "src/content/items/inventory.cpp"
+ },
+ "scratch": {
+  "struct": "PickScratch",
+  "param": "s",
+  "mode": "refs",
+  "file": "src/content/items/items.h"
+ },
+ "subst": {
+  "end": "return PickResult::Next;",
+  "break": "return PickResult::Leave;",
+  "return": "return PickResult::EndPick;"
+ },
+ "replacement": "if (const ItemKind *kind = g.reg.itemKinds.find(item->itemtemplate->tempname); kind != nullptr && kind->onPick) {\n\tPickResult result = kind->onPick(item, g, s);\n\tif (result == PickResult::EndPick) return;\n\tif (result == PickResult::Leave) break;\n}",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/items/inventory.cpp",
+  "function": "registerPick",
+  "line": "content::set(reg, \"KEY\", &ItemKind::onPick, NAME);"
+ }
+}

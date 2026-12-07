@@ -92,7 +92,163 @@ static void registerWorn(core::Registry<ItemKind> &reg) {
 	content::set(reg, "scp427", &ItemKind::isWorn, wornScp427);
 }
 
+static PickResult pick1123(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	bbRef<Event> &e = s.e;
+	if (!(Wearing714 == 1)) {
+		if (PlayerRoom->roomTemplate->Name != "room1123") {
+			ShowEntity(Light);
+			LightFlash = 7.0f;
+			PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Touch.ogg"));
+			DeathMSG = "Subject D-9341 was shot dead after attempting to attack a member of Nine-Tailed Fox. Surveillance tapes show that the subject had been ";
+			DeathMSG = DeathMSG + "wandering around the site approximately 9 minutes prior, shouting the phrase " + Chr(34) + "get rid of the four pests" + Chr(34);
+			DeathMSG += " in chinese. SCP-1123 was found in [REDACTED] nearby, suggesting the subject had come into physical contact with it. How ";
+			DeathMSG += "exactly SCP-1123 was removed from its containment chamber is still unknown.";
+			Kill();
+		}
+		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+			if (e->EventName == "room1123") {
+				if (bbEq(e->EventState, 0.0f)) {
+					ShowEntity(Light);
+					LightFlash = 3.0f;
+					PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Touch.ogg"));
+				}
+				e->EventState = Max(1.0f, e->EventState);
+
+				break;
+			}
+		}
+	}
+
+	return PickResult::EndPick;
+}
+
+static PickResult pickKillbat(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	ShowEntity(Light);
+	LightFlash = 1.0f;
+	PlaySound_Strict(IntroSFX(11));
+	DeathMSG = "Subject D-9341 found dead inside SCP-914's output booth next to what appears to be an ordinary nine-volt battery. The subject is covered in severe ";
+	DeathMSG += "electrical burns, and assumed to be killed via an electrical shock caused by the battery. The battery has been stored for further study.";
+	Kill();
+	return PickResult::Next;
+}
+
+static PickResult pickScp148(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	GiveAchievement(Achv::Scp148);
+	return PickResult::Next;
+}
+
+static PickResult pickScp513(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	GiveAchievement(Achv::Scp513);
+	return PickResult::Next;
+}
+
+static PickResult pickScp860(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	GiveAchievement(Achv::Scp860);
+	return PickResult::Next;
+}
+
+static PickResult pickKey6(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	GiveAchievement(Achv::Omni);
+	return PickResult::Next;
+}
+
+static PickResult pickVeryfinevest(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	Msg = "The vest is too heavy to pick up.";
+	MsgTimer = 420.0f;
+	return PickResult::Leave;
+}
+
+static PickResult pickFirstaid(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	item->state = 0.0f;
+	return PickResult::Next;
+}
+
+static PickResult pickNavigator(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	if (item->itemtemplate->name == "S-NAV Navigator Ultimate") GiveAchievement(Achv::Snav);
+	return PickResult::Next;
+}
+
+static PickResult pickHazmatsuit(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	int &z = s.z;
+	int &canpickitem = s.canpickitem;
+	canpickitem = 1;
+	for (z = 0; z <= MaxItemAmount - 1; z++) {
+		if (Inventory(z) != nullptr) {
+			if (Inventory(z)->itemtemplate->tempname == "hazmatsuit" || Inventory(z)->itemtemplate->tempname == "hazmatsuit2" || Inventory(z)->itemtemplate->tempname == "hazmatsuit3") {
+				canpickitem = 0;
+				break;
+			} else if (Inventory(z)->itemtemplate->tempname == "vest" || Inventory(z)->itemtemplate->tempname == "finevest") {
+				canpickitem = 2;
+				break;
+			}
+		}
+	}
+
+	if (canpickitem == 0) {
+		Msg = "You are not able to wear two hazmat suits at the same time.";
+		MsgTimer = 350.0f;
+		return PickResult::EndPick;
+	} else if (canpickitem == 2) {
+		Msg = "You are not able to wear a vest and a hazmat suit at the same time.";
+		MsgTimer = 350.0f;
+		return PickResult::EndPick;
+	} else {
+		// TakeOffStuff(1+16)
+		SelectedItem = item;
+	}
+	return PickResult::Next;
+}
+
+static PickResult pickVest(core::Ref<Item> &item, Game &g, PickScratch &s) {
+	int &z = s.z;
+	int &canpickitem = s.canpickitem;
+	canpickitem = 1;
+	for (z = 0; z <= MaxItemAmount - 1; z++) {
+		if (Inventory(z) != nullptr) {
+			if (Inventory(z)->itemtemplate->tempname == "vest" || Inventory(z)->itemtemplate->tempname == "finevest") {
+				canpickitem = 0;
+				break;
+			} else if (Inventory(z)->itemtemplate->tempname == "hazmatsuit" || Inventory(z)->itemtemplate->tempname == "hazmatsuit2" || Inventory(z)->itemtemplate->tempname == "hazmatsuit3") {
+				canpickitem = 2;
+				break;
+			}
+		}
+	}
+
+	if (canpickitem == 0) {
+		Msg = "You are not able to wear two vests at the same time.";
+		MsgTimer = 350.0f;
+		return PickResult::EndPick;
+	} else if (canpickitem == 2) {
+		Msg = "You are not able to wear a vest and a hazmat suit at the same time.";
+		MsgTimer = 350.0f;
+		return PickResult::EndPick;
+	} else {
+		// TakeOffStuff(2)
+		SelectedItem = item;
+	}
+	return PickResult::Next;
+}
+
 static void registerPick(core::Registry<ItemKind> &reg) {
+	content::set(reg, "1123", &ItemKind::onPick, pick1123);
+	content::set(reg, "killbat", &ItemKind::onPick, pickKillbat);
+	content::set(reg, "scp148", &ItemKind::onPick, pickScp148);
+	content::set(reg, "scp513", &ItemKind::onPick, pickScp513);
+	content::set(reg, "scp860", &ItemKind::onPick, pickScp860);
+	content::set(reg, "key6", &ItemKind::onPick, pickKey6);
+	content::set(reg, "veryfinevest", &ItemKind::onPick, pickVeryfinevest);
+	content::set(reg, "firstaid", &ItemKind::onPick, pickFirstaid);
+	content::set(reg, "finefirstaid", &ItemKind::onPick, pickFirstaid);
+	content::set(reg, "veryfinefirstaid", &ItemKind::onPick, pickFirstaid);
+	content::set(reg, "firstaid2", &ItemKind::onPick, pickFirstaid);
+	content::set(reg, "navigator", &ItemKind::onPick, pickNavigator);
+	content::set(reg, "nav", &ItemKind::onPick, pickNavigator);
+	content::set(reg, "hazmatsuit", &ItemKind::onPick, pickHazmatsuit);
+	content::set(reg, "hazmatsuit2", &ItemKind::onPick, pickHazmatsuit);
+	content::set(reg, "hazmatsuit3", &ItemKind::onPick, pickHazmatsuit);
+	content::set(reg, "vest", &ItemKind::onPick, pickVest);
+	content::set(reg, "finevest", &ItemKind::onPick, pickVest);
 }
 
 static void dropGasmask(core::Ref<Item> &item, Game &g) {

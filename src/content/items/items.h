@@ -46,7 +46,11 @@ enum class UseResult {
 
 // The locals of PickItem that the pick handlers use, bound by reference, as HudScratch. extract.py writes the
 // members.
-struct PickScratch {};
+struct PickScratch {
+	bbRef<Event> &e;
+	int &z;
+	int &canpickitem;
+};
 
 // What a pick handler tells PickItem. Next: PickItem goes on after its tempname chain and puts the item into the
 // free slot, as after any branch. Leave: PickItem leaves its slot loop without taking the item and still runs its
