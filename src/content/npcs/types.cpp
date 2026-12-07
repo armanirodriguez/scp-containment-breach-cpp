@@ -3,7 +3,7 @@
 
 // The NPC types of the base game (docs/ARCHITECTURE.md 7.4). extract.py moves their hooks here from the chains
 // of CreateNPC (npc/npc_system.cpp), NPCSpeedChange and Console_SpawnNPC (npc/ai.cpp) and from the realType
-// switch of UpdateMTFUnit (npc/mtf.cpp), with the jobs in tools/refactor/jobs/M17. Each hook is the body of its
+// switch of UpdateMTFUnit (npc/mtf.cpp, since M20 content/npcs/mtf_unit.cpp), with the jobs in tools/refactor/jobs/M17. Each hook is the body of its
 // branch, token for token.
 
 // What a handler of the realType switch writes into realType: the name of its kind in UpdateMTFUnit's message.

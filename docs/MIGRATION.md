@@ -341,7 +341,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: M (about 1.8k lines moved). Risk: Low. Depends on: M19.*
 
-**Status:** pending.
+**Status:** done (30ea3de moved npc/mtf.cpp, which held exactly these four functions, unchanged to src/content/npcs/mtf_unit.cpp: tokdiff moves identical; then a comment commit). The functions keep their names and their declarations in npc/npc.h. No scenario was added: fixes_npcs and play both update MTF units (NPCtypeMTF 13674 and 19086 times).
 
 **Changes.** Move UpdateMTFUnit, TeleportMTFGroup, PlayMTFSound and UpdateMTF into content/npcs/mtf_unit.cpp. Moves only: the realType names already come from NpcType::mtfName (M17).
 

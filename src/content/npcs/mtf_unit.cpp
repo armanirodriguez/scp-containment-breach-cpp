@@ -1,5 +1,10 @@
 #include "game.h"
 
+// The MTF unit (docs/ARCHITECTURE.md 7.4), moved here unchanged from npc/mtf.cpp in M20. UpdateMTF, called once a
+// frame, spawns the unit of three at the Gate A entrance and plays the announcements; UpdateMTFUnit updates one
+// member of the unit (updateMtf in content/npcs/update.cpp calls it), with its helpers TeleportMTFGroup and
+// PlayMTFSound. They keep their Blitz names and their declarations in npc/npc.h.
+
 void TeleportMTFGroup(bbRef<Npc> n) {
 	bbRef<Npc> n2;
 
