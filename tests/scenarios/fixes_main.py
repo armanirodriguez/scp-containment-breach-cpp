@@ -218,11 +218,12 @@ s.add('wait 17000').log('A10 end screen').shot('a10_end')
 # 66) it wrote "Unknown Stream" and UpdateMusic started the ending music a second time over it. With custom music
 # on (playmusic) the ending music played over the custom track. The MAIN MENU button, the end of the credits and the
 # menu music after the breath (16.4 s) must sound as before.
-def ending_to_new_game(name):
+def ending_to_new_game(name, esc=True):
     s.click(675, 452).add('wait 2000').log('MS credits before ' + name)   # MAIN MENU on the end screen
     s.key(57).log('MS main menu before ' + name).add('wait 22000')       # any key ends the credits; the breath,
     s.log('MS menu music before ' + name).new_game(name=name)           # then the menu music
-    s.pause().pause()   # NullGame left AchievementsMenu at -1, which shows the pause menu, not THE END, until Esc
+    if esc:
+        s.pause().pause()   # NullGame left AchievementsMenu at -1, which shows the pause menu, not THE END, until Esc
 
 
 ending_to_new_game('fixes2')
@@ -232,5 +233,12 @@ s.add('key 61 tap', 'frames 20').log('MS console').shot('ms_console').key(61)
 ending_to_new_game('fixes3')
 s.con('playmusic ../049chase.ogg').add('wait 3000').log('MS custom music')
 s.con('ending a1').add('wait 12000').log('MS ending with custom music')
+
+# The end screen after a return to the main menu: NullGame sets AchievementsMenu to -1, and the end screen showed its
+# statistics and its ACHIEVEMENTS and MAIN MENU buttons only for 0, while the pause menu treats -1 as closed: unless
+# Esc had been pressed in that game, the end screen drew the pause menu under THE END. A fourth game without Esc.
+s.add('wait 5000').log('AM end screen of fixes3')
+ending_to_new_game('fixes4', esc=False)
+s.con('ending a1').add('wait 17000').log('AM end screen without Esc').shot('am_end')
 
 s.save()
