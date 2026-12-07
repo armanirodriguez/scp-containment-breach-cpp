@@ -48,9 +48,9 @@ struct NpcCreateScratch {
 
 // The locals of UpdateNPCs that the update hooks use (CONVENTIONS.md 4.15): one object per call, shared by all
 // NPCs of the loop, as the locals were. extract.py writes the members. By the rule of docs/ARCHITECTURE.md 7.3 only
-// RN could be a local (of updateScp372, M32: tools/refactor/extract.py analyse): every other hook that uses one
-// writes it first inside an if. Each member names who reads the value it carries in from an earlier NPC of the loop;
-// "nobody" means that every hook writes it before reading it, on every path.
+// RN could be a local (of updateScp372, M32: tools/refactor/extract.py analyse): every other member is bound by a
+// hook that does not write it first at its top level. Each member names who reads the value it carries in from an
+// earlier NPC of the loop; "nobody" means that every hook writes it before reading it, on every path.
 struct NpcScratch {
 	int temp = 0; // carried value read by: nobody
 	int pvt = 0; // BUG?: read by updateGuard: state 4 calls EntityVisible(pvt, Collider) unset (an earlier hook's freed pivot, or 0)

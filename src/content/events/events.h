@@ -21,9 +21,9 @@ enum class EventFlow {
 
 // The former locals of UpdateEvents that the update code uses, zeroed once per call of UpdateEvents as they were:
 // a value can flow from one event's update into the next one's (CONVENTIONS.md 4.15). By the rule of
-// docs/ARCHITECTURE.md 7.3 none of them can be a handler local (M32, tools/refactor/extract.py analyse): every
-// handler that uses one writes it first inside an if. Each member names who reads the value it carries in from an
-// earlier event of the loop; "nobody" means that every handler writes it before reading it, on every path.
+// docs/ARCHITECTURE.md 7.3 none can be a handler local (M32, tools/refactor/extract.py analyse): each is bound by
+// a handler that does not write it first at its top level. Each member names who reads the value it carries in from
+// an earlier event of the loop; "nobody" means that every handler writes it before reading it, on every path.
 struct EventScratch {
 	int tex = 0; // carried value read by: nobody
 	int ia = 0; // carried value read by: nobody
