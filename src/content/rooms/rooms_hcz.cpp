@@ -6,8 +6,8 @@
 // its branch, token for token.
 
 static void fillRoom079(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d = s.d;
-	bbRef<Decal> &de = s.de;
+	bbRef<Door> d;
+	bbRef<Decal> de;
 	d = CreateDoor(r->zone, r->x, -448.0f * RoomScale, r->z + 1136.0f * RoomScale, 0.0f, r, 0, 1, 4);
 	d->dir = 1;
 	d->AutoClose = 0;
@@ -54,10 +54,10 @@ static void fillRoom079(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2pit(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Emitter> &em = s.em;
+	bbRef<Emitter> em;
 	int &i = s.i;
-	int &xtemp = s.xtemp;
-	int &ztemp = s.ztemp;
+	int xtemp = 0;
+	int ztemp = 0;
 	i = 0;
 	for (xtemp = -1; xtemp <= 1; xtemp += 2) {
 		for (ztemp = -1; ztemp <= 1; ztemp++) {
@@ -94,9 +94,9 @@ static void fillRoom3tunnel(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2shaft(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d = s.d;
-	bbRef<Decal> &de = s.de;
-	bbRef<Item> &it = s.it;
+	bbRef<Door> d;
+	bbRef<Decal> de;
+	bbRef<Item> it;
 	d = CreateDoor(r->zone, r->x + 1552.0f * RoomScale, r->y, r->z + 552.0f * RoomScale, 0.0f, r, 0, 0);
 	PositionEntity(d->buttons[0], EntityX(d->buttons[0], 1), EntityY(d->buttons[0], 1), r->z + 518.0f * RoomScale, 1);
 	PositionEntity(d->buttons[1], EntityX(d->buttons[1], 1), EntityY(d->buttons[1], 1), r->z + 575.0f * RoomScale, 1);
@@ -139,10 +139,10 @@ static void fillRoom2shaft(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2nuke(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &n = s.n;
-	bbRef<Door> &d = s.d;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
+	int n = 0;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
 	int &i = s.i;
 	// "tuulikaapin" ovi
 	d = CreateDoor(r->zone, r->x + 576.0f * RoomScale, 0.0f, r->z + 152.0f * RoomScale, 90.0f, r, 0, 0, 5);
@@ -214,10 +214,10 @@ static void fillRoom2nuke(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2tunnel(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &temp = s.temp;
-	bbRef<Door> &d = s.d;
-	bbRef<Decal> &de = s.de;
-	bbRef<Item> &it = s.it;
+	int temp = 0;
+	bbRef<Door> d;
+	bbRef<Decal> de;
+	bbRef<Item> it;
 	r->Objects[0] = CreatePivot();
 	PositionEntity(r->Objects[0], r->x + 2640.0f * RoomScale, -2496.0f * RoomScale, r->z + 400.0f * RoomScale);
 	EntityParent(r->Objects[0], r->obj);
@@ -262,11 +262,11 @@ static void fillRoom2tunnel(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fill008(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &Glasstex = s.Glasstex;
-	bbRef<Door> &d = s.d;
-	bbRef<Door> &d2 = s.d2;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
+	int Glasstex = 0;
+	bbRef<Door> d;
+	bbRef<Door> d2;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
 	// the container
 	r->Objects[0] = CreatePivot(r->obj);
 	PositionEntity(r->Objects[0], r->x + 292.0f * RoomScale, 130.0f * RoomScale, r->z + 516.0f * RoomScale, 1);
@@ -355,11 +355,11 @@ static void fill008(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom035(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Emitter> &em = s.em;
-	int &n = s.n;
-	bbRef<Door> &d = s.d;
-	bbRef<Door> &d2 = s.d2;
-	bbRef<Item> &it = s.it;
+	bbRef<Emitter> em;
+	int n = 0;
+	bbRef<Door> d;
+	bbRef<Door> d2;
+	bbRef<Item> it;
 	int &i = s.i;
 	d = CreateDoor(r->zone, r->x - 296.0f * RoomScale, 0.0f, r->z - 672.0f * RoomScale, 180.0f, r, 1, 0, 5);
 	d->AutoClose = 0;
@@ -456,9 +456,9 @@ static void fillRoom035(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom513(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d = s.d;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
 	d = CreateDoor(r->zone, r->x - 704.0f * RoomScale, 0.0f, r->z + 304.0f * RoomScale, 0.0f, r, 0, 0, 2);
 	d->AutoClose = 0; // : d\buttons[0] = False
 	PositionEntity(d->buttons[0], EntityX(d->buttons[0], 1), EntityY(d->buttons[0], 1), r->z + 288.0f * RoomScale, 1);
@@ -478,9 +478,9 @@ static void fillRoom513(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom966(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d = s.d;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
 	d = CreateDoor(r->zone, r->x - 400.0f * RoomScale, 0.0f, r->z, -90.0f, r, 0, 0, 3);
 	d = CreateDoor(r->zone, r->x, 0.0f, r->z - 480.0f * RoomScale, 180.0f, r, 0, 0, 3);
 	// : d\buttons[0] = False
@@ -511,9 +511,9 @@ static void fillRoom966(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom049(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &n = s.n;
-	bbRef<Door> &d = s.d;
-	bbRef<Item> &it = s.it;
+	int n = 0;
+	bbRef<Door> d;
+	bbRef<Item> it;
 	int &i = s.i;
 	r->Objects[0] = CreatePivot(r->obj);
 	PositionEntity(r->Objects[0], r->x + 640.0f * RoomScale, 240.0f * RoomScale, r->z + 656.0f * RoomScale, 1);
@@ -673,7 +673,7 @@ static void fillRoom2pipes(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom3pit(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Emitter> &em = s.em;
+	bbRef<Emitter> em;
 	em = CreateEmitter(r->x + 512.0f * RoomScale, -76.0f * RoomScale, r->z - 688.0f * RoomScale, 0);
 	TurnEntity(em->Obj, -90.0f, 0.0f, 0.0f);
 	EntityParent(em->Obj, r->obj);
@@ -695,8 +695,8 @@ static void fillRoom3pit(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2servers(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &n = s.n;
-	bbRef<Door> &d = s.d;
+	int n = 0;
+	bbRef<Door> d;
 	int &i = s.i;
 	d = CreateDoor(0, r->x, 0.0f, r->z, 0.0f, r, 0, 2, 0);
 	d->locked = 1;
@@ -769,10 +769,10 @@ static void fillRoom2servers(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillTestroom(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
-	int &xtemp = s.xtemp;
-	int &ztemp = s.ztemp;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
+	int xtemp = 0;
+	int ztemp = 0;
 	for (xtemp = 0; xtemp <= 1; xtemp++) {
 		for (ztemp = -1; ztemp <= 1; ztemp++) {
 			r->Objects[xtemp * 3 + (ztemp + 1)] = CreatePivot();
@@ -797,9 +797,9 @@ static void fillTestroom(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillCoffin(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d = s.d;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
 	int &i = s.i;
 	d = CreateDoor(r->zone, r->x, 0.0f, r->z - 448.0f * RoomScale, 0.0f, r, 0, 1, 2);
 	d->AutoClose = 0;
@@ -858,10 +858,10 @@ static void fillCoffin(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom106(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &n = s.n;
-	bbRef<Door> &d = s.d;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Item> &it = s.it;
+	int n = 0;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<Item> it;
 	int &i = s.i;
 	it = CreateItem("Level 5 Key Card", "key5", r->x - 752.0f * RoomScale, r->y - 592.0f * RoomScale, r->z + 3026.0f * RoomScale);
 	EntityParent(it->collider, r->obj);
@@ -978,7 +978,7 @@ static void fillRoom106(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom3z2(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Room> &r2 = s.r2;
+	bbRef<Room> r2;
 	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
 		if (r2->roomTemplate->Name == r->roomTemplate->Name && r2 != r) {
 			r->Objects[0] = CopyEntity(r2->Objects[0], r->obj);
@@ -992,9 +992,9 @@ static void fillRoom3z2(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2cpit(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Emitter> &em = s.em;
-	bbRef<Door> &d = s.d;
-	bbRef<Item> &it = s.it;
+	bbRef<Emitter> em;
+	bbRef<Door> d;
+	bbRef<Item> it;
 	em = CreateEmitter(r->x + 512.0f * RoomScale, -76.0f * RoomScale, r->z - 688.0f * RoomScale, 0);
 	TurnEntity(em->Obj, -90.0f, 0.0f, 0.0f);
 	EntityParent(em->Obj, r->obj);

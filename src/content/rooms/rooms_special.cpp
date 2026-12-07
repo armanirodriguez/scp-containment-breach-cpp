@@ -8,8 +8,8 @@
 // token for token.
 
 static void fillGatea(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d2 = s.d2;
-	bbRef<Room> &r2 = s.r2;
+	bbRef<Door> d2;
+	bbRef<Room> r2;
 	r->RoomDoors[2] = CreateDoor(r->zone, r->x - 4064.0f * RoomScale, r->y - 1280.0f * RoomScale, r->z + 3952.0f * RoomScale, 0.0f, r, 0);
 	r->RoomDoors[2]->AutoClose = 0;
 	r->RoomDoors[2]->open = 0;
@@ -128,7 +128,7 @@ static void fillGatea(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillCheckpoint1(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<SecurityCam> &sc = s.sc;
+	bbRef<SecurityCam> sc;
 	r->RoomDoors[0] = CreateDoor(0, r->x + 48.0f * RoomScale, 0.0f, r->z - 128.0f * RoomScale, 0.0f, r, 0, 0, 3);
 	PositionEntity(r->RoomDoors[0]->buttons[0], r->x - 152.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[0], 1), r->z - 352.0f * RoomScale, 1);
 	PositionEntity(r->RoomDoors[0]->buttons[1], r->x - 152.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[1], 1), r->z + 96.0f * RoomScale, 1);
@@ -214,7 +214,7 @@ static void fillEndroom(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillEndroomc(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<Door> &d = s.d;
+	bbRef<Door> d;
 	d = CreateDoor(r->zone, r->x + 1024.0f * RoomScale, 0.0f, r->z, 0.0f, r, 0, 2, 0, "");
 	d->open = 0;
 	d->AutoClose = 0;
@@ -222,9 +222,9 @@ static void fillEndroomc(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
-	bbRef<WayPoint> &w = s.w;
-	bbRef<WayPoint> &w2 = s.w2;
-	bbRef<Room> &r2 = s.r2;
+	bbRef<WayPoint> w;
+	bbRef<WayPoint> w2;
+	bbRef<Room> r2;
 	r->Objects[0] = CreatePivot();
 	PositionEntity(r->Objects[0], r->x - 114.0f * RoomScale, 0.0f, r->z);
 	EntityParent(r->Objects[0], r->obj);
@@ -284,13 +284,13 @@ static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &tex = s.tex;
-	bbRef<Door> &d = s.d;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Decal> &de = s.de;
+	int tex = 0;
+	bbRef<Door> d;
+	bbRef<SecurityCam> sc;
+	bbRef<Decal> de;
 	int &i = s.i;
-	int &xtemp = s.xtemp;
-	int &ztemp = s.ztemp;
+	int xtemp = 0;
+	int ztemp = 0;
 	r->Objects[0] = CreatePivot();
 	PositionEntity(r->Objects[0], EntityX(r->obj) + 40.0f * RoomScale, 460.0f * RoomScale, EntityZ(r->obj) + 1072.0f * RoomScale);
 	r->Objects[1] = CreatePivot();
@@ -449,13 +449,13 @@ static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillRoom2test1074(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &msh = s.msh;
-	int &tempint = s.tempint;
-	int &sf = s.sf;
-	int &b = s.b;
-	int &t = s.t;
-	std::string &texname = s.texname;
-	bbRef<Item> &it = s.it;
+	int msh = 0;
+	int tempint = 0;
+	int sf = 0;
+	int b = 0;
+	int t = 0;
+	std::string texname;
+	bbRef<Item> it;
 	r->RoomDoors[0] = CreateDoor(r->zone, r->x, r->y, r->z, 0.0f, r, 0, 0, 0, "");
 	r->RoomDoors[0]->locked = 1;
 	r->RoomDoors[1] = CreateDoor(r->zone, r->x + 336.0f * RoomScale, r->y, r->z + 671.0f * RoomScale, 90.0f, r, 1, 0, 3);
@@ -499,12 +499,12 @@ static void fillRoom2test1074(bbRef<Room> &r, Game &g, FillScratch &s) {
 }
 
 static void fillPocketdimension(bbRef<Room> &r, Game &g, FillScratch &s) {
-	int &n = s.n;
-	int &t = s.t;
-	int &terrain = s.terrain;
-	int &entity = s.entity;
-	float &angle = s.angle;
-	bbRef<Decal> &de = s.de;
+	int n = 0;
+	int t = 0;
+	int terrain = 0;
+	int entity = 0;
+	float angle = 0.0f;
+	bbRef<Decal> de;
 	int &i = s.i;
 	int hallway = LoadMesh_Strict("GFX\\map\\pocketdimension2.b3d"); // the tunnels in the first room
 	r->Objects[8] = LoadMesh_Strict("GFX\\map\\pocketdimension3.b3d"); // the room with the throne, moving pillars etc

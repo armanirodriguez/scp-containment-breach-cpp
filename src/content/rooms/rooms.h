@@ -10,43 +10,11 @@ struct Registries;
 
 // The locals of FillRoom (world/fill_room.cpp) that its branches use. FillRoom owns one per call, zeroed as the
 // locals were, and a fill handler binds the members its body names, so it sees them as its branch did
-// (CONVENTIONS.md 4.15). extract.py writes the members.
+// (CONVENTIONS.md 4.15). extract.py writes the members. FillRoom runs one fill handler per call, so by the rule of
+// docs/ARCHITECTURE.md 7.3 every local that FillRoom itself does not use is a local of the handlers (M32:
+// tools/refactor/extract.py analyse). Only i is left, because FillRoom's tail uses it too.
 struct FillScratch {
-	bbRef<Emitter> em;
-	int Glasstex = 0;
-	int n = 0;
-	int temp = 0;
-	int tex = 0;
-	int chance_ = 0;
-	int temp3 = 0;
-	int msh = 0;
-	int tempint = 0;
-	int sf = 0;
-	int b = 0;
-	int t = 0;
-	int terrain = 0;
-	int entity = 0;
-	float x = 0.0f;
-	float z = 0.0f;
-	float dz = 0.0f;
-	float y = 0.0f;
-	float angle = 0.0f;
-	float scale = 0.0f;
-	bbRef<WayPoint> w;
-	bbRef<WayPoint> w2;
-	std::string tempstr;
-	std::string tempstr2;
-	std::string texname;
-	bbRef<Door> d;
-	bbRef<Door> d2;
-	bbRef<SecurityCam> sc;
-	bbRef<Decal> de;
-	bbRef<Room> r2;
-	bbRef<Item> it;
-	int i = 0;
-	int xtemp = 0;
-	int ytemp = 0;
-	int ztemp = 0;
+	int i = 0; // carried value read by: nobody (each fill handler and FillRoom's tail write it before reading it)
 };
 
 // An entry of the room registry. The key is the room template name (the section of Data/rooms.ini). FillRoom
