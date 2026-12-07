@@ -377,7 +377,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: L (about 2.2k lines). Risk: Medium. Depends on: M22.*
 
-**Status:** pending.
+**Status:** done (c77f210 the empty handler files, d3ceb9a, ca15f31 and 4f79b7a the alarm, 173 and room2tunnel jobs, then this line). No scenario was added: all three events ran with the player in their room already (alarm in every scenario but menus, 173 in intro and fixes_world, room2tunnel in fixes_world). Decided on the way: each event has a file of its own, named by the event, content/events/alarm.cpp, 173.cpp and room2tunnel.cpp, with a static registerUpdates and content::registerEventsAlarm, registerEvents173 and registerEventsRoom2tunnel (declared in events.h, called by content::registerEvents after registerEventsEz); regress.py CHAINS lists the three files for event and event_inroom. The jobs (tools/refactor/jobs/M23) are the M22 ones with another branch and file; the handlers are updateAlarm, update173 and updateRoom2tunnel. 173 held the last two goto bb_exit1 of legacy_update_event; they became StopAll, and its label, now unreferenced (MSVC C4102 at /W3), was deleted by hand in the same commit, proven by tokdiff functions against the formatted job result (verify of the parent against that commit fails proof 2 because of it). M24 therefore has no goto bb_exit1 and no label left to remove. 4 branches are left in legacy_update_event: pocketdimension, room2servers, room035 and room2sl.
 
 **Changes.** Extract the event blocks 173 (about 1.1k lines), alarm and room2tunnel (about 830 lines) into their own files. The `goto bb_exit1` sites in these blocks become StopAll.
 
