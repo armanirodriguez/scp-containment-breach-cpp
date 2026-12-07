@@ -383,7 +383,8 @@ CHAINS = {
              ('content/items/use_wearables.cpp', 'registerWearables', None),
              ('content/items/use_medical.cpp', 'registerMedical', None),
              ('content/items/use_documents.cpp', 'registerDocuments', None),
-             ('content/items/use_radio.cpp', 'registerRadio', None)],
+             ('content/items/use_radio.cpp', 'registerRadio', None),
+             ('content/items/use_navigator.cpp', 'registerNavigator', None)],
     '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
