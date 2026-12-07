@@ -104,7 +104,8 @@ endif()
 # scpcb_source_mods(<target> <mod folder>...) compiles the src/*.cpp of each mod folder into the target and generates
 # <target>_mods_register.cpp, the table sourceMods() of the target: {id, &register_<id>} per mod, the id being the
 # folder name. Every exe that links scpcb_game needs one. scpcb has the mods of SCPCB_MODS_DIR that have a src
-# folder when SCPCB_SOURCE_MODS is on, and none otherwise; game_tests has none.
+# folder when SCPCB_SOURCE_MODS is on, and none otherwise; game_tests has none. scpcb_example is the game with the
+# example mod of tests/data/mods/example compiled in, the exe of the scenario mods_example (tools/regress.py).
 option(SCPCB_SOURCE_MODS "Compile the src/*.cpp of the mods in SCPCB_MODS_DIR into scpcb" OFF)
 set(SCPCB_MODS_DIR "${CMAKE_SOURCE_DIR}/mods" CACHE PATH "The folder of the mods that SCPCB_SOURCE_MODS compiles in")
 
@@ -145,3 +146,7 @@ if(SCPCB_SOURCE_MODS)
 endif()
 scpcb_source_mods(scpcb ${scpcb_mods})
 scpcb_source_mods(game_tests)
+
+add_executable(scpcb_example src/game/app/main.cpp src/scpcb.rc)
+target_link_libraries(scpcb_example PRIVATE scpcb_game)
+scpcb_source_mods(scpcb_example "${CMAKE_SOURCE_DIR}/tests/data/mods/example")

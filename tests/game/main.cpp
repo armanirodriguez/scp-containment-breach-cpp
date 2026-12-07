@@ -21,6 +21,7 @@ void testModNpcTypes(); // mod_npcs_test.cpp
 void testModRecipes914(); // mod_recipes_test.cpp
 void testModAchievements(); // mod_achievements_test.cpp
 void testSourceMods(); // source_mods_test.cpp
+void testExampleMod(); // example_mod_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -48,6 +49,7 @@ int main() {
 	testModRecipes914();
 	testModAchievements();
 	testSourceMods();
+	testExampleMod();
 	testModManager();
 
 	if (failures != 0) {
