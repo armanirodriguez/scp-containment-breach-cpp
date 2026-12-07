@@ -978,7 +978,9 @@ def mods_example():
     # mod's recipe turns into a Level 1 Key Card (the 914 moves as in items_914). Save & Quit writes save.txt and the
     # sidecar mods.ini; the save is loaded from the menu's list. Then Save & Quit again, and a second game, "deleted",
     # saved and quit the same way and deleted from the load list (the first row, before "example"), which removes its
-    # folder with the sidecar in it.
+    # folder with the sidecar in it. Last, a Keter game, "dead" (permadeath, saved on quit), saved and quit, loaded
+    # from the list (the first row, before "example") and lost to the killbat, which deletes its save and its folder
+    # with the sidecar in it.
     s = S('mods_example')
     s.menu()
     s.new_game(name='example')
@@ -1000,6 +1002,13 @@ def mods_example():
     s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S3 saved and quit')
     s.click(252, 295, 10).click(443, 303).log('D delete').shot('delete')       # LOAD GAME, Delete of "deleted"
     s.click(591, 380, 10).log('D2 deleted').shot('deleted')                     # Yes
+    s.click(463, 225, 10)                                                       # BACK
+    s.new_game(name='dead', extra=[(133, 440)])                                 # Keter
+    s.pause().click(659, 476).add('wait 900').click(659, 299).add('wait 2000').log('S4 saved and quit')
+    s.click(252, 295, 10).click(359, 303, 2)                                    # LOAD GAME, "dead"
+    s.loaded('L2 loaded from the menu')
+    s.pick('killbat')
+    s.add('wait 7000').log('K killed').shot('killed')                         # the death screen
     s.save()
 
 
