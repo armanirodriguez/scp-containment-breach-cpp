@@ -9,4 +9,5 @@ void content::registerBase(Registries &reg) {
 	registerItems(reg);
 	registerNpcs(reg);
 	registerEvents(reg);
+	registerSourceMods(reg, game().mods, sourceMods()); // the code of mods, after the base content (mod/mod_api.h)
 }

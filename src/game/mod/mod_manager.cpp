@@ -1,5 +1,6 @@
 // The mod manager: scan, load order and requirements (mod_manager.h has the file formats).
 #include "game.h"
+#include "mod/mod_api.h"
 
 #include "bbpath.h"
 
@@ -183,5 +184,20 @@ void startMods(Game &g) {
 	for (const std::string &line : g.mods.log) {
 		DebugLog(line);
 		CreateConsoleMsg(line, 255, 150, 0);
+	}
+}
+
+void ModContext::log(const std::string &line) const {
+	DebugLog(id + ": " + line);
+	CreateConsoleMsg(id + ": " + line, 255, 150, 0);
+}
+
+void registerSourceMods(Registries &reg, const ModList &mods, std::span<const SourceMod> table) {
+	for (auto m = mods.active.rbegin(); m != mods.active.rend(); ++m) {
+		for (const SourceMod &s : table) {
+			if (!sameText(m->id, s.id)) continue;
+			ModContext ctx{m->id, reg};
+			s.registerMod(ctx);
+		}
 	}
 }
