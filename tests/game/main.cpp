@@ -19,6 +19,7 @@ void testModData(); // mod_data_test.cpp
 void testModsHelp(); // mods_help_test.cpp
 void testModNpcTypes(); // mod_npcs_test.cpp
 void testModRecipes914(); // mod_recipes_test.cpp
+void testModAchievements(); // mod_achievements_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -44,6 +45,7 @@ int main() {
 	testModsHelp();
 	testModNpcTypes();
 	testModRecipes914();
+	testModAchievements();
 	testModManager();
 
 	if (failures != 0) {

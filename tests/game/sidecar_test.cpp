@@ -45,7 +45,7 @@ void testSidecar() {
 	std::error_code ec;
 	fs::remove_all(dir, ec);
 
-	const ModList mods = modList({{"a", "1.0"}, {"B", ""}});
+	ModList mods = modList({{"a", "1.0"}, {"B", ""}});
 	Registries reg;
 	core::Registry<ModSaveHooks> &hooks = reg.saveHooks;
 	ModValues got;
@@ -61,7 +61,7 @@ void testSidecar() {
 	writeSidecar(s1, mods, reg);
 	check(read(dir / "s1" / "mods.ini") == "[mods]\na=1.0\nB=\n[mod:a]\nx=1\ny= two = words \n",
 	    "the mods with their versions, then a's data without the pairs that the format cannot hold");
-	loadSidecar(s1, mods, hooks);
+	loadSidecar(s1, mods, reg);
 	check(loads == 1 && got == ModValues{{"x", "1"}, {"y", " two = words "}}, "onLoad gets the saved pairs back");
 	check(missingMods(s1, mods).empty() && missingMods(s1, modList({{"A", ""}, {"b", "2"}, {"c", ""}})).empty(),
 	    "all the save's mods are active (ids ignore case, versions do not count)");
@@ -70,9 +70,10 @@ void testSidecar() {
 
 	const std::string s2 = saveDir(dir / "s2");
 	check(missingMods(s2, {}).empty() && missingMods(s2, mods).empty(), "a save without a sidecar loads, with or without mods");
-	loadSidecar(s2, mods, hooks);
+	loadSidecar(s2, mods, reg);
 	check(loads == 2 && got.empty(), "onLoad of a save without a sidecar gets nothing");
-	loadSidecar(s1, {}, hooks);
+	ModList none;
+	loadSidecar(s1, none, reg);
 	check(loads == 2, "without active mods loading reads nothing and calls nothing");
 	writeSidecar(s2, {}, reg);
 	check(!fs::exists(dir / "s2" / "mods.ini"), "without mods nothing is written");
@@ -82,7 +83,7 @@ void testSidecar() {
 	write(dir / "s3" / "mods.ini", "garbage\n[\n[mods\nmods]\n=x\n[mods]\r\n\nno equals\n=\n\0=1\nd=1\r\n[mod:A]\nq=\n[mod:a]\nq=later\n"s);
 	const std::string s3 = saveDir(dir / "s3");
 	check(missingMods(s3, {}) == "\0, d"s, "a malformed sidecar: the lines that fit the format count");
-	loadSidecar(s3, mods, hooks);
+	loadSidecar(s3, mods, reg);
 	check(loads == 3 && got == ModValues{{"q", ""}}, "the first section whose name matches gives the data");
 
 	// The NPC types of mods: their bytes in [npcs], mapped to the bytes the types have when the save is loaded.
@@ -113,6 +114,25 @@ void testSidecar() {
 	kinds = npcKindMap(saveDir(dir / "s5"), modList({{"m", ""}}), now);
 	check(kinds[128] == 0 && kinds[129] == 0 && unchanged(kinds, {128, 129}),
 	    "a key no type has now gives 0 (the key is not trimmed); bytes out of 128 to 254 are ignored");
+
+	// The unlocked mod achievements: [achievements], given back on loading where they are registered.
+	ModList unlocked = modList({{"m", ""}});
+	unlocked.achievements = {"m_b", "m_a"};
+	writeSidecar(saveDir(dir / "s6"), unlocked, types);
+	check(read(dir / "s6" / "mods.ini") == "[mods]\nm=\n[npcs]\n128=m_x\n129=m_y\n[achievements]\nm_a=1\nm_b=1\n",
+	    "[achievements] lists the unlocked mod achievements in the order of their keys");
+	check(read(dir / "s4" / "mods.ini").find("[achievements]") == std::string::npos, "no [achievements] without unlocked ones");
+	Registries achv;
+	(void)achv.achievements.add("s0", {.key = "s0", .index = 0});
+	(void)achv.achievements.add("m_a", {.key = "m_a", .index = kBaseAchievementCount});
+	write(dir / "s7" / "mods.ini", "[mods]\nm=\n[achievements]\nm_a=1\nm_gone=1\ns0=1\n");
+	ModList loaded = modList({{"m", ""}});
+	loaded.achievements = {"m_old"};
+	loadSidecar(saveDir(dir / "s7"), loaded, achv);
+	check(loaded.achievements == std::set<std::string, std::less<>>{"m_a"},
+	    "loading sets the save's mod achievements that are registered, and only those");
+	loadSidecar(s2, loaded, achv);
+	check(loaded.achievements.empty(), "a save without a sidecar has none");
 
 	fs::remove_all(dir, ec);
 	check(!fs::exists(dir), "the temporary directory is gone");

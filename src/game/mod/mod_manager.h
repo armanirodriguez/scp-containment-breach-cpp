@@ -25,6 +25,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -33,6 +34,7 @@
 struct Game;
 struct NpcType;
 struct Refine914;
+struct AchievementDef;
 
 struct ModInfo {
 	std::string id; // the directory name under mods/
@@ -46,6 +48,9 @@ struct ModList {
 	std::vector<ModInfo> active; // in priority order: the first one wins
 	std::vector<ModInfo> disabled; // in the same order as they would have had
 	std::vector<std::string> log; // the problems found, one line each, for the log and the console
+	// The mod achievements unlocked in the current game, by key (GiveAchievement in ui/achievements.h); the save's
+	// sidecar holds them, NullGame empties the set.
+	std::set<std::string, std::less<>> achievements;
 };
 
 // Reads the mods in root ("mods" in the game). Without that directory the lists are empty and there is no log.
@@ -231,3 +236,18 @@ struct ModRecipe914 {
 // The recipe of the game's Data/scp914.ini for an item name, or for a tempname (byKind), or nullptr. Without active
 // mods it is nullptr.
 [[nodiscard]] const Refine914 *modRecipe914(const Game &g, const std::string &key, bool byKind);
+
+// Mod achievements, the sections of Data/achievementstrings.ini whose names start with the id of an active mod (in
+// any case), an underscore and more:
+//   [<modid>_<name>]  the key, the section's name in lower case
+//   string1 = <title>
+//   AchvDesc = <description>
+//   image = <name>    the image GFX/menu/achievements/<name>.jpg, through the overlay
+// A section without an image, or whose key holds = (the sidecar of saves could not hold it), is skipped with a log
+// line. bbInclude_Achievements registers them after the base achievements, in the order of their sections, and
+// skips one whose image does not load. Their unlocked flags are not in save.txt but in the sidecar (save/save.h),
+// and the achievements menu lists them on pages after the base ones.
+[[nodiscard]] std::vector<AchievementDef> parseModAchievements(std::string_view ini, const ModList &mods,
+    std::vector<std::string> &log);
+// The achievements of the game's Data/achievementstrings.ini; the log goes to the console. Without active mods none.
+[[nodiscard]] std::vector<AchievementDef> modAchievements(const ModList &mods);

@@ -50,6 +50,8 @@ void writeSidecar(const std::string &dir, const ModList &mods, const Registries 
 	for (const NpcType &t : reg.npcTypes)
 		if (t.legacyId >= 128) npcs += std::to_string(t.legacyId) + "=" + t.modKey + "\n";
 	if (!npcs.empty()) text += "[npcs]\n" + npcs;
+	if (!mods.achievements.empty()) text += "[achievements]\n";
+	for (const std::string &key : mods.achievements) text += key + "=1\n";
 	for (const ModInfo &m : mods.active) {
 		const ModSaveHooks *h = reg.saveHooks.find(m.id);
 		if (!h || !h->onSave) continue;
@@ -80,11 +82,16 @@ std::string missingMods(const std::string &dir, const ModList &mods) {
 	return missing;
 }
 
-void loadSidecar(const std::string &dir, const ModList &mods, const core::Registry<ModSaveHooks> &hooks) {
+void loadSidecar(const std::string &dir, ModList &mods, const Registries &reg) {
 	if (mods.active.empty()) return;
-	const std::map<std::string, ModValues> sections = readSidecar(dir + "mods.ini");
+	std::map<std::string, ModValues> sections = readSidecar(dir + "mods.ini");
+	mods.achievements.clear();
+	for (const auto &[key, value] : sections["achievements"]) {
+		const AchievementDef *def = reg.achievements.find(key);
+		if (def != nullptr && def->index >= kBaseAchievementCount) mods.achievements.insert(key);
+	}
 	for (const ModInfo &m : mods.active) {
-		const ModSaveHooks *h = hooks.find(m.id);
+		const ModSaveHooks *h = reg.saveHooks.find(m.id);
 		if (!h || !h->onLoad) continue;
 		const auto it = std::ranges::find_if(sections, [&](const auto &s) { return sameText(s.first, "mod:" + m.id); });
 		h->onLoad(it == sections.end() ? ModValues{} : it->second);

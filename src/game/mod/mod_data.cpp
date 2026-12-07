@@ -1,6 +1,6 @@
-// The data content of mods: the fill entries of rooms, the spawn rules of events, the NPC types and the SCP-914
-// recipes (docs/ARCHITECTURE.md 15.5; mod_manager.h has the formats). Mod files are untrusted (15.9): a bad entry is
-// skipped with a log line.
+// The data content of mods: the fill entries of rooms, the spawn rules of events, the NPC types, the SCP-914
+// recipes and the achievements (docs/ARCHITECTURE.md 15.5; mod_manager.h has the formats). Mod files are untrusted
+// (15.9): a bad entry is skipped with a log line.
 #include "game.h"
 
 #include "bbpath.h"
@@ -399,4 +399,35 @@ const Refine914 *modRecipe914(const Game &g, const std::string &key, bool byKind
 	}();
 	const auto it = recipes[byKind].find(Lower(key));
 	return it == recipes[byKind].end() ? nullptr : &it->second;
+}
+
+std::vector<AchievementDef> parseModAchievements(std::string_view ini, const ModList &mods, std::vector<std::string> &log) {
+	std::vector<AchievementDef> defs;
+	for (const IniSection &s : iniSections(ini)) {
+		if (std::ranges::none_of(mods.active, [&](const ModInfo &m) {
+			    const std::string prefix = Lower(m.id) + "_";
+			    return s.name.size() > prefix.size() && s.name.starts_with(prefix);
+		    }))
+			continue;
+		const auto value = [&](std::string_view key) {
+			const auto it = std::ranges::find_if(s.keys, [&](const auto &k) { return k.first == key; });
+			return it == s.keys.end() ? std::string() : it->second;
+		};
+		AchievementDef def{.key = s.name, .title = value("string1"), .description = value("achvdesc"), .image = value("image")};
+		if (def.image.empty())
+			log.push_back("achievementstrings.ini [" + s.name + "] is skipped: it has no image");
+		else if (def.key.find('=') != std::string::npos)
+			log.push_back("achievementstrings.ini [" + s.name + "] is skipped: its key holds =");
+		else
+			defs.push_back(std::move(def));
+	}
+	return defs;
+}
+
+std::vector<AchievementDef> modAchievements(const ModList &mods) {
+	if (mods.active.empty()) return {};
+	std::vector<std::string> log;
+	std::vector<AchievementDef> defs = parseModAchievements(readData("achievementstrings.ini"), mods, log);
+	report(log);
+	return defs;
 }

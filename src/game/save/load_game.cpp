@@ -952,7 +952,7 @@ void LoadGame(std::string file) {
 
 	UpdateDoorsTimer = 0.0f;
 
-	loadSidecar(file, game().mods, game().reg.saveHooks);
+	loadSidecar(file, game().mods, game().reg);
 	dumpWorld("load");
 	CatchErrors("LoadGame");
 }
@@ -1537,7 +1537,7 @@ void LoadGameQuick(std::string file) {
 	CameraFogMode(Camera, 1);
 	HideDistance = 15.0f;
 
-	loadSidecar(file, game().mods, game().reg.saveHooks);
+	loadSidecar(file, game().mods, game().reg);
 	dumpWorld("quick load");
 	CatchErrors("LoadGameQuick");
 }

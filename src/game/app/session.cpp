@@ -131,6 +131,7 @@ void NullGame(int playbuttonsfx) {
 	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 		Achievements(i) = 0;
 	}
+	game().mods.achievements.clear(); // the mod achievements (GiveAchievement by key)
 	RefinedItems = 0;
 
 	ConsoleInput = "";

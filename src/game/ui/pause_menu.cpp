@@ -586,6 +586,7 @@ void DrawMenu() {
 						break;
 					}
 				}
+				drawModAchievementPages(x, y, AchvXIMG, SeparationConst, scale);
 			}
 		}
 
