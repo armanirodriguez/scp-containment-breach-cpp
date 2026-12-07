@@ -30,6 +30,7 @@
 #include "content/console/console.h"
 #include "content/rooms/rooms.h"
 #include "content/items/items.h"
+#include "content/npcs/npcs.h"
 
 #include "app/game_state.h"
 #include "app/legacy_globals.h"

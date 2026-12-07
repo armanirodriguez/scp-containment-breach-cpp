@@ -7,4 +7,5 @@ void content::registerBase(Registries &reg) {
 	registerConsole(reg);
 	registerRooms(reg);
 	registerItems(reg);
+	registerNpcs(reg);
 }

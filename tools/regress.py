@@ -373,7 +373,9 @@ def check(names, exe, jobs):
 # branches into src/content, subject is None and the function is a static registration function that holds the
 # lines of this one chain: the keys are the first string literal of each line (the key of an add or set, the new
 # name of an alias). A chain moved in batches keeps its source entry while branches are left in it and gets one
-# (handler file, registration function, None) per batch. For the NPC kinds they are the NPCtype constants of npc/npc.h.
+# (handler file, registration function, None) per batch. For the NPC kinds (NPC_KINDS) the subject is "NPCtype*" and
+# the keys are the NPCtype constants of npc/npc.h that the function names: the case labels of the chain, or the
+# registration lines of the hooks that extract.py moved out of it.
 CHAINS = {
     'event': [('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName')],
     'event_inroom': [('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName')],
@@ -391,7 +393,10 @@ CHAINS = {
     '914': [('content/items/recipes914.cpp', 'registerRefineByName', None)],   # hit key: name|setting
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
-NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number
+NPC_KINDS = {   # hit key: the NPCtype number
+    'npc': [('content/npcs/update.cpp', 'registerUpdate', 'NPCtype*')],
+    'npc_create': [('content/npcs/types.cpp', 'registerCreate', 'NPCtype*')],
+}
 
 
 def _tokens(rel):
@@ -404,7 +409,8 @@ def _tokens(rel):
 
 def chain_keys(rel, function, subject):
     """The string literals compared with 'subject ==' inside the definition of function in src/rel; with subject
-    None the first string literal of each statement of that function (its registration lines)."""
+    None the first string literal of each statement of that function (its registration lines); with a subject
+    'X*' the names that start with X."""
     tokdiff, toks = _tokens(rel)
     text = [t.text for t in toks]
     subj = subject.split() if subject else []
@@ -427,6 +433,8 @@ def chain_keys(rel, function, subject):
         if depth == 0:
             break
     keys = set()
+    if subject is not None and subject.endswith('*'):
+        return {t for t in text[j + 1:end - 1] if t.startswith(subject[:-1])}
     if subject is None:
         first = True
         for k in range(j + 1, end - 1):
@@ -470,7 +478,8 @@ def coverage(names):
     for kind in list(CHAINS) + list(NPC_KINDS):
         got = hits.pop(kind, collections.Counter())
         if kind in NPC_KINDS:
-            known, label = set(npcs), lambda k: f'{npcs.get(k, "?")} ({k})'
+            names = set().union(*(chain_keys(*src) for src in NPC_KINDS[kind]))
+            known, label = {k for k, name in npcs.items() if name in names}, lambda k: f'{npcs.get(k, "?")} ({k})'
             branch = dict.fromkeys(got, None)
         else:
             known, label = set().union(*(chain_keys(*src) for src in CHAINS[kind])), lambda k: k

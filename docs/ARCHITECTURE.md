@@ -359,22 +359,28 @@ Whatever stays in a scratch struct is genuine carry-over. Each such member gets 
 ### 7.4 NPC types
 
 ```cpp
-enum class NpcKind : std::uint8_t { Scp173 = 1, Scp106 = 2, Guard = 3, ClassD = 4, Scp372 = 6, /* ... */ Clerk = 22 };  // = save bytes
-struct NpcType {
+enum class NpcKind : std::uint8_t { Scp173 = 1, Scp106 = 2, Guard = 3, ClassD = 4, Scp372 = 6, /* ... */ Clerk = 22 };  // = the NPCtype constants = save bytes
+struct NpcType {    // key: the NpcKind name in lower case ("scp173", "classd", "pdplane")
 	int legacyId = 0;                                       // NPCtype byte in saves: 1..22 base, 128..254 assigned to mod types
 	std::vector<std::string> consoleNames;                  // names the spawn command accepts, in Console_SpawnNPC's order
-	std::string mtfName;                                    // what the MTF radio calls it (UpdateMTFUnit)
-	std::function<void(Ref<Npc> &, Game &)> create;         // the CreateNPC case
-	std::function<void(Ref<Npc> &, Game &, NpcScratch &)> update;   // the UpdateNPCs case; empty = nothing (PdPlane)
-	std::function<void(Ref<Npc> &)> speedChange;            // the NPCSpeedChange case
-	std::function<void(Ref<Npc> &, Game &)> consoleSpawned; // per-kind tweaks after a console spawn
+	std::string mtfName;                                    // what UpdateMTFUnit's error message calls it
+	std::function<void(Ref<Npc> &n, Game &g, NpcCreateScratch &s)> create;               // the CreateNPC case
+	std::function<void(Ref<Npc> &n, Game &g, NpcScratch &s)> update;                     // the UpdateNPCs case; empty = nothing (PdPlane); M18
+	std::function<void(Ref<Npc> &n)> speedChange;                                        // the NPCSpeedChange case
+	std::function<void(Ref<Npc> &n, Game &g, std::string &consoleMSG)> consoleSpawned;   // the whole Console_SpawnNPC branch
 };
+using BaseNpcTypes = std::array<NpcType, int(NpcKind::Clerk) + 1>;   // the base types by number while their hooks are registered
+const NpcType *findNpcType(const core::Registry<NpcType> &types, NpcKind kind);                  // by legacyId (npc/npc.h)
+const NpcType *findNpcConsoleName(const core::Registry<NpcType> &types, std::string_view name);  // by any of its console names
 ```
 
 - CreateNPC keeps the shared prologue and epilogue: position, ResetEntity, the id and NPCSpeedChange.
 - UpdateNPCs keeps the loop, `InFacility`, the gravity tail, the per-NPC CatchErrors and the MTF camera tail.
+- The dispatchers find the type by `NpcKind(NPCtype)` (findNpcType) or by the console input (findNpcConsoleName).
+- content::registerNpcs (content/npcs/types.cpp) registers in three phases. The chains on the NPCtype number (create, speedChange, mtfName) put their hooks into a BaseNpcTypes by number (`base[NPCtype173].create = createScp173;`): their keys are int constants, and content::set takes the string key, which would need a second table from number to key. Then the 21 types are added under their keys with their legacyId, in the order of their numbers. Then the console chain sets consoleSpawned and the console names on the entries by key (`setConsoleSpawned(reg, "173", "scp173", spawnScp173);`).
+- consoleSpawned is the whole branch: it creates the NPC, each kind at its own height, and sets the console message; the hooks of 860-2, 939 and 1048-a say that they cannot be spawned. Console_SpawnNPC keeps the state argument and the message.
 
-*Status: M17-M20.*
+*Status: M17-M20 done. NpcKind, NpcType, NpcCreateScratch, NpcScratch and BaseNpcTypes are in content/npcs/npcs.h, the lookups in npc/npc.h. The hooks of the four M17 chains are in one file, content/npcs/types.cpp, not in files per kind as section 3 shows: extract.py writes the static handlers of a job into one file, so files per kind would take a batch per kind and chain. The update hooks are in one file too, content/npcs/update.cpp. Its register function content::registerNpcsUpdate(BaseNpcTypes &), declared in npcs.h, puts them into the BaseNpcTypes by number (`base[NPCtype173].update = updateScp173;`), and registerNpcs calls it after registerMtfNames and before addTypes; that is why it takes BaseNpcTypes and not the `Registries &` of 7.2. Every kind except PdPlane has an update hook (20 of the 21); Class-D and the clerk share updateClassD, registered on both numbers. The switch is gone: UpdateNPCs calls the lookup as a plain if, and PdPlane, with no hook, still does nothing. NpcScratch (mode own) has 30 members, every local that a case of the former switch used, and is declared where the locals were, now npc/npc_system.cpp:90-127 (not 608-625 as 7.3 says); UpdateNPCs still binds all 30, but only e, r and i are used there now, by the gravity tail. The NPCtype constants and the int Npc::NPCtype stay with all their uses until M49, so the save byte needs no cast yet. create takes NpcCreateScratch until M32 (r, tex, BLEND_ADD, n2, temp, i). mtfName is the string that the moved realType case wrote. The MTF unit (UpdateMTFUnit, TeleportMTFGroup, PlayMTFSound, UpdateMTF) is in content/npcs/mtf_unit.cpp since M20, unchanged.*
 
 ### 7.5 Events
 

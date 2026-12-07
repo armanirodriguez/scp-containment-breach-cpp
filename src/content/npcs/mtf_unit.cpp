@@ -1,5 +1,10 @@
 #include "game.h"
 
+// The MTF unit (docs/ARCHITECTURE.md 7.4), moved here unchanged from npc/mtf.cpp in M20. UpdateMTF, called once a
+// frame, spawns the unit of three at the Gate A entrance and plays the announcements; UpdateMTFUnit updates one
+// member of the unit (updateMtf in content/npcs/update.cpp calls it), with its helpers TeleportMTFGroup and
+// PlayMTFSound. They keep their Blitz names and their declarations in npc/npc.h.
+
 void TeleportMTFGroup(bbRef<Npc> n) {
 	bbRef<Npc> n2;
 
@@ -19,85 +24,15 @@ void TeleportMTFGroup(bbRef<Npc> n) {
 }
 
 void UpdateMTFUnit(bbRef<Npc> n) {
+	Game &g = game();
 	int pvt = 0, sound = 0, playerDist = 0, prev = 0;
 	float SoundVol173 = 0.0f;
 	bbRef<WayPoint> wp;
 
 	if (n->NPCtype != NPCtypeMTF) {
 		std::string realType = "";
-		switch (n->NPCtype) {
-			case NPCtype173: {
-				realType = "173";
-				break;
-			}
-			case NPCtypeOldMan: {
-				realType = "106";
-				break;
-			}
-			case NPCtypeGuard: {
-				realType = "guard";
-				break;
-			}
-			case NPCtypeD: {
-				realType = "d";
-				break;
-			}
-			case NPCtype372: {
-				realType = "372";
-				break;
-			}
-			case NPCtypeApache: {
-				realType = "apache";
-				break;
-			}
-			case NPCtype096: {
-				realType = "096";
-				break;
-			}
-			case NPCtype049: {
-				realType = "049";
-				break;
-			}
-			case NPCtypeZombie: {
-				realType = "zombie";
-				break;
-			}
-			case NPCtype5131: {
-				realType = "513-1";
-				break;
-			}
-			case NPCtypeTentacle: {
-				realType = "tentacle";
-				break;
-			}
-			case NPCtype860: {
-				realType = "860";
-				break;
-			}
-			case NPCtype939: {
-				realType = "939";
-				break;
-			}
-			case NPCtype066: {
-				realType = "066";
-				break;
-			}
-			case NPCtypePdPlane: {
-				realType = "PDPlane";
-				break;
-			}
-			case NPCtype966: {
-				realType = "966";
-				break;
-			}
-			case NPCtype1048a: {
-				realType = "1048-A";
-				break;
-			}
-			case NPCtype1499: {
-				realType = "1499-1";
-				break;
-			}
+		if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr) {
+			realType = type->mtfName;
 		}
 		RuntimeError("Called UpdateMTFUnit on " + realType);
 	}

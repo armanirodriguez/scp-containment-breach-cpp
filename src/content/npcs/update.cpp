@@ -1,0 +1,4480 @@
+#include "game.h"
+#include "content/register_base.h"
+
+// The update hooks of the NPC kinds (docs/ARCHITECTURE.md 7.4): the cases of the former switch in UpdateNPCs
+// (npc/npc_system.cpp), moved here by extract.py with the jobs in tools/refactor/jobs. Each hook is the body of its
+// case, token for token; NpcScratch (content/npcs/npcs.h) holds the locals of UpdateNPCs that the cases share.
+
+static void updateScp173(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	int &pvt = s.pvt;
+	float &SoundVol = s.SoundVol;
+	bbRef<WayPoint> &w = s.w;
+	bbRef<Door> &d = s.d;
+	int &i = s.i;
+	float &dist = s.dist;
+	float &x = s.x;
+	float &z = s.z;
+
+	if (bbNe(Curr173->Idle, 3.0f)) {
+		dist = EntityDistance(n->Collider, Collider);
+
+		n->State3 = 1.0f;
+
+		if (n->Idle < 2.0f) {
+			if (n->IdleTimer > 0.1f) {
+				n->Idle = 1.0f;
+				n->IdleTimer = Max(n->IdleTimer - FPSfactor, 0.1f);
+			} else if (bbEq(n->IdleTimer, 0.1f)) {
+				n->Idle = 0.0f;
+				n->IdleTimer = 0.0f;
+			}
+
+			PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.32f, EntityZ(n->Collider));
+			RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+
+			if (bbEq(n->Idle, 0.0f)) {
+				temp = 0;
+				int move = 1;
+				if (dist < 15.0f) {
+					if (dist < 10.0f) {
+						if (EntityVisible(n->Collider, Collider)) {
+							temp = 1;
+							n->EnemyX = EntityX(Collider, 1);
+							n->EnemyY = EntityY(Collider, 1);
+							n->EnemyZ = EntityZ(Collider, 1);
+						}
+					}
+
+					SoundVol = Max(Min(Distance(EntityX(n->Collider), EntityZ(n->Collider), n->PrevX, n->PrevZ) * 2.5f, 1.0f), 0.0f);
+					n->SoundChn = LoopSound2(StoneDragSFX, n->SoundChn, Camera, n->Collider, 10.0f, n->State);
+
+					n->PrevX = EntityX(n->Collider);
+					n->PrevZ = EntityZ(n->Collider);
+
+					if ((BlinkTimer < -16.0f || BlinkTimer > -6.0f) && IsNVGBlinking == 0) {
+						if (EntityInView(n->obj, Camera)) move = 0;
+					}
+				}
+
+				if (NoTarget) move = 1;
+
+				// player is looking at it -> doesn't move
+				if (move == 0) {
+					BlurVolume = Max(Max(Min((4.0f - dist) / 6.0f, 0.9f), 0.1f), BlurVolume);
+					CurrCameraZoom = Max(CurrCameraZoom, (Sin(float(MilliSecs2()) / 20.0f) + 1.0f) * 15.0f * Max((3.5f - dist) / 3.5f, 0.0f));
+
+					if ((dist < 3.5f) & (MilliSecs2() - n->LastSeen > 60000) & temp) {
+						PlaySound_Strict(HorrorSFX(Rand(3, 4)));
+
+						n->LastSeen = MilliSecs2();
+					}
+
+					if ((dist < 1.5f) & (Rand(700) == 1)) PlaySound2(Scp173SFX(Rand(0, 2)), Camera, n->obj);
+
+					if (int(dist < 1.5f && n->LastDist > 2.0f) & temp) {
+						CurrCameraZoom = 40.0f;
+						HeartBeatRate = Max(HeartBeatRate, 140.0f);
+						HeartBeatVolume = 0.5f;
+
+						switch (Rand(5)) {
+							case 1: {
+								PlaySound_Strict(HorrorSFX(1));
+								break;
+							}
+							case 2: {
+								PlaySound_Strict(HorrorSFX(2));
+								break;
+							}
+							case 3: {
+								PlaySound_Strict(HorrorSFX(9));
+								break;
+							}
+							case 4: {
+								PlaySound_Strict(HorrorSFX(10));
+								break;
+							}
+							case 5: {
+								PlaySound_Strict(HorrorSFX(14));
+								break;
+							}
+						}
+					}
+
+					n->LastDist = dist;
+
+					n->State = Max(0.0f, n->State - FPSfactor / 20.0f);
+				} else {
+					// more than 6 room lengths away from the player -> teleport to a room closer to the player
+					if (dist > 50.0f) {
+						if (Rand(70) == 1) {
+							if (PlayerRoom->roomTemplate->Name != "exit1" && PlayerRoom->roomTemplate->Name != "gatea" && PlayerRoom->roomTemplate->Name != "pocketdimension") {
+								for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
+									if ((w->door == nullptr) & (Rand(5) == 1)) {
+										x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
+										if (x < 25.0f && x > 15.0f) {
+											z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
+											if (z < 25.0f && z > 15.0f) {
+												DebugLog("MOVING 173 TO " + w->room->roomTemplate->Name);
+												PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.25f, EntityZ(w->obj, 1));
+												ResetEntity(n->Collider);
+												break;
+											}
+										}
+									}
+								}
+							}
+						}
+					} else if (dist > HideDistance * 0.8f) { // 3-6 rooms away from the player -> move randomly from waypoint to another
+						if (Rand(70) == 1) TeleportCloser(n);
+					} else { // less than 3 rooms away -> actively move towards the player
+						n->State = CurveValue(SoundVol, n->State, 3.0f);
+
+						// try to open doors
+						if (Rand(20) == 1) {
+							for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+								if (!d->locked && d->open == 0 && d->Code == "" && d->KeyCard == 0) {
+									for (i = 0; i <= 1; i++) {
+										if (d->buttons[i] != 0) {
+											if (bbAbs(EntityX(n->Collider) - EntityX(d->buttons[i])) < 0.5f) {
+												if (bbAbs(EntityZ(n->Collider) - EntityZ(d->buttons[i])) < 0.5f) {
+													if (d->openstate >= 180.0f || d->openstate <= 0.0f) {
+														pvt = CreatePivot();
+														PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider) + 0.5f, EntityZ(n->Collider));
+														PointEntity(pvt, d->buttons[i]);
+														MoveEntity(pvt, 0.0f, 0.0f, n->Speed * 0.6f);
+
+														if (EntityPick(pvt, 0.5f) == d->buttons[i]) {
+															PlaySound_Strict(LoadTempSound("SFX\\Door\\DoorOpen173.ogg"));
+															UseDoor(d, 0);
+														}
+
+														FreeEntity(pvt);
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+
+						if (NoTarget) {
+							temp = 0;
+							n->EnemyX = 0.0f;
+							n->EnemyY = 0.0f;
+							n->EnemyZ = 0.0f;
+						}
+
+						// player is not looking and is visible from 173's position -> attack
+						if (temp) {
+							if (dist < 0.65f) {
+								if (KillTimer >= 0.0f && !GodMode) {
+									if (PlayerRoom->roomTemplate->Name == "lockroom" || PlayerRoom->roomTemplate->Name == "room2closets" || PlayerRoom->roomTemplate->Name == "coffin") {
+										DeathMSG = "Subject D-9341. Cause of death: Fatal cervical fracture. The surveillance tapes confirm that the subject was killed by SCP-173.";
+									} else if (PlayerRoom->roomTemplate->Name == "173") {
+										DeathMSG = "Subject D-9341. Cause of death: Fatal cervical fracture. According to Security Chief Franklin who was present at SCP-173's containment ";
+										DeathMSG += "chamber during the breach, the subject was killed by SCP-173 as soon as the disruptions in the electrical network started.";
+									} else if (PlayerRoom->roomTemplate->Name == "room2doors") {
+										DeathMSG = Chr(34) + "If I'm not mistaken, one of the main purposes of these rooms was to stop SCP-173 from moving further in the event of a containment breach. ";
+										DeathMSG = DeathMSG + "So, who's brilliant idea was it to put A GODDAMN MAN-SIZED VENTILATION DUCT in there?" + Chr(34);
+									} else {
+										DeathMSG = "Subject D-9341. Cause of death: Fatal cervical fracture. Assumed to be attacked by SCP-173.";
+									}
+
+									if (!GodMode) n->Idle = 1.0f;
+									PlaySound_Strict(NeckSnapSFX(Rand(0, 2)));
+									if (Rand(2) == 1) {
+										TurnEntity(Camera, 0.0f, float(Rand(80, 100)), 0.0f);
+									} else {
+										TurnEntity(Camera, 0.0f, float(Rand(-100, -80)), 0.0f);
+									}
+									Kill();
+								}
+							} else {
+								PointEntity(n->Collider, Collider);
+								RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), EntityRoll(n->Collider));
+								// MoveEntity(n\Collider, 0, 0, n\Speed * FPSfactor)
+								TranslateEntity(n->Collider, Cos(EntityYaw(n->Collider) + 90.0f) * n->Speed * FPSfactor, 0.0f, Sin(EntityYaw(n->Collider) + 90.0f) * n->Speed * FPSfactor);
+							}
+
+						} else { // player is not visible -> move to the location where he was last seen
+							if (bbNe(n->EnemyX, 0.0f)) {
+								if (Distance(EntityX(n->Collider), EntityZ(n->Collider), n->EnemyX, n->EnemyZ) > 0.5f) {
+									AlignToVector(n->Collider, n->EnemyX - EntityX(n->Collider), 0.0f, n->EnemyZ - EntityZ(n->Collider), 3);
+									MoveEntity(n->Collider, 0.0f, 0.0f, n->Speed * FPSfactor);
+									if (Rand(500) == 1) {
+										n->EnemyX = 0.0f;
+										n->EnemyY = 0.0f;
+										n->EnemyZ = 0.0f;
+									}
+								} else {
+									n->EnemyX = 0.0f;
+									n->EnemyY = 0.0f;
+									n->EnemyZ = 0.0f;
+								}
+							} else {
+								if (Rand(400) == 1) RotateEntity(n->Collider, 0.0f, Rnd(360.0f), 10.0f);
+								TranslateEntity(n->Collider, Cos(EntityYaw(n->Collider) + 90.0f) * n->Speed * FPSfactor, 0.0f, Sin(EntityYaw(n->Collider) + 90.0f) * n->Speed * FPSfactor);
+							}
+						}
+
+					} // less than 2 rooms away from the player
+				}
+
+			} // idle = false
+
+			PositionEntity(n->Collider, EntityX(n->Collider), Min(EntityY(n->Collider), 0.35f), EntityZ(n->Collider));
+
+		} else { // idle = 2
+
+			if (n->Target != nullptr) {
+				int tmp = 0;
+				if (dist > HideDistance * 0.7f) {
+					if (EntityVisible(n->obj, Collider) == 0) {
+						tmp = 1;
+					}
+				}
+				if (!tmp) {
+					PointEntity(n->obj, n->Target->Collider);
+					RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f, 1);
+					dist = EntityDistance(n->Collider, n->Target->Collider);
+					// MoveEntity n\Collider, 0, 0, 0.008*FPSfactor*Max(Min((dist*2-1.0)*0.5,1.0),-0.5)
+					MoveEntity(n->Collider, 0.0f, 0.0f, 0.016f * FPSfactor * Max(Min((dist * 2.0f - 1.0f) * 0.5f, 1.0f), -0.5f));
+					n->GravityMult = 1.0f;
+				} else {
+					PositionEntity(n->Collider, EntityX(n->Target->Collider), EntityY(n->Target->Collider) + 0.3f, EntityZ(n->Target->Collider));
+					ResetEntity(n->Collider);
+					n->DropSpeed = 0.0f;
+					n->GravityMult = 0.0f;
+					// PointEntity n\Collider, n\Target\Collider
+					// RotateEntity n\Collider, 0, CurveAngle(EntityYaw(n\obj),EntityYaw(n\Collider),10.0), 0, True
+					// dist = EntityDistance(n\Collider, n\Target\Collider)
+					// MoveEntity n\Collider, 0, 0, dist-0.6
+				}
+
+				// For r.Rooms = Each Rooms
+				//	If r\RoomTemplate\Name = "start" Then
+				//		If Distance(EntityX(n\Collider),EntityZ(n\Collider),EntityX(r\obj,True)+1024*RoomScale,EntityZ(r\obj,True)+384*RoomScale)<1.6 Then
+				//			n\Idle = 3
+				//			n\Target = Null
+				//		EndIf
+				//		Exit
+				//	EndIf
+				// Next
+			}
+
+			PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) + 0.05f + Sin(float(MilliSecs2()) * 0.08f) * 0.02f, EntityZ(n->Collider));
+			RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+
+			ShowEntity(n->obj2);
+
+			PositionEntity(n->obj2, EntityX(n->Collider), EntityY(n->Collider) - 0.05f + Sin(float(MilliSecs2()) * 0.08f) * 0.02f, EntityZ(n->Collider));
+			RotateEntity(n->obj2, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+		}
+	}
+}
+
+static void updateScp106(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &pick = s.pick;
+	bbRef<Event> &e = s.e;
+	bbRef<Decal> &de = s.de;
+	float &dist = s.dist;
+	float &dist2 = s.dist2;
+	float &prevFrame = s.prevFrame;
+	// ------------------------------------------------------------------------------------------------------------------
+	if (Contained106) {
+		n->Idle = 1.0f;
+		HideEntity(n->obj);
+		HideEntity(n->obj2);
+		PositionEntity(n->obj, 0.0f, 500.0f, 0.0f, 1);
+	} else {
+		dist = EntityDistance(n->Collider, Collider);
+
+		int spawn106 = 1;
+		// checking if 106 is allowed to spawn
+		if (PlayerRoom->roomTemplate->Name == "dimension1499") spawn106 = 0;
+		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+			if (e->EventName == "room860") {
+				if (bbEq(e->EventState, 1.0f)) {
+					spawn106 = 0;
+				}
+				break;
+			}
+		}
+		if ((PlayerRoom->roomTemplate->Name == "room049") & (EntityY(Collider) <= -2848.0f * RoomScale)) {
+			spawn106 = 0;
+		}
+		// GateA event has been triggered - don't make 106 disapper!
+		// The reason why this is a seperate For loop is because we need to make sure that room860 would not be able to overwrite the "spawn106%" variable
+		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+			if (e->EventName == "gatea") {
+				if (bbNe(e->EventState, 0.0f)) {
+					spawn106 = 1;
+					if (PlayerRoom->roomTemplate->Name == "dimension1499") {
+						n->Idle = 1.0f;
+					} else {
+						n->Idle = 0.0f;
+					}
+				}
+				break;
+			}
+		}
+		if (!spawn106 && n->State <= 0.0f) {
+			n->State = float(Rand(22000, 27000));
+			PositionEntity(n->Collider, 0.0f, 500.0f, 0.0f);
+		}
+
+		if (int(bbEq(n->Idle, 0.0f)) & spawn106) {
+			if (n->State <= 0.0f) { // attacking
+				if (EntityY(n->Collider) < EntityY(Collider) - 20.0f - 0.55f) {
+					if (!PlayerRoom->roomTemplate->DisableDecals) {
+						de = CreateDecal(0, EntityX(Collider), 0.01f, EntityZ(Collider), 90.0f, float(Rand(360)), 0.0f);
+						de->Size = 0.05f;
+						de->SizeChange = 0.001f;
+						EntityAlpha(de->obj, 0.8f);
+						UpdateDecals();
+					}
+
+					n->PrevY = EntityY(Collider);
+
+					SetAnimTime(n->obj, 110.0f);
+
+					if (PlayerRoom->roomTemplate->Name != "coffin") {
+						PositionEntity(n->Collider, EntityX(Collider), EntityY(Collider) - 15.0f, EntityZ(Collider));
+					}
+
+					PlaySound_Strict(DecaySFX(0));
+				}
+
+				if (Rand(500) == 1) PlaySound2(OldManSFX(Rand(0, 2)), Camera, n->Collider);
+				n->SoundChn = LoopSound2(OldManSFX(4), n->SoundChn, Camera, n->Collider, 8.0f, 0.8f);
+
+				if (n->State > -10.0f) {
+					ShouldPlay = 66;
+					if (n->Frame < 259.0f) {
+						PositionEntity(n->Collider, EntityX(n->Collider), n->PrevY - 0.15f, EntityZ(n->Collider));
+						PointEntity(n->obj, Collider);
+						RotateEntity(n->Collider, 0.0f, CurveValue(EntityYaw(n->obj), EntityYaw(n->Collider), 100.0f), 0.0f, 1);
+
+						AnimateNPC(n, 110.0f, 259.0f, 0.15f, 0);
+					} else {
+						n->State = -10.0f;
+					}
+				} else {
+					if (PlayerRoom->roomTemplate->Name != "gatea") ShouldPlay = 10;
+
+					int Visible = 0;
+					if (dist < 8.0f) {
+						Visible = EntityVisible(n->Collider, Collider);
+					}
+
+					if (NoTarget) Visible = 0;
+
+					if (Visible) {
+						if (PlayerRoom->roomTemplate->Name != "gatea") n->PathTimer = 0.0f;
+						if (EntityInView(n->Collider, Camera)) {
+							GiveAchievement(Achv::Scp106);
+
+							// Achievements(Achv106) = True
+
+							BlurVolume = Max(Max(Min((4.0f - dist) / 6.0f, 0.9f), 0.1f), BlurVolume);
+							CurrCameraZoom = Max(CurrCameraZoom, (Sin(float(MilliSecs2()) / 20.0f) + 1.0f) * 20.0f * Max((4.0f - dist) / 4.0f, 0.0f));
+
+							if (MilliSecs2() - n->LastSeen > 60000) {
+								CurrCameraZoom = 40.0f;
+								PlaySound_Strict(HorrorSFX(6));
+								n->LastSeen = MilliSecs2();
+							}
+						}
+					} else {
+						n->State -= FPSfactor;
+					}
+
+					if (dist > 0.8f) {
+						if ((int(dist > 25.0f || PlayerRoom->roomTemplate->Name == "pocketdimension") | Visible | int(n->PathStatus != 1)) & int(PlayerRoom->roomTemplate->Name != "gatea")) {
+							if (dist > 40.0f || PlayerRoom->roomTemplate->Name == "pocketdimension") {
+								TranslateEntity(n->Collider, 0.0f, (EntityY(Collider) - 0.14f - EntityY(n->Collider)) / 50.0f, 0.0f);
+							}
+
+							n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+
+							PointEntity(n->obj, Collider);
+							RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f);
+
+							if (KillTimer >= 0.0f) {
+								prevFrame = n->Frame;
+								AnimateNPC(n, 284.0f, 333.0f, n->CurrSpeed * 43.0f);
+								// Animate2(n\obj, AnimTime(n\obj), 284, 333, n\CurrSpeed*43)
+
+								if (prevFrame <= 286.0f && n->Frame > 286.0f) {
+									float tmp_ = Rnd(0.8f, 1.0f);
+									PlaySound2(Step2SFX(Rand(0, 2)), Camera, n->Collider, 6.0f, tmp_);
+								} else if (prevFrame <= 311.0f && n->Frame > 311.0f) {
+									float tmp2 = Rnd(0.8f, 1.0f);
+									PlaySound2(Step2SFX(Rand(0, 2)), Camera, n->Collider, 6.0f, tmp2);
+								}
+							} else {
+								n->CurrSpeed = 0.0f;
+							}
+
+							n->PathTimer = Max(n->PathTimer - FPSfactor, 0.0f);
+							if (n->PathTimer <= 0.0f) {
+								n->PathStatus = FindPath(n, EntityX(Collider, 1), EntityY(Collider, 1), EntityZ(Collider, 1));
+								n->PathTimer = 700.0f;
+							}
+						} else {
+							if (n->PathTimer <= 0.0f) {
+								n->PathStatus = FindPath(n, EntityX(Collider, 1), EntityY(Collider, 1), EntityZ(Collider, 1));
+								n->PathTimer = 700.0f;
+								n->CurrSpeed = 0.0f;
+							} else {
+								n->PathTimer = Max(n->PathTimer - FPSfactor, 0.0f);
+
+								if (n->PathStatus == 2) {
+									n->CurrSpeed = 0.0f;
+								} else if (n->PathStatus == 1) {
+									while (n->Path[n->PathLocation] == nullptr) {
+										if (n->PathLocation > 19) {
+											n->PathLocation = 0;
+											n->PathStatus = 0;
+											break;
+										} else {
+											n->PathLocation++;
+										}
+									}
+
+									if (n->Path[n->PathLocation] != nullptr) {
+										TranslateEntity(n->Collider, 0.0f, (EntityY(n->Path[n->PathLocation]->obj, 1) - 0.11f - EntityY(n->Collider)) / 50.0f, 0.0f);
+
+										PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+
+										dist2 = EntityDistance(n->Collider, n->Path[n->PathLocation]->obj);
+
+										RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), Min(20.0f, dist2 * 10.0f)), 0.0f);
+										n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+
+										prevFrame = AnimTime(n->obj);
+										AnimateNPC(n, 284.0f, 333.0f, n->CurrSpeed * 43.0f);
+										// Animate2(n\obj, AnimTime(n\obj), 284, 333, n\CurrSpeed*43)
+										if (prevFrame <= 286.0f && n->Frame > 286.0f) {
+											float tmp3 = Rnd(0.8f, 1.0f);
+											PlaySound2(Step2SFX(Rand(0, 2)), Camera, n->Collider, 6.0f, tmp3);
+										} else if (prevFrame <= 311.0f && n->Frame > 311.0f) {
+											float tmp4 = Rnd(0.8f, 1.0f);
+											PlaySound2(Step2SFX(Rand(0, 2)), Camera, n->Collider, 6.0f, tmp4);
+										}
+
+										if (dist2 < 0.2f) n->PathLocation++;
+									}
+								} else if (n->PathStatus == 0) {
+									if (bbEq(n->State3, 0.0f)) AnimateNPC(n, 334.0f, 494.0f, 0.3f);
+									// Animate2(n\obj, AnimTime(n\obj), 334, 494, 0.3)
+									n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 10.0f);
+								}
+							}
+						}
+
+					} else if (PlayerRoom->roomTemplate->Name != "gatea" && !NoTarget) { // dist < 0.8
+
+						if (dist > 0.5f) {
+							n->CurrSpeed = CurveValue(n->Speed * 2.5f, n->CurrSpeed, 10.0f);
+						} else {
+							n->CurrSpeed = 0.0f;
+						}
+						AnimateNPC(n, 105.0f, 110.0f, 0.15f, 0);
+						// Animate2(n\obj, AnimTime(n\obj), 105, 110, 0.15, False)
+						// If Floor(AnimTime(n\obj)) = 43 Then SetAnimTime(n\obj, 43)
+
+						if (KillTimer >= 0.0f && FallTimer >= 0.0f) {
+							PointEntity(n->obj, Collider);
+							RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f);
+
+							if (bbEq(Ceil(n->Frame), 110.0f) && !GodMode) {
+								PlaySound_Strict(DamageSFX(1));
+								PlaySound_Strict(HorrorSFX(5));
+								if (PlayerRoom->roomTemplate->Name == "pocketdimension") {
+									DeathMSG = "Subject D-9341. Body partially decomposed by what is assumed to be SCP-106's " + Chr(34) + "corrosion" + Chr(34) + " effect. Body disposed of via incineration.";
+									Kill();
+								} else {
+									PlaySound_Strict(OldManSFX(3));
+									FallTimer = Min(-1.0f, FallTimer);
+									PositionEntity(Head, EntityX(Camera, 1), EntityY(Camera, 1), EntityZ(Camera, 1), 1);
+									ResetEntity(Head);
+									RotateEntity(Head, 0.0f, EntityYaw(Camera) + float(Rand(-45, 45)), 0.0f);
+								}
+							}
+						}
+					}
+				}
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+				if (n->State <= double(Rand(-3500, -3000))) {
+					if (!EntityInView(n->obj, Camera) && dist > 5.0f) {
+						n->State = float(Rand(22000, 27000));
+						PositionEntity(n->Collider, 0.0f, 500.0f, 0.0f);
+					}
+				}
+
+				if (FallTimer < -250.0f) {
+					MoveToPocketDimension();
+					n->State = 250.0f; // make 106 idle for a while
+				}
+
+				if (bbEq(n->Reload, 0.0f)) {
+					if (dist > 10.0f && PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "gatea" && n->State < -5.0f) { // timer idea by Juanjpro
+						if (!EntityInView(n->obj, Camera)) {
+							TurnEntity(Collider, 0.0f, 180.0f, 0.0f);
+							pick = EntityPick(Collider, 5.0f);
+							TurnEntity(Collider, 0.0f, 180.0f, 0.0f);
+							if (pick != 0) {
+								TeleportEntity(n->Collider, PickedX(), PickedY(), PickedZ(), n->CollRadius);
+								PointEntity(n->Collider, Collider);
+								RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f);
+								MoveEntity(n->Collider, 0.0f, 0.0f, -2.0f);
+								PlaySound2(OldManSFX(3), Camera, n->Collider);
+								n->SoundChn2 = PlaySound2(OldManSFX(6 + Rand(0, 2)), Camera, n->Collider);
+								n->PathTimer = 0.0f;
+								n->Reload = 70.0f * 10.0f / float(SelectedDifficulty->otherFactors + 1);
+								DebugLog("Teleported 106 (Distance: " + bbStr(EntityDistance(n->Collider, Collider)) + ")");
+							}
+						}
+					}
+				}
+				n->Reload = Max(0.0f, n->Reload - FPSfactor);
+				DebugLog("106 in... " + bbStr(n->Reload));
+
+				UpdateSoundOrigin(n->SoundChn2, Camera, n->Collider);
+			} else { // idling outside the map
+				n->CurrSpeed = 0.0f;
+				MoveEntity(n->Collider, 0.0f, (EntityY(Collider) - 30.0f - EntityY(n->Collider)) / 200.0f, 0.0f);
+				n->DropSpeed = 0.0f;
+				n->Frame = 110.0f;
+				// SetAnimTime n\obj, 110.0
+
+				if (!PlayerRoom->roomTemplate->DisableDecals) {
+					if (PlayerRoom->roomTemplate->Name != "gatea") {
+						if (SelectedDifficulty->aggressiveNPCs) {
+							n->State -= FPSfactor * 2.0f;
+						} else {
+							n->State -= FPSfactor;
+						}
+					}
+				}
+			}
+
+			ResetEntity(n->Collider);
+			n->DropSpeed = 0.0f;
+			PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.15f, EntityZ(n->Collider));
+
+			RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider), 0.0f);
+
+			PositionEntity(n->obj2, EntityX(n->obj), EntityY(n->obj), EntityZ(n->obj));
+			RotateEntity(n->obj2, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+			MoveEntity(n->obj2, 0.0f, 8.6f * 0.11f, -1.5f * 0.11f);
+
+			if (PlayerRoom->roomTemplate->Name == "pocketdimension" || PlayerRoom->roomTemplate->Name == "gatea") {
+				HideEntity(n->obj2);
+			} else {
+				if (dist < CameraFogFar * LightVolume * 0.6f) {
+					HideEntity(n->obj2);
+				} else {
+					ShowEntity(n->obj2);
+					EntityAlpha(n->obj2, Min(dist - CameraFogFar * LightVolume * 0.6f, 1.0f));
+				}
+			}
+		} else {
+			HideEntity(n->obj2);
+		}
+	}
+}
+
+static void updateScp096(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &pvt = s.pvt;
+	bbRef<Decal> &de = s.de;
+	int &i = s.i;
+	float &dist = s.dist;
+	float &dist2 = s.dist2;
+	float &angle = s.angle;
+	dist = EntityDistance(Collider, n->Collider);
+
+	if (bbEq(n->State, 0.0f)) {
+		if (dist < 8.0f) {
+			GiveAchievement(Achv::Scp096);
+			// If n\Sound = 0 Then
+			//	n\Sound = LoadSound_Strict("SFX\Music\096.ogg")
+			// Else
+			//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 8.0, 1.0)
+			// EndIf
+			if (n->SoundChn == 0) {
+				n->SoundChn = StreamSound_Strict("SFX\\Music\\096.ogg", 0.0f);
+				n->SoundChn_IsStream = 1;
+			} else {
+				UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 8.0f, 1.0f);
+			}
+
+			if (bbEq(n->State3, -1.0f)) {
+				AnimateNPC(n, 936.0f, 1263.0f, 0.1f, 0);
+				if (n->Frame >= 1262.9f) {
+					n->State = 5.0f;
+					n->State3 = 0.0f;
+					n->Frame = 312.0f;
+				}
+			} else {
+				AnimateNPC(n, 936.0f, 1263.0f, 0.1f);
+				if (n->State3 < 420.0f) {
+					n->State3 += FPSfactor;
+				} else {
+					if (Rand(1, 5) == 1) {
+						n->State3 = -1.0f;
+					} else {
+						n->State3 = float(70 * Rand(0, 3));
+					}
+				}
+			}
+			// AnimateNPC(n, 1085,1412, 0.1) ;sitting
+
+			angle = WrapAngle(DeltaYaw(n->Collider, Collider)); // -EntityYaw(n\Collider,True))
+
+			if (!NoTarget) {
+				if (angle < 90.0f || angle > 270.0f) {
+					CameraProject(Camera, EntityX(n->Collider), EntityY(n->Collider) + 0.25f, EntityZ(n->Collider));
+
+					if ((ProjectedX() > 0.0f) & (ProjectedX() < double(GraphicWidth))) {
+						if ((ProjectedY() > 0.0f) & (ProjectedY() < double(GraphicHeight))) {
+							if (EntityVisible(Collider, n->Collider)) {
+								if (BlinkTimer < -16.0f || BlinkTimer > -6.0f) {
+									PlaySound_Strict(LoadTempSound("SFX\\SCP\\096\\Triggered.ogg"));
+
+									CurrCameraZoom = 10.0f;
+
+									n->Frame = 194.0f;
+									// n\Frame = 307
+									StopStream_Strict(n->SoundChn);
+									n->SoundChn = 0;
+									n->Sound = 0;
+									n->State = 1.0f;
+									n->State3 = 0.0f;
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	} else if (bbEq(n->State, 4.0f)) {
+		CurrCameraZoom = CurveValue(Max(CurrCameraZoom, (Sin(float(MilliSecs2()) / 20.0f) + 1.0f) * 10.0f), CurrCameraZoom, 8.0f);
+
+		if (n->Target == nullptr) {
+			// If n\Sound = 0 Then
+			//	n\Sound = LoadSound_Strict("SFX\SCP\096\Scream.ogg")
+			// Else
+			//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 7.5, 1.0)
+			// EndIf
+			if (n->SoundChn == 0) {
+				n->SoundChn = StreamSound_Strict("SFX\\SCP\\096\\Scream.ogg", 0.0f);
+				n->SoundChn_IsStream = 1;
+			} else {
+				UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 7.5f, 1.0f);
+			}
+
+			// If n\Sound2 = 0 Then
+			//	n\Sound2 = LoadSound_Strict("SFX\Music\096Chase.ogg")
+			// Else
+			//	If n\SoundChn2 = 0 Then
+			//		n\SoundChn2 = PlaySound_Strict (n\Sound2)
+			//	Else
+			//		If (Not ChannelPlaying(n\SoundChn2)) Then n\SoundChn2 = PlaySound_Strict(n\Sound2)
+			//		ChannelVolume(n\SoundChn2, Min(Max(8.0-dist,0.6),1.0)*SFXVolume#)
+			//	EndIf
+			// EndIf
+			if (n->SoundChn2 == 0) {
+				n->SoundChn2 = StreamSound_Strict("SFX\\Music\\096Chase.ogg", 0.0f);
+				n->SoundChn2_IsStream = 2;
+			} else {
+				SetStreamVolume_Strict(n->SoundChn2, Min(Max(8.0f - dist, 0.6f), 1.0f) * SFXVolume);
+			}
+		}
+
+		if (NoTarget & int(n->Target == nullptr)) n->State = 5.0f;
+
+		if (KillTimer >= 0.0f) {
+			if (double(MilliSecs2()) > n->State3) {
+				n->LastSeen = 0;
+				if (n->Target == nullptr) {
+					if (EntityVisible(Collider, n->Collider)) n->LastSeen = 1;
+				} else {
+					if (EntityVisible(n->Target->Collider, n->Collider)) n->LastSeen = 1;
+				}
+				n->State3 = float(MilliSecs2() + 3000);
+			}
+
+			if (n->LastSeen == 1) {
+				n->PathTimer = Max(210.0f, n->PathTimer);
+				n->PathStatus = 0;
+
+				if (n->Target != nullptr) dist = EntityDistance(n->Target->Collider, n->Collider);
+
+				if (dist < 2.8f || n->Frame < 150.0f) {
+					if (n->Frame > 193.0f) n->Frame = 2.0f; // go to the start of the jump animation
+
+					AnimateNPC(n, 2.0f, 193.0f, 0.7f);
+
+					if (dist > 1.0f) {
+						n->CurrSpeed = CurveValue(n->Speed * 2.0f, n->CurrSpeed, 15.0f);
+					} else {
+						n->CurrSpeed = 0.0f;
+
+						if (n->Target == nullptr) {
+							if (!GodMode) {
+								PlaySound_Strict(DamageSFX(4));
+
+								pvt = CreatePivot();
+								CameraShake = 30.0f;
+								BlurTimer = 2000.0f;
+								DeathMSG = "A large amount of blood found in [DATA REDACTED]. DNA indentified as Subject D-9341. Most likely [DATA REDACTED] by SCP-096.";
+								Kill();
+								KillAnim = 1;
+								for (i = 0; i <= 6; i++) {
+									float tmp5 = Rnd(-0.1f, 0.1f);
+									PositionEntity(pvt, EntityX(Collider) + tmp5, EntityY(Collider) - 0.05f, EntityZ(Collider) + Rnd(-0.1f, 0.1f));
+									TurnEntity(pvt, 90.0f, 0.0f, 0.0f);
+									EntityPick(pvt, 0.3f);
+
+									int tmp6 = Rand(360);
+									de = CreateDecal(Rand(15, 16), PickedX(), PickedY() + 0.005f, PickedZ(), 90.0f, float(tmp6), 0.0f);
+									de->Size = Rnd(0.2f, 0.6f);
+									EntityAlpha(de->obj, 1.0f);
+									ScaleSprite(de->obj, de->Size, de->Size);
+								}
+								FreeEntity(pvt);
+							}
+						}
+					}
+
+					if (n->Target == nullptr) {
+						PointEntity(n->Collider, Collider);
+					} else {
+						PointEntity(n->Collider, n->Target->Collider);
+					}
+
+				} else {
+					if (n->Target == nullptr) {
+						PointEntity(n->obj, Collider);
+					} else {
+						PointEntity(n->obj, n->Target->Collider);
+					}
+
+					RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 5.0f), 0.0f);
+
+					// 1000
+					if (n->Frame > 847.0f) n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+
+					if (n->Frame < 906.0f) { // 1058
+						AnimateNPC(n, 737.0f, 906.0f, n->Speed * 8.0f, 0);
+						// AnimateNPC(n, 892,1058, n\Speed*8, False)
+					} else {
+						AnimateNPC(n, 907.0f, 935.0f, n->CurrSpeed * 8.0f);
+						// AnimateNPC(n, 1059,1084, n\CurrSpeed*8)
+					}
+				}
+
+				RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+			} else {
+				if (n->PathStatus == 1) {
+					if (n->Path[n->PathLocation] == nullptr) {
+						if (n->PathLocation > 19) {
+							n->PathLocation = 0;
+							n->PathStatus = 0;
+						} else {
+							n->PathLocation++;
+						}
+					} else {
+						PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+
+						RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 5.0f), 0.0f);
+
+						// 1000
+						if (n->Frame > 847.0f) n->CurrSpeed = CurveValue(n->Speed * 1.5f, n->CurrSpeed, 15.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						if (n->Frame < 906.0f) { // 1058
+							AnimateNPC(n, 737.0f, 906.0f, n->Speed * 8.0f, 0);
+							// AnimateNPC(n, 892,1058, n\Speed*8, False)
+						} else {
+							AnimateNPC(n, 907.0f, 935.0f, n->CurrSpeed * 8.0f);
+							// AnimateNPC(n, 1059,1084, n\CurrSpeed*8)
+						}
+
+						dist2 = EntityDistance(n->Collider, n->Path[n->PathLocation]->obj);
+						if (dist2 < 0.8f) { // 0.4
+							if (n->Path[n->PathLocation]->door != nullptr) {
+								if (n->Path[n->PathLocation]->door->open == 0) {
+									n->Path[n->PathLocation]->door->open = 1;
+									n->Path[n->PathLocation]->door->fastopen = 1;
+									PlaySound2(OpenDoorFastSFX, Camera, n->Path[n->PathLocation]->door->obj);
+								}
+							}
+							if (dist2 < 0.7f) n->PathLocation++; // 0.2
+						}
+					}
+
+				} else {
+					// AnimateNPC(n, 892,972, 0.2)
+					AnimateNPC(n, 737.0f, 822.0f, 0.2f);
+
+					n->PathTimer = Max(0.0f, n->PathTimer - FPSfactor);
+					if (n->PathTimer <= 0.0f) {
+						if (n->Target != nullptr) {
+							n->PathStatus = FindPath(n, EntityX(n->Target->Collider), EntityY(n->Target->Collider) + 0.2f, EntityZ(n->Target->Collider));
+						} else {
+							n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
+						}
+						n->PathTimer = 350.0f;
+					}
+				}
+			}
+
+			if ((dist > 32.0f) | (EntityY(n->Collider) < -50.0f)) {
+				if (Rand(50) == 1) TeleportCloser(n);
+			}
+		} else { // play the eating animation if killtimer < 0
+			AnimateNPC(n, Min(27.0f, AnimTime(n->obj)), 193.0f, 0.5f);
+
+			// Animate2(n\obj, AnimTime(n\obj), Min(27,AnimTime(n\obj)), 193, 0.5)
+		}
+
+	} else if (bbEq(n->State, 1.0f) || bbEq(n->State, 2.0f) || bbEq(n->State, 3.0f)) {
+		// If n\Sound = 0 Then
+		//	n\Sound = LoadSound_Strict("SFX\Music\096Angered.ogg")
+		// Else
+		//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 10.0, 1.0)
+		// EndIf
+		if (n->SoundChn == 0) {
+			n->SoundChn = StreamSound_Strict("SFX\\Music\\096Angered.ogg", 0.0f);
+			n->SoundChn_IsStream = 1;
+		} else {
+			UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 10.0f, 1.0f);
+		}
+
+		if (bbEq(n->State, 1.0f)) { // get up
+			if (n->Frame < 312.0f) {
+				AnimateNPC(n, 193.0f, 311.0f, 0.3f, 0);
+				if (n->Frame > 310.9f) {
+					n->State = 2.0f;
+					n->Frame = 737.0f;
+				}
+			} else if (n->Frame >= 312.0f && n->Frame <= 422.0f) {
+				AnimateNPC(n, 312.0f, 422.0f, 0.3f, 0);
+				if (n->Frame > 421.9f) n->Frame = 677.0f;
+			} else {
+				AnimateNPC(n, 677.0f, 736.0f, 0.3f, 0);
+				if (n->Frame > 735.9f) {
+					n->State = 2.0f;
+					n->Frame = 737.0f;
+				}
+			}
+			// If n\Frame>1085 Then
+			//	AnimateNPC(n, 1085, 1412, 0.3,False)
+			//	If n\Frame> 1411.9 Then n\Frame = 307
+			// Else
+			//	AnimateNPC(n, 307, 424, 0.3, False)
+			//	If n\Frame > 423.9 Then n\State = 2 : n\Frame = 892
+			// EndIf
+		} else if (bbEq(n->State, 2.0f)) {
+			AnimateNPC(n, 737.0f, 822.0f, 0.3f, 0);
+			if (n->Frame >= 822.0f) {
+				n->State = 3.0f;
+				n->State2 = 0.0f;
+			}
+			// AnimateNPC(n, 833, 972, 0.3, False)
+			// If n\Frame=>972 Then n\State = 3 : n\State2=0
+		} else if (bbEq(n->State, 3.0f)) {
+			n->State2 += FPSfactor;
+			if (n->State2 > 1260.0f) {
+				AnimateNPC(n, 823.0f, 847.0f, n->Speed * 8.0f, 0);
+				// AnimateNPC(n, 973, 1001, 0.5, False)
+				if (n->Frame > 846.9f) { // 1000.9
+					n->State = 4.0f;
+					StopStream_Strict(n->SoundChn);
+					n->SoundChn = 0;
+				}
+			} else {
+				AnimateNPC(n, 737.0f, 822.0f, 0.3f);
+				// AnimateNPC(n, 892,978, 0.3)
+			}
+		}
+	} else if (bbEq(n->State, 5.0f)) {
+		if (dist < 16.0f) {
+			if (dist < 4.0f) {
+				GiveAchievement(Achv::Scp096);
+			}
+
+			// If n\Sound = 0 Then
+			//	n\Sound = LoadSound_Strict("SFX\Music\096.ogg")
+			// Else
+			//	n\SoundChn = LoopSound2(n\Sound, n\SoundChn, Camera, n\Collider, 14.0, 1.0)
+			// EndIf
+			if (n->SoundChn == 0) {
+				n->SoundChn = StreamSound_Strict("SFX\\Music\\096.ogg", 0.0f);
+				n->SoundChn_IsStream = 1;
+			} else {
+				UpdateStreamSoundOrigin(n->SoundChn, Camera, n->Collider, 14.0f, 1.0f);
+			}
+
+			if (n->Frame >= 422.0f) {
+				n->State2 += FPSfactor;
+				if (n->State2 > 1000.0f) { // walking around
+					if (n->State2 > 1600.0f) n->State2 = float(Rand(0, 500)); // : n\Frame = 1457 ;1652
+
+					// 1652
+					if (n->Frame < 1382.0f) { // idle to walk
+						n->CurrSpeed = CurveValue(n->Speed * 0.1f, n->CurrSpeed, 5.0f);
+						AnimateNPC(n, 1369.0f, 1382.0f, n->CurrSpeed * 45.0f, 0);
+						// AnimateNPC(n, 1638,1652, n\CurrSpeed*45,False)
+					} else {
+						n->CurrSpeed = CurveValue(n->Speed * 0.1f, n->CurrSpeed, 5.0f);
+						AnimateNPC(n, 1383.0f, 1456.0f, n->CurrSpeed * 45.0f);
+						// AnimateNPC(n, 1653,1724, n\CurrSpeed*45) ;walk
+					}
+
+					if (double(MilliSecs2()) > n->State3) {
+						n->LastSeen = 0;
+						if (EntityVisible(Collider, n->Collider)) {
+							n->LastSeen = 1;
+						} else {
+							HideEntity(n->Collider);
+							EntityPick(n->Collider, 1.5f);
+							if (PickedEntity() != 0) {
+								n->Angle = EntityYaw(n->Collider) + Rnd(80.0f, 110.0f);
+							}
+							ShowEntity(n->Collider);
+						}
+						n->State3 = float(MilliSecs2() + 3000);
+					}
+
+					if (n->LastSeen) {
+						PointEntity(n->obj, Collider);
+						RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 130.0f), 0.0f);
+						if (dist < 1.5f) n->State2 = 0.0f;
+					} else {
+						RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 50.0f), 0.0f);
+					}
+				} else {
+					// 1638
+					if (n->Frame > 472.0f) { // walk to idle
+						n->CurrSpeed = CurveValue(n->Speed * 0.05f, n->CurrSpeed, 8.0f);
+						AnimateNPC(n, 1383.0f, 1469.0f, n->CurrSpeed * 45.0f, 0);
+						if (n->Frame >= 1468.9f) n->Frame = 423.0f;
+						// AnimateNPC(n, 1652, 1638, -n\CurrSpeed*45,False)
+					} else { // idle
+						n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 4.0f);
+						AnimateNPC(n, 423.0f, 471.0f, 0.2f);
+						// AnimateNPC(n, 585, 633, 0.2) ;idle
+					}
+				}
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+			} else {
+				AnimateNPC(n, 312.0f, 422.0f, 0.3f, 0);
+			}
+
+			angle = WrapAngle(DeltaYaw(n->Collider, Camera)); // -EntityYaw(n\Collider))
+			if (!NoTarget) {
+				if (angle < 55.0f || angle > 305.0f) {
+					CameraProject(Camera, EntityX(n->Collider), EntityY(Collider) + 5.8f * 0.2f - 0.25f, EntityZ(n->Collider));
+
+					if ((ProjectedX() > 0.0f) & (ProjectedX() < double(GraphicWidth))) {
+						if ((ProjectedY() > 0.0f) & (ProjectedY() < double(GraphicHeight))) {
+							if (EntityVisible(Collider, n->Collider)) {
+								if (BlinkTimer < -16.0f || BlinkTimer > -6.0f) {
+									PlaySound_Strict(LoadTempSound("SFX\\SCP\\096\\Triggered.ogg"));
+
+									CurrCameraZoom = 10.0f;
+
+									if (n->Frame >= 422.0f) {
+										n->Frame = 677.0f; // 833
+									}
+									StopStream_Strict(n->SoundChn);
+									n->SoundChn = 0;
+									n->Sound = 0;
+									n->State = 1.0f; // State 1 plays the 677-736 reaction (after the stand-up) before crying
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// ResetEntity(n\Collider)
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.03f, EntityZ(n->Collider)); // -0.07
+
+	RotateEntity(n->obj, EntityPitch(n->Collider), EntityYaw(n->Collider), 0.0f);
+}
+
+static void updateScp049(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	int &j = s.j;
+	float &closestdist = s.closestdist;
+	float &currdist = s.currdist;
+	bbRef<Event> &e = s.e;
+	bbRef<Room> &closestRoom = s.closestRoom;
+	bbRef<Room> &r = s.r;
+	int &i = s.i;
+	float &dist = s.dist;
+	float &dist2 = s.dist2;
+	float &prevFrame = s.prevFrame;
+	int &PlayerSeeAble = s.PlayerSeeAble;
+	// n\state = the "main state" of the NPC
+	// n\state2 = attacks the player when the value is above 0.0
+	// n\state3 = timer for updating the path again
+
+	prevFrame = n->Frame;
+
+	dist = EntityDistance(Collider, n->Collider);
+
+	n->BlinkTimer = 1.0f;
+
+	if (n->Idle > 0.1f) {
+		if (PlayerRoom->roomTemplate->Name != "room049") {
+			n->Idle = Max(n->Idle - float(1 + SelectedDifficulty->aggressiveNPCs) * FPSfactor, 0.1f);
+		}
+		n->DropSpeed = 0.0f;
+		if (ChannelPlaying(n->SoundChn)) StopChannel(n->SoundChn);
+		if (ChannelPlaying(n->SoundChn2)) StopChannel(n->SoundChn2);
+		PositionEntity(n->Collider, 0.0f, -500.0f, 0.0f);
+		PositionEntity(n->obj, 0.0f, -500.0f, 0.0f);
+	} else {
+		if (bbEq(n->Idle, 0.1f)) {
+			if (PlayerInReachableRoom()) {
+				for (i = 0; i <= 3; i++) {
+					if (PlayerRoom->Adjacent[i] != nullptr) {
+						for (j = 0; j <= 3; j++) {
+							if (PlayerRoom->Adjacent[i]->Adjacent[j] != nullptr && PlayerRoom->Adjacent[i]->Adjacent[j] != PlayerRoom) {
+								TeleportEntity(n->Collider, PlayerRoom->Adjacent[i]->Adjacent[j]->x, 0.5f, PlayerRoom->Adjacent[i]->Adjacent[j]->z, n->CollRadius, 1);
+								break;
+							}
+						}
+						if (j <= 3) break; // placed two rooms away; otherwise try the next neighbour
+					}
+				}
+				n->Idle = 0.0f;
+				DebugLog("SCP-049 not idle");
+			}
+		}
+
+		if (bbEq(n->State, 0.0f)) { // nothing (used for events)
+		} else if (bbEq(n->State, 1.0f)) { // looking around before getting active
+			if (n->Frame >= 538.0f) {
+				AnimateNPC(n, 659.0f, 538.0f, -0.45f, 0);
+				if (n->Frame > 537.9f) n->Frame = 37.0f;
+
+				// Animate2(n\obj, AnimTime(n\obj), 659, 538, -0.45, False)
+				// If AnimTime(n\obj)=538 Then SetAnimTime(n\obj, 37)
+			} else {
+				AnimateNPC(n, 37.0f, 269.0f, 0.7f, 0);
+				if (n->Frame > 268.9f) n->State = 2.0f;
+
+				// Animate2(n\obj, AnimTime(n\obj), 37, 269, 0.7, False)
+				// If AnimTime(n\obj)=269 Then n\State = 2
+			}
+		} else if (bbEq(n->State, 2.0f)) { // being active
+			if (int(dist < HideDistance * 2.0f && bbEq(n->Idle, 0.0f)) & PlayerInReachableRoom(1)) {
+				n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, n->Collider);
+				PlayerSeeAble = MeNPCSeesPlayer(n);
+				if (PlayerSeeAble == 1 || n->State2 > 0.0f) { // Player is visible for 049's sight - attacking
+					GiveAchievement(Achv::Scp049);
+
+					// Playing a sound after detecting the player
+					if ((n->PrevState <= 1) & (ChannelPlaying(n->SoundChn2) == 0)) {
+						if (n->Sound2 != 0) FreeSound_Strict(n->Sound2);
+						n->Sound2 = LoadSound_Strict("SFX\\SCP\\049\\Spotted" + bbStr(Rand(1, 7)) + ".ogg");
+						n->SoundChn2 = LoopSound2(n->Sound2, n->SoundChn2, Camera, n->obj);
+						n->PrevState = 2;
+					}
+					n->PathStatus = 0;
+					n->PathTimer = 0.0f;
+					n->PathLocation = 0;
+					if (PlayerSeeAble == 1) n->State2 = 140.0f;
+
+					PointEntity(n->obj, Collider);
+					RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f);
+
+					if (dist < 0.5f) {
+						if (WearingHazmat > 0) {
+							BlurTimer += FPSfactor * 2.5f;
+							if (BlurTimer > 250.0f && BlurTimer - FPSfactor * 2.5f <= 250.0f && n->PrevState != 3) {
+								if (n->SoundChn2 != 0) StopChannel(n->SoundChn2);
+								n->SoundChn2 = PlaySound_Strict(LoadTempSound("SFX\\SCP\\049\\TakeOffHazmat.ogg"));
+								n->PrevState = 3;
+							} else if (BlurTimer >= 500.0f) {
+								for (i = 0; i <= MaxItemAmount - 1; i++) {
+									if (Inventory(i) != nullptr) {
+										if (Instr(Inventory(i)->itemtemplate->tempname, "hazmatsuit") & int(WearingHazmat < 3)) {
+											if (Inventory(i)->state2 < 3.0f) {
+												Inventory(i)->state2 += 1.0f;
+												BlurTimer = 260.0f;
+												CameraShake = 2.0f;
+											} else {
+												RemoveItem(Inventory(i));
+												WearingHazmat = 0;
+											}
+											break;
+										}
+									}
+								}
+							}
+						} else if (Wearing714) {
+							BlurTimer += FPSfactor * 2.5f;
+							if (BlurTimer > 250.0f && BlurTimer - FPSfactor * 2.5f <= 250.0f && n->PrevState != 3) {
+								if (n->SoundChn2 != 0) StopChannel(n->SoundChn2);
+								n->SoundChn2 = PlaySound_Strict(LoadTempSound("SFX\\SCP\\049\\714Equipped.ogg"));
+								n->PrevState = 3;
+							} else if (BlurTimer >= 500.0f) {
+								Wearing714 = 0;
+							}
+						} else {
+							CurrCameraZoom = 20.0f;
+							BlurTimer = 500.0f;
+
+							if (!GodMode) {
+								if (PlayerRoom->roomTemplate->Name == "room049") {
+									DeathMSG = "Three (3) active instances of SCP-049-2 discovered in the tunnel outside SCP-049's containment chamber. Terminated by Nine-Tailed Fox.";
+									for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+										if (e->EventName == "room049") {
+											e->EventState = -1.0f;
+											break;
+										}
+									}
+								} else {
+									DeathMSG = "An active instance of SCP-049-2 was discovered in [REDACTED]. Terminated by Nine-Tailed Fox.";
+									Kill();
+								}
+								PlaySound_Strict(HorrorSFX(13));
+								if (n->Sound2 != 0) FreeSound_Strict(n->Sound2);
+								n->Sound2 = LoadSound_Strict("SFX\\SCP\\049\\Kidnap" + bbStr(Rand(1, 2)) + ".ogg");
+								n->SoundChn2 = LoopSound2(n->Sound2, n->SoundChn2, Camera, n->obj);
+								n->State = 3.0f;
+							}
+						}
+					} else {
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						if (n->PrevState == 3) n->PrevState = 2;
+
+						if (dist < 3.0f) {
+							AnimateNPC(n, Max(Min(AnimTime(n->obj), 428.0f), 387.0f), 463.0f, n->CurrSpeed * 38.0f);
+						} else {
+							if (n->Frame > 428.0f) {
+								AnimateNPC(n, Min(AnimTime(n->obj), 463.0f), 498.0f, n->CurrSpeed * 38.0f, 0);
+								if (n->Frame > 497.9f) n->Frame = 358.0f;
+							} else {
+								AnimateNPC(n, Max(Min(AnimTime(n->obj), 358.0f), 346.0f), 393.0f, n->CurrSpeed * 38.0f);
+							}
+						}
+					}
+				} else { // Finding a path to the player
+					if (n->PathStatus == 1) { // Path to player found
+						while (n->Path[n->PathLocation] == nullptr) {
+							if (n->PathLocation > 19) {
+								n->PathLocation = 0;
+								n->PathStatus = 0;
+								break;
+							} else {
+								n->PathLocation++;
+							}
+						}
+						if (n->Path[n->PathLocation] != nullptr) {
+							// closes doors behind him
+							if (n->PathLocation > 0) {
+								if (n->Path[n->PathLocation - 1] != nullptr) {
+									if (n->Path[n->PathLocation - 1]->door != nullptr) {
+										if (!n->Path[n->PathLocation - 1]->door->IsElevatorDoor) {
+											if (EntityDistance(n->Path[n->PathLocation - 1]->obj, n->Collider) > 0.3f) {
+												if (n->Path[n->PathLocation - 1]->door->MTFClose & n->Path[n->PathLocation - 1]->door->open & int(n->Path[n->PathLocation - 1]->door->buttons[0] != 0 || n->Path[n->PathLocation - 1]->door->buttons[1] != 0)) {
+													UseDoor(n->Path[n->PathLocation - 1]->door, 0);
+												}
+											}
+										}
+									}
+								}
+							}
+
+							n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+							PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+							RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f);
+							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+							// opens doors in front of him
+							dist2 = EntityDistance(n->Collider, n->Path[n->PathLocation]->obj);
+							if (dist2 < 0.6f) {
+								temp = 1;
+								if (n->Path[n->PathLocation]->door != nullptr) {
+									if (!n->Path[n->PathLocation]->door->IsElevatorDoor) {
+										if ((n->Path[n->PathLocation]->door->locked | int(n->Path[n->PathLocation]->door->KeyCard != 0) | int(n->Path[n->PathLocation]->door->Code != "")) & int(!n->Path[n->PathLocation]->door->open)) {
+											temp = 0;
+										} else {
+											if (n->Path[n->PathLocation]->door->open == 0 && (n->Path[n->PathLocation]->door->buttons[0] != 0 || n->Path[n->PathLocation]->door->buttons[1] != 0)) {
+												UseDoor(n->Path[n->PathLocation]->door, 0);
+											}
+										}
+									}
+								}
+								if (int(dist2 < 0.2f) & temp) {
+									n->PathLocation++;
+								} else if (dist2 < 0.5f && !temp) {
+									// Breaking up the path when the door in front of 049 cannot be operated by himself
+									n->PathStatus = 0;
+									n->PathTimer = 0.0f;
+								}
+							}
+
+							AnimateNPC(n, Max(Min(AnimTime(n->obj), 358.0f), 346.0f), 393.0f, n->CurrSpeed * 38.0f);
+
+							// Playing a sound if he hears the player
+							if ((n->PrevState == 0) & (ChannelPlaying(n->SoundChn2) == 0)) {
+								if (n->Sound2 != 0) FreeSound_Strict(n->Sound2);
+								if (Rand(30) == 1) {
+									n->Sound2 = LoadSound_Strict("SFX\\SCP\\049\\Searching7.ogg");
+								} else {
+									n->Sound2 = LoadSound_Strict("SFX\\SCP\\049\\Searching" + bbStr(Rand(1, 6)) + ".ogg");
+								}
+								n->SoundChn2 = LoopSound2(n->Sound2, n->SoundChn2, Camera, n->obj);
+								n->PrevState = 1;
+							}
+
+							// Resetting the "PrevState" value randomly, to make 049 talking randomly
+							if ((Rand(600) == 1) & (ChannelPlaying(n->SoundChn2) == 0)) n->PrevState = 0;
+
+							if (n->PrevState > 1) n->PrevState = 1;
+						}
+					} else { // No Path to the player found - stands still and tries to find a path
+						n->PathTimer += FPSfactor;
+						if (n->PathTimer > double(70 * (5 - 2 * SelectedDifficulty->aggressiveNPCs))) {
+							n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
+							n->PathTimer = 0.0f;
+							n->State3 = 0.0f;
+
+							// Attempt to find a room (the Playerroom or one of it's adjacent rooms) for 049 to go to but select the one closest to him
+							if (n->PathStatus != 1) {
+								closestdist = EntityDistance(PlayerRoom->obj, n->Collider);
+								closestRoom = PlayerRoom;
+								currdist = 0.0f;
+								for (i = 0; i <= 3; i++) {
+									if (PlayerRoom->Adjacent[i] != nullptr) {
+										currdist = EntityDistance(PlayerRoom->Adjacent[i]->obj, n->Collider);
+										if (currdist < closestdist) {
+											closestdist = currdist;
+											closestRoom = PlayerRoom->Adjacent[i];
+										}
+									}
+								}
+								n->PathStatus = FindPath(n, EntityX(closestRoom->obj), 0.5f, EntityZ(closestRoom->obj));
+								DebugLog("Find path for 049 in another room (pathstatus: " + bbStr(n->PathStatus) + ")");
+							}
+
+							// Making 3 attempts at finding a path
+							while (bbInt(n->State3) < 3) {
+								// Breaking up the path if no "real" path has been found (only 1 waypoint and it is too close)
+								if (n->PathStatus == 1) {
+									if (n->Path[1] != nullptr) {
+										if ((n->Path[2] == nullptr) & (EntityDistance(n->Path[1]->obj, n->Collider) < 0.4f)) {
+											n->PathLocation = 0;
+											n->PathStatus = 0;
+											DebugLog("Breaking up path for 049 because no waypoint number 2 has been found and waypoint number 1 is too close.");
+										}
+									}
+									if (n->Path[0] != nullptr && n->Path[1] == nullptr) {
+										n->PathLocation = 0;
+										n->PathStatus = 0;
+										DebugLog("Breaking up path for 049 because no waypoint number 1 has been found.");
+									}
+								}
+
+								// No path could still be found, just make 049 go to a room (further away than the very first attempt)
+								if (n->PathStatus != 1) {
+									closestdist = 100.0f; // Prevent the PlayerRoom to be considered the closest, so 049 wouldn't try to find a path there
+									closestRoom = PlayerRoom;
+									currdist = 0.0f;
+									for (i = 0; i <= 3; i++) {
+										if (PlayerRoom->Adjacent[i] != nullptr) {
+											currdist = EntityDistance(PlayerRoom->Adjacent[i]->obj, n->Collider);
+											if (currdist < closestdist) {
+												closestdist = currdist;
+												for (j = 0; j <= 3; j++) {
+													if (PlayerRoom->Adjacent[i]->Adjacent[j] != nullptr) {
+														if (PlayerRoom->Adjacent[i]->Adjacent[j] != PlayerRoom) {
+															closestRoom = PlayerRoom->Adjacent[i]->Adjacent[j];
+															break;
+														}
+													}
+												}
+											}
+										}
+									}
+									n->PathStatus = FindPath(n, EntityX(closestRoom->obj), 0.5f, EntityZ(closestRoom->obj));
+									DebugLog("Find path for 049 in another further away room (pathstatus: " + bbStr(n->PathStatus) + ")");
+								}
+
+								// Making 049 skip waypoints for doors he can't interact with, but only if the actual path is behind him
+								if (n->PathStatus == 1) {
+									if (n->Path[1] != nullptr) {
+										if (n->Path[1]->door != nullptr) {
+											if ((n->Path[1]->door->locked | int(n->Path[1]->door->KeyCard != 0) | int(n->Path[1]->door->Code != "")) & int(!n->Path[1]->door->open)) {
+												for (;;) {
+													if (n->PathLocation > 19) {
+														n->PathLocation = 0;
+														n->PathStatus = 0;
+														break;
+													} else {
+														n->PathLocation++;
+													}
+													if (n->Path[n->PathLocation] != nullptr) {
+														if (bbAbs(DeltaYaw(n->Collider, n->Path[n->PathLocation]->obj)) > 45.0f - bbAbs(DeltaYaw(n->Collider, n->Path[1]->obj))) {
+															DebugLog("Skip until waypoint number " + bbStr(n->PathLocation));
+															n->State3 = 3.0f;
+															break;
+														}
+													}
+												}
+											} else {
+												n->State3 = 3.0f;
+											}
+										} else {
+											n->State3 = 3.0f;
+										}
+									}
+								}
+								n->State3 += 1.0f;
+							}
+						}
+						AnimateNPC(n, 269.0f, 345.0f, 0.2f);
+					}
+				}
+
+				if (n->CurrSpeed > 0.005f) {
+					if ((prevFrame < 361.0f && n->Frame >= 361.0f) || (prevFrame < 377.0f && n->Frame >= 377.0f)) {
+						float tmp7 = Rnd(0.8f, 1.0f);
+						PlaySound2(StepSFX(3, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp7);
+					} else if ((prevFrame < 431.0f && n->Frame >= 431.0f) || (prevFrame < 447.0f && n->Frame >= 447.0f)) {
+						float tmp8 = Rnd(0.8f, 1.0f);
+						PlaySound2(StepSFX(3, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp8);
+					}
+				}
+
+				if (ChannelPlaying(n->SoundChn2)) {
+					UpdateSoundOrigin(n->SoundChn2, Camera, n->obj);
+				}
+			} else if (bbEq(n->Idle, 0.0f)) {
+				if (ChannelPlaying(n->SoundChn)) {
+					StopChannel(n->SoundChn);
+				}
+				if (PlayerInReachableRoom(1) & int(InFacility == 1)) { // Player is in a room where SCP-049 can teleport to
+					if (Rand(1, 3 - SelectedDifficulty->otherFactors) == 1) {
+						TeleportCloser(n);
+						DebugLog("SCP-049 teleported closer due to distance");
+					} else {
+						n->Idle = 4200.0f;
+						DebugLog("SCP-049 is now idle");
+					}
+				}
+			}
+		} else if (bbEq(n->State, 3.0f)) { // The player was killed by SCP-049
+			AnimateNPC(n, 537.0f, 660.0f, 0.7f, 0);
+
+			// Animate2(n\obj, AnimTime(n\obj), 537, 660, 0.7, False)
+			PositionEntity(n->Collider, CurveValue(EntityX(Collider), EntityX(n->Collider), 20.0f), EntityY(n->Collider), CurveValue(EntityZ(Collider), EntityZ(n->Collider), 20.0f));
+			RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(Collider) - 180.0f, EntityYaw(n->Collider), 40.0f), 0.0f);
+		} else if (bbEq(n->State, 4.0f)) { // Standing on catwalk in room4
+			if (dist < 8.0f) {
+				AnimateNPC(n, 18.0f, 19.0f, 0.05f);
+
+				// Animate2(n\obj, AnimTime(n\obj), 18, 19, 0.05)
+				PointEntity(n->obj, Collider);
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 45.0f), 0.0f);
+
+				n->State3 = 1.0f;
+			} else if (dist > HideDistance * 0.8f && n->State3 > 0.0f) {
+				n->State = 2.0f;
+				n->State3 = 0.0f;
+				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+					if (EntityDistance(r->obj, n->Collider) < 4.0f) {
+						TeleportEntity(n->Collider, EntityX(r->obj), 0.1f, EntityZ(r->obj), n->CollRadius, 1);
+						break;
+					}
+				}
+			}
+		} else if (bbEq(n->State, 5.0f)) { // used for "room2sl"
+			n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, n->Collider);
+			PlayerSeeAble = MeNPCSeesPlayer(n, 1);
+			if (PlayerSeeAble == 1) {
+				n->State = 2.0f;
+				n->PathStatus = 0;
+				n->PathLocation = 0;
+				n->PathTimer = 0.0f;
+				n->State3 = 0.0f;
+				n->State2 = 140.0f;
+				n->PrevState = 0;
+				PlaySound_Strict(LoadTempSound("SFX\\Room\\Room2SL049Spawn.ogg"));
+			} else if (PlayerSeeAble == 2 && n->State3 > 0.0f) {
+				n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
+			} else {
+				if (bbEq(n->State3, 6.0f)) {
+					if (EntityDistance(n->Collider, Collider) > HideDistance) {
+						n->State = 2.0f;
+						n->PathStatus = 0;
+						n->PathLocation = 0;
+						n->PathTimer = 0.0f;
+						n->State3 = 0.0f;
+						n->PrevState = 0;
+					} else {
+						if (n->PathStatus != 1) n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
+					}
+				}
+
+				if (n->PathStatus == 1) {
+					if (n->Path[n->PathLocation] == nullptr) {
+						if (n->PathLocation > 19) {
+							n->PathLocation = 0;
+							n->PathStatus = 0;
+						} else {
+							n->PathLocation++;
+						}
+					} else {
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+						PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+						RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						// closes doors behind him
+						if (n->PathLocation > 0) {
+							if (n->Path[n->PathLocation - 1] != nullptr) {
+								if (n->Path[n->PathLocation - 1]->door != nullptr) {
+									if (n->Path[n->PathLocation - 1]->door->KeyCard == 0) {
+										if (EntityDistance(n->Path[n->PathLocation - 1]->obj, n->Collider) > 0.3f) {
+											if (n->Path[n->PathLocation - 1]->door->open) UseDoor(n->Path[n->PathLocation - 1]->door, 0);
+										}
+									}
+								}
+							}
+						}
+
+						// opens doors in front of him
+						dist2 = EntityDistance(n->Collider, n->Path[n->PathLocation]->obj);
+						if (dist2 < 0.6f) {
+							if (n->Path[n->PathLocation]->door != nullptr) {
+								if (n->Path[n->PathLocation]->door->open == 0) UseDoor(n->Path[n->PathLocation]->door, 0);
+							}
+						}
+
+						if (dist2 < 0.2f) {
+							n->PathLocation++;
+						}
+
+						AnimateNPC(n, Max(Min(AnimTime(n->obj), 358.0f), 346.0f), 393.0f, n->CurrSpeed * 38.0f);
+					}
+				} else {
+					switch (n->PrevState) {
+						case 0: {
+							AnimateNPC(n, 269.0f, 345.0f, 0.2f);
+							break;
+						}
+						case 1: {
+							AnimateNPC(n, 661.0f, 891.0f, 0.4f, 0);
+							break;
+						}
+						case 2: {
+							AnimateNPC(n, 892.0f, 1119.0f, 0.4f, 0);
+							break;
+						}
+					}
+				}
+			}
+
+			if (PlayerRoom->roomTemplate->Name == "room2sl") {
+				ShouldPlay = 20;
+			}
+
+			if (n->CurrSpeed > 0.005f) {
+				if ((prevFrame < 361.0f && n->Frame >= 361.0f) || (prevFrame < 377.0f && n->Frame >= 377.0f)) {
+					float tmp9 = Rnd(0.8f, 1.0f);
+					PlaySound2(StepSFX(3, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp9);
+				} else if ((prevFrame < 431.0f && n->Frame >= 431.0f) || (prevFrame < 447.0f && n->Frame >= 447.0f)) {
+					float tmp10 = Rnd(0.8f, 1.0f);
+					PlaySound2(StepSFX(3, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp10);
+				}
+			}
+
+			if (ChannelPlaying(n->SoundChn2)) {
+				UpdateSoundOrigin(n->SoundChn2, Camera, n->obj);
+			}
+		}
+	}
+
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.22f, EntityZ(n->Collider));
+
+	RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider), 0.0f);
+
+	n->LastSeen = bbInt(Max(float(n->LastSeen) - FPSfactor, 0.0f));
+
+	n->State2 = Max(n->State2 - FPSfactor, 0.0f);
+}
+
+static void updateScp0492(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	float &dist = s.dist;
+	float &prevFrame = s.prevFrame;
+
+	if (bbAbs(EntityY(Collider) - EntityY(n->Collider)) < 4.0f) {
+		prevFrame = n->Frame;
+
+		if (!n->IsDead) {
+			if (bbEq(n->State, 0.0f)) {
+				AnimateNPC(n, 719.0f, 777.0f, 0.2f, 0);
+
+				if (bbEq(n->Frame, 777.0f)) {
+					if (Rand(700) == 1) {
+						if (EntityDistance(Collider, n->Collider) < 5.0f) {
+							n->Frame = 719.0f;
+						}
+					}
+				}
+			} else if (bbEq(n->State, 1.0f)) { // stands up
+				if (n->Frame >= 682.0f) {
+					AnimateNPC(n, 926.0f, 935.0f, 0.3f, 0);
+					if (bbEq(n->Frame, 935.0f)) n->State = 2.0f;
+
+					// Animate2(n\obj, AnimTime(n\obj), 926, 935, 0.3, False)
+					// If AnimTime(n\obj)=935 Then n\State = 2
+				} else {
+					AnimateNPC(n, 155.0f, 682.0f, 1.5f, 0);
+					// Animate2(n\obj, AnimTime(n\obj), 155, 682, 1.5, False)
+				}
+			} else if (bbEq(n->State, 2.0f)) { // following the player
+				if (n->State3 < 0.0f) { // check if the player is visible every three seconds
+					if (EntityDistance(Collider, n->Collider) < 5.0f) {
+						if (EntityVisible(Collider, n->Collider)) n->State2 = 350.0f;
+					}
+					n->State3 = 210.0f;
+				} else {
+					n->State3 -= FPSfactor;
+				}
+
+				if (n->State2 > 0.0f && !NoTarget) { // player is visible -> attack
+					n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, n->Collider, 6.0f, 0.6f);
+
+					n->PathStatus = 0;
+
+					dist = EntityDistance(Collider, n->Collider);
+
+					PointEntity(n->obj, Collider);
+					RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 30.0f), 0.0f);
+
+					if (dist < 0.7f) {
+						n->State = 3.0f;
+						if (Rand(2) == 1) {
+							n->Frame = 2.0f;
+							// SetAnimTime n\obj, 2
+						} else {
+							n->Frame = 66.0f;
+							// SetAnimTime n\obj, 66
+						}
+					} else {
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						AnimateNPC(n, 936.0f, 1017.0f, n->CurrSpeed * 60.0f);
+
+						// Animate2(n\obj, AnimTime(n\obj), 936, 1017, n\CurrSpeed*60)
+					}
+
+					n->State2 -= FPSfactor;
+				} else {
+					if (n->PathStatus == 1) { // path found
+						if (n->Path[n->PathLocation] == nullptr) {
+							if (n->PathLocation > 19) {
+								n->PathLocation = 0;
+								n->PathStatus = 0;
+							} else {
+								n->PathLocation++;
+							}
+						} else {
+							PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+
+							RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 30.0f), 0.0f);
+							n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+							MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+							AnimateNPC(n, 936.0f, 1017.0f, n->CurrSpeed * 60.0f);
+							// Animate2(n\obj, AnimTime(n\obj), 936, 1017, n\CurrSpeed*60)
+
+							if (EntityDistance(n->Collider, n->Path[n->PathLocation]->obj) < 0.2f) {
+								n->PathLocation++;
+							}
+						}
+					} else { // no path to the player, stands still
+						n->CurrSpeed = 0.0f;
+						AnimateNPC(n, 778.0f, 926.0f, 0.1f);
+						// Animate2(n\obj, AnimTime(n\obj), 778, 926, 0.1)
+
+						n->PathTimer -= FPSfactor;
+						if (n->PathTimer <= 0.0f) {
+							n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider) + 0.1f, EntityZ(Collider));
+							n->PathTimer += 350.0f;
+						}
+					}
+				}
+
+				// 65, 80, 93, 109, 123
+				if (n->CurrSpeed > 0.005f) {
+					if ((prevFrame < 977.0f && n->Frame >= 977.0f) || (prevFrame > 1010.0f && n->Frame < 940.0f)) {
+						// PlaySound2(StepSFX(0,0,Rand(0,2)),Camera, n\Collider, 8.0, Rnd(0.3,0.5))
+						float tmp11 = Rnd(0.3f, 0.5f);
+						PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp11);
+					}
+				}
+			} else if (bbEq(n->State, 3.0f)) {
+				if (NoTarget) n->State = 2.0f;
+				if (n->Frame < 66.0f) {
+					AnimateNPC(n, 2.0f, 65.0f, 0.7f, 0);
+
+					// Animate2(n\obj, AnimTime(n\obj), 2, 65, 0.7, False)
+					if (prevFrame < 23.0f && n->Frame >= 23.0f) {
+						if (EntityDistance(n->Collider, Collider) < 1.1f) {
+							if (bbAbs(DeltaYaw(n->Collider, Collider)) <= 60.0f) {
+								PlaySound_Strict(DamageSFX(Rand(5, 8)));
+								Injuries += Rnd(0.4f, 1.0f);
+								DeathMSG = "Subject D-9341. Cause of death: multiple lacerations and severe blunt force trauma caused by an instance of SCP-049-2.";
+							}
+						}
+					} else if (bbEq(n->Frame, 65.0f)) {
+						n->State = 2.0f;
+					}
+				} else {
+					AnimateNPC(n, 66.0f, 132.0f, 0.7f, 0);
+					// Animate2(n\obj, AnimTime(n\obj), 66, 132, 0.7, False)
+					if (prevFrame < 90.0f && n->Frame >= 90.0f) {
+						if (EntityDistance(n->Collider, Collider) < 1.1f) {
+							if (bbAbs(DeltaYaw(n->Collider, Collider)) <= 60.0f) {
+								PlaySound_Strict(DamageSFX(Rand(5, 8)));
+								Injuries += Rnd(0.4f, 1.0f);
+								DeathMSG = "Subject D-9341. Cause of death: multiple lacerations and severe blunt force trauma caused by an instance of SCP-049-2.";
+							}
+						}
+					} else if (bbEq(n->Frame, 132.0f)) {
+						n->State = 2.0f;
+					}
+				}
+			}
+		} else {
+			AnimateNPC(n, 133.0f, 157.0f, 0.5f, 0);
+		}
+
+		PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.2f, EntityZ(n->Collider));
+
+		RotateEntity(n->obj, -90.0f, EntityYaw(n->Collider), 0.0f);
+	}
+}
+
+static void updateGuard(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &pvt = s.pvt;
+	int &instaKillPlayer = s.instaKillPlayer;
+	bbRef<WayPoint> &wayPointCloseToPlayer = s.wayPointCloseToPlayer;
+	bbRef<WayPoint> &wp = s.wp;
+	bbRef<Particle> &p = s.p;
+	float &dist = s.dist;
+	float &prevFrame = s.prevFrame;
+	// ------------------------------------------------------------------------------------------------------------------
+	prevFrame = n->Frame;
+
+	n->BoneToManipulate = "";
+	// n\BoneToManipulate2 = ""
+	n->ManipulateBone = 0;
+	n->ManipulationType = 0;
+	n->NPCNameInSection = "Guard";
+
+	if (bbEq(n->State, 1.0f)) { // aims and shoots at the player
+		if (n->Frame < 39.0f || (n->Frame > 76.0f && n->Frame < 245.0f) || (n->Frame > 248.0f && n->Frame < 302.0f) || n->Frame > 344.0f) {
+			AnimateNPC(n, 345.0f, 357.0f, 0.2f, 0);
+			if (n->Frame >= 356.0f) SetNPCFrame(n, 302.0f);
+		}
+		// Animate2(n\obj, AnimTime(n\obj), 1539, 1553, 0.2, False)
+
+		if (KillTimer >= 0.0f) {
+			dist = EntityDistance(n->Collider, Collider);
+			float ShootAccuracy = 0.4f + 0.5f * float(SelectedDifficulty->aggressiveNPCs);
+			float DetectDistance = 11.0f;
+
+			// If at Gate B increase his distance so that he can shoot the player from a distance after they are spotted.
+			if (PlayerRoom->roomTemplate->Name == "exit1") {
+				DetectDistance = 21.0f;
+				ShootAccuracy = 0.0f;
+				if (Rand(1, 8 - SelectedDifficulty->aggressiveNPCs * 4) < 2) ShootAccuracy = 0.03f;
+
+				// increase accuracy if the player is going slow
+				ShootAccuracy += 0.5f - CurrSpeed * 20.0f;
+			}
+
+			if (dist < DetectDistance) {
+				pvt = CreatePivot();
+				PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
+				PointEntity(pvt, Collider);
+				RotateEntity(pvt, Min(EntityPitch(pvt), 20.0f), EntityYaw(pvt), 0.0f);
+
+				RotateEntity(n->Collider, CurveAngle(EntityPitch(pvt), EntityPitch(n->Collider), 10.0f), CurveAngle(EntityYaw(pvt), EntityYaw(n->Collider), 10.0f), 0.0f, 1);
+
+				PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider) + 0.8f, EntityZ(n->Collider));
+				PointEntity(pvt, Collider);
+				RotateEntity(pvt, Min(EntityPitch(pvt), 40.0f), EntityYaw(n->Collider), 0.0f);
+
+				if (bbEq(n->Reload, 0.0f)) { // And n\Frame>1550 Then
+					DebugLog("entitypick");
+					EntityPick(pvt, dist);
+					if (PickedEntity() == Collider || bbEq(n->State3, 1.0f)) {
+						instaKillPlayer = 0;
+
+						if (PlayerRoom->roomTemplate->Name == "start") {
+							DeathMSG = "Subject D-9341. Cause of death: Gunshot wound to the head. The surveillance tapes confirm that the subject was terminated by Agent Ulgrin shortly after the site lockdown was initiated.";
+							instaKillPlayer = 1;
+						} else if (PlayerRoom->roomTemplate->Name == "exit1") {
+							DeathMSG = Chr(34) + "Agent G. to control. Eliminated a Class D escapee in Gate B's courtyard." + Chr(34);
+						} else {
+							DeathMSG = "";
+						}
+
+						PlaySound2(GunshotSFX, Camera, n->Collider, 35.0f);
+
+						RotateEntity(pvt, EntityPitch(n->Collider), EntityYaw(n->Collider), 0.0f, 1);
+						PositionEntity(pvt, EntityX(n->obj), EntityY(n->obj), EntityZ(n->obj));
+						MoveEntity(pvt, 0.8f * 0.079f, 10.75f * 0.079f, 6.9f * 0.079f);
+
+						PointEntity(pvt, Collider);
+						Shoot(EntityX(pvt), EntityY(pvt), EntityZ(pvt), ShootAccuracy, 0, instaKillPlayer);
+						n->Reload = 7.0f;
+					} else {
+						n->CurrSpeed = n->Speed;
+					}
+				}
+
+				if (n->Reload > 0.0f && n->Reload <= 7.0f) {
+					AnimateNPC(n, 245.0f, 248.0f, 0.35f, 1);
+				} else {
+					if (n->Frame < 302.0f) {
+						AnimateNPC(n, 302.0f, 344.0f, 0.35f, 1);
+					}
+				}
+
+				FreeEntity(pvt);
+			} else {
+				AnimateNPC(n, 302.0f, 344.0f, 0.35f, 1);
+			}
+
+			n->ManipulateBone = 1;
+
+			if (bbEq(n->State2, 10.0f)) { // Hacky way of applying spine pitch to specific guards.
+				n->BoneToManipulate = "Chest";
+				n->ManipulationType = 3;
+			} else {
+				n->BoneToManipulate = "Chest";
+				n->ManipulationType = 0;
+			}
+		} else {
+			n->State = 0.0f;
+		}
+	} else if (bbEq(n->State, 2.0f)) { // shoots
+		AnimateNPC(n, 245.0f, 248.0f, 0.35f, 1);
+		// DebugLog "shoot"
+		// Animate2(n\obj, AnimTime(n\obj), 1539, 1553, 0.35, False)
+		if (bbEq(n->Reload, 0.0f)) { // And n\Frame > 1545 Then
+			PlaySound2(GunshotSFX, Camera, n->Collider, 20.0f);
+			p = CreateParticle(EntityX(n->obj, 1), EntityY(n->obj, 1), EntityZ(n->obj, 1), 1, 0.2f, 0.0f, 5);
+			PositionEntity(p->pvt, EntityX(n->obj), EntityY(n->obj), EntityZ(n->obj));
+			RotateEntity(p->pvt, EntityPitch(n->Collider), EntityYaw(n->Collider), 0.0f, 1);
+			MoveEntity(p->pvt, 0.8f * 0.079f, 10.75f * 0.079f, 6.9f * 0.079f);
+			n->Reload = 7.0f;
+		}
+	} else if (bbEq(n->State, 3.0f)) { // follows a path
+		if (n->PathStatus == 2) {
+			n->State = 0.0f;
+			n->CurrSpeed = 0.0f;
+		} else if (n->PathStatus == 1) {
+			if (n->Path[n->PathLocation] == nullptr) {
+				if (n->PathLocation > 19) {
+					n->PathLocation = 0;
+					n->PathStatus = 0;
+				} else {
+					n->PathLocation++;
+				}
+			} else {
+				PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+				AnimateNPC(n, 1.0f, 38.0f, n->CurrSpeed * 40.0f);
+				// Animate2(n\obj, AnimTime(n\obj), 1614, 1641, n\CurrSpeed*30)
+				n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+				if (EntityDistance(n->Collider, n->Path[n->PathLocation]->obj) < 0.2f) {
+					n->PathLocation++;
+				}
+			}
+		} else {
+			n->CurrSpeed = 0.0f;
+			n->State = 4.0f;
+		}
+	} else if (bbEq(n->State, 4.0f)) {
+		AnimateNPC(n, 77.0f, 201.0f, 0.2f);
+		// Animate2(n\obj, AnimTime(n\obj), 923, 1354, 0.2)
+
+		if (Rand(400) == 1) n->Angle = Rnd(-180.0f, 180.0f);
+
+		RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle + Sin(float(MilliSecs2() / 50)) * 2.0f, EntityYaw(n->Collider), 150.0f), 0.0f, 1);
+
+		dist = EntityDistance(n->Collider, Collider);
+		if (dist < 15.0f) {
+			if (WrapAngle(EntityYaw(n->Collider) - DeltaYaw(n->Collider, Collider)) < 90.0f) {
+				if (EntityVisible(pvt, Collider)) n->State = 1.0f;
+			}
+		}
+
+	} else if (bbEq(n->State, 5.0f)) { // following a target
+
+		RotateEntity(n->Collider, 0.0f, CurveAngle(VectorYaw(n->EnemyX - EntityX(n->Collider), 0.0f, n->EnemyZ - EntityZ(n->Collider)) + n->Angle, EntityYaw(n->Collider), 20.0f), 0.0f);
+
+		dist = Distance(EntityX(n->Collider), EntityZ(n->Collider), n->EnemyX, n->EnemyZ);
+
+		AnimateNPC(n, 1.0f, 38.0f, n->CurrSpeed * 40.0f);
+
+		if (dist > 2.0f || dist < 1.0f) {
+			n->CurrSpeed = CurveValue(n->Speed * bbSgn(dist - 1.5f) * 0.75f, n->CurrSpeed, 10.0f);
+		} else {
+			n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 10.0f);
+		}
+
+		MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+	} else if (bbEq(n->State, 7.0f)) {
+		AnimateNPC(n, 77.0f, 201.0f, 0.2f);
+		// Animate2(n\obj, AnimTime(n\obj), 923, 1354, 0.2)
+	} else if (bbEq(n->State, 8.0f)) {
+	} else if (bbEq(n->State, 9.0f)) {
+		AnimateNPC(n, 77.0f, 201.0f, 0.2f);
+		n->BoneToManipulate = "head";
+		n->ManipulateBone = 1;
+		n->ManipulationType = 0;
+		n->Angle = EntityYaw(n->Collider);
+	} else if (bbEq(n->State, 10.0f)) {
+		AnimateNPC(n, 1.0f, 38.0f, n->CurrSpeed * 40.0f);
+
+		n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+
+		MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+	} else if (bbEq(n->State, 11.0f)) {
+		if (n->Frame < 39.0f || (n->Frame > 76.0f && n->Frame < 245.0f) || (n->Frame > 248.0f && n->Frame < 302.0f) || n->Frame > 344.0f) {
+			AnimateNPC(n, 345.0f, 357.0f, 0.2f, 0);
+			if (n->Frame >= 356.0f) SetNPCFrame(n, 302.0f);
+		}
+
+		if (KillTimer >= 0.0f) {
+			dist = EntityDistance(n->Collider, Collider);
+
+			int SearchPlayer = 0;
+			if (dist < 11.0f) {
+				if (EntityVisible(n->Collider, Collider)) {
+					SearchPlayer = 1;
+				}
+			}
+
+			if (SearchPlayer) {
+				pvt = CreatePivot();
+				PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
+				PointEntity(pvt, Collider);
+				RotateEntity(pvt, Min(EntityPitch(pvt), 20.0f), EntityYaw(pvt), 0.0f);
+
+				RotateEntity(n->Collider, CurveAngle(EntityPitch(pvt), EntityPitch(n->Collider), 10.0f), CurveAngle(EntityYaw(pvt), EntityYaw(n->Collider), 10.0f), 0.0f, 1);
+
+				PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider) + 0.8f, EntityZ(n->Collider));
+				PointEntity(pvt, Collider);
+				RotateEntity(pvt, Min(EntityPitch(pvt), 40.0f), EntityYaw(n->Collider), 0.0f);
+
+				if (bbEq(n->Reload, 0.0f)) {
+					DebugLog("entitypick");
+					EntityPick(pvt, dist);
+					if (PickedEntity() == Collider || bbEq(n->State3, 1.0f)) {
+						instaKillPlayer = 0;
+
+						DeathMSG = "";
+
+						PlaySound2(GunshotSFX, Camera, n->Collider, 35.0f);
+
+						RotateEntity(pvt, EntityPitch(n->Collider), EntityYaw(n->Collider), 0.0f, 1);
+						PositionEntity(pvt, EntityX(n->obj), EntityY(n->obj), EntityZ(n->obj));
+						MoveEntity(pvt, 0.8f * 0.079f, 10.75f * 0.079f, 6.9f * 0.079f);
+
+						PointEntity(pvt, Collider);
+						Shoot(EntityX(pvt), EntityY(pvt), EntityZ(pvt), 1.0f, 0, instaKillPlayer);
+						n->Reload = 7.0f;
+					} else {
+						n->CurrSpeed = n->Speed;
+					}
+				}
+
+				if (n->Reload > 0.0f && n->Reload <= 7.0f) {
+					AnimateNPC(n, 245.0f, 248.0f, 0.35f, 1);
+				} else {
+					if (n->Frame < 302.0f) {
+						AnimateNPC(n, 302.0f, 344.0f, 0.35f, 1);
+					}
+				}
+
+				FreeEntity(pvt);
+			} else {
+				if (n->PathStatus == 1) {
+					if (n->Path[n->PathLocation] == nullptr) {
+						if (n->PathLocation > 19) {
+							n->PathLocation = 0;
+							n->PathStatus = 0;
+						} else {
+							n->PathLocation++;
+						}
+					} else {
+						AnimateNPC(n, 39.0f, 76.0f, n->CurrSpeed * 40.0f);
+						n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+
+						RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+						if (EntityDistance(n->Collider, n->Path[n->PathLocation]->obj) < 0.2f) {
+							n->PathLocation++;
+						}
+					}
+				} else {
+					if (bbEq(n->PathTimer, 0.0f)) n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider) + 0.5f, EntityZ(Collider));
+
+					wayPointCloseToPlayer = nullptr;
+
+					for (wp = bbFirst<WayPoint>(); wp != nullptr; wp = bbAfter(wp)) {
+						if (EntityDistance(wp->obj, Collider) < 2.0f) {
+							wayPointCloseToPlayer = wp;
+							break;
+						}
+					}
+
+					if (wayPointCloseToPlayer != nullptr) {
+						n->PathTimer = 1.0f;
+						if (EntityVisible(wayPointCloseToPlayer->obj, n->Collider)) {
+							if (bbAbs(DeltaYaw(n->Collider, wayPointCloseToPlayer->obj)) > 0.0f) {
+								PointEntity(n->obj, wayPointCloseToPlayer->obj);
+								RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+							}
+						}
+					} else {
+						n->PathTimer = 0.0f;
+					}
+
+					if (bbEq(n->PathTimer, 1.0f)) {
+						AnimateNPC(n, 39.0f, 76.0f, n->CurrSpeed * 40.0f);
+						n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+					}
+				}
+
+				if (prevFrame < 43.0f && n->Frame >= 43.0f) {
+					float tmp12 = Rnd(0.5f, 0.7f);
+					PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp12);
+				} else if (prevFrame < 61.0f && n->Frame >= 61.0f) {
+					float tmp13 = Rnd(0.5f, 0.7f);
+					PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp13);
+				}
+			}
+
+		} else {
+			n->State = 0.0f;
+		}
+	} else if (bbEq(n->State, 12.0f)) {
+		if (n->Frame < 39.0f || (n->Frame > 76.0f && n->Frame < 245.0f) || (n->Frame > 248.0f && n->Frame < 302.0f) || n->Frame > 344.0f) {
+			AnimateNPC(n, 345.0f, 357.0f, 0.2f, 0);
+			if (n->Frame >= 356.0f) SetNPCFrame(n, 302.0f);
+		}
+		if (n->Frame < 345.0f) {
+			AnimateNPC(n, 302.0f, 344.0f, 0.35f, 1);
+		}
+
+		pvt = CreatePivot();
+		PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
+		if (bbEq(n->State2, 1.0f)) {
+			PointEntity(pvt, Collider);
+		} else {
+			RotateEntity(pvt, 0.0f, n->Angle, 0.0f);
+		}
+		RotateEntity(pvt, Min(EntityPitch(pvt), 20.0f), EntityYaw(pvt), 0.0f);
+
+		RotateEntity(n->Collider, CurveAngle(EntityPitch(pvt), EntityPitch(n->Collider), 10.0f), CurveAngle(EntityYaw(pvt), EntityYaw(n->Collider), 10.0f), 0.0f, 1);
+
+		PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider) + 0.8f, EntityZ(n->Collider));
+		if (bbEq(n->State2, 1.0f)) {
+			PointEntity(pvt, Collider);
+			n->ManipulateBone = 1;
+			n->BoneToManipulate = "Chest";
+			n->ManipulationType = 0;
+		} else {
+			RotateEntity(pvt, 0.0f, n->Angle, 0.0f);
+		}
+		RotateEntity(pvt, Min(EntityPitch(pvt), 40.0f), EntityYaw(n->Collider), 0.0f);
+
+		FreeEntity(pvt);
+
+		UpdateSoundOrigin(n->SoundChn, Camera, n->Collider, 20.0f);
+	} else if (bbEq(n->State, 13.0f)) {
+		AnimateNPC(n, 202.0f, 244.0f, 0.35f, 1);
+	} else if (bbEq(n->State, 14.0f)) {
+		if (n->PathStatus == 2) {
+			n->State = 13.0f;
+			n->CurrSpeed = 0.0f;
+		} else if (n->PathStatus == 1) {
+			if (n->Path[n->PathLocation] == nullptr) {
+				if (n->PathLocation > 19) {
+					n->PathLocation = 0;
+					n->PathStatus = 0;
+				} else {
+					n->PathLocation++;
+				}
+			} else {
+				PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+				AnimateNPC(n, 39.0f, 76.0f, n->CurrSpeed * 40.0f);
+				n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+				if (EntityDistance(n->Collider, n->Path[n->PathLocation]->obj) < 0.2f) {
+					n->PathLocation++;
+				}
+			}
+		} else {
+			n->CurrSpeed = 0.0f;
+			n->State = 13.0f;
+		}
+
+		if (prevFrame < 43.0f && n->Frame >= 43.0f) {
+			float tmp14 = Rnd(0.5f, 0.7f);
+			PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp14);
+		} else if (prevFrame < 61.0f && n->Frame >= 61.0f) {
+			float tmp15 = Rnd(0.5f, 0.7f);
+			PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp15);
+		}
+	} else {
+		if (Rand(400) == 1) n->PrevState = bbInt(Rnd(-30.0f, 30.0f));
+		n->PathStatus = 0;
+		AnimateNPC(n, 77.0f, 201.0f, 0.2f);
+
+		RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle + float(n->PrevState) + Sin(float(MilliSecs2() / 50)) * 2.0f, EntityYaw(n->Collider), 50.0f), 0.0f, 1);
+	}
+
+	if (n->CurrSpeed > 0.01f) {
+		if (prevFrame < 5.0f && n->Frame >= 5.0f) {
+			float tmp16 = Rnd(0.5f, 0.7f);
+			PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp16);
+		} else if (prevFrame < 23.0f && n->Frame >= 23.0f) {
+			float tmp17 = Rnd(0.5f, 0.7f);
+			PlaySound2(StepSFX(2, 0, Rand(0, 2)), Camera, n->Collider, 8.0f, tmp17);
+		}
+	}
+
+	if (n->Frame > 286.5f && n->Frame < 288.5f) {
+		n->IsDead = 1;
+	}
+
+	n->Reload = Max(0.0f, n->Reload - FPSfactor);
+	// RotateEntity(n\Collider, 0, EntityYaw(n\Collider), 0, True)
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.2f, EntityZ(n->Collider));
+
+	// RotateEntity n\obj, EntityPitch(n\Collider)-90, EntityYaw(n\Collider), 0
+	RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider) + 180.0f, 0.0f);
+}
+
+static void updateMtf(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	// ------------------------------------------------------------------------------------------------------------------
+	UpdateMTFUnit(n);
+}
+
+static void updateClassD(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	float &prevFrame = s.prevFrame;
+	// ------------------------------------------------------------------------------------------------------------------
+	RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), EntityRoll(n->Collider), 1);
+
+	prevFrame = AnimTime(n->obj);
+
+	if (bbEq(n->State, 0.0f)) { // idle
+		n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+		Animate2(n->obj, AnimTime(n->obj), 210, 235, 0.1f);
+	} else if (bbEq(n->State, 1.0f)) { // walking
+		if (bbEq(n->State2, 1.0f)) {
+			n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+		} else {
+			n->CurrSpeed = CurveValue(0.015f, n->CurrSpeed, 5.0f);
+		}
+		Animate2(n->obj, AnimTime(n->obj), 236, 260, n->CurrSpeed * 18.0f);
+	} else if (bbEq(n->State, 2.0f)) { // running
+		n->CurrSpeed = CurveValue(0.03f, n->CurrSpeed, 5.0f);
+		Animate2(n->obj, AnimTime(n->obj), 301, 319, n->CurrSpeed * 18.0f);
+	}
+
+	if (bbNe(n->State2, 2.0f)) {
+		if (bbEq(n->State, 1.0f)) {
+			if (n->CurrSpeed > 0.01f) {
+				if ((prevFrame < 244.0f) & (AnimTime(n->obj) >= 244.0f)) {
+					int tmp18 = Rand(0, 2);
+					PlaySound2(StepSFX(GetStepSound(n->Collider), 0, tmp18), Camera, n->Collider, 8.0f, Rnd(0.3f, 0.5f));
+				} else if ((prevFrame < 256.0f) & (AnimTime(n->obj) >= 256.0f)) {
+					int tmp19 = Rand(0, 2);
+					PlaySound2(StepSFX(GetStepSound(n->Collider), 0, tmp19), Camera, n->Collider, 8.0f, Rnd(0.3f, 0.5f));
+				}
+			}
+		} else if (bbEq(n->State, 2.0f)) {
+			if (n->CurrSpeed > 0.01f) {
+				if ((prevFrame < 309.0f) & (AnimTime(n->obj) >= 309.0f)) {
+					int tmp20 = Rand(0, 2);
+					PlaySound2(StepSFX(GetStepSound(n->Collider), 1, tmp20), Camera, n->Collider, 8.0f, Rnd(0.3f, 0.5f));
+				} else if ((prevFrame <= 319.0f) & (AnimTime(n->obj) <= 301.0f)) {
+					int tmp21 = Rand(0, 2);
+					PlaySound2(StepSFX(GetStepSound(n->Collider), 1, tmp21), Camera, n->Collider, 8.0f, Rnd(0.3f, 0.5f));
+				}
+			}
+		}
+	}
+
+	if (bbEq(n->Frame, 19.0f) || bbEq(n->Frame, 60.0f)) {
+		n->IsDead = 1;
+	}
+	if (bbEq(AnimTime(n->obj), 19.0f) | bbEq(AnimTime(n->obj), 60.0f)) {
+		n->IsDead = 1;
+	}
+
+	MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.32f, EntityZ(n->Collider));
+
+	RotateEntity(n->obj, EntityPitch(n->Collider), EntityYaw(n->Collider) - 180.0f, 0.0f);
+}
+
+static void updateScp5131(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	bbRef<WayPoint> &w = s.w;
+	int &i = s.i;
+	float &dist = s.dist;
+	float &x = s.x;
+	float &z = s.z;
+	// If KeyHit(48) Then n\Idle = True : n\State2 = 0
+
+	if (PlayerRoom->roomTemplate->Name != "pocketdimension") {
+		if (bbInt(n->Idle)) {
+			HideEntity(n->obj);
+			HideEntity(n->obj2);
+			if (Rand(200) == 1) {
+				for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
+					if (w->room != PlayerRoom) {
+						x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
+						if (x > 3.0f && x < 9.0f) {
+							z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
+							if (z > 3.0f && z < 9.0f) {
+								PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1), EntityZ(w->obj, 1));
+								PositionEntity(n->obj, EntityX(w->obj, 1), EntityY(w->obj, 1), EntityZ(w->obj, 1));
+								ResetEntity(n->Collider);
+								ShowEntity(n->obj);
+								ShowEntity(n->obj2);
+
+								n->LastSeen = 0;
+
+								n->Path[0] = w;
+
+								n->Idle = 0.0f;
+								n->State2 = float(Rand(15, 20) * 70);
+								n->State = Max(float(Rand(-1, 2)), 0.0f);
+								n->PrevState = Rand(0, 1);
+								break;
+							}
+						}
+					}
+				}
+			}
+		} else {
+			dist = EntityDistance(Collider, n->Collider);
+
+			// use the prev-values to do a "twitching" effect
+			n->PrevX = CurveValue(0.0f, n->PrevX, 10.0f);
+			n->PrevZ = CurveValue(0.0f, n->PrevZ, 10.0f);
+
+			if (Rand(100) == 1) {
+				if (Rand(5) == 1) {
+					n->PrevX = (EntityX(Collider) - EntityX(n->Collider)) * 0.9f;
+					n->PrevZ = (EntityZ(Collider) - EntityZ(n->Collider)) * 0.9f;
+				} else {
+					n->PrevX = Rnd(0.1f, 0.5f);
+					n->PrevZ = Rnd(0.1f, 0.5f);
+				}
+			}
+
+			temp = bbInt(Rnd(-1.0f, 1.0f));
+			PositionEntity(n->obj2, EntityX(n->Collider) + n->PrevX * float(temp), EntityY(n->Collider) - 0.2f + Sin(float(((MilliSecs2() >> 3) - 45) % 360)) * 0.05f, EntityZ(n->Collider) + n->PrevZ * float(temp));
+			RotateEntity(n->obj2, 0.0f, EntityYaw(n->obj), 0.0f);
+			if (bbNe(Floor(AnimTime(n->obj2)), Floor(n->Frame))) SetAnimTime(n->obj2, n->Frame);
+
+			if (bbEq(n->State, 0.0f)) {
+				if (n->PrevState == 0) {
+					AnimateNPC(n, 2.0f, 74.0f, 0.2f);
+				} else {
+					AnimateNPC(n, 75.0f, 124.0f, 0.2f);
+				}
+				// AnimateNPC(n, 229, 299, 0.2)
+
+				if (n->LastSeen) {
+					PointEntity(n->obj2, Collider);
+					RotateEntity(n->obj, 0.0f, CurveAngle(EntityYaw(n->obj2), EntityYaw(n->obj), 40.0f), 0.0f);
+					if (dist < 4.0f) n->State = float(Rand(1, 2));
+				} else {
+					if ((dist < 6.0f) & (Rand(5) == 1)) {
+						if (EntityInView(n->Collider, Camera)) {
+							if (EntityVisible(Collider, n->Collider)) {
+								n->LastSeen = 1;
+								PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\Bell" + bbStr(Rand(2, 3)) + ".ogg"));
+							}
+						}
+					}
+				}
+
+			} else {
+				if (n->Path[0] == nullptr) {
+					// move towards a waypoint that is:
+					// 1. max 8 units away from 513-1
+					// 2. further away from the player than 513-1's current position
+					for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
+						x = bbAbs(EntityX(n->Collider, 1) - EntityX(w->obj, 1));
+						if (x < 8.0f && x > 1.0f) {
+							z = bbAbs(EntityZ(n->Collider, 1) - EntityZ(w->obj, 1));
+							if (z < 8.0f && z > 1.0f) {
+								if (EntityDistance(Collider, w->obj) > dist) {
+									n->Path[0] = w;
+									break;
+								}
+							}
+						}
+					}
+
+					// no suitable path found -> 513-1 simply disappears
+					if (n->Path[0] == nullptr) {
+						n->Idle = 1.0f;
+						n->State2 = 0.0f;
+					}
+				} else {
+					if (EntityDistance(n->Collider, n->Path[0]->obj) > 1.0f) {
+						PointEntity(n->obj, n->Path[0]->obj);
+						RotateEntity(n->Collider, CurveAngle(EntityPitch(n->obj), EntityPitch(n->Collider), 15.0f), CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 15.0f), 0.0f, 1);
+						n->CurrSpeed = CurveValue(0.05f * Max((7.0f - dist) / 7.0f, 0.0f), n->CurrSpeed, 15.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+						if (Rand(200) == 1) MoveEntity(n->Collider, 0.0f, 0.0f, 0.5f);
+						RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
+					} else {
+						bool found = false;
+						for (i = 0; i <= 4; i++) {
+							if (n->Path[0]->connected[i] != nullptr) {
+								if (EntityDistance(Collider, n->Path[0]->connected[i]->obj) > dist) {
+									if (n->LastSeen == 0) {
+										if (EntityInView(n->Collider, Camera)) {
+											if (EntityVisible(Collider, n->Collider)) {
+												n->LastSeen = 1;
+												PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\Bell" + bbStr(Rand(2, 3)) + ".ogg"));
+											}
+										}
+									}
+
+									n->Path[0] = n->Path[0]->connected[i];
+									found = true;
+									break;
+								}
+							}
+						}
+
+						if (!found) n->State2 = 0.0f; // dead end -> 513-1 disappears (Path[0] is never Null here)
+					}
+				}
+			}
+
+			PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.2f + Sin(float((MilliSecs2() >> 3) % 360)) * 0.1f, EntityZ(n->Collider));
+
+			if (bbEq(n->State, 1.0f)) {
+				if (n->PrevState == 0) {
+					AnimateNPC(n, 125.0f, 194.0f, n->CurrSpeed * 20.0f);
+				} else {
+					AnimateNPC(n, 195.0f, 264.0f, n->CurrSpeed * 20.0f);
+				}
+				// AnimateNPC(n, 458, 527, n\CurrSpeed*20)
+				RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider), 0.0f);
+			} else if (bbEq(n->State, 2.0f)) {
+				if (n->PrevState == 0) {
+					AnimateNPC(n, 2.0f, 74.0f, 0.2f);
+				} else {
+					AnimateNPC(n, 75.0f, 124.0f, 0.2f);
+				}
+				// AnimateNPC(n, 229, 299, 0.2)
+				RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider), 0.0f);
+			}
+
+			if (n->State2 > 0.0f) {
+				if (dist < 4.0f) n->State2 -= FPSfactor * 4.0f;
+				n->State2 -= FPSfactor;
+			} else {
+				n->Path[0] = nullptr;
+				n->Idle = 1.0f;
+				n->State2 = 0.0f;
+			}
+		}
+	}
+
+	n->DropSpeed = 0.0f;
+	ResetEntity(n->Collider);
+}
+
+static void updateScp372(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	float &dist = s.dist;
+	float &angle = s.angle;
+	std::string &RN = s.RN;
+	// ------------------------------------------------------------------------------------------------------------------
+	RN = PlayerRoom->roomTemplate->Name;
+	if (RN != "pocketdimension" && RN != "dimension1499") {
+		if (bbInt(n->Idle)) {
+			HideEntity(n->obj);
+			if (Rand(50) == 1 && (BlinkTimer < -5.0f && BlinkTimer > -15.0f)) {
+				ShowEntity(n->obj);
+				angle = EntityYaw(Collider) + Rnd(-90.0f, 90.0f);
+
+				dist = Rnd(1.5f, 2.0f);
+				PositionEntity(n->Collider, EntityX(Collider) - Sin(angle) * dist, EntityY(Collider) + 0.2f, EntityZ(Collider) + Cos(angle) * dist); // forward is (-Sin(yaw), Cos(yaw))
+				n->Idle = 0.0f;
+				n->State = float(Rand(20, 60));
+
+				if (Rand(300) == 1) {
+					float tmp22 = Rnd(0.0f, 0.2f);
+					PlaySound2(RustleSFX(Rand(0, 2)), Camera, n->obj, 8.0f, tmp22);
+				}
+			}
+		} else {
+			float tmp23 = Rnd(-0.005f, 0.005f);
+			PositionEntity(n->obj, EntityX(n->Collider) + Rnd(-0.005f, 0.005f), EntityY(n->Collider) + 0.3f + 0.1f * Sin(float(MilliSecs2() >> 1)), EntityZ(n->Collider) + tmp23);
+			RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider), float(MilliSecs2() / 5 % 360));
+
+			AnimateNPC(n, 32.0f, 113.0f, 0.4f);
+			// Animate2(n\obj, AnimTime(n\obj), 32, 113, 0.4)
+
+			if (EntityInView(n->obj, Camera)) {
+				GiveAchievement(Achv::Scp372);
+
+				if (Rand(30) == 1) {
+					if (!ChannelPlaying(n->SoundChn)) {
+						if (EntityVisible(Camera, n->obj)) {
+							n->SoundChn = PlaySound2(RustleSFX(Rand(0, 2)), Camera, n->obj, 8.0f, 0.3f);
+						}
+					}
+				}
+
+				temp = CreatePivot();
+				PositionEntity(temp, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
+				PointEntity(temp, n->Collider);
+
+				angle = WrapAngle(EntityYaw(Collider) - EntityYaw(temp));
+				if (angle < 180.0f) {
+					RotateEntity(n->Collider, 0.0f, EntityYaw(Collider) - 80.0f, 0.0f);
+				} else {
+					RotateEntity(n->Collider, 0.0f, EntityYaw(Collider) + 80.0f, 0.0f);
+				}
+				FreeEntity(temp);
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, 0.03f * FPSfactor);
+
+				n->State -= FPSfactor;
+			}
+			n->State -= FPSfactor / 80.0f;
+			if (n->State <= 0.0f) n->Idle = 1.0f;
+		}
+	}
+
+	n->DropSpeed = 0.0f;
+	ResetEntity(n->Collider);
+}
+
+static void updateApache(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &pvt = s.pvt;
+	float &dist = s.dist;
+	float &dist2 = s.dist2;
+	int &target = s.target;
+	// ------------------------------------------------------------------------------------------------------------------
+	dist = EntityDistance(Collider, n->Collider);
+	if (dist < 60.0f) {
+		if (PlayerRoom->roomTemplate->Name == "exit1") {
+			dist2 = Max(Min(EntityDistance(n->Collider, PlayerRoom->Objects[3]) / (8000.0f * RoomScale), 1.0f), 0.0f);
+		} else {
+			dist2 = 1.0f;
+		}
+
+		n->SoundChn = LoopSound2(ApacheSFX, n->SoundChn, Camera, n->Collider, 25.0f, dist2);
+	}
+
+	n->DropSpeed = 0.0f;
+
+	if (bbEq(n->State, 0.0f) || bbEq(n->State, 1.0f)) {
+		TurnEntity(n->obj2, 0.0f, 20.0f * FPSfactor, 0.0f);
+		TurnEntity(n->obj3, 20.0f * FPSfactor, 0.0f, 0.0f);
+
+		if (bbEq(n->State, 1.0f) && !NoTarget) {
+			if (bbAbs(EntityX(Collider) - EntityX(n->Collider)) < 30.0f) {
+				if (bbAbs(EntityZ(Collider) - EntityZ(n->Collider)) < 30.0f) {
+					if (bbAbs(EntityY(Collider) - EntityY(n->Collider)) < 20.0f) {
+						if (Rand(20) == 1) {
+							if (EntityVisible(Collider, n->Collider)) {
+								n->State = 2.0f;
+								PlaySound2(AlarmSFX(2), Camera, n->Collider, 50.0f, 1.0f);
+							}
+						}
+					}
+				}
+			}
+		}
+	} else if (bbEq(n->State, 2.0f) || bbEq(n->State, 3.0f)) { // player located -> attack
+
+		if (bbEq(n->State, 2.0f)) {
+			target = Collider;
+		} else if (bbEq(n->State, 3.0f)) {
+			target = CreatePivot();
+			PositionEntity(target, n->EnemyX, n->EnemyY, n->EnemyZ, 1);
+		}
+
+		if (NoTarget & int(bbEq(n->State, 2.0f))) n->State = 1.0f;
+
+		TurnEntity(n->obj2, 0.0f, 20.0f * FPSfactor, 0.0f);
+		TurnEntity(n->obj3, 20.0f * FPSfactor, 0.0f, 0.0f);
+
+		if (bbAbs(EntityX(target) - EntityX(n->Collider)) < 55.0f) {
+			if (bbAbs(EntityZ(target) - EntityZ(n->Collider)) < 55.0f) {
+				if (bbAbs(EntityY(target) - EntityY(n->Collider)) < 20.0f) {
+					PointEntity(n->obj, target);
+					RotateEntity(n->Collider, CurveAngle(Min(WrapAngle(EntityPitch(n->obj)), 40.0f), EntityPitch(n->Collider), 40.0f), CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 90.0f), EntityRoll(n->Collider), 1);
+					PositionEntity(n->Collider, EntityX(n->Collider), CurveValue(EntityY(target) + 8.0f, EntityY(n->Collider), 70.0f), EntityZ(n->Collider));
+
+					dist = Distance(EntityX(target), EntityZ(target), EntityX(n->Collider), EntityZ(n->Collider));
+
+					n->CurrSpeed = CurveValue(Min(dist - 6.5f, 6.5f) * 0.008f, n->CurrSpeed, 50.0f);
+
+					// If Distance(EntityX(Collider),EntityZ(Collider),EntityX(n\collider),EntityZ(n\collider)) > 6.5 Then
+					//	n\currspeed = CurveValue(0.08,n\currspeed,50.0)
+					// Else
+					//	n\currspeed = CurveValue(0.0,n\currspeed,30.0)
+					// EndIf
+					MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+					if (bbEq(n->PathTimer, 0.0f)) {
+						n->PathStatus = EntityVisible(n->Collider, target);
+						n->PathTimer = float(Rand(100, 200));
+					} else {
+						n->PathTimer = Min(n->PathTimer - FPSfactor, 0.0f);
+					}
+
+					if (n->PathStatus == 1) { // player visible
+						RotateEntity(n->Collider, EntityPitch(n->Collider), EntityYaw(n->Collider), CurveAngle(0.0f, EntityRoll(n->Collider), 40.0f), 1);
+
+						if (n->Reload <= 0.0f) {
+							if (dist < 20.0f) {
+								pvt = CreatePivot();
+
+								PositionEntity(pvt, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
+								RotateEntity(pvt, EntityPitch(n->Collider), EntityYaw(n->Collider), EntityRoll(n->Collider));
+								MoveEntity(pvt, 0.0f, 8.87f * (0.21f / 9.0f), 8.87f * (1.7f / 9.0f)); // 2.3
+								PointEntity(pvt, target);
+
+								if (WrapAngle(EntityYaw(pvt) - EntityYaw(n->Collider)) < 10.0f) { // BUG?: one-sided: fires only when the target is 0-10 degrees to one side (a +-10 cone would also need > 350). Kept: fixing it makes the Apache at the gates much deadlier.
+									PlaySound2(Gunshot2SFX, Camera, n->Collider, 20.0f);
+
+									if (PlayerRoom->roomTemplate->Name == "exit1") {
+										DeathMSG = Chr(34) + "CH-2 to control. Shot down a runaway Class D at Gate B." + Chr(34);
+									} else {
+										DeathMSG = Chr(34) + "CH-2 to control. Shot down a runaway Class D at Gate A." + Chr(34);
+									}
+
+									Shoot(EntityX(pvt), EntityY(pvt), EntityZ(pvt), 10.0f / dist * (1.0f / dist) * float(bbEq(n->State, 2.0f)), bbEq(n->State, 2.0f));
+
+									n->Reload = 5.0f;
+								}
+
+								FreeEntity(pvt);
+							}
+						}
+					} else {
+						RotateEntity(n->Collider, EntityPitch(n->Collider), EntityYaw(n->Collider), CurveAngle(-20.0f, EntityRoll(n->Collider), 40.0f), 1);
+					}
+					MoveEntity(n->Collider, -EntityRoll(n->Collider) * 0.002f, 0.0f, 0.0f);
+
+					n->Reload -= FPSfactor;
+				}
+			}
+		}
+
+		if (bbEq(n->State, 3.0f)) FreeEntity(target);
+	} else if (bbEq(n->State, 4.0f)) { // crash
+		if (n->State2 < 300.0f) {
+			TurnEntity(n->obj2, 0.0f, 20.0f * FPSfactor, 0.0f);
+			TurnEntity(n->obj3, 20.0f * FPSfactor, 0.0f, 0.0f);
+
+			TurnEntity(n->Collider, 0.0f, -FPSfactor * 7.0f, 0.0f); // Sin(MilliSecs2()/40)*FPSfactor
+			n->State2 += FPSfactor * 0.3f;
+
+			target = CreatePivot();
+			PositionEntity(target, n->EnemyX, n->EnemyY, n->EnemyZ, 1);
+
+			PointEntity(n->obj, target);
+			MoveEntity(n->obj, 0.0f, 0.0f, FPSfactor * 0.001f * n->State2);
+			PositionEntity(n->Collider, EntityX(n->obj), EntityY(n->obj), EntityZ(n->obj));
+
+			if (EntityDistance(n->obj, target) < 0.3f) {
+				// If TempSound2 <> 0 Then FreeSound_Strict TempSound2 : TempSound2 = 0
+				// TempSound2 = LoadSound_Strict("SFX\Character\Apache\Crash"+Rand(1,2)+".ogg")
+				CameraShake = Max(CameraShake, 3.0f);
+				// PlaySound_Strict TempSound2
+				PlaySound_Strict(LoadTempSound("SFX\\Character\\Apache\\Crash" + bbStr(Rand(1, 2)) + ".ogg"));
+				n->State = 5.0f;
+			}
+
+			FreeEntity(target);
+		}
+	}
+
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
+	RotateEntity(n->obj, EntityPitch(n->Collider), EntityYaw(n->Collider), EntityRoll(n->Collider), 1);
+}
+
+static void updateTentacle(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	float &dist = s.dist;
+	dist = EntityDistance(n->Collider, Collider);
+
+	if (dist < HideDistance) {
+		if (bbEq(n->State, 0.0f)) { // spawn
+
+			if (n->Frame > 283.0f) {
+				HeartBeatVolume = Max(CurveValue(1.0f, HeartBeatVolume, 50.0f), HeartBeatVolume);
+				HeartBeatRate = Max(CurveValue(130.0f, HeartBeatRate, 100.0f), HeartBeatRate);
+
+				PointEntity(n->obj, Collider);
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 25.0f), 0.0f);
+
+				AnimateNPC(n, 283.0f, 389.0f, 0.3f, 0);
+				// Animate2(n\obj, AnimTime(n\obj), 283, 389, 0.3, False)
+
+				if (n->Frame > 388.0f) {
+					n->State = 1.0f;
+					FreeSound_Strict(n->Sound2);
+					n->Sound2 = 0;
+				}
+			} else {
+				if (dist < 2.5f) {
+					SetNPCFrame(n, 284.0f);
+					n->Sound2 = LoadSound_Strict("SFX\\Room\\035Chamber\\TentacleSpawn.ogg");
+					PlaySound_Strict(n->Sound2);
+				}
+			}
+			// spawn 283,389
+			// attack 2, 32
+			// idle 33, 174
+		} else if (bbEq(n->State, 1.0f)) { // idle
+			if (n->Sound2 == 0) {
+				FreeSound_Strict(n->Sound2);
+				n->Sound2 = 0;
+				n->Sound2 = LoadSound_Strict("SFX\\Room\\035Chamber\\TentacleIdle.ogg");
+			}
+			n->SoundChn2 = LoopSound2(n->Sound2, n->SoundChn2, Camera, n->Collider);
+
+			if (dist < 1.8f) {
+				if (bbAbs(DeltaYaw(n->Collider, Collider)) < 20.0f) {
+					n->State = 2.0f;
+					if (n->Sound != 0) {
+						FreeSound_Strict(n->Sound);
+						n->Sound = 0;
+					}
+					// If n\Sound2<>0 Then FreeSound_Strict n\Sound2 : n\Sound2 = 0
+				}
+			}
+
+			PointEntity(n->obj, Collider);
+			RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 25.0f), 0.0f);
+
+			AnimateNPC(n, 33.0f, 174.0f, 0.3f, 1);
+			// Animate2(n\obj, AnimTime(n\obj), 33, 174, 0.3, True)
+		} else if (bbEq(n->State, 2.0f)) {
+			// finish the idle animation before playing the attack animation
+			if (n->Frame > 33.0f && n->Frame < 174.0f) {
+				AnimateNPC(n, 33.0f, 174.0f, 2.0f, 0);
+				// Animate2(n\obj, AnimTime(n\obj), 33, 174, 2.0, False)
+			} else {
+				PointEntity(n->obj, Collider);
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 10.0f), 0.0f);
+
+				if (n->Frame > 33.0f) {
+					// SetAnimTime(n\obj,2)
+					if (n->Sound2 != 0) {
+						FreeSound_Strict(n->Sound2);
+						n->Sound2 = 0;
+					}
+					n->Frame = 2.0f;
+					n->Sound = LoadSound_Strict("SFX\\Room\\035Chamber\\TentacleAttack" + bbStr(Rand(1, 2)) + ".ogg");
+					PlaySound_Strict(n->Sound);
+				}
+				AnimateNPC(n, 2.0f, 32.0f, 0.3f, 0);
+				// Animate2(n\obj, AnimTime(n\obj), 2, 32, 0.3, False)
+
+				if (n->Frame >= 5.0f && n->Frame < 6.0f) {
+					if (dist < 1.8f) {
+						if (bbAbs(DeltaYaw(n->Collider, Collider)) < 20.0f) {
+							if (WearingHazmat) {
+								Injuries += Rnd(0.5f);
+								PlaySound_Strict(LoadTempSound("SFX\\General\\BodyFall.ogg"));
+							} else {
+								BlurTimer = 100.0f;
+								Injuries += Rnd(1.0f, 1.5f);
+								PlaySound_Strict(DamageSFX(Rand(2, 3)));
+
+								if (Injuries > 3.0f) {
+									if (PlayerRoom->roomTemplate->Name == "room2offices") {
+										DeathMSG = Chr(34) + "One large and highly active tentacle-like appendage seems ";
+										DeathMSG += "to have grown outside the dead body of a scientist within office area [REDACTED]. Its level of aggression is ";
+										DeathMSG += "unlike anything we've seen before - it looks like it has ";
+										DeathMSG = DeathMSG + "beaten some unfortunate Class D to death at some point during the breach." + Chr(34);
+									} else {
+										DeathMSG = Chr(34) + "We will need more than the regular cleaning team to take care of this. ";
+										DeathMSG += "Two large and highly active tentacle-like appendages seem ";
+										DeathMSG += "to have formed inside the chamber. Their level of aggression is ";
+										DeathMSG += "unlike anything we've seen before - it looks like they have ";
+										DeathMSG = DeathMSG + "beaten some unfortunate Class D to death at some point during the breach." + Chr(34);
+									}
+									Kill();
+								}
+							}
+						}
+					}
+
+					n->Frame = 6.0f;
+					// SetAnimTime(n\obj, 6)
+				} else if (bbEq(n->Frame, 32.0f)) {
+					n->State = 1.0f;
+					n->Frame = 173.0f;
+					// SetAnimTime(n\obj, 173)
+				}
+			}
+		}
+	}
+
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider), EntityZ(n->Collider));
+	RotateEntity(n->obj, EntityPitch(n->Collider) - 90.0f, EntityYaw(n->Collider) - 180.0f, EntityRoll(n->Collider), 1);
+
+	n->DropSpeed = 0.0f;
+
+	ResetEntity(n->Collider);
+}
+
+static void updateScp860(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	int &pvt = s.pvt;
+	int &x2 = s.x2;
+	int &z2 = s.z2;
+	int &i = s.i;
+	float &dist = s.dist;
+	float &angle = s.angle;
+	float &x = s.x;
+	float &z = s.z;
+	float &prevFrame = s.prevFrame;
+	if (PlayerRoom->roomTemplate->Name == "room860") {
+		bbRef<Forest> fr = PlayerRoom->fr; // Object.Forest(e\room\Objects[1])
+
+		dist = EntityDistance(Collider, n->Collider);
+
+		if (ForestNPC != 0) {
+			if (bbEq(ForestNPCData[2], 1.0f)) {
+				ShowEntity(ForestNPC);
+				if (bbNe(n->State, 1.0f)) {
+					if ((BlinkTimer < -8.0f && BlinkTimer > -12.0f) | !EntityInView(ForestNPC, Camera)) {
+						ForestNPCData[2] = 0.0f;
+						HideEntity(ForestNPC);
+					}
+				}
+			} else {
+				HideEntity(ForestNPC);
+			}
+		}
+
+		if (bbEq(n->State, 0.0f)) { // idle (hidden)
+
+			HideEntity(n->Collider);
+			HideEntity(n->obj);
+			HideEntity(n->obj2);
+
+			n->State2 = 0.0f;
+			PositionEntity(n->Collider, 0.0f, -100.0f, 0.0f);
+		} else if (bbEq(n->State, 1.0f)) { // appears briefly behind the trees
+			n->DropSpeed = 0.0f;
+
+			if (EntityY(n->Collider) <= -100.0f) {
+				// transform the position of the player to the local coordinates of the forest
+				TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, fr->Forest_Pivot);
+
+				// calculate the indices of the forest cell the player is in
+				x = Floor((TFormedX() + 6.0f) / 12.0f);
+				z = Floor((TFormedZ() + 6.0f) / 12.0f);
+
+				// step through nearby cells
+				for (x2 = bbInt(Max(x - 1.0f, 1.0f)); x2 <= bbInt(Min(x + 1.0f, float(gridsize))); x2 += 2) {
+					for (z2 = bbInt(Max(z - 1.0f, 1.0f)); z2 <= bbInt(Min(z + 1.0f, float(gridsize))); z2 += 2) {
+						// choose an empty cell (not on the path)
+						if (fr->grid[z2 * gridsize + x2] == 0) {
+							// spawn the monster between the empty cell and the cell the player is in
+							TFormPoint((float(x2) + x) / 2.0f * 12.0f, 0.0f, (float(z2) + z) / 2.0f * 12.0f, fr->Forest_Pivot, 0);
+							// placed before the test, so that it checks the candidate spot, not the parked collider
+							PositionEntity(n->Collider, TFormedX(), EntityY(fr->Forest_Pivot, 1) + 2.3f, TFormedZ());
+
+							// in view -> nope, keep searching for a more suitable cell
+							if (EntityInView(n->Collider, Camera)) {
+								PositionEntity(n->Collider, 0.0f, -110.0f, 0.0f);
+								DebugLog("spawned monster in view -> hide");
+							} else { // not in view -> all good
+								DebugLog("spawned monster successfully");
+
+								x2 = gridsize;
+								break;
+							}
+						}
+					}
+				}
+
+				if (EntityY(n->Collider) > -100.0f) {
+					PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 15.0f, 0.5f);
+
+					if (bbNe(ForestNPCData[2], 1.0f)) ForestNPCData[2] = 0.0f;
+
+					switch (Rand(3)) {
+						case 1: {
+							PointEntity(n->Collider, Collider);
+							n->Frame = 2.0f;
+							// SetAnimTime(n\obj, 2)
+							break;
+						}
+						case 2: {
+							PointEntity(n->Collider, Collider);
+							n->Frame = 201.0f;
+							// SetAnimTime(n\obj, 201)
+							break;
+						}
+						case 3: {
+							PointEntity(n->Collider, Collider);
+							TurnEntity(n->Collider, 0.0f, 90.0f, 0.0f);
+							n->Frame = 299.0f;
+							// SetAnimTime(n\obj, 299)
+							break;
+						}
+					}
+
+					n->State2 = 0.0f;
+				}
+			} else {
+				ShowEntity(n->obj);
+				ShowEntity(n->Collider);
+
+				PositionEntity(n->Collider, EntityX(n->Collider), EntityY(fr->Forest_Pivot, 1) + 2.3f, EntityZ(n->Collider));
+
+				// [TODO]
+				if (ForestNPC != 0) {
+					if (bbEq(ForestNPCData[2], 0.0f)) {
+						int docchance = 0;
+						int docamount = 0;
+						for (i = 0; i <= MaxItemAmount - 1; i++) {
+							if (Inventory(i) != nullptr) {
+								std::string docname = Inventory(i)->itemtemplate->name;
+								if (docname == "Log #1" || docname == "Log #2" || docname == "Log #3") {
+									// 860,850,830,800
+									docamount++;
+									docchance += 10 * docamount;
+								}
+							}
+						}
+
+						if (Rand(1, 860 - docchance) == 1) {
+							ShowEntity(ForestNPC);
+							ForestNPCData[2] = 1.0f;
+							if (Rand(2) == 1) {
+								ForestNPCData[0] = 0.0f;
+							} else {
+								ForestNPCData[0] = 2.0f;
+							}
+							ForestNPCData[1] = 0.0f;
+							PositionEntity(ForestNPC, EntityX(n->Collider), EntityY(n->Collider) + 0.5f, EntityZ(n->Collider));
+							RotateEntity(ForestNPC, 0.0f, EntityYaw(n->Collider), 0.0f);
+							MoveEntity(ForestNPC, 0.75f, 0.0f, 0.0f);
+							RotateEntity(ForestNPC, 0.0f, 0.0f, 0.0f);
+							EntityTexture(ForestNPC, ForestNPCTex, bbInt(ForestNPCData[0]));
+						} else {
+							ForestNPCData[2] = 2.0f;
+						}
+					} else if (bbEq(ForestNPCData[2], 1.0f)) {
+						if (bbEq(ForestNPCData[1], 0.0f)) {
+							if (Rand(200) == 1) {
+								ForestNPCData[1] = FPSfactor;
+								EntityTexture(ForestNPC, ForestNPCTex, bbInt(ForestNPCData[0] + 1.0f));
+							}
+						} else if (ForestNPCData[1] > 0.0f && ForestNPCData[1] < 5.0f) {
+							ForestNPCData[1] = Min(ForestNPCData[1] + FPSfactor, 5.0f);
+						} else {
+							ForestNPCData[1] = 0.0f;
+							EntityTexture(ForestNPC, ForestNPCTex, bbInt(ForestNPCData[0]));
+						}
+					}
+				}
+
+				if (bbEq(n->State2, 0.0f)) { // don't start moving until the player is looking
+					if (EntityInView(n->Collider, Camera)) {
+						n->State2 = 1.0f;
+						if (Rand(8) == 1) {
+							PlaySound2(LoadTempSound("SFX\\SCP\\860\\Cancer" + bbStr(Rand(0, 2)) + ".ogg"), Camera, n->Collider, 20.0f);
+						}
+					}
+				} else {
+					if (n->Frame <= 199.0f) {
+						AnimateNPC(n, 2.0f, 199.0f, 0.5f, 0);
+						if (bbEq(n->Frame, 199.0f)) {
+							n->Frame = 298.0f;
+							PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 15.0f);
+						}
+					} else if (n->Frame <= 297.0f) {
+						PointEntity(n->Collider, Collider);
+
+						AnimateNPC(n, 200.0f, 297.0f, 0.5f, 0);
+						if (bbEq(n->Frame, 297.0f)) {
+							n->Frame = 298.0f;
+							PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 15.0f);
+						}
+					} else {
+						angle = CurveAngle(point_direction(EntityX(n->Collider), EntityZ(n->Collider), EntityX(Collider), EntityZ(Collider)), EntityYaw(n->Collider) + 90.0f, 20.0f);
+
+						RotateEntity(n->Collider, 0.0f, angle - 90.0f, 0.0f, 1);
+
+						AnimateNPC(n, 298.0f, 316.0f, n->CurrSpeed * 10.0f);
+
+						// Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
+
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						if (dist > 15.0f) {
+							PositionEntity(n->Collider, 0.0f, -110.0f, 0.0f);
+							n->State = 0.0f;
+							n->State2 = 0.0f;
+						}
+					}
+				}
+			}
+
+			ResetEntity(n->Collider);
+		} else if (bbEq(n->State, 2.0f)) { // appears on the path and starts to walk towards the player
+			ShowEntity(n->obj);
+			ShowEntity(n->Collider);
+
+			prevFrame = n->Frame;
+
+			if (EntityY(n->Collider) <= -100.0f) {
+				// transform the position of the player to the local coordinates of the forest
+				TFormPoint(EntityX(Collider), EntityY(Collider), EntityZ(Collider), 0, fr->Forest_Pivot);
+
+				// calculate the indices of the forest cell the player is in
+				x = Floor((TFormedX() + 6.0f) / 12.0f);
+				z = Floor((TFormedZ() + 6.0f) / 12.0f);
+
+				for (x2 = bbInt(Max(x - 1.0f, 1.0f)); x2 <= bbInt(Min(x + 1.0f, float(gridsize))); x2++) {
+					for (z2 = bbInt(Max(z - 1.0f, 1.0f)); z2 <= bbInt(Min(z + 1.0f, float(gridsize))); z2++) {
+						// find a nearby cell that's on the path and NOT the cell the player is in
+						if (fr->grid[z2 * gridsize + x2] > 0 && (bbNe(double(x2), x) || bbNe(double(z2), z)) && (bbEq(double(x2), x) || bbEq(double(z2), z))) {
+							// transform the position of the cell back to world coordinates
+							TFormPoint(float(x2) * 12.0f, 0.0f, float(z2) * 12.0f, fr->Forest_Pivot, 0);
+
+							PositionEntity(n->Collider, TFormedX(), EntityY(fr->Forest_Pivot, 1) + 1.0f, TFormedZ());
+
+							DebugLog(bbStr(TFormedX()) + ", " + bbStr(TFormedZ()));
+
+							if (EntityInView(n->Collider, Camera)) {
+								BlinkTimer = -10.0f;
+							} else {
+								x2 = gridsize;
+								break;
+							}
+						}
+					}
+				}
+			} else {
+				int tmp24 = Find860Angle(n, fr);
+				angle = CurveAngle(float(tmp24), EntityYaw(n->Collider) + 90.0f, 80.0f);
+
+				RotateEntity(n->Collider, 0.0f, angle - 90.0f, 0.0f, 1);
+
+				n->CurrSpeed = CurveValue(n->Speed * 0.3f, n->CurrSpeed, 50.0f);
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+				AnimateNPC(n, 494.0f, 569.0f, n->CurrSpeed * 25.0f);
+
+				if (bbEq(n->State2, 0.0f)) {
+					if (dist < 8.0f) {
+						if (EntityInView(n->Collider, Camera)) {
+							PlaySound_Strict(LoadTempSound("SFX\\SCP\\860\\Chase" + bbStr(Rand(1, 2)) + ".ogg"));
+
+							PlaySound2(LoadTempSound("SFX\\SCP\\860\\Cancer" + bbStr(Rand(0, 2)) + ".ogg"), Camera, n->Collider);
+							n->State2 = 1.0f;
+						}
+					}
+				}
+
+				if (CurrSpeed > 0.03f) { // the player is running
+					n->State3 += FPSfactor;
+					if (Rnd(5000.0f) < n->State3) {
+						temp = 1;
+						if (n->SoundChn != 0) {
+							if (ChannelPlaying(n->SoundChn)) temp = 0;
+						}
+						if (temp) {
+							n->SoundChn = PlaySound2(LoadTempSound("SFX\\SCP\\860\\Cancer" + bbStr(Rand(0, 2)) + ".ogg"), Camera, n->Collider);
+						}
+					}
+				} else {
+					n->State3 = Max(n->State3 - FPSfactor, 0.0f);
+				}
+
+				if ((dist < 4.5f) | (n->State3 > Rnd(200.0f, 250.0f))) {
+					n->SoundChn = PlaySound2(LoadTempSound("SFX\\SCP\\860\\Cancer" + bbStr(Rand(3, 5)) + ".ogg"), Camera, n->Collider);
+					n->State = 3.0f;
+				}
+
+				if (dist > 20.0f) {
+					n->State = 0.0f;
+					n->State2 = 0.0f;
+					PositionEntity(n->Collider, 0.0f, -110.0f, 0.0f);
+				}
+			}
+
+			// 535, 568
+			if ((prevFrame < 533.0f && n->Frame >= 533.0f) || n->Frame < prevFrame) { // or the walk loop wrapped to 494
+				PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 15.0f, 0.6f);
+			}
+
+		} else if (bbEq(n->State, 3.0f)) { // runs towards the player and attacks
+			ShowEntity(n->obj);
+			ShowEntity(n->Collider);
+
+			prevFrame = n->Frame;
+
+			int tmp25 = Find860Angle(n, fr);
+			angle = CurveAngle(float(tmp25), EntityYaw(n->Collider) + 90.0f, 40.0f);
+
+			RotateEntity(n->Collider, 0.0f, angle - 90.0f, 0.0f, 1);
+
+			if (n->Sound == 0) n->Sound = LoadSound_Strict("SFX\\General\\Slash1.ogg");
+			if (n->Sound2 == 0) n->Sound2 = LoadSound_Strict("SFX\\General\\Slash2.ogg");
+
+			// if close enough to attack OR already attacking, play the attack anim
+			if (dist < 1.1f || (n->Frame > 451.0f && n->Frame < 493.0f) || KillTimer < 0.0f) {
+				DeathMSG = "";
+
+				n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+
+				AnimateNPC(n, 451.0f, 493.0f, 0.5f, 0);
+
+				// Animate2(n\obj, AnimTime(n\obj), 451,493, 0.5, False)
+				if (prevFrame < 461.0f && n->Frame >= 461.0f) {
+					if (KillTimer >= 0.0f) {
+						Kill();
+						KillAnim = 0;
+					}
+					PlaySound_Strict(n->Sound);
+				}
+				if (prevFrame < 476.0f && n->Frame >= 476.0f) PlaySound_Strict(n->Sound2);
+				if (prevFrame < 486.0f && n->Frame >= 486.0f) PlaySound_Strict(n->Sound2);
+			} else {
+				n->CurrSpeed = CurveValue(n->Speed * 0.8f, n->CurrSpeed, 10.0f);
+
+				AnimateNPC(n, 298.0f, 316.0f, n->CurrSpeed * 10.0f);
+				// Animate2(n\obj, AnimTime(n\obj), 298, 316, n\CurrSpeed*10)
+
+				if (prevFrame < 307.0f && n->Frame >= 307.0f) {
+					PlaySound2(Step2SFX(Rand(3, 5)), Camera, n->Collider, 10.0f);
+				}
+			}
+
+			MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+		}
+
+		if (bbNe(n->State, 0.0f)) {
+			RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
+
+			PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.1f, EntityZ(n->Collider));
+			RotateEntity(n->obj, EntityPitch(n->Collider) - 90.0f, EntityYaw(n->Collider), EntityRoll(n->Collider), 1);
+
+			if (dist > 8.0f) {
+				ShowEntity(n->obj2);
+				EntityAlpha(n->obj2, Min(dist - 8.0f, 1.0f));
+
+				PositionEntity(n->obj2, EntityX(n->obj), EntityY(n->obj), EntityZ(n->obj));
+				RotateEntity(n->obj2, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+				MoveEntity(n->obj2, 0.0f, 30.0f * 0.025f, -33.0f * 0.025f);
+
+				// render distance is set to 8.5 inside the forest,
+				// so we need to cheat a bit to make the eyes visible if they're further than that
+				pvt = CreatePivot();
+				PositionEntity(pvt, EntityX(Camera), EntityY(Camera), EntityZ(Camera));
+				PointEntity(pvt, n->obj2);
+				MoveEntity(pvt, 0.0f, 0.0f, 8.0f);
+				PositionEntity(n->obj2, EntityX(pvt), EntityY(pvt), EntityZ(pvt));
+				FreeEntity(pvt);
+			} else {
+				HideEntity(n->obj2);
+			}
+		}
+	}
+}
+
+static void updateScp939(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	float &dist = s.dist;
+	float &angle = s.angle;
+	float &prevFrame = s.prevFrame;
+
+	if (PlayerRoom->roomTemplate->Name != "room3storage") {
+		n->State = 66.0f;
+	}
+
+	// state is set to 66 in the room3storage-event if player isn't inside the room
+	if (n->State < 66.0f) {
+		if (bbEq(n->State, 0.0f)) {
+			AnimateNPC(n, 290.0f, 405.0f, 0.1f);
+
+			// Animate2(n\obj,AnimTime(n\obj),290,405,0.1)
+		} else if (bbEq(n->State, 1.0f)) {
+			if (n->Frame >= 644.0f && n->Frame < 683.0f) { // finish the walking animation
+				// n\CurrSpeed = CurveValue(n\Speed*0.2, n\CurrSpeed, 10.0)
+				n->CurrSpeed = CurveValue(n->Speed * 0.05f, n->CurrSpeed, 10.0f);
+				AnimateNPC(n, 644.0f, 683.0f, 28.0f * n->CurrSpeed * 4.0f, 0);
+				if (n->Frame >= 682.0f) n->Frame = 175.0f;
+
+				// Animate2(n\obj,AnimTime(n\obj),644,683,28*n\CurrSpeed,False)
+				// If AnimTime(n\obj)=683 Then SetAnimTime(n\obj,175)
+			} else {
+				n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+				AnimateNPC(n, 175.0f, 297.0f, 0.22f, 0);
+				if (n->Frame >= 296.0f) n->State = 2.0f;
+
+				// Animate2(n\obj,AnimTime(n\obj),175,297,0.22,False)
+				// If AnimTime(n\obj)=297 Then n\State = 2
+			}
+
+			n->LastSeen = 0;
+			n->SeenTimer = 0.0f;
+
+			MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+		} else if (bbEq(n->State, 2.0f)) {
+			n->State2 = Max(n->State2, float(n->PrevState - 3));
+
+			dist = EntityDistance(n->Collider, PlayerRoom->Objects[bbInt(n->State2)]);
+
+			n->CurrSpeed = CurveValue(n->Speed * 0.3f * Min(dist, 1.0f), n->CurrSpeed, 10.0f);
+			MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+			prevFrame = n->Frame;
+			AnimateNPC(n, 644.0f, 683.0f, 28.0f * n->CurrSpeed); // walk
+
+			// prevFrame = AnimTime(n\obj)
+			// Animate2(n\obj,AnimTime(n\obj),644,683,28*n\CurrSpeed) ;walk
+
+			if ((prevFrame < 664.0f && n->Frame >= 664.0f) || (prevFrame > 673.0f && n->Frame < 654.0f)) {
+				PlaySound2(StepSFX(4, 0, Rand(0, 3)), Camera, n->Collider, 12.0f);
+				if (Rand(10) == 1) {
+					temp = 0;
+					if (n->SoundChn == 0) {
+						temp = 1;
+					} else if (!ChannelPlaying(n->SoundChn)) {
+						temp = 1;
+					}
+					if (temp) {
+						if (n->Sound != 0) {
+							FreeSound_Strict(n->Sound);
+							n->Sound = 0;
+						}
+						n->Sound = LoadSound_Strict("SFX\\SCP\\939\\" + bbStr(n->ID % 3) + "Lure" + bbStr(Rand(1, 10)) + ".ogg");
+						n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider);
+					}
+				}
+			}
+
+			PointEntity(n->obj, PlayerRoom->Objects[bbInt(n->State2)]);
+			RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+			if (dist < 0.4f) {
+				n->State2 += 1.0f;
+				if (n->State2 > double(n->PrevState)) n->State2 = float(n->PrevState - 3);
+				n->State = 1.0f;
+			}
+
+		} else if (bbEq(n->State, 3.0f)) {
+			// The 70-tick countdown runs in the float SeenTimer: the int LastSeen (kept for saves) stalled
+			// when FPSfactor < 0.5, above 140 FPS.
+			const bool seenNow = EntityVisible(Collider, n->Collider) != 0;
+			if (seenNow) {
+				if (n->Sound2 == 0) n->Sound2 = LoadSound_Strict("SFX\\General\\Slash1.ogg");
+
+				n->EnemyX = EntityX(Collider);
+				n->EnemyZ = EntityZ(Collider);
+				n->LastSeen = 10 * 7;
+				n->SeenTimer = 70.0f;
+			}
+
+			if (n->SeenTimer > 0.0f && !NoTarget) {
+				prevFrame = n->Frame;
+
+				if (n->Frame >= 18.0f && n->Frame < 68.0f) {
+					n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+					AnimateNPC(n, 18.0f, 68.0f, 0.5f, 1);
+					// Animate2(n\obj,AnimTime(n\obj),18,68,0.5,True)
+
+					// hasn't hit
+					temp = 0;
+
+					if (prevFrame < 24.0f && n->Frame >= 24.0f) {
+						temp = 1;
+					} else if (prevFrame < 57.0f && n->Frame >= 57.0f) {
+						temp = 1;
+					}
+
+					if (temp) {
+						if (Distance(n->EnemyX, n->EnemyZ, EntityX(n->Collider), EntityZ(n->Collider)) < 1.5f) {
+							PlaySound_Strict(n->Sound2);
+							Injuries = Injuries + Rnd(1.5f, 2.5f) - float(WearingVest) * 0.5f;
+							BlurTimer = 500.0f;
+						} else {
+							n->Frame = 449.0f;
+							// SetAnimTime(n\obj, 449)
+						}
+					}
+
+					if (Injuries > 4.0f) {
+						DeathMSG = Chr(34) + "All four (4) escaped SCP-939 specimens have been captured and recontained successfully. ";
+						DeathMSG = DeathMSG + "Three (3) of them made quite a mess at Storage Area 6. A cleaning team has been dispatched." + Chr(34);
+						Kill();
+						if (!GodMode) n->State = 5.0f;
+					}
+				} else {
+					if (seenNow) {
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 20.0f);
+
+						AnimateNPC(n, 449.0f, 464.0f, 6.0f * n->CurrSpeed); // run
+						// Animate2(n\obj,AnimTime(n\obj),449,464,6*n\CurrSpeed) ;run
+
+						if ((prevFrame < 452.0f && n->Frame >= 452.0f) || (prevFrame < 459.0f && n->Frame >= 459.0f)) {
+							PlaySound2(StepSFX(1, 1, Rand(0, 7)), Camera, n->Collider, 12.0f);
+						}
+
+						if (Distance(n->EnemyX, n->EnemyZ, EntityX(n->Collider), EntityZ(n->Collider)) < 1.1f) { // player is visible
+							n->Frame = 18.0f;
+							// SetAnimTime(n\obj, 18.0)
+						}
+					} else {
+						n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+						AnimateNPC(n, 175.0f, 297.0f, 5.0f * n->CurrSpeed, 1);
+						// Animate2(n\obj,AnimTime(n\obj),175,297,5*n\CurrSpeed,True)
+					}
+				}
+
+				angle = VectorYaw(n->EnemyX - EntityX(n->Collider), 0.0f, n->EnemyZ - EntityZ(n->Collider));
+				RotateEntity(n->Collider, 0.0f, CurveAngle(angle, EntityYaw(n->Collider), 15.0f), 0.0f);
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+				n->SeenTimer -= FPSfactor;
+				n->LastSeen = bbInt(n->SeenTimer);
+			} else {
+				n->State = 2.0f;
+			}
+
+			// Animate2(n\obj,AnimTime(n\obj),406,437,0.1) ;leap
+		} else if (bbEq(n->State, 5.0f)) {
+			if (n->Frame < 68.0f) {
+				AnimateNPC(n, 18.0f, 68.0f, 0.5f, 0); // finish the attack animation
+
+				// Animate2(n\obj,AnimTime(n\obj),18,68,0.5,False) ;finish the attack animation
+			} else {
+				AnimateNPC(n, 464.0f, 473.0f, 0.5f, 0); // attack to idle
+
+				// Animate2(n\obj,AnimTime(n\obj),464,473,0.5,False) ;attack to idle
+			}
+		}
+
+		if (n->State < 3.0f && !NoTarget && !n->IgnorePlayer) {
+			dist = EntityDistance(n->Collider, Collider);
+
+			if (dist < 4.0f) dist -= float(EntityVisible(Collider, n->Collider));
+			if (PlayerSoundVolume * 1.2f > dist || dist < 1.5f) {
+				if (bbEq(n->State3, 0.0f)) {
+					if (n->Sound != 0) {
+						FreeSound_Strict(n->Sound);
+						n->Sound = 0;
+					}
+					n->Sound = LoadSound_Strict("SFX\\SCP\\939\\" + bbStr(n->ID % 3) + "Attack" + bbStr(Rand(1, 3)) + ".ogg");
+					n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider);
+
+					PlaySound_Strict(LoadTempSound("SFX\\SCP\\939\\attack.ogg"));
+					n->State3 = 1.0f;
+				}
+
+				n->State = 3.0f;
+			} else if (PlayerSoundVolume * 1.6f > dist) {
+				if (bbNe(n->State, 1.0f) && n->Reload <= 0.0f) {
+					if (n->Sound != 0) {
+						FreeSound_Strict(n->Sound);
+						n->Sound = 0;
+					}
+					n->Sound = LoadSound_Strict("SFX\\SCP\\939\\" + bbStr(n->ID % 3) + "Alert" + bbStr(Rand(1, 3)) + ".ogg");
+					n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider);
+
+					n->Frame = 175.0f;
+					n->Reload = 210.0f;
+					// SetAnimTime(n\obj, 175)
+				}
+
+				n->State = 1.0f;
+			}
+
+			n->Reload -= FPSfactor;
+		}
+
+		RotateEntity(n->Collider, 0.0f, EntityYaw(n->Collider), 0.0f, 1);
+
+		PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.28f, EntityZ(n->Collider));
+		RotateEntity(n->obj, EntityPitch(n->Collider) - 90.0f, EntityYaw(n->Collider), EntityRoll(n->Collider), 1);
+	}
+}
+
+static void updateScp066(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	bbRef<WayPoint> &w = s.w;
+	bbRef<Door> &d = s.d;
+	bbRef<Decal> &de = s.de;
+	float &dist = s.dist;
+	float &angle = s.angle;
+	dist = Distance(EntityX(Collider), EntityZ(Collider), EntityX(n->Collider), EntityZ(n->Collider));
+
+	if (bbEq(n->State, 0.0f)) {
+		// idle: moves around randomly from waypoint to another if the player is far enough
+		// starts staring at the player when the player is close enough
+
+		if (dist > 20.0f) {
+			AnimateNPC(n, 451.0f, 612.0f, 0.2f, 1);
+			// Animate2(n\obj, AnimTime(n\obj), 451, 612, 0.2, True)
+
+			if (n->State2 < double(MilliSecs2())) {
+				for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
+					if (w->door == nullptr) {
+						if (bbAbs(EntityX(w->obj, 1) - EntityX(n->Collider)) < 4.0f) {
+							if (bbAbs(EntityZ(w->obj, 1) - EntityZ(n->Collider)) < 4.0f) {
+								PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.3f, EntityZ(w->obj, 1));
+								ResetEntity(n->Collider);
+								break;
+							}
+						}
+					}
+				}
+				n->State2 = float(MilliSecs2() + 5000);
+			}
+		} else if (dist < 8.0f) {
+			n->LastDist = Rnd(1.0f, 2.5f);
+			n->State = 1.0f;
+			n->State2 = 0.0f; // State 0 keeps a MilliSecs2 deadline here; States 2 and 3 count ticks in it
+		}
+	} else if (bbEq(n->State, 1.0f)) { // staring at the player
+
+		if (n->Frame < 451.0f) {
+			angle = WrapAngle(CurveAngle(DeltaYaw(n->Collider, Collider) - 180.0f, (AnimTime(n->obj) - 2.0f) / 1.2445f, 15.0f));
+			// 0->360 = 2->450
+			SetNPCFrame(n, angle * 1.2445f + 2.0f);
+
+			// SetAnimTime(n\obj, angle*1.2445+2.0)
+		} else {
+			AnimateNPC(n, 636.0f, 646.0f, 0.4f, 0);
+			if (bbEq(n->Frame, 646.0f)) SetNPCFrame(n, 2.0f);
+			// Animate2(n\obj, AnimTime(n\obj), 636, 646, 0.4, False)
+			// If AnimTime(n\obj)=646 Then SetAnimTime (n\obj, 2)
+		}
+		dist = Distance(EntityX(Collider), EntityZ(Collider), EntityX(n->Collider), EntityZ(n->Collider));
+
+		if (Rand(700) == 1) PlaySound2(LoadTempSound("SFX\\SCP\\066\\Eric" + bbStr(Rand(1, 3)) + ".ogg"), Camera, n->Collider, 8.0f);
+
+		if (dist < 1.0f + n->LastDist) n->State = float(Rand(2, 3));
+	} else if (bbEq(n->State, 2.0f)) { // roll towards the player and make a sound, and then escape
+		if (n->Frame < 647.0f) {
+			angle = CurveAngle(0.0f, (AnimTime(n->obj) - 2.0f) / 1.2445f, 5.0f);
+
+			if (angle < 5.0f || angle > 355.0f) {
+				SetNPCFrame(n, 647.0f);
+			} else {
+				SetNPCFrame(n, angle * 1.2445f + 2.0f);
+			}
+			// SetAnimTime(n\obj, angle*1.2445+2.0)
+			// If angle < 5 Or angle > 355 Then SetAnimTime(n\obj, 647)
+		} else {
+			if (bbEq(n->Frame, 683.0f)) {
+				if (bbEq(n->State2, 0.0f)) {
+					if (Rand(2) == 1) {
+						PlaySound2(LoadTempSound("SFX\\SCP\\066\\Eric" + bbStr(Rand(1, 3)) + ".ogg"), Camera, n->Collider, 8.0f);
+					} else {
+						PlaySound2(LoadTempSound("SFX\\SCP\\066\\Notes" + bbStr(Rand(1, 6)) + ".ogg"), Camera, n->Collider, 8.0f);
+					}
+
+					switch (Rand(1, 6)) {
+						case 1: {
+							if (n->Sound2 == 0) n->Sound2 = LoadSound_Strict("SFX\\SCP\\066\\Beethoven.ogg");
+							n->SoundChn2 = PlaySound2(n->Sound2, Camera, n->Collider);
+							DeafTimer = float(70 * (45 + 15 * SelectedDifficulty->aggressiveNPCs));
+							DeafPlayer = 1;
+							CameraShake = 10.0f;
+							break;
+						}
+						case 2: {
+							n->State3 = float(Rand(700, 1400));
+							break;
+						}
+						case 3: {
+							for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+								if (d->locked == 0 && d->KeyCard == 0 && d->Code == "") {
+									if (bbAbs(EntityX(d->frameobj) - EntityX(n->Collider)) < 16.0f) {
+										if (bbAbs(EntityZ(d->frameobj) - EntityZ(n->Collider)) < 16.0f) {
+											UseDoor(d, 0);
+										}
+									}
+								}
+							}
+							break;
+						}
+						case 4: {
+							if (PlayerRoom->roomTemplate->DisableDecals == 0) {
+								CameraShake = 5.0f;
+								de = CreateDecal(1, EntityX(n->Collider), 0.01f, EntityZ(n->Collider), 90.0f, float(Rand(360)), 0.0f);
+								de->Size = 0.3f;
+								UpdateDecals();
+								PlaySound_Strict(LoadTempSound("SFX\\General\\BodyFall.ogg"));
+								if (Distance(EntityX(Collider), EntityZ(Collider), EntityX(n->Collider), EntityZ(n->Collider)) < 0.8f) {
+									Injuries += Rnd(0.3f, 0.5f);
+								}
+							}
+							break;
+						}
+					}
+				}
+
+				n->State2 += FPSfactor;
+				if (n->State2 > 70.0f) {
+					n->State = 3.0f;
+					n->State2 = 0.0f;
+				}
+			} else {
+				n->CurrSpeed = CurveValue(n->Speed * 1.5f, n->CurrSpeed, 10.0f);
+				PointEntity(n->obj, Collider);
+				// angle = CurveAngle(EntityYaw(n\obj), EntityYaw(n\Collider), 10);1.0/Max(n\CurrSpeed,0.0001))
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj) - 180.0f, EntityYaw(n->Collider), 10.0f), 0.0f);
+
+				AnimateNPC(n, 647.0f, 683.0f, n->CurrSpeed * 25.0f, 0);
+				// Animate2(n\obj, AnimTime(n\obj), 647, 683, n\CurrSpeed*25, False)
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, -n->CurrSpeed * FPSfactor);
+			}
+		}
+	} else if (bbEq(n->State, 3.0f)) {
+		PointEntity(n->obj, Collider);
+		angle = CurveAngle(EntityYaw(n->obj) + n->Angle - 180.0f, EntityYaw(n->Collider), 10.0f); // 1.0/Max(n\CurrSpeed,0.0001))
+		RotateEntity(n->Collider, 0.0f, angle, 0.0f);
+
+		n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+		MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+		// Animate2(n\obj, AnimTime(n\obj), 684, 647, -n\CurrSpeed*25)
+
+		if (Rand(100) == 1) n->Angle = Rnd(-20.0f, 20.0f);
+
+		n->State2 += FPSfactor;
+		if (n->State2 > 250.0f) {
+			AnimateNPC(n, 684.0f, 647.0f, -n->CurrSpeed * 25.0f, 0);
+			// Animate2(n\obj, AnimTime(n\obj), 684, 647, -n\CurrSpeed*25, False)
+			if (bbEq(n->Frame, 647.0f)) {
+				n->State = 0.0f;
+				n->State2 = 0.0f;
+			}
+		} else {
+			AnimateNPC(n, 684.0f, 647.0f, -n->CurrSpeed * 25.0f);
+
+			// Animate2(n\obj, AnimTime(n\obj), 684, 647, -n\CurrSpeed*25)
+		}
+	}
+
+	if (n->State > 1.0f) {
+		if (n->Sound == 0) n->Sound = LoadSound_Strict("SFX\\SCP\\066\\Rolling.ogg");
+		if (n->SoundChn != 0) {
+			if (ChannelPlaying(n->SoundChn)) {
+				n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, n->Collider, 20.0f);
+			}
+		} else {
+			n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
+		}
+	} else if (n->SoundChn != 0 && !ChannelPlaying(n->SoundChn)) {
+		n->SoundChn = 0; // the rolling sound has ended: let the next roll play it again
+	}
+
+	// If n\SoundChn2<>0 Then
+	//	If ChannelPlaying(n\SoundChn2) Then
+	//		n\SoundChn2 = LoopSound2(n\Sound2, n\SoundChn2, Camera, n\Collider, 20)
+	//		BlurTimer = Max((5.0-dist)*300,0)
+	//	EndIf
+	// EndIf
+
+	if (n->State3 > 0.0f) {
+		n->State3 -= FPSfactor;
+		LightVolume = TempLightVolume - TempLightVolume * Min(Max(n->State3 / 500.0f, 0.01f), 0.6f);
+		HeartBeatRate = Max(HeartBeatRate, 130.0f);
+		HeartBeatVolume = Max(HeartBeatVolume, Min(n->State3 / 1000.0f, 1.0f));
+	}
+
+	if (ChannelPlaying(n->SoundChn2)) {
+		UpdateSoundOrigin2(n->SoundChn2, Camera, n->Collider, 20.0f);
+		BlurTimer = Max((5.0f - dist) * 300.0f, 0.0f);
+	}
+
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.2f, EntityZ(n->Collider));
+
+	RotateEntity(n->obj, EntityPitch(n->Collider) - 90.0f, EntityYaw(n->Collider), 0.0f);
+}
+
+static void updateScp966(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	bbRef<Npc> &n2 = s.n2;
+	float &dist = s.dist;
+	float &dist2 = s.dist2;
+	float &angle = s.angle;
+	float &prevFrame = s.prevFrame;
+	dist = EntityDistance(n->Collider, Collider);
+
+	if (dist < HideDistance) {
+		// n\state = the "general" state (idle/wander/attack/echo etc)
+		// n\state2 = timer for doing raycasts
+
+		prevFrame = n->Frame;
+
+		if (n->Sound > 0) {
+			temp = 0;
+			// the ambient sound gets louder when the npcs are attacking
+			if (n->State > 0.0f) temp = 1;
+
+			n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, Camera, 10.0f, float(temp));
+		}
+
+		temp = bbInt(Rnd(-1.0f, 1.0f));
+		PositionEntity(n->obj, EntityX(n->Collider, 1), EntityY(n->Collider, 1) - 0.2f, EntityZ(n->Collider, 1));
+		RotateEntity(n->obj, -90.0f, EntityYaw(n->Collider), 0.0f);
+
+		if (WearingNightVision == 0) {
+			HideEntity(n->obj);
+			if (dist < 1.0f && n->Reload <= 0.0f && MsgTimer <= 0.0f) {
+				switch (Rand(6)) {
+					case 1: {
+						Msg = "You feel something breathing right next to you.";
+						break;
+					}
+					case 2: {
+						Msg = Chr(34) + "It feels like something's in this room with me." + Chr(34);
+						break;
+					}
+					case 3: {
+						Msg = "You feel like something is here with you, but you do not see anything.";
+						break;
+					}
+					case 4: {
+						Msg = Chr(34) + "Is my mind playing tricks on me or is there someone else here?" + Chr(34);
+						break;
+					}
+					case 5: {
+						Msg = "You feel like something is following you.";
+						break;
+					}
+					case 6: {
+						Msg = "You can feel something near you, but you are unable to see it. Perhaps its time is now.";
+						break;
+					}
+				}
+				n->Reload = 1400.0f;
+				MsgTimer = 560.0f;
+			}
+			n->Reload -= FPSfactor;
+
+		} else {
+			ShowEntity(n->obj);
+		}
+
+		if (n->State3 > 350.0f) {
+			// n\State = 1
+			if (n->State3 < 1000.0f) {
+				for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+					if (n2->NPCtype == n->NPCtype) n2->State3 = 1000.0f;
+				}
+			}
+
+			n->State = Max(n->State, 8.0f);
+			n->State3 = 1000.0f;
+		}
+
+		if (Stamina < 10.0f) {
+			n->State3 += FPSfactor;
+		} else if (n->State3 < 900.0f) {
+			n->State3 = Max(n->State3 - FPSfactor * 0.2f, 0.0f);
+		}
+
+		if (bbNe(n->State, 10.0f)) {
+			n->LastSeen = 0;
+		}
+
+		if (bbEq(n->State, 0.0f)) { // idle, standing
+			// If n\Frame>2300.0 Then
+			if (n->Frame > 556.0f) {
+				// AnimateNPC(n, 2391, 2416, 1.0, False)
+				// If n\Frame>2415.0 Then SetNPCFrame(n, 201)
+				AnimateNPC(n, 628.0f, 652.0f, 0.25f, 0);
+				if (n->Frame > 651.0f) SetNPCFrame(n, 2.0f);
+			} else {
+				// AnimateNPC(n, 201, 1015, 1.0, False)
+				AnimateNPC(n, 2.0f, 214.0f, 0.25f, 0);
+
+				// echo/stare/walk around periodically
+				// If n\Frame>1014.0 Then
+				if (n->Frame > 213.0f) {
+					if (Rand(3) == 1 && dist < 4.0f) {
+						n->State = float(Rand(1, 4));
+					} else {
+						n->State = float(Rand(5, 6));
+					}
+				}
+
+				// echo if player gets close
+				if (dist < 2.0f) {
+					n->State = float(Rand(1, 4));
+				}
+			}
+
+			n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 10.0f);
+
+			MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed);
+
+		} else if (bbEq(n->State, 1.0f) || bbEq(n->State, 2.0f)) { // echo
+			//							If n\State=1 Then
+			//								AnimateNPC(n, 1015, 1180, 1.0, False)
+			//								If n\Frame > 1179.0 Then n\State = 0
+			//							Else
+			//								AnimateNPC(n, 1180, 1379, 1.0, False)
+			//								If n\Frame > 1378.0 Then n\State = 0
+			//							EndIf
+			AnimateNPC(n, 214.0f, 257.0f, 0.25f, 0);
+			if (n->Frame > 256.0f) n->State = 0.0f;
+
+			// If n\Frame>1029.0 And prevFrame<=1029.0 Or n\Frame>1203.0 And prevFrame<=1203.0 Then
+			if (n->Frame > 228.0f && prevFrame <= 228.0f) {
+				PlaySound2(LoadTempSound("SFX\\SCP\\966\\Echo" + bbStr(Rand(1, 3)) + ".ogg"), Camera, n->Collider);
+			}
+
+			angle = VectorYaw(EntityX(Collider) - EntityX(n->Collider), 0.0f, EntityZ(Collider) - EntityZ(n->Collider));
+			RotateEntity(n->Collider, 0.0f, CurveAngle(angle, EntityYaw(n->Collider), 20.0f), 0.0f);
+
+			if (n->State3 < 900.0f) {
+				BlurTimer = (Sin(float(MilliSecs2() / 50)) + 1.0f) * 200.0f / dist;
+
+				if (WearingNightVision > 0) GiveAchievement(Achv::Scp966);
+
+				if (!Wearing714 && WearingGasMask < 3 && WearingHazmat < 3 && dist < 16.0f) {
+					BlinkEffect = Max(BlinkEffect, 1.5f);
+					BlinkEffectTimer = 1000.0f;
+
+					const float prevStaminaEffect = StaminaEffect; // the message announces the onset of the drain
+					StaminaEffect = 2.0f;
+					StaminaEffectTimer = 1000.0f;
+
+					if (MsgTimer <= 0.0f && prevStaminaEffect < 1.5f) {
+						switch (Rand(4)) {
+							case 1: {
+								Msg = "You feel exhausted.";
+								break;
+							}
+							case 2: {
+								Msg = Chr(34) + "Could really go for a nap now..." + Chr(34);
+								break;
+							}
+							case 3: {
+								Msg = Chr(34) + "If I wasn't in this situation I would take a nap somewhere." + Chr(34);
+								break;
+							}
+							case 4: {
+								Msg = "You feel restless.";
+								break;
+							}
+						}
+
+						MsgTimer = 490.0f;
+					}
+				}
+			}
+
+		} else if (bbEq(n->State, 3.0f) || bbEq(n->State, 4.0f)) { // stare at player
+			//							If n\State=3 Then
+			//								AnimateNPC(n, 1379.0, 1692.0, 1.0, False)
+			//
+			//								If n\Frame>1691.0 Then n\State = 0
+			//							Else
+			//								AnimateNPC(n, 1692.0, 2156.0, 1.0, False)
+			//
+			//								If n\Frame>2155.0 Then n\State = 0
+			//							EndIf
+			if (bbEq(n->State, 3.0f)) {
+				AnimateNPC(n, 257.0f, 332.0f, 0.25f, 0);
+				if (n->Frame > 331.0f) n->State = 0.0f;
+			} else {
+				AnimateNPC(n, 332.0f, 457.0f, 0.25f, 0);
+				if (n->Frame > 456.0f) n->State = 0.0f;
+			}
+
+			// If n\Frame>1393.0 And prevFrame<=1393.0 Or n\Frame>1589.0 And prevFrame<=1589.0 Or n\Frame>2000.0 And prevFrame<=2000.0 Then
+			if (((((n->Frame > 271.0f && prevFrame <= 271.0f) || n->Frame > 354.0f || n->Frame > 314.0f) && prevFrame <= 314.0f) || n->Frame > 301.0f) && prevFrame <= 301.0f) {
+				PlaySound2(LoadTempSound("SFX\\SCP\\966\\Idle" + bbStr(Rand(1, 3)) + ".ogg"), Camera, n->Collider);
+			}
+
+			angle = VectorYaw(EntityX(Collider) - EntityX(n->Collider), 0.0f, EntityZ(Collider) - EntityZ(n->Collider));
+			RotateEntity(n->Collider, 0.0f, CurveAngle(angle, EntityYaw(n->Collider), 20.0f), 0.0f);
+		} else if (bbEq(n->State, 5.0f) || bbEq(n->State, 6.0f) || bbEq(n->State, 8.0f)) { // walking or chasing
+			// If n\Frame<2343.0 Then
+			if (n->Frame < 580.0f && n->Frame > 214.0f) { // start walking
+				// AnimateNPC(n, 2319, 2343, 0.5, False)
+				AnimateNPC(n, 556.0f, 580.0f, 0.25f, 0);
+			} else {
+				// AnimateNPC(n, 2343, 2391, n\CurrSpeed*25.0)
+				if (n->CurrSpeed >= 0.005f) {
+					AnimateNPC(n, 580.0f, 628.0f, n->CurrSpeed * 25.0f);
+				} else {
+					AnimateNPC(n, 2.0f, 214.0f, 0.25f);
+				}
+
+				// chasing the player
+				if (bbEq(n->State, 8.0f) && dist < 32.0f) {
+					if (n->PathTimer <= 0.0f) {
+						n->PathStatus = FindPath(n, EntityX(Collider, 1), EntityY(Collider, 1), EntityZ(Collider, 1));
+						n->PathTimer = 400.0f;
+						n->CurrSpeed = 0.0f;
+					}
+					n->PathTimer = Max(n->PathTimer - FPSfactor, 0.0f);
+
+					if (!EntityVisible(n->Collider, Collider)) {
+						if (n->PathStatus == 2) {
+							n->CurrSpeed = 0.0f;
+							// SetNPCFrame(n,201)
+							SetNPCFrame(n, 2.0f);
+						} else if (n->PathStatus == 1) {
+							if (n->Path[n->PathLocation] == nullptr) {
+								if (n->PathLocation > 19) {
+									n->PathLocation = 0;
+									n->PathStatus = 0;
+								} else {
+									n->PathLocation++;
+								}
+							} else {
+								n->Angle = VectorYaw(EntityX(n->Path[n->PathLocation]->obj, 1) - EntityX(n->Collider), 0.0f, EntityZ(n->Path[n->PathLocation]->obj, 1) - EntityZ(n->Collider));
+								// RotateEntity n\Collider,0.0,CurveAngle(angle,EntityYaw(n\Collider),10.0),0.0
+
+								dist2 = EntityDistance(n->Collider, n->Path[n->PathLocation]->obj);
+
+								temp = 1;
+								if (dist2 < 0.8f) {
+									if (n->Path[n->PathLocation]->door != nullptr) {
+										if (!n->Path[n->PathLocation]->door->IsElevatorDoor) {
+											if ((n->Path[n->PathLocation]->door->locked | int(n->Path[n->PathLocation]->door->KeyCard != 0) | int(n->Path[n->PathLocation]->door->Code != "")) & int(!n->Path[n->PathLocation]->door->open)) {
+												temp = 0;
+											} else {
+												if (n->Path[n->PathLocation]->door->open == 0 && (n->Path[n->PathLocation]->door->buttons[0] != 0 || n->Path[n->PathLocation]->door->buttons[1] != 0)) {
+													UseDoor(n->Path[n->PathLocation]->door, 0);
+												}
+											}
+										}
+									}
+									if (dist2 < 0.3f) n->PathLocation++;
+								}
+
+								if (temp == 0) {
+									n->PathStatus = 0;
+									n->PathLocation = 0;
+									n->PathTimer = 400.0f;
+								}
+							}
+
+							n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+						} else if (n->PathStatus == 0) {
+							n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 10.0f);
+						}
+					} else {
+						n->Angle = VectorYaw(EntityX(Collider) - EntityX(n->Collider), 0.0f, EntityZ(Collider) - EntityZ(n->Collider));
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+
+						if (dist < 1.0f) n->State = 10.0f;
+					}
+				} else {
+					if (double(MilliSecs2()) > n->State2 && dist < 16.0f) {
+						HideEntity(n->Collider);
+						EntityPick(n->Collider, 1.5f);
+						if (PickedEntity() != 0) {
+							n->Angle = EntityYaw(n->Collider) + Rnd(80.0f, 110.0f);
+						}
+						ShowEntity(n->Collider);
+
+						n->State2 = float(MilliSecs2() + 1000);
+
+						if (Rand(5) == 1) n->State = 0.0f;
+					}
+
+					n->CurrSpeed = CurveValue(n->Speed * 0.5f, n->CurrSpeed, 20.0f);
+				}
+
+				if ((prevFrame < 604.0f && n->Frame >= 604.0f) || (prevFrame < 627.0f && n->Frame >= 627.0f)) {
+					float tmp26 = Rnd(0.5f, 0.7f);
+					PlaySound2(StepSFX(4, 0, Rand(0, 3)), Camera, n->Collider, 7.0f, tmp26);
+				}
+
+				RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 10.0f), 0.0f);
+
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+			}
+		} else if (bbEq(n->State, 10.0f)) { // attack
+			if (n->LastSeen == 0) {
+				PlaySound2(LoadTempSound("SFX\\SCP\\966\\Echo" + bbStr(Rand(1, 3)) + ".ogg"), Camera, n->Collider);
+				n->LastSeen = 1;
+			}
+
+			// If n\Frame>2300.0 Then
+			if (n->Frame > 557.0f) {
+				// AnimateNPC(n, 2391, 2416, 1.0, False
+				AnimateNPC(n, 628.0f, 652.0f, 0.25f, 0);
+				// If n\Frame>2415.0 Then
+				if (n->Frame > 651.0f) {
+					switch (Rand(3)) {
+						case 1: {
+							// SetNPCFrame(n, 2160)
+							SetNPCFrame(n, 458.0f);
+							break;
+						}
+						case 2: {
+							// SetNPCFrame(n, 2192)
+							SetNPCFrame(n, 488.0f);
+							break;
+						}
+						case 3: {
+							// SetNPCFrame(n, 2221)
+							SetNPCFrame(n, 518.0f);
+							break;
+						}
+					}
+				}
+			} else {
+				//								If n\Frame <= 2191 Then
+				//									AnimateNPC(n, 2160, 2191, 0.3, False)
+				//									If n\Frame > 2190 Then n\State = 8
+				//								ElseIf n\Frame <= 2220
+				//									AnimateNPC(n, 2192, 2220, 0.3, False)
+				//									If n\Frame > 2219 Then n\State = 8
+				//								ElseIf n\Frame <= 2260
+				//									AnimateNPC(n, 2221, 2260, 0.3, False)
+				//									If n\Frame > 2259 Then n\State = 8
+				//								EndIf
+
+				if (n->Frame <= 487.0f) {
+					AnimateNPC(n, 458.0f, 487.0f, 0.3f, 0);
+					if (n->Frame > 486.0f) n->State = 8.0f;
+				} else if (n->Frame <= 517.0f) {
+					AnimateNPC(n, 488.0f, 517.0f, 0.3f, 0);
+					if (n->Frame > 516.0f) n->State = 8.0f;
+				} else if (n->Frame <= 557.0f) {
+					AnimateNPC(n, 518.0f, 557.0f, 0.3f, 0);
+					if (n->Frame > 556.0f) n->State = 8.0f;
+				}
+			}
+
+			if (dist < 1.0f) {
+				// If n\Frame>2173.0 And prevFrame<=2173.0 Or n\Frame>2203.0 And prevFrame<=2203.0 Or n\Frame>2227.0 And prevFrame<=2227.0 Then
+				if (((((n->Frame > 470.0f && prevFrame <= 470.0f) || n->Frame > 500.0f) && prevFrame <= 500.0f) || n->Frame > 527.0f) && prevFrame <= 527.0f) {
+					PlaySound2(LoadTempSound("SFX\\General\\Slash" + bbStr(Rand(1, 2)) + ".ogg"), Camera, n->Collider);
+					Injuries += Rnd(0.5f, 1.0f);
+				}
+			}
+
+			n->Angle = VectorYaw(EntityX(Collider) - EntityX(n->Collider), 0.0f, EntityZ(Collider) - EntityZ(n->Collider));
+			RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 30.0f), 0.0f);
+		}
+	} else {
+		HideEntity(n->obj);
+		if (Rand(600) == 1) {
+			TeleportCloser(n);
+		}
+	}
+}
+
+static void updateScp1048a(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+
+	if (bbEq(n->State, 1.0f)) {
+		n->PathStatus = FindPath(n, n->EnemyX, n->EnemyY + 0.1f, n->EnemyZ);
+		// 649, 677
+	}
+}
+
+static void updateScp1499(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	bbRef<Npc> &n2 = s.n2;
+	float &dist = s.dist;
+	float &prevFrame = s.prevFrame;
+	// n\State: Current State of the NPC
+	// n\State2: A second state variable (dependend on the current NPC's n\State)
+	// n\State3: Determines if the NPC will always be aggressive against the player
+	// n\PrevState: Determines the type/behaviour of the NPC
+	//	0 = Normal / Citizen
+	//	1 = Stair guard / Guard next to king
+	//	2 = King
+	//	3 = Front guard
+
+	prevFrame = n->Frame;
+
+	if (bbEq(n->Idle, 0.0f) & (EntityDistance(n->Collider, Collider) < HideDistance * 3.0f)) {
+		if (n->PrevState == 0) {
+			if (bbEq(n->State, 0.0f) || bbEq(n->State, 2.0f)) {
+				for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+					if (n2->NPCtype == n->NPCtype && n2 != n) {
+						if (bbNe(n2->State, 0.0f) && bbNe(n2->State, 2.0f)) {
+							if (n2->PrevState == 0) {
+								n->State = 1.0f;
+								n->State2 = 0.0f;
+								break;
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if (bbEq(n->State, 0.0f)) {
+			if (n->PrevState == 0) {
+				if (bbEq(n->CurrSpeed, 0.0f)) {
+					if (bbEq(n->Reload, 0.0f)) {
+						if (n->State2 < 500.0f * Rnd(1.0f, 3.0f)) {
+							n->CurrSpeed = 0.0f;
+							n->State2 += FPSfactor;
+						} else {
+							if (bbEq(n->CurrSpeed, 0.0f)) n->CurrSpeed += 0.0001f;
+						}
+					} else {
+						if (n->State2 < 1500.0f) {
+							n->CurrSpeed = 0.0f;
+							n->State2 += FPSfactor;
+						} else {
+							if (n->Target != nullptr) {
+								if (n->Target->Target != nullptr) {
+									n->Target->Target = nullptr;
+								}
+								n->Target->Reload = 0.0f;
+								n->Target->Angle += Rnd(-45.0f, 45.0f);
+								n->Target = nullptr;
+								n->Reload = 0.0f;
+								n->Angle += Rnd(-45.0f, 45.0f);
+							}
+							if (bbEq(n->CurrSpeed, 0.0f)) n->CurrSpeed += 0.0001f;
+						}
+					}
+				} else {
+					if (n->Target != nullptr) {
+						n->State2 = 0.0f;
+					}
+
+					if (n->State2 < 10000.0f * Rnd(1.0f, 3.0f)) {
+						n->CurrSpeed = CurveValue(n->Speed, n->CurrSpeed, 10.0f);
+						n->State2 += FPSfactor;
+					} else {
+						n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 50.0f);
+					}
+
+					RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 10.0f), 0.0f);
+
+					if (n->Target == nullptr) {
+						if (Rand(200) == 1) n->Angle += Rnd(-45.0f, 45.0f);
+
+						HideEntity(n->Collider);
+						EntityPick(n->Collider, 1.5f);
+						if (PickedEntity() != 0) {
+							n->Angle = EntityYaw(n->Collider) + Rnd(80.0f, 110.0f);
+						}
+						ShowEntity(n->Collider);
+					} else {
+						n->Angle = EntityYaw(n->Collider) + DeltaYaw(n->Collider, n->Target->Collider);
+						if (EntityDistance(n->Collider, n->Target->Collider) < 1.5f) {
+							n->CurrSpeed = 0.0f;
+							n->Target->CurrSpeed = 0.0f;
+							n->Reload = 1.0f;
+							n->Target->Reload = 1.0f;
+							temp = Rand(0, 2);
+							if (temp == 0) {
+								SetNPCFrame(n, 296.0f);
+							} else if (temp == 1) {
+								SetNPCFrame(n, 856.0f);
+							} else {
+								SetNPCFrame(n, 905.0f);
+							}
+							temp = Rand(0, 2);
+							if (temp == 0) {
+								SetNPCFrame(n->Target, 296.0f);
+							} else if (temp == 1) {
+								SetNPCFrame(n->Target, 856.0f);
+							} else {
+								SetNPCFrame(n->Target, 905.0f);
+							}
+						}
+					}
+				}
+			} else {
+				RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 10.0f), 0.0f);
+			}
+
+			if (bbEq(n->CurrSpeed, 0.0f)) {
+				if (bbEq(n->Reload, 0.0f) && n->PrevState != 2) {
+					AnimateNPC(n, 296.0f, 320.0f, 0.2f);
+				} else if (bbEq(n->Reload, 0.0f) && n->PrevState == 2) {
+					// 509-533
+					// 534-601
+					if (n->Frame <= 532.5f) {
+						AnimateNPC(n, 509.0f, 533.0f, 0.2f, 0);
+					} else if (n->Frame > 533.5f && n->Frame <= 600.5f) {
+						AnimateNPC(n, 534.0f, 601.0f, 0.2f, 0);
+					} else {
+						temp = Rand(0, 1);
+						if (temp == 0) {
+							SetNPCFrame(n, 509.0f);
+						} else {
+							SetNPCFrame(n, 534.0f);
+						}
+					}
+					// SetNPCFrame(n,855)
+				} else {
+					if (n->PrevState == 2) {
+						AnimateNPC(n, 713.0f, 855.0f, 0.2f, 0);
+						if (n->Frame > 833.5f) {
+							PointEntity(n->obj, Collider);
+							RotateEntity(n->Collider, 0.0f, CurveAngle(n->Angle, EntityYaw(n->Collider), 10.0f), 0.0f);
+						}
+					} else if (n->PrevState == 1) {
+						AnimateNPC(n, 602.0f, 712.0f, 0.2f, 0);
+						if (n->Frame > 711.5f) {
+							n->Reload = 0.0f;
+						}
+					} else {
+						if (n->Frame <= 319.5f) {
+							AnimateNPC(n, 296.0f, 320.0f, 0.2f, 0);
+							// 856-904
+						} else if (n->Frame > 320.5f && n->Frame < 903.5f) {
+							AnimateNPC(n, 856.0f, 904.0f, 0.2f, 0);
+							// 905-953
+						} else if (n->Frame > 904.5f && n->Frame < 952.5f) {
+							AnimateNPC(n, 905.0f, 953.0f, 0.2f, 0);
+						} else {
+							temp = Rand(0, 2);
+							if (temp == 0) {
+								SetNPCFrame(n, 296.0f);
+							} else if (temp == 1) {
+								SetNPCFrame(n, 856.0f);
+							} else {
+								SetNPCFrame(n, 905.0f);
+							}
+						}
+					}
+				}
+			} else {
+				if (n->ID % 2 == 0) {
+					AnimateNPC(n, 1.0f, 62.0f, n->CurrSpeed * 28.0f);
+				} else {
+					AnimateNPC(n, 100.0f, 167.0f, n->CurrSpeed * 28.0f);
+				}
+				if (n->PrevState == 0) {
+					if (n->Target == nullptr) {
+						if (Rand(1, 1200) == 1) {
+							for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+								if (n2 != n) {
+									if (n2->NPCtype == n->NPCtype) {
+										if (n2->Target == nullptr) {
+											if (n2->PrevState == 0) {
+												if (EntityDistance(n->Collider, n2->Collider) < 20.0f) {
+													n->Target = n2;
+													n2->Target = n;
+													n->Target->CurrSpeed += 0.0001f;
+													break;
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+
+			// randomly play the "screaming animation" and revert back to state 0
+			if (n->Target == nullptr && n->PrevState == 0) {
+				if (Rand(5000) == 1) {
+					n->State = 2.0f;
+					n->State2 = 0.0f;
+
+					if (!ChannelPlaying(n->SoundChn)) {
+						dist = EntityDistance(n->Collider, Collider);
+						if (dist < 20.0f) {
+							if (n->Sound != 0) {
+								FreeSound_Strict(n->Sound);
+								n->Sound = 0;
+							}
+							n->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Idle" + bbStr(Rand(1, 4)) + ".ogg");
+							n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
+						}
+					}
+				}
+
+				if (n->ID % 2 == 0 && !NoTarget) {
+					dist = EntityDistance(n->Collider, Collider);
+					if (dist < 10.0f) {
+						if (EntityVisible(n->Collider, Collider)) {
+							// play the "screaming animation"
+							n->State = 2.0f;
+							if (dist < 5.0f) {
+								if (n->Sound != 0) {
+									FreeSound_Strict(n->Sound);
+									n->Sound = 0;
+								}
+								n->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Triggered.ogg");
+								n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
+
+								n->State2 = 1.0f; // if player is too close, switch to attack after screaming
+
+								for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+									// If n2\NPCtype = n\NPCtype And n2 <> n And (n\ID Mod 2 = 0) Then
+									if (n2->NPCtype == n->NPCtype && n2 != n) {
+										if (n2->PrevState == 0) {
+											n2->State = 1.0f;
+											n2->State2 = 0.0f;
+										}
+									}
+								}
+							} else {
+								n->State2 = 0.0f; // otherwise keep idling
+							}
+
+							n->Frame = 203.0f;
+						}
+					}
+				}
+			} else if (n->PrevState == 1) {
+				dist = EntityDistance(n->Collider, Collider);
+				if (!NoTarget) {
+					if (dist < 4.0f) {
+						if (EntityVisible(n->Collider, Collider)) {
+							if (n->Sound != 0) {
+								FreeSound_Strict(n->Sound);
+								n->Sound = 0;
+							}
+							n->Sound = LoadSound_Strict("SFX\\SCP\\1499\\Triggered.ogg");
+							n->SoundChn = PlaySound2(n->Sound, Camera, n->Collider, 20.0f);
+
+							n->State = 1.0f;
+
+							n->Frame = 203.0f;
+						}
+					}
+				}
+			}
+		} else if (bbEq(n->State, 1.0f)) { // attacking the player
+			if (NoTarget) n->State = 0.0f;
+
+			if (PlayerRoom->roomTemplate->Name == "dimension1499" && n->PrevState == 0) {
+				ShouldPlay = 19;
+			}
+
+			PointEntity(n->obj, Collider);
+			RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+			dist = EntityDistance(n->Collider, Collider);
+
+			if (bbEq(n->State2, 0.0f)) {
+				if (n->PrevState == 1) {
+					n->CurrSpeed = CurveValue(n->Speed * 2.0f, n->CurrSpeed, 10.0f);
+					if (n->Target != nullptr) {
+						n->Target->State = 1.0f;
+					}
+				} else {
+					n->CurrSpeed = CurveValue(n->Speed * 1.75f, n->CurrSpeed, 10.0f);
+				}
+
+				if (n->ID % 2 == 0) {
+					AnimateNPC(n, 1.0f, 62.0f, n->CurrSpeed * 28.0f);
+				} else {
+					AnimateNPC(n, 100.0f, 167.0f, n->CurrSpeed * 28.0f);
+				}
+			}
+
+			if (dist < 0.75f) {
+				if (n->ID % 2 == 0 || bbEq(n->State3, 1.0f) || n->PrevState == 1 || n->PrevState == 3 || n->PrevState == 4) {
+					n->State2 = float(Rand(1, 2));
+					n->State = 3.0f;
+					if (bbEq(n->State2, 1.0f)) {
+						SetNPCFrame(n, 63.0f);
+					} else {
+						SetNPCFrame(n, 168.0f);
+					}
+				} else {
+					n->State = 4.0f;
+				}
+			}
+		} else if (bbEq(n->State, 2.0f)) { // play the "screaming animation" and switch to n\state2 after it's finished
+			n->CurrSpeed = 0.0f;
+			AnimateNPC(n, 203.0f, 295.0f, 0.1f, 0);
+
+			if (n->Frame > 294.0f) {
+				n->State = n->State2;
+			}
+		} else if (bbEq(n->State, 3.0f)) { // slashing at the player
+			n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+			dist = EntityDistance(n->Collider, Collider);
+			if (bbEq(n->State2, 1.0f)) {
+				AnimateNPC(n, 63.0f, 100.0f, 0.6f, 0);
+				if (prevFrame < 89.0f && n->Frame >= 89.0f) {
+					if ((dist > 0.85f) | (bbAbs(DeltaYaw(n->Collider, Collider)) > 60.0f)) {
+						// Miss
+					} else {
+						Injuries += Rnd(0.75f, 1.5f);
+						PlaySound2(LoadTempSound("SFX\\General\\Slash" + bbStr(Rand(1, 2)) + ".ogg"), Camera, n->Collider);
+						if (Injuries > 10.0f) {
+							Kill();
+							if (PlayerRoom->roomTemplate->Name == "dimension1499") {
+								DeathMSG = "All personnel situated within Evacuation Shelter LC-2 during the breach have been administered ";
+								DeathMSG += "Class-B amnestics due to Incident 1499-E. The Class D subject involved in the event ";
+								DeathMSG += "died shortly after being shot by Agent [REDACTED].";
+							} else {
+								DeathMSG = "An unidentified male and a deceased Class D subject were discovered in [REDACTED] by the Nine-Tailed Fox. ";
+								DeathMSG += "The man was described as highly agitated and seemed to only speak Russian. ";
+								DeathMSG += "He's been taken into a temporary holding area at [REDACTED] while waiting for a translator to arrive.";
+							}
+						}
+					}
+				} else if (n->Frame >= 99.0f) {
+					n->State2 = 0.0f;
+					n->State = 1.0f;
+				}
+			} else {
+				AnimateNPC(n, 168.0f, 202.0f, 0.6f, 0);
+				if (prevFrame < 189.0f && n->Frame >= 189.0f) {
+					if ((dist > 0.85f) | (bbAbs(DeltaYaw(n->Collider, Collider)) > 60.0f)) {
+						// Miss
+					} else {
+						Injuries += Rnd(0.75f, 1.5f);
+						PlaySound2(LoadTempSound("SFX\\General\\Slash" + bbStr(Rand(1, 2)) + ".ogg"), Camera, n->Collider);
+						if (Injuries > 10.0f) {
+							Kill();
+							if (PlayerRoom->roomTemplate->Name == "dimension1499") {
+								DeathMSG = "All personnel situated within Evacuation Shelter LC-2 during the breach have been administered ";
+								DeathMSG += "Class-B amnestics due to Incident 1499-E. The Class D subject involved in the event ";
+								DeathMSG += "died shortly after being shot by Agent [REDACTED].";
+							} else {
+								DeathMSG = "An unidentified male and a deceased Class D subject were discovered in [REDACTED] by the Nine-Tailed Fox. ";
+								DeathMSG += "The man was described as highly agitated and seemed to only speak Russian. ";
+								DeathMSG += "He's been taken into a temporary holding area at [REDACTED] while waiting for a translator to arrive.";
+							}
+						}
+					}
+				} else if (n->Frame >= 201.0f) {
+					n->State2 = 0.0f;
+					n->State = 1.0f;
+				}
+			}
+		} else if (bbEq(n->State, 4.0f)) { // standing in front of the player
+			dist = EntityDistance(n->Collider, Collider);
+			n->CurrSpeed = CurveValue(0.0f, n->CurrSpeed, 5.0f);
+			AnimateNPC(n, 296.0f, 320.0f, 0.2f);
+
+			PointEntity(n->obj, Collider);
+			RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+			if (dist > 0.85f) {
+				n->State = 1.0f;
+			}
+		}
+
+		if (int(n->SoundChn != 0) & ChannelPlaying(n->SoundChn)) {
+			UpdateSoundOrigin(n->SoundChn, Camera, n->Collider, 20.0f);
+		}
+
+		MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+		RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+		PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.2f, EntityZ(n->Collider));
+
+		ShowEntity(n->obj);
+	} else {
+		HideEntity(n->obj);
+	}
+}
+
+static void updateScp008(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
+	int &temp = s.temp;
+	bbRef<WayPoint> &w = s.w;
+	float &dist2 = s.dist2;
+	float &x = s.x;
+	float &z = s.z;
+	float &prevFrame = s.prevFrame;
+	int &PlayerSeeAble = s.PlayerSeeAble;
+	// n\State: Main State
+	// n\State2: A timer used for the player detection
+	// n\State3: A timer for making the NPC idle (if the player escapes during that time)
+
+	if (!n->IsDead) {
+		if (bbEq(n->State, 0.0f)) {
+			EntityType(n->Collider, HIT_DEAD);
+		} else {
+			EntityType(n->Collider, HIT_PLAYER);
+		}
+
+		prevFrame = n->Frame;
+
+		n->BlinkTimer = 1.0f;
+
+		if (bbEq(n->State, 0.0f)) { // Lying next to the wall
+			SetNPCFrame(n, 11.0f);
+		} else if (bbEq(n->State, 1.0f)) { // Standing up
+			AnimateNPC(n, 11.0f, 32.0f, 0.1f, 0);
+			if (n->Frame >= 29.0f) {
+				n->State = 2.0f;
+			}
+		} else if (bbEq(n->State, 2.0f)) { // Being active
+			PlayerSeeAble = MeNPCSeesPlayer(n);
+			if (PlayerSeeAble == 1 || n->State2 > 0.0f) {
+				if (PlayerSeeAble == 1) {
+					n->State2 = 140.0f;
+				} else {
+					n->State2 = Max(n->State2 - FPSfactor, 0.0f);
+				}
+				PointEntity(n->obj, Collider);
+				RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+				AnimateNPC(n, 64.0f, 93.0f, n->CurrSpeed * 30.0f);
+				n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+				MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+				if (EntityDistance(n->Collider, Collider) < 1.0f) {
+					if (bbAbs(DeltaYaw(n->Collider, Collider)) <= 60.0f) {
+						n->State = 3.0f;
+					}
+				}
+
+				n->PathTimer = 0.0f;
+				n->PathStatus = 0;
+				n->PathLocation = 0;
+				n->State3 = 0.0f;
+			} else {
+				if (n->PathStatus == 1) {
+					if (n->Path[n->PathLocation] == nullptr) {
+						if (n->PathLocation > 19) {
+							n->PathLocation = 0;
+							n->PathStatus = 0;
+						} else {
+							n->PathLocation++;
+						}
+					} else {
+						PointEntity(n->obj, n->Path[n->PathLocation]->obj);
+						RotateEntity(n->Collider, 0.0f, CurveAngle(EntityYaw(n->obj), EntityYaw(n->Collider), 20.0f), 0.0f);
+
+						AnimateNPC(n, 64.0f, 93.0f, n->CurrSpeed * 30.0f);
+						n->CurrSpeed = CurveValue(n->Speed * 0.7f, n->CurrSpeed, 20.0f);
+						MoveEntity(n->Collider, 0.0f, 0.0f, n->CurrSpeed * FPSfactor);
+
+						// opens doors in front of him
+						dist2 = EntityDistance(n->Collider, n->Path[n->PathLocation]->obj);
+						if (dist2 < 0.6f) {
+							temp = 1;
+							if (n->Path[n->PathLocation]->door != nullptr) {
+								if (!n->Path[n->PathLocation]->door->IsElevatorDoor) {
+									if (n->Path[n->PathLocation]->door->locked || n->Path[n->PathLocation]->door->KeyCard > 0 || n->Path[n->PathLocation]->door->Code != "") {
+										temp = 0;
+									} else {
+										if (n->Path[n->PathLocation]->door->open == 0) UseDoor(n->Path[n->PathLocation]->door, 0);
+									}
+								}
+							}
+							if (int(dist2 < 0.2f) & temp) {
+								n->PathLocation++;
+							} else if (dist2 < 0.5f && !temp) {
+								n->PathStatus = 0;
+								n->PathTimer = 0.0f;
+							}
+						}
+
+						// If Rand(100)=3
+						//	n\PathStatus = FindPath(n,EntityX(Collider),EntityY(Collider),EntityZ(Collider))
+						// EndIf
+					}
+				} else {
+					AnimateNPC(n, 323.0f, 344.0f, 0.2f, 1);
+					n->CurrSpeed = 0.0f;
+					if (n->PathTimer < 350.0f) {
+						n->PathTimer += Rnd(1.0f, float(2 + 2 * SelectedDifficulty->aggressiveNPCs)) * FPSfactor;
+					} else {
+						n->PathStatus = FindPath(n, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
+						n->PathTimer = 0.0f;
+					}
+				}
+
+				if (EntityDistance(n->Collider, Collider) > HideDistance) {
+					if (n->State3 < double(70 * (15 + 10 * SelectedDifficulty->aggressiveNPCs))) {
+						n->State3 += FPSfactor;
+					} else {
+						DebugLog("SCP-008-1 IDLE");
+						n->Idle = 25200.0f; // 70*(6*60): idle for 6 minutes (3 on aggressive), counted down in State 4
+						n->State = 4.0f;
+					}
+				}
+			}
+
+			if (n->CurrSpeed > 0.005f) {
+				if ((prevFrame < 80.0f && n->Frame >= 80.0f) || (prevFrame > 92.0f && n->Frame < 65.0f)) {
+					float tmp27 = Rnd(0.3f, 0.5f);
+					PlaySound2(StepSFX(0, 0, Rand(0, 7)), Camera, n->Collider, 8.0f, tmp27);
+				}
+			}
+
+			n->SoundChn = LoopSound2(n->Sound, n->SoundChn, Camera, n->Collider);
+		} else if (bbEq(n->State, 3.0f)) { // Attacking
+			AnimateNPC(n, 126.0f, 165.0f, 0.4f, 0);
+			if (n->Frame >= 146.0f && prevFrame < 146.0f) {
+				if (EntityDistance(n->Collider, Collider) < 1.1f) {
+					if (bbAbs(DeltaYaw(n->Collider, Collider)) <= 60.0f) {
+						PlaySound_Strict(DamageSFX(Rand(5, 8)));
+						Injuries += Rnd(0.4f, 1.0f);
+						Infect += float(1 + 1 * SelectedDifficulty->aggressiveNPCs);
+						DeathMSG = "Subject D-9341. Cause of death: multiple lacerations and severe blunt force trauma caused by [DATA EXPUNGED], who was infected with SCP-008. Said subject was located by Nine-Tailed Fox and terminated.";
+					}
+				}
+			} else if (n->Frame >= 164.0f) {
+				if (EntityDistance(n->Collider, Collider) < 1.1f) {
+					if (bbAbs(DeltaYaw(n->Collider, Collider)) <= 60.0f) {
+						SetNPCFrame(n, 126.0f);
+					} else {
+						n->State = 2.0f;
+					}
+				} else {
+					n->State = 2.0f;
+				}
+			}
+		} else if (bbEq(n->State, 4.0f)) { // Idling
+			HideEntity(n->obj);
+			HideEntity(n->Collider);
+			n->DropSpeed = 0.0f;
+			PositionEntity(n->Collider, 0.0f, 500.0f, 0.0f);
+			ResetEntity(n->Collider);
+			if (n->Idle > 0.0f) {
+				n->Idle = Max(n->Idle - float(1 + 1 * SelectedDifficulty->aggressiveNPCs) * FPSfactor, 0.0f);
+			} else {
+				if (PlayerInReachableRoom()) { // Player is in a room where SCP-008-1 can teleport to
+					if (Rand(50 - 20 * SelectedDifficulty->aggressiveNPCs) == 1) {
+						// The waypoint is measured from the player: the collider is parked at (0, 500, 0) in State 4. A failed
+						// search stays idle and tries again.
+						for (w = bbFirst<WayPoint>(); w != nullptr; w = bbAfter(w)) {
+							if ((w->door == nullptr && w->room->dist < HideDistance) & (Rand(3) == 1)) {
+								if (bbAbs(EntityY(w->obj, 1) - EntityY(Collider)) < 4.0f) { // on the player's floor
+									x = bbAbs(EntityX(Collider) - EntityX(w->obj, 1));
+									if (x < 12.0f && x > 4.0f) {
+										z = bbAbs(EntityZ(Collider) - EntityZ(w->obj, 1));
+										if (z < 12.0f && z > 4.0f) {
+											if (w->room->dist > 4.0f) {
+												DebugLog("MOVING 008-1 TO " + w->room->roomTemplate->Name);
+												ShowEntity(n->Collider);
+												ShowEntity(n->obj);
+												PositionEntity(n->Collider, EntityX(w->obj, 1), EntityY(w->obj, 1) + 0.25f, EntityZ(w->obj, 1));
+												ResetEntity(n->Collider);
+												n->PathStatus = 0;
+												n->PathTimer = 0.0f;
+												n->PathLocation = 0;
+												n->State = 2.0f;
+												n->State3 = 0.0f;
+												break;
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	} else {
+		if (n->SoundChn != 0) {
+			StopChannel(n->SoundChn);
+			n->SoundChn = 0;
+			FreeSound_Strict(n->Sound);
+			n->Sound = 0;
+		}
+		AnimateNPC(n, 344.0f, 363.0f, 0.5f, 0);
+	}
+
+	RotateEntity(n->obj, 0.0f, EntityYaw(n->Collider) - 180.0f, 0.0f);
+	PositionEntity(n->obj, EntityX(n->Collider), EntityY(n->Collider) - 0.2f, EntityZ(n->Collider));
+}
+
+// The update hooks by NPCtype number, set in base before content::registerNpcs adds the types.
+static void registerUpdate(BaseNpcTypes &base) {
+	base[NPCtype173].update = updateScp173;
+	base[NPCtypeOldMan].update = updateScp106;
+	base[NPCtype096].update = updateScp096;
+	base[NPCtype049].update = updateScp049;
+	base[NPCtypeZombie].update = updateScp0492;
+	base[NPCtypeGuard].update = updateGuard;
+	base[NPCtypeMTF].update = updateMtf;
+	base[NPCtypeD].update = updateClassD;
+	base[NPCtypeClerk].update = updateClassD;
+	base[NPCtype5131].update = updateScp5131;
+	base[NPCtype372].update = updateScp372;
+	base[NPCtypeApache].update = updateApache;
+	base[NPCtypeTentacle].update = updateTentacle;
+	base[NPCtype860].update = updateScp860;
+	base[NPCtype939].update = updateScp939;
+	base[NPCtype066].update = updateScp066;
+	base[NPCtype966].update = updateScp966;
+	base[NPCtype1048a].update = updateScp1048a;
+	base[NPCtype1499].update = updateScp1499;
+	base[NPCtype008].update = updateScp008;
+}
+
+void content::registerNpcsUpdate(BaseNpcTypes &base) {
+	registerUpdate(base);
+}

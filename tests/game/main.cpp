@@ -11,6 +11,7 @@ void testRegistry(); // registry_test.cpp
 void testAchievements(); // achievements_test.cpp
 void testItemTemplates(); // item_templates_test.cpp
 void testRegisterBase(); // register_base_test.cpp
+void testNpcTypes(); // npc_types_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -28,6 +29,7 @@ int main() {
 	testAchievements();
 	testItemTemplates();
 	testRegisterBase();
+	testNpcTypes();
 	testModManager();
 
 	if (failures != 0) {

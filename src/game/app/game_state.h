@@ -644,6 +644,7 @@ struct Registries {
 	core::OrderedRules<CombineRule> combine; // dragging one item onto another in the inventory; first match wins
 	core::Registry<Refine914> refineByName; // key = item template name; SCP-914's recipes, an entry for each name
 	core::Registry<Refine914> refineByKind; // key = tempname; asked when no name matches
+	core::Registry<NpcType> npcTypes; // key = the NpcKind name in lower case ("scp173"); findNpcType by NPCtype number
 };
 
 struct Game {

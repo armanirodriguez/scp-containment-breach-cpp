@@ -1,0 +1,36 @@
+{
+ "source": {
+  "file": "src/game/npc/npc_system.cpp",
+  "function": "UpdateNPCs",
+  "key": "n->NPCtype",
+  "first_key": "NPCtype173"
+ },
+ "branches": ["NPCtype173", "NPCtypeOldMan", "NPCtype096", "NPCtype049", "NPCtypeZombie", "NPCtypeGuard"],
+ "handler": {
+  "signature": "static void NAME(core::Ref<Npc> &n, Game &g, NpcScratch &s)",
+  "params": ["n", "g"],
+  "prefix": "update",
+  "names": {
+   "NPCtype173": "updateScp173",
+   "NPCtypeOldMan": "updateScp106",
+   "NPCtype096": "updateScp096",
+   "NPCtype049": "updateScp049",
+   "NPCtypeZombie": "updateScp0492",
+   "NPCtypeGuard": "updateGuard"
+  },
+  "file": "src/content/npcs/update.cpp"
+ },
+ "scratch": {
+  "struct": "NpcScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/npcs/npcs.h"
+ },
+ "subst": {},
+ "replacement": "default: {\n\tif (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->update) {\n\t\ttype->update(n, g, s);\n\t}\n\tbreak;\n}",
+ "register": {
+  "file": "src/content/npcs/update.cpp",
+  "function": "registerUpdate",
+  "line": "base[KEY].update = NAME;"
+ }
+}

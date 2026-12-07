@@ -350,93 +350,12 @@ int Find860Angle(bbRef<Npc> n, bbRef<Forest> fr) {
 }
 
 void Console_SpawnNPC(std::string c_input, std::string c_state) {
+	Game &g = game();
 	bbRef<Npc> n;
 	std::string consoleMSG;
 
-	if (c_input == "008" || c_input == "008zombie") {
-		n = CreateNPC(NPCtype008, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		n->State = 1.0f;
-		consoleMSG = "SCP-008 infected human spawned.";
-
-	} else if (c_input == "049" || c_input == "scp049" || c_input == "scp-049") {
-		n = CreateNPC(NPCtype049, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		n->State = 1.0f;
-		consoleMSG = "SCP-049 spawned.";
-
-	} else if (c_input == "049-2" || c_input == "0492" || c_input == "scp-049-2" || c_input == "scp049-2" || c_input == "049zombie") {
-		n = CreateNPC(NPCtypeZombie, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		n->State = 1.0f;
-		consoleMSG = "SCP-049-2 spawned.";
-
-	} else if (c_input == "066" || c_input == "scp066" || c_input == "scp-066") {
-		n = CreateNPC(NPCtype066, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "SCP-066 spawned.";
-
-	} else if (c_input == "096" || c_input == "scp096" || c_input == "scp-096") {
-		n = CreateNPC(NPCtype096, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		n->State = 5.0f;
-		if (Curr096 == nullptr) Curr096 = n;
-		consoleMSG = "SCP-096 spawned.";
-
-	} else if (c_input == "106" || c_input == "scp106" || c_input == "scp-106" || c_input == "larry") {
-		n = CreateNPC(NPCtypeOldMan, EntityX(Collider), EntityY(Collider) - 0.5f, EntityZ(Collider));
-		n->State = -1.0f;
-		consoleMSG = "SCP-106 spawned.";
-
-	} else if (c_input == "173" || c_input == "scp173" || c_input == "scp-173" || c_input == "statue") {
-		n = CreateNPC(NPCtype173, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		Curr173 = n;
-		if (bbEq(Curr173->Idle, 3.0f)) Curr173->Idle = 0.0f;
-		consoleMSG = "SCP-173 spawned.";
-	} else if (c_input == "372" || c_input == "scp372" || c_input == "scp-372") {
-		n = CreateNPC(NPCtype372, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "SCP-372 spawned.";
-
-	} else if (c_input == "513-1" || c_input == "5131" || c_input == "scp513-1" || c_input == "scp-513-1") {
-		n = CreateNPC(NPCtype5131, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "SCP-513-1 spawned.";
-
-	} else if (c_input == "860-2" || c_input == "8602" || c_input == "scp860-2" || c_input == "scp-860-2") {
-		CreateConsoleMsg("SCP-860-2 cannot be spawned with the console. Sorry!", 255, 0, 0);
-
-	} else if (c_input == "939" || c_input == "scp939" || c_input == "scp-939") {
-		CreateConsoleMsg("SCP-939 instances cannot be spawned with the console. Sorry!", 255, 0, 0);
-
-	} else if (c_input == "966" || c_input == "scp966" || c_input == "scp-966") {
-		n = CreateNPC(NPCtype966, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "SCP-966 instance spawned.";
-
-	} else if (c_input == "1048-a" || c_input == "scp1048-a" || c_input == "scp-1048-a" || c_input == "scp1048a" || c_input == "scp-1048a") {
-		CreateConsoleMsg("SCP-1048-A cannot be spawned with the console. Sorry!", 255, 0, 0);
-
-	} else if (c_input == "1499-1" || c_input == "14991" || c_input == "scp-1499-1" || c_input == "scp1499-1") {
-		n = CreateNPC(NPCtype1499, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "SCP-1499-1 instance spawned.";
-
-	} else if (c_input == "class-d" || c_input == "classd" || c_input == "d") {
-		n = CreateNPC(NPCtypeD, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "D-Class spawned.";
-
-	} else if (c_input == "guard") {
-		n = CreateNPC(NPCtypeGuard, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "Guard spawned.";
-
-	} else if (c_input == "mtf") {
-		n = CreateNPC(NPCtypeMTF, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "MTF unit spawned.";
-
-	} else if (c_input == "apache" || c_input == "helicopter") {
-		n = CreateNPC(NPCtypeApache, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "Apache spawned.";
-
-	} else if (c_input == "tentacle") {
-		n = CreateNPC(NPCtypeTentacle, EntityX(Collider), EntityY(Collider), EntityZ(Collider));
-		consoleMSG = "SCP-035 tentacle spawned.";
-
-	} else if (c_input == "clerk") {
-		n = CreateNPC(NPCtypeClerk, EntityX(Collider), EntityY(Collider) + 0.2f, EntityZ(Collider));
-		consoleMSG = "Clerk spawned.";
-
+	if (const NpcType *type = findNpcConsoleName(g.reg.npcTypes, c_input); type != nullptr && type->consoleSpawned) {
+		type->consoleSpawned(n, g, consoleMSG);
 	} else {
 		CreateConsoleMsg("NPC type not found.", 255, 0, 0);
 		return;
@@ -449,7 +368,7 @@ void Console_SpawnNPC(std::string c_input, std::string c_state) {
 		}
 	}
 
-	CreateConsoleMsg(consoleMSG);
+	CreateConsoleMsg(consoleMSG); // BUG?: after the refusal of 860-2, 939 or 1048-a consoleMSG is empty, so an empty line follows the refusal in the console. Kept: the original does the same.
 }
 
 void ManipulateNPCBones() {
@@ -567,25 +486,9 @@ int ChangeAngleValueForCorrectBoneAssigning(float value) {
 }
 
 void NPCSpeedChange(bbRef<Npc> n) {
-	switch (n->NPCtype) {
-		case NPCtype173:
-		case NPCtypeOldMan:
-		case NPCtype096:
-		case NPCtype049:
-		case NPCtype939:
-		case NPCtypeMTF: {
-			switch (SelectedDifficulty->otherFactors) {
-				case NORMAL: {
-					n->Speed *= 1.1f;
-					break;
-				}
-				case HARD: {
-					n->Speed *= 1.2f;
-					break;
-				}
-			}
-			break;
-		}
+	Game &g = game();
+	if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->speedChange) {
+		type->speedChange(n);
 	}
 }
 

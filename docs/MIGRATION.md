@@ -300,7 +300,7 @@ Pilot extraction: the `sel ==` chain of UpdateConsole becomes content/console/co
 
 *Size: M (about 1.5k lines). Risk: Low-medium. Depends on: M16.*
 
-**Status:** pending.
+**Status:** done (5d8612d the scenario npc_spawn, 12a3c74 the registry, then one extract.py job each: 166c756 create, bbd4a05 speedChange, 28a1f07 consoleSpawned, 6aa5102 mtfName; the jobs are in tools/refactor/jobs/M17; 950e10b carries the commit message of 166c756, which went in with a placeholder; ec4ad37 keys the types by their NpcKind name; then the scenario npc_quickload). ec4ad37 rewrote the registration lines of registerConsoleSpawn by hand, so the job npc_console_spawn.json proves 28a1f07 only and its register lines are not a pattern for later steps. The hooks of all four chains are in one file, src/content/npcs/types.cpp, not one file per kind: extract.py writes the handlers of a job into one file, so files per kind would have taken a job per kind and chain. NpcKind (content/npcs/npcs.h) has the values of the NPCtype constants, which stay with all their uses until M49; Npc::NPCtype stays int, so the save byte needs no cast yet, and the casts are in the lookups that replaced the switches (NpcKind(NPCtype)). The key of a type is the name of its NpcKind in lower case ("scp173", "classd", "pdplane"), as ARCHITECTURE 7.2 has it; the registration lines of the console chain name the key beside the first name of their branch (12a3c74 and 28a1f07 keyed the types by that first name, "173", until ec4ad37). findNpcType (by NpcKind, a scan of the entries) and findNpcConsoleName are declared in npc/npc.h. The chains on the NPCtype number register into a BaseNpcTypes array indexed by the number (registerCreate, registerSpeed, registerMtfNames) before registerNpcs adds the 21 types in the order of their numbers; registerConsoleSpawn comes after, on the entries by key (setConsoleSpawned, addConsoleName). create takes NpcCreateScratch &s (mode own: r, tex, BLEND_ADD, n2, temp, i) until M32. consoleSpawned is the whole branch: it creates the NPC (each at its own height) and sets the message it gets as std::string &consoleMSG; the hooks of 860-2, 939 and 1048-a say that they cannot be spawned. mtfName is a string: registerMtfNames stores what each moved handler writes into realType (mtfNameOf). Coverage: npc_create 19 of 20 and npc 19 of 20 (regress.py reads the NPCtype constants a function names; PdPlane has a case in neither chain); 860-2 and 939 are created only by QuickLoadEvents, which the scenario npc_quickload reaches for both (room3storage below y -4600 * RoomScale, room860 with event state 1), and 1048-A by nothing, so it is proven by token identity only.
 
 **Changes.** Add the NpcType registry, indexed by key and by save byte. The NPCtype constants become enum class NpcKind : std::uint8_t with the same values, with explicit casts at the save/load byte and at switch sites. Using extract.py in switch mode:
 - the CreateNPC cases become create hooks in content/npcs/<kind>.cpp;
@@ -317,7 +317,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: L (about 2.1k lines). Risk: Medium; contained by the token proof and the oracle. Depends on: M17.*
 
-**Status:** pending.
+**Status:** done (e9fbc36 the update hook, the empty NpcScratch and the handler file, then the extract.py job tools/refactor/jobs/M18/npc_update.json, which moved the six cases). No scenario was added: coverage shows all six kinds updated, and npc_spawn spawns each of them next to the player. The update hooks of all kinds go into one file, src/content/npcs/update.cpp, not one file per kind (as in M17); its register function content::registerNpcsUpdate(BaseNpcTypes &), declared in content/npcs/npcs.h, runs in content::registerNpcs after registerMtfNames and before addTypes, with lines `base[NPCtype173].update = updateScp173;`. The lookup is the `default:` at the top of the switch, so the cases that stay keep their labels (M19 extracts more with replacement_placed), and PdPlane, with neither a case nor a hook, still does nothing. NpcScratch (mode own) has 30 members, every local that a case of the switch uses (also the cases that stay), and stands where the locals were; MaxX, MinX, MaxZ, MinZ, y, eo, eo2 and the loop variable n stay locals, and e, r and i, which the gravity tail uses too, are bound in UpdateNPCs. regress.py counts the npc kinds from UpdateNPCs and registerUpdate: 19 of 20 before and after (1048-A is not hit).
 
 **Changes.** The UpdateNPCs cases for 173, 106, 096, 049, 049-2 and Guard (about 2.1k lines) become update hooks in their content/npcs files. NpcScratch is declared in UpdateNPCs where the locals were (npc/npc_system.cpp:608-625). The dispatcher keeps InFacility, the gravity tail, the per-NPC CatchErrors and the MTF camera tail. Before extracting, use coverage to find kinds that no scenario updates near the player, and add spawn scenarios for them.
 
@@ -329,7 +329,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: L (about 2.6k lines). Risk: Medium. Depends on: M18.*
 
-**Status:** pending.
+**Status:** done (8a39594 the extract.py job tools/refactor/jobs/M19/npc_update.json, which moved the last 13 cases into update hooks in src/content/npcs/update.cpp, Class-D and clerk one hook updateClassD with a register alias line; then a hand-written commit that removed the switch, so UpdateNPCs calls the lookup directly). No scenario was added: npc_quickload (M17) updates SCP-860-2 in the forest and SCP-939 in room3storage, fixes_world updates SCP-1499-1 in its dimension, and npc_spawn spawns the other kinds next to the player; 1048-A is never created (the console refuses it, no CreateNPC call names it), so its hook is proven by token identity only. NpcScratch needed no new member. regress.py counts the npc kinds from registerUpdate alone: 19 of 20 before and after, the same counts.
 
 **Changes.** The remaining UpdateNPCs cases (about 2.6k lines) become update hooks: MTF, Class-D and clerk, 513-1, 372, Apache, tentacle, 860-2, 939, 066, 966, 1048-A, 1499-1 and 008. Same technique as M18. Add scenarios first for the forest, 939 and 1499 kinds where they can be reached.
 
@@ -341,7 +341,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: M (about 1.8k lines moved). Risk: Low. Depends on: M19.*
 
-**Status:** pending.
+**Status:** done (30ea3de moved npc/mtf.cpp, which held exactly these four functions, unchanged to src/content/npcs/mtf_unit.cpp: tokdiff moves identical; then a comment commit). The functions keep their names and their declarations in npc/npc.h. No scenario was added: fixes_npcs and play both update MTF units (NPCtypeMTF 13674 and 19086 times).
 
 **Changes.** Move UpdateMTFUnit, TeleportMTFGroup, PlayMTFSound and UpdateMTF into content/npcs/mtf_unit.cpp. Moves only: the realType names already come from NpcType::mtfName (M17).
 

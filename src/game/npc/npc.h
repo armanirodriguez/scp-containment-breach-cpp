@@ -127,3 +127,8 @@ void AnimateNPC(bbRef<Npc> n, float start, float quit, float speed, int loop = 1
 void SetNPCFrame(bbRef<Npc> n, float frame);
 float Animate2(int entity, float curr, int start, int quit, float speed, int loop = 1);
 int UpdateMTF();
+
+// The NPC type registry (content/npcs/npcs.h) by NPCtype number and by a name of the spawn command; nullptr when
+// no type has it.
+[[nodiscard]] const NpcType *findNpcType(const core::Registry<NpcType> &types, NpcKind kind);
+[[nodiscard]] const NpcType *findNpcConsoleName(const core::Registry<NpcType> &types, std::string_view name);
