@@ -8,19 +8,19 @@
 static UseResult useNavigator(core::Ref<Item> &item, Game &g, HudScratch &s) {
 	int &width = s.width;
 	int &height = s.height;
-	int &x1 = s.x1;
-	int &y1 = s.y1;
-	int &x3 = s.x3;
-	int &y3 = s.y3;
-	bbRef<Npc> &np = s.np;
-	float &dist = s.dist;
+	int x1 = 0;
+	int y1 = 0;
+	int x3 = 0;
+	int y3 = 0;
+	bbRef<Npc> np;
+	float dist = 0.0f;
 	int &x = s.x;
 	int &y = s.y;
 	int &i = s.i;
 	float &yawvalue = s.yawvalue;
-	float &x2 = s.x2;
-	float &y2 = s.y2;
-	float &z2 = s.z2;
+	float x2 = 0.0f;
+	float y2 = 0.0f;
+	float z2 = 0.0f;
 	int &xtemp = s.xtemp;
 	int &ytemp = s.ytemp;
 	bbRef<Event> &e = s.e;

@@ -105,8 +105,8 @@ static UseResult useScp1025(core::Ref<Item> &item, Game &g, HudScratch &s) {
 
 static UseResult useCup(core::Ref<Item> &item, Game &g, HudScratch &s) {
 	int &i = s.i;
-	float &x2 = s.x2;
-	std::string &strtemp = s.strtemp;
+	float x2 = 0.0f;
+	std::string strtemp;
 	bbRef<Item> &it = s.it;
 	if (CanUseItem(0, 0, 1)) {
 		SelectedItem->name = Trim(Lower(SelectedItem->name));
@@ -270,7 +270,7 @@ static UseResult useScp714(core::Ref<Item> &item, Game &g, HudScratch &s) {
 static UseResult useScp1499(core::Ref<Item> &item, Game &g, HudScratch &s) {
 	int &width = s.width;
 	int &height = s.height;
-	bbRef<Room> &r = s.r;
+	bbRef<Room> r;
 	int &x = s.x;
 	int &y = s.y;
 	int &i = s.i;

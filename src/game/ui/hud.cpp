@@ -45,21 +45,18 @@
 
 void DrawGUI() {
 	Game &g = game(); // what the item use handlers receive
-	int width = 0, height = 0, offset = 0, pvt = 0, c = 0, ri = 0, x1 = 0, y1 = 0, x3 = 0, y3 = 0;
+	int width = 0, height = 0, offset = 0, pvt = 0, c = 0, ri = 0;
 	bbRef<Event> ev;
-	bbRef<Npc> npc, np;
+	bbRef<Npc> npc;
 	bbRef<Chunk> ch;
-	float projY = 0.0f, scale = 0.0f, dist = 0.0f;
+	float projY = 0.0f, scale = 0.0f;
 	bbRef<Item> added, a_it;
 	std::string b, b2, IN;
-	bbRef<Room> r;
 	CatchErrors("Uncaught (DrawGUI)");
 
 	int temp = 0, x = 0, y = 0, z = 0, i = 0;
 	float yawvalue = 0.0f, pitchvalue = 0.0f;
-	float x2 = 0.0f, y2 = 0.0f, z2 = 0.0f;
 	int n = 0, xtemp = 0, ytemp = 0;
-	std::string strtemp;
 
 	bbRef<Event> e;
 	bbRef<Item> it;
@@ -909,7 +906,7 @@ void DrawGUI() {
 
 		if (SelectedItem != nullptr) {
 			if (core::coverage::on() && core::get(SelectedItem->itemtemplate)) core::coverage::hit("item", SelectedItem->itemtemplate->tempname);
-			HudScratch s{width, height, x1, y1, x3, y3, np, dist, r, temp, x, y, i, yawvalue, x2, y2, z2, xtemp, ytemp, strtemp, e, it};
+			HudScratch s{width, height, temp, x, y, i, yawvalue, xtemp, ytemp, e, it};
 			if (const ItemKind *kind = g.reg.itemKinds.find(SelectedItem->itemtemplate->tempname); kind != nullptr && kind->use) {
 				if (kind->use(SelectedItem, g, s) == UseResult::EndHud) return;
 			} else {
