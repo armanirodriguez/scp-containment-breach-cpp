@@ -1,0 +1,53 @@
+{
+ "source": {
+  "file": "src/game/event/update_events.cpp",
+  "function": "legacy_update_event",
+  "key": "e->EventName"
+ },
+ "branches": [
+  "exit1",
+  "lockroom096",
+  "room2poffices2",
+  "room2offices2",
+  "room2cafeteria",
+  "room2offices3",
+  "room3servers",
+  "buttghost",
+  "toiletguard",
+  "room2ccont",
+  "gateaentrance",
+  "medibay",
+  "room1lifts",
+  "room2offices035",
+  "dimension1499"
+ ],
+ "handler": {
+  "signature": "static EventFlow NAME(bbRef<Event> &e, Game &g, EventScratch &s)",
+  "params": [
+   "e",
+   "g"
+  ],
+  "prefix": "update",
+  "file": "src/content/events/events_ez.cpp"
+ },
+ "scratch": {
+  "struct": "EventScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/events/events.h"
+ },
+ "subst": {
+  "end": "return EventFlow::Next;",
+  "break": "return EventFlow::Next;",
+  "goto": {
+   "bb_exit1": "return EventFlow::StopAll;"
+  }
+ },
+ "replacement": "",
+ "register": {
+  "file": "src/content/events/events_ez.cpp",
+  "function": "registerUpdates",
+  "line": "content::add(reg, \"KEY\", {.update = NAME});",
+  "alias": "content::alias(reg, \"ALIAS\", \"KEY\");"
+ }
+}
