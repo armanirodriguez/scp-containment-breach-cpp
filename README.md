@@ -112,9 +112,9 @@ The console command `mods` lists the active mods and the disabled ones with the 
 |---|---|
 | `app/` | start-up, the main loop (`bbMain` in `app.cpp`), rendering, and the state of the game: `struct Game` in `game_state.h` holds what were the global variables, and `legacy_globals.h` keeps their old names working |
 | `player/` | movement, infection and SCP-427, death |
-| `world/` | map generation, room loading, `FillRoom` (`fill_room.cpp`), which places each room's props, doors and items, the door and button logic, lights and particles |
-| `event/` | room events and scripted sequences (`update_events.cpp`) |
-| `npc/` | NPC creation and AI |
+| `world/` | map generation, room loading, `FillRoom` (`fill_room.cpp`), which runs a room's fill hook and then what all rooms share, the door and button logic, lights and particles |
+| `event/` | the event loop (`UpdateEvents` in `update_events.cpp`), which runs each event's update hook, and creating, placing and quick-loading events |
+| `npc/` | NPC creation and update, which run the hooks of each NPC kind, and the AI helpers |
 | `item/` | item templates (read from `Data\items.ini`), picking up and dropping, SCP-914 and SCP-294 |
 | `ui/` | HUD and inventory, console, menus and the launcher |
 | `audio/` | sounds and music |
@@ -122,13 +122,19 @@ The console command `mods` lists the active mods and the disabled ones with the 
 | `mod/` | the mod manager: `mod.ini`, `load_order.txt` and requirements |
 | `core/` | math, INI and file-name helpers, and the `_Strict` loaders of images, meshes, textures, brushes and fonts |
 
-The console commands and their help pages are in `src/content/console/commands.cpp`, one function each, registered under their names in `registerCommands` and `registerHelp`. The other content moves to `src/content` step by step (`docs/MIGRATION.md`).
+What each kind of content does is in `src/content`, one function per branch of the old code, registered under its name the way a mod would register it (`docs/ARCHITECTURE.md`, section 7):
+
+- `console/commands.cpp`: the console commands and their help pages, registered in `registerCommands` and `registerHelp`.
+- `npcs/`: what each NPC kind does when it is created, updated, sped up or spawned from the console (`types.cpp`, `update.cpp`), and the MTF unit (`mtf_unit.cpp`).
+- `events/`: each event's update, quick-load and new-game code, by zone (`events_lcz.cpp`, `events_hcz.cpp`, `events_ez.cpp`) or in a file of its own for the big ones; `spawn_rules.cpp` places the events in a new map.
+- `rooms/`: what each room puts in place when it is filled (`rooms_lcz.cpp`, `rooms_hcz.cpp`, `rooms_ez.cpp`, `rooms_special.cpp`).
+- `items/`: what each item does when it is selected, worn, picked up, dropped or combined, and the SCP-914 recipes (`recipes914.cpp`).
 
 To add a room:
 
 1. Add its section to `Data\rooms.ini`: mesh path, shape, zone and commonness.
-2. If it needs props, doors or items, give it a case in `FillRoom`.
-3. If it needs scripted behaviour, give it an event in `event/update_events.cpp`.
+2. If it needs props, doors or items, give it a fill hook in `src/content/rooms` and register it under the room's name in that file's `registerFills`.
+3. If it needs scripted behaviour, give it an event: an update hook in `src/content/events`, registered in that file's `registerUpdates`, and a `CreateEvent` call in `src/content/events/spawn_rules.cpp`.
 
 The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySound` and so on. `engine/api/bbapi.h` lists all of them with their C++ signatures.
 
@@ -137,7 +143,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 | Path | Contents |
 |---|---|
 | `src/game/` | the game |
-| `src/content/` | the game's content, registered the way a mod's would be: so far the console commands (`console/commands.cpp`) |
+| `src/content/` | the game's content, registered the way a mod's would be: the console commands, the NPC kinds, the events, the room fills, the item behaviour and the SCP-914 recipes (`register_base.cpp` registers them all) |
 | `engine/blitz3d/`, `engine/bbruntime/`, `engine/stdutil/` | Blitz3D runtime: 3D scene, loaders, collision, animation, and the command implementations |
 | `engine/gx/` | platform layer on raylib: OpenGL 3.3 renderer, 2D canvases and fonts, audio mixer, input, window, files |
 | `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
@@ -191,11 +197,22 @@ python tools\regress.py coverage          :: which keys of the content chains th
 
 The last line of the output is `REGRESS: PASS n/n` or `REGRESS: FAIL k/n <scenarios>`. The exit code is 0 on a pass and 1 on a fail.
 
-There are ten scenarios. A full check takes about four minutes and runs four of them at once; `-j <n>` changes that.
+There are 22 scenarios. A full check takes about four minutes and runs four of them at once; `-j <n>` changes that.
 
-- `menus`, `intro`, `play`, `mapgen`, `seeds`, `extras` and `console` are written by `python tests\scenarios\make.py`. Edit them there, then record again.
+- All but the three `fixes_*` scenarios are written by `python tests\scenarios\make.py`. Edit them there, then record again.
 - `seeds` starts 30 new games, ten on each of the three difficulties, each with its own map seed.
 - `console` types every console command, alias and help page.
+- `npc_spawn` types every name the spawn command knows, then watches the NPCs.
+- `npc_quickload` reaches SCP-939 and SCP-860-2, which only the quick-loading of events creates.
+- `events_small` visits 19 small events that no other scenario runs with the player in their room.
+- `events_mid` visits the coffin and 096spawn events.
+- `events_pocket_gates` goes through the pocket dimension six times, then to Gate B and Gate A.
+- `events_quickload` reaches the quick-loaded events and loads a game from the pause menu in the forest.
+- `items_use` picks up and selects one item of each use branch that no other scenario reached.
+- `items_420s` smokes the joint with SCP-714 on.
+- `items_combine` drags items onto the clipboard, the wallet, the radios, the navigators and the goggles.
+- `items_wear` picks up, wears, drops and removes the wearables.
+- `items_914_rough` (1:1, coarse, rough) and `items_914_fine` (fine, very fine) refine every item that has a recipe in SCP-914.
 - `fixes_main`, `fixes_npcs` and `fixes_world` show the bug fixes of `CHANGELOG.md`. Each is written by the script of the same name next to it.
 
 How it works:
@@ -203,7 +220,7 @@ How it works:
 - `BB_DETERMINISTIC=1` makes a run repeatable. The clock advances 1/60 s per frame, the date and time are fixed, and sound is mixed on the main thread and not played. Nothing else may depend on the machine or the moment.
 - `BB_TRACE=<file>` writes one line per frame: the frame number and hashes of its pixels, its sound and its 2D text. With `BB_TRACE_TEXT=1` the text itself follows each line. `engine/gx/gxtrace.h` has the format.
 - `BB_DUMPWORLD=1` makes the game append the world to `worlddump.txt` after every map generation and every load: the rooms, the map grid, the events, the items and the NPCs, one per line. A changed random sequence shows there first. `src/game/world/world_dump.cpp` writes it.
-- `BB_COVERAGE=<file>` makes the game count, per kind and key, which branches of its content chains ran (events, events with the player in their room, NPC updates and creations, room fills, the selected item, SCP-914, console commands, quick-loaded events) and write the counts to that file when it ends; `src/game/core/coverage.h` has the details. Each run writes `coverage.txt` in its directory, and `check` does not compare it. `python tools\regress.py coverage` merges the files of the newest run of each scenario and lists per kind the keys that were hit, with counts, and the keys no scenario hit; the full key set is read from the chain's string literals in the source, and from the registration lines of the branches that have moved to `src/content` (the NPC kinds from the `NPCtype` constants). `CHAINS` in regress.py lists the sources of each kind and takes the union: a chain moved in batches keeps its source entry while branches are left in it and gets one entry (handler file, registration function, `None`) per batch, whose registration function holds the lines of that chain only.
+- `BB_COVERAGE=<file>` makes the game count, per kind and key, which branches of its content chains ran (events, events with the player in their room, NPC updates and creations, room fills, the selected item, SCP-914, console commands, quick-loaded events) and write the counts to that file when it ends; `src/game/core/coverage.h` has the details. Each run writes `coverage.txt` in its directory, and `check` does not compare it. `python tools\regress.py coverage` merges the files of the newest run of each scenario and lists per kind the keys that were hit, with counts, and the keys no scenario hit; the full key set is read from the chain's string literals in the source, and from the registration lines of the branches that have moved to `src/content` (the NPC kinds from the `NPCtype` constants that they name). `CHAINS` in regress.py lists the sources of each kind and takes the union: a chain moved in batches keeps its source entry while branches are left in it and gets one entry (handler file, registration function, `None`) per batch, whose registration function holds the lines of that chain only.
 - A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG.
 - Save files, `options.ini` and `worlddump.txt` must match byte for byte. If a save differs, the first differing fields are shown; for the other two, the first differing lines.
 - The goldens and runs are kept in `build\regress\`, not in git. Pixel hashes depend on the graphics card and driver, so record and check on the same machine.

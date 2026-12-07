@@ -10,7 +10,9 @@
 // - core/registry.h and the headers of the definitions that struct Registries holds (ui/achievements.h since
 //   M16) come before app/game_state.h, because Game holds the registries by value. mod/mod_manager.h (since
 //   M36) comes there too, because Game holds a ModList by value. The headers of src/content that define what a
-//   registry holds (content/console/console.h since M15) come right behind it, for the same reason.
+//   registry holds (content/console/console.h since M15, then content/rooms/rooms.h, content/items/items.h,
+//   content/npcs/npcs.h and content/events/events.h, in the order their steps were merged) come right behind
+//   it, for the same reason.
 // - app/game_state.h (struct Game, which holds every global variable since M14) and app/legacy_globals.h (the
 //   old names of the globals, as references to its members, until M44-M48 remove them) come next: the members
 //   need only declared Types, and every header behind them may use an old name.
