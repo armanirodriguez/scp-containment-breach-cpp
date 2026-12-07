@@ -329,7 +329,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: L (about 2.6k lines). Risk: Medium. Depends on: M18.*
 
-**Status:** pending.
+**Status:** done (8a39594 the extract.py job tools/refactor/jobs/M19/npc_update.json, which moved the last 13 cases into update hooks in src/content/npcs/update.cpp, Class-D and clerk one hook updateClassD with a register alias line; then a hand-written commit that removed the switch, so UpdateNPCs calls the lookup directly). No scenario was added: npc_quickload (M17) updates SCP-860-2 in the forest and SCP-939 in room3storage, fixes_world updates SCP-1499-1 in its dimension, and npc_spawn spawns the other kinds next to the player; 1048-A is never created (the console refuses it, no CreateNPC call names it), so its hook is proven by token identity only. NpcScratch needed no new member. regress.py counts the npc kinds from registerUpdate alone: 19 of 20 before and after, the same counts.
 
 **Changes.** The remaining UpdateNPCs cases (about 2.6k lines) become update hooks: MTF, Class-D and clerk, 513-1, 372, Apache, tentacle, 860-2, 939, 066, 966, 1048-A, 1499-1 and 008. Same technique as M18. Add scenarios first for the forest, 939 and 1499 kinds where they can be reached.
 

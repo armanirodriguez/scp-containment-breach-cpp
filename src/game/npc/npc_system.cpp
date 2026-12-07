@@ -131,13 +131,8 @@ void UpdateNPCs() {
 		n->InFacility = CheckForNPCInFacility(n);
 
 		if (core::coverage::on() && core::get(n)) core::coverage::hit("npc", bbStr(n->NPCtype));
-		switch (n->NPCtype) {
-			default: {
-				if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->update) {
-					type->update(n, g, s);
-				}
-				break;
-			}
+		if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->update) {
+			type->update(n, g, s);
 		}
 
 		if (n->IsDead) {
