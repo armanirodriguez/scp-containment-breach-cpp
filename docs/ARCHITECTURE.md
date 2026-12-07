@@ -461,7 +461,7 @@ struct Refine914 {   // returns the refined item (it2), or Null
 - The shared prologue (`RefinedItems++`) and epilogue (the collision type of the result) stay in item/scp914.cpp.
 - Base recipes stay code. Mods add recipes through data or code (section 15).
 
-*Status: M31.*
+*Status: done in M31. src/content/items/recipes914.cpp (registerItemsRecipes914, which content::registerItems calls last) fills `Registries::refineByName`, keyed by the template's name, with 22 refine handlers under 43 names, and `Registries::refineByKind`, keyed by tempname, with the cup and the paper; extract.py moved both chains of Use914 (item/scp914.cpp), with the jobs in tools/refactor/jobs/M31. Each name and tempname is an entry of its own (content::add, no alias). refine has the signature of the sketch with `core::Ref<Item>`, because Ref is in core; each body ends in an appended `return it2;`, and Use914 assigns the result to it2. Refine914Scratch is in mode refs: d, n, i, CurrAchvAmount, it, it3 and it2 stay declared in Use914, and the struct holds references to them. Use914 keeps RefinedItems++, the coverage line, the lookup and the collision type of the result. The lookup goes refineByName, then refineByKind, then the final else, which stays in Use914 and puts the item at (x, y, z) with PositionEntity and ResetEntity, as before. It reads the name and the tempname once where the chain read them in every test; that is the same because an item always has a template. The scenarios items_914_rough and items_914_fine refine every recipe name that a template has on all five settings, and the cup, a document and the origami; "Cowbell" and "Key Card" have recipes but no template in Data/items.ini, so they are proven by token identity only.*
 
 ### 7.9 Console commands
 
