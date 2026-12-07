@@ -48,7 +48,38 @@ struct NpcCreateScratch {
 
 // The locals of UpdateNPCs that the update hooks use (CONVENTIONS.md 4.15): one object per call, shared by all
 // NPCs of the loop, as the locals were. extract.py writes the members.
-struct NpcScratch {};
+struct NpcScratch {
+	int temp = 0;
+	int pvt = 0;
+	int pick = 0;
+	int j = 0;
+	int instaKillPlayer = 0;
+	int x2 = 0;
+	int z2 = 0;
+	float SoundVol = 0.0f;
+	float closestdist = 0.0f;
+	float currdist = 0.0f;
+	bbRef<WayPoint> w;
+	bbRef<WayPoint> wayPointCloseToPlayer;
+	bbRef<WayPoint> wp;
+	bbRef<Event> e;
+	bbRef<Room> closestRoom;
+	bbRef<Particle> p;
+	bbRef<Npc> n2;
+	bbRef<Door> d;
+	bbRef<Decal> de;
+	bbRef<Room> r;
+	int i = 0;
+	float dist = 0.0f;
+	float dist2 = 0.0f;
+	float angle = 0.0f;
+	float x = 0.0f;
+	float z = 0.0f;
+	float prevFrame = 0.0f;
+	int PlayerSeeAble = 0;
+	std::string RN;
+	int target = 0;
+};
 
 // An entry of the NPC type registry. The key is the name of its NpcKind in lower case ("scp173", "classd",
 // "pdplane"). Hooks may be empty: a kind without a case in a chain had none there.
