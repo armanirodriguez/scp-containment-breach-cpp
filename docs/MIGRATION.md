@@ -365,7 +365,7 @@ CreateNPC keeps its shared prologue and epilogue. First commit: extend the NPC s
 
 *Size: L (about 3.3k lines). Risk: Medium. Depends on: M21.*
 
-**Status:** pending.
+**Status:** done (6f3ed97 the scenario events_mid, f511e41, 2ea43f9 and 675f6fd the LCZ, HCZ and EZ jobs, then the heads of the three handler files and this line). Decided on the way: the 18 blocks of 100-300 lines (3243 lines; room3storage, exactly 100, is one of them) went by zone into the M21 files, appended to their registerUpdates, so no <name>.cpp and no regress.py change was needed (no block of this size is over 300 lines: alarm, 302, is M23's). The jobs (tools/refactor/jobs/M22) are the M21 ones with other branches. An event with rooms in several zones goes by the room of its first CreateEvent in InitEvents: checkpoint (checkpoint1) and room_gw (room2gw) to events_lcz.cpp, room2tesla (room2tesla) to events_ez.cpp; 1048a (room2) is LCZ, 096spawn (nine HCZ rooms) HCZ, and room2test1074, whose room rooms.ini does not list, went with the LCZ events. events_lcz.cpp got 12 handlers, events_hcz.cpp 4 (coffin with the alias coffin106; room106's two goto bb_exit1 became StopAll), events_ez.cpp 2. 7 branches are left in legacy_update_event: alarm, 173 and room2tunnel (M23), pocketdimension, room2servers, room035 and room2sl (M24). The scenario events_mid (keter8) runs coffin and 096spawn with the player in their room; all 18 blocks but room2test1074 ran in their room, and room2test1074, which InitEvents never creates, is proven by token identity only.
 
 **Changes.** The about 18 blocks of 100-300 lines (about 3.3k lines) move to content/events. Blocks over about 300 lines get their own <name>.cpp. Two commits if needed. Add scenarios first, as in M21.
 
