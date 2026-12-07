@@ -740,7 +740,86 @@ static void registerRefineByName(core::Registry<Refine914> &reg) {
 	content::add(reg, "Pill", {.refine = refineSCP50001});
 }
 
+static core::Ref<Item> refineKindCup(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
+	bbRef<Decal> &d = s.d;
+	bbRef<Item> &it2 = s.it2;
+	if (setting == "rough" || setting == "coarse") {
+		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
+		d->Size = 0.2f;
+		EntityAlpha(d->obj, 0.8f);
+		ScaleSprite(d->obj, d->Size, d->Size);
+	} else if (setting == "1:1") {
+		// CreateItem tints the liquid, so the new colour and alpha go in as arguments
+		it2 = CreateItem("cup", "cup", x, y, z, 255 - item->r, 255 - item->g, 255 - item->b, item->a);
+		it2->name = item->name;
+	} else if (setting == "fine") {
+		int cr = bbInt(Min(float(item->r) * Rnd(0.9f, 1.1f), 255.0f));
+		int cg = bbInt(Min(float(item->g) * Rnd(0.9f, 1.1f), 255.0f));
+		int cb = bbInt(Min(float(item->b) * Rnd(0.9f, 1.1f), 255.0f));
+		it2 = CreateItem("cup", "cup", x, y, z, cr, cg, cb, item->a);
+		it2->name = item->name;
+		it2->state = item->state + 1.0f;
+	} else if (setting == "very fine") {
+		int cr = bbInt(Min(float(item->r) * Rnd(0.5f, 1.5f), 255.0f));
+		int cg = bbInt(Min(float(item->g) * Rnd(0.5f, 1.5f), 255.0f));
+		int cb = bbInt(Min(float(item->b) * Rnd(0.5f, 1.5f), 255.0f));
+		it2 = CreateItem("cup", "cup", x, y, z, cr, cg, cb, item->a);
+		it2->name = item->name;
+		it2->state = Max(item->state * 2.0f, 2.0f);
+		if (Rand(5) == 1) {
+			ExplosionTimer = 135.0f;
+		}
+	}
+
+	RemoveItem(item);
+	return it2;
+}
+
+static core::Ref<Item> refineKindPaper(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
+	bbRef<Decal> &d = s.d;
+	bbRef<Item> &it2 = s.it2;
+	if (setting == "rough" || setting == "coarse") {
+		d = CreateDecal(7, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
+		d->Size = 0.12f;
+		ScaleSprite(d->obj, d->Size, d->Size);
+	} else if (setting == "1:1") {
+		switch (Rand(6)) {
+			case 1: {
+				it2 = CreateItem("Document SCP-106", "paper", x, y, z);
+				break;
+			}
+			case 2: {
+				it2 = CreateItem("Document SCP-079", "paper", x, y, z);
+				break;
+			}
+			case 3: {
+				it2 = CreateItem("Document SCP-173", "paper", x, y, z);
+				break;
+			}
+			case 4: {
+				it2 = CreateItem("Document SCP-895", "paper", x, y, z);
+				break;
+			}
+			case 5: {
+				it2 = CreateItem("Document SCP-682", "paper", x, y, z);
+				break;
+			}
+			case 6: {
+				it2 = CreateItem("Document SCP-860", "paper", x, y, z);
+				break;
+			}
+		}
+	} else if (setting == "fine" || setting == "very fine") {
+		it2 = CreateItem("Origami", "misc", x, y, z);
+	}
+
+	RemoveItem(item);
+	return it2;
+}
+
 static void registerRefineByKind(core::Registry<Refine914> &reg) {
+	content::add(reg, "cup", {.refine = refineKindCup});
+	content::add(reg, "paper", {.refine = refineKindPaper});
 }
 
 void content::registerItemsRecipes914(Registries &reg) {

@@ -1,0 +1,37 @@
+{
+ "source": {
+  "file": "src/game/item/scp914.cpp",
+  "function": "Use914",
+  "key": "item->itemtemplate->tempname",
+  "first_key": "cup"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static core::Ref<Item> NAME(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s)",
+  "params": [
+   "item",
+   "setting",
+   "x",
+   "y",
+   "z",
+   "g"
+  ],
+  "prefix": "refineKind",
+  "file": "src/content/items/recipes914.cpp"
+ },
+ "scratch": {
+  "struct": "Refine914Scratch",
+  "param": "s",
+  "mode": "refs",
+  "file": "src/content/items/items.h"
+ },
+ "subst": {
+  "end": "return it2;"
+ },
+ "replacement": "if (const Refine914 *kindRecipe = g.reg.refineByKind.find(item->itemtemplate->tempname); kindRecipe != nullptr && kindRecipe->refine) {\n\tit2 = kindRecipe->refine(item, setting, x, y, z, g, s);\n}",
+ "register": {
+  "file": "src/content/items/recipes914.cpp",
+  "function": "registerRefineByKind",
+  "line": "content::add(reg, \"KEY\", {.refine = NAME});"
+ }
+}
