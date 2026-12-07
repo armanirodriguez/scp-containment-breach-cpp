@@ -89,7 +89,7 @@ void DrawEnding() {
 				AAText(bbInt(float(x + (width >> 1)) + 40.0f * MenuScale), bbInt(float(y) + 20.0f * MenuScale), "THE END", 1);
 				AASetFont(Font1);
 
-				if (AchievementsMenu == 0) {
+				if (AchievementsMenu <= 0) { // NullGame leaves -1: no page open, as the pause menu reads it
 					x = bbInt(float(x) + 132.0f * MenuScale);
 					y = bbInt(float(y) + 122.0f * MenuScale);
 

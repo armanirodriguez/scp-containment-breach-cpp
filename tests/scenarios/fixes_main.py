@@ -223,7 +223,7 @@ def ending_to_new_game(name, esc=True):
     s.key(57).log('MS main menu before ' + name).add('wait 22000')       # any key ends the credits; the breath,
     s.log('MS menu music before ' + name).new_game(name=name)           # then the menu music
     if esc:
-        s.pause().pause()   # NullGame left AchievementsMenu at -1, which shows the pause menu, not THE END, until Esc
+        s.pause().pause()   # NullGame left AchievementsMenu at -1, which showed the pause menu, not THE END, until Esc
 
 
 ending_to_new_game('fixes2')

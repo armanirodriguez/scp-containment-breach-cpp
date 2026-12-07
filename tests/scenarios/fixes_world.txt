@@ -754,11 +754,13 @@ wait 8000
 log H4 shot by the MTF
 shot fixes_world_09_h4_b3.png
 wait 16000
-mousemove 659 396
+mousemove 675 452
 frames 3
 mouse 1 click
 frames 5
-wait 3000
+key 57 tap
+frames 5
+frames 174
 mousemove 252 225
 frames 3
 mouse 1 click
