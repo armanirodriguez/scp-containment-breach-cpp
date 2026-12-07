@@ -3,14 +3,7 @@
 
 bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z) {
 	Game &g = game();
-	NpcCreateScratch s;
-	bbRef<Room> &r = s.r;
-	int &tex = s.tex;
-	int &BLEND_ADD = s.BLEND_ADD;
 	bbRef<Npc> n = bbNew<Npc>();
-	bbRef<Npc> &n2 = s.n2;
-	float &temp = s.temp;
-	int &i = s.i;
 	int diff1 = 0, bump1 = 0, spec1 = 0;
 	int sf = 0, b = 0, t1 = 0;
 
@@ -21,7 +14,7 @@ bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z) {
 	n->FallingPickDistance = 10.0f;
 	if (core::coverage::on()) core::coverage::hit("npc_create", bbStr(NPCtype));
 	if (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(NPCtype)); type != nullptr && type->create) {
-		type->create(n, g, s);
+		type->create(n, g);
 	}
 
 	PositionEntity(n->Collider, x, y, z, 1);

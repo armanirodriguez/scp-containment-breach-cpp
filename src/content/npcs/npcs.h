@@ -36,16 +36,6 @@ enum class NpcKind : std::uint8_t {
 	Clerk = 22,
 };
 
-// The locals of CreateNPC that the create hooks use (CONVENTIONS.md 4.15). extract.py writes the members.
-struct NpcCreateScratch {
-	bbRef<Room> r;
-	int tex = 0;
-	int BLEND_ADD = 0;
-	bbRef<Npc> n2;
-	float temp = 0.0f;
-	int i = 0;
-};
-
 // The locals of UpdateNPCs that the update hooks use (CONVENTIONS.md 4.15): one object per call, shared by all
 // NPCs of the loop, as the locals were. extract.py writes the members. By the rule of docs/ARCHITECTURE.md 7.3 only
 // RN could be a local (of updateScp372, M32: tools/refactor/extract.py analyse): every other member is bound by a
@@ -89,7 +79,7 @@ struct NpcType {
 	int legacyId = 0; // the NPCtype number (NpcKind), which is also the NPC byte of a save
 	std::vector<std::string> consoleNames; // the names the spawn command accepts, in Console_SpawnNPC's order
 	std::string mtfName; // what UpdateMTFUnit's error message calls the kind
-	std::function<void(core::Ref<Npc> &n, Game &g, NpcCreateScratch &s)> create; // the CreateNPC case
+	std::function<void(core::Ref<Npc> &n, Game &g)> create; // the CreateNPC case
 	std::function<void(core::Ref<Npc> &n, Game &g, NpcScratch &s)> update; // the UpdateNPCs case
 	std::function<void(core::Ref<Npc> &n)> speedChange; // the NPCSpeedChange case
 	// The Console_SpawnNPC branch: spawns the NPC into n and sets the message (or says that it cannot).
