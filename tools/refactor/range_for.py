@@ -31,9 +31,10 @@ holds, read from the tokens and erring on the side of KEEP:
     the same number of parameters, a non-const Ref<T> & (or auto &) at that place, and no non-const
     reference parameter of another type than the hook's (an over-approximation of the handlers; the sources
     of the mods in tests/data/mods and the game tests are read for them too). Never inside a lambda in BODY;
-  - no other mention of x in the function could let the body see the outer x through another name: each one
-    outside the loop is an assignment "x = ..." or passes the same test as a mention in BODY (so x is not
-    bound to a reference, put into a braced initialiser, mentioned in a lambda or passed on to be assigned);
+  - no other mention of x in the function could let the body see the outer x through another name: none is
+    in a lambda (not even "x = ...", as BODY may call the lambda), and each one outside the loop is an
+    assignment "x = ..." or passes the same test as a mention in BODY (so x is not bound to a reference, put
+    into a braced initialiser or passed on to be assigned);
   - x is dead after the loop: on every path from the end of the loop (also through break, continue and the
     loops around it) x is assigned ("x = expr;" with no x in expr, another loop's "for (x = ...", or its
     declaration) before anything else mentions it. The head form with a declaration needs no such check.
@@ -764,11 +765,13 @@ def judge_function(f, loops, judge):
             lp.why = st
             continue
         for i in free_mentions(toks, f.b0 + 1, f.b1, lp.x):  # no alias of x that the body could read through
-            if i == d or lp.i <= i < lp.body[1] or toks[i + 1].text == '=':
+            if i == d or lp.i <= i < lp.body[1]:
                 continue
-            if any(lam.lo <= i <= lam.b1 for lam in f.lambdas):
+            if any(lam.lo <= i <= lam.b1 for lam in f.lambdas):  # also "x = ...": the body may call the lambda
                 lp.why = '%s is mentioned in a lambda (line %d)' % (lp.x, toks[i].line)
                 break
+            if toks[i + 1].text == '=':
+                continue
             w = judge.use_safe(f, i, lp.typ)
             if w:
                 lp.why = 'outside the loop %s %s (line %d)' % (lp.x, w, toks[i].line)
@@ -979,6 +982,12 @@ void otherHook(NpcType *t, float f) {
 	bbRef<Npc> n;
 	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) t->update(n, 1, f);
 }
+void lambdaAssigns() {
+	bbRef<Npc> n;
+	auto stop = [&] { n = nullptr; };
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { if (n->x) stop(); }
+	n = nullptr;
+}
 '''
 
 EXPECT = {
@@ -987,6 +996,7 @@ EXPECT = {
     'outerLoop': 'KEEP n: n may be read after', 'breakOut': 'KEEP n: n may be read after', 'twoLoops': 'CONVERT n|CONVERT n',
     'hooked': 'CONVERT e|KEEP n: the body: n is passed to the hook poke', 'inHead': 'CONVERT k',
     'aliased': 'KEEP n: outside the loop n is used as "{ n }"', 'otherHook': 'CONVERT n',
+    'lambdaAssigns': 'KEEP n: n is mentioned in a lambda',
 }
 
 
@@ -1018,9 +1028,9 @@ def selftest():
         assert '\tbbRef<Npc> m;\n\tfor (core::Ref<Npc> n' in new, new   # n left the list of declarators
         assert 'for (core::Ref<Npc> k : core::each<Npc>()) byValue(k);' in new, new
         assert 'for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { n = nullptr; }' in new, new
-        assert lines[-1] == 'RANGE_FOR: 7 converted, 8 kept, 4 declarations deleted', lines[-1]
+        assert lines[-1] == 'RANGE_FOR: 7 converted, 9 kept, 4 declarations deleted', lines[-1]
         again = run(tmp, [], False, extra=())
-        assert again[-1] == 'RANGE_FOR: 0 converted, 8 kept, 0 declarations deleted (nothing written)', again
+        assert again[-1] == 'RANGE_FOR: 0 converted, 9 kept, 0 declarations deleted (nothing written)', again
     finally:
         shutil.rmtree(tmp)
     print('range_for_test: PASS')
