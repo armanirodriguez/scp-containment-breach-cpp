@@ -646,6 +646,7 @@ struct Registries {
 	core::Registry<Refine914> refineByKind; // key = tempname; asked when no name matches
 	core::Registry<NpcType> npcTypes; // key = the NpcKind name in lower case ("scp173"); findNpcType by NPCtype number
 	core::Registry<EventType> events; // key = event name
+	core::Registry<ModSaveHooks> saveHooks; // key = mod id: the mod's data in the sidecar of a save (save/save.h)
 };
 
 struct Game {

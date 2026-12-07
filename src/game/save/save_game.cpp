@@ -558,6 +558,7 @@ void SaveGame(std::string file) {
 	}
 	saveMisc(f);
 	CloseFile(f.file);
+	writeSidecar(file, game().mods, game().reg.saveHooks);
 
 	if (!MenuOpen) {
 		if (SelectedDifficulty->saveType == SAVEONSCREENS) {

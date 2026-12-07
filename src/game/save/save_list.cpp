@@ -59,6 +59,12 @@ void LoadSaveGames() {
 		SaveGameVersion(i - 1) = ReadString(f);
 
 		CloseFile(f);
+
+		// The menu greys out the Load button of a save from another version and shows its version in red; a save
+		// whose mods are not all active gets that treatment, and the list of the missing mods for its version.
+		if (std::string missing = missingMods(SavePath + SaveGames(i - 1) + "\\", game().mods); !missing.empty()) {
+			SaveGameVersion(i - 1) = "Missing mods: " + missing;
+		}
 	}
 
 	CatchErrors("LoadSaveGames");

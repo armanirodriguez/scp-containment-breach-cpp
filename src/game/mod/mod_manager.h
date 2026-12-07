@@ -21,6 +21,7 @@
 // A mod whose requirement is missing or disabled is disabled too, and so is every mod in a cycle of requirements.
 // A required mod should have a lower priority than the mod that requires it; otherwise a warning is logged.
 #include <functional>
+#include <map>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -81,3 +82,13 @@ void startMods(Game &g);
 // Problems go to log, one line each.
 bool mergeDataFiles(const std::string &root, const ModList &mods,
     const std::function<std::string(const std::string &)> &baseFile, std::vector<std::string> &log);
+
+// A mod's own data in saves (docs/ARCHITECTURE.md 15.7), registered in Registries::saveHooks under the mod's id.
+// SaveGame stores what onSave gives in the save's sidecar (save/save.h), and loading the save gives it back to
+// onLoad, empty when the save has none. A key must not be empty, start with [ or hold = or a line break, and a value
+// must not hold a line break; a pair that does is not saved, with a log line.
+using ModValues = std::map<std::string, std::string>;
+struct ModSaveHooks {
+	std::function<ModValues()> onSave;
+	std::function<void(const ModValues &)> onLoad;
+};
