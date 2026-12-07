@@ -69,8 +69,15 @@ ModList scanMods(const std::string &root) {
 	std::vector<ModInfo> mods;
 	std::error_code ec;
 	for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
-		std::string id = it->path().filename().string();
-		if (it->is_directory(ec) && id[0] != '.') mods.push_back(readMod(it->path(), id));
+		if (!it->is_directory(ec)) continue;
+		std::string id;
+		try {
+			id = it->path().filename().string();
+		} catch (const std::system_error &) { // a name the ANSI code page cannot spell, as the engine's listDir skips
+			out.log.push_back(root + ": a folder whose name has characters the game cannot use is not a mod");
+			continue;
+		}
+		if (id[0] != '.') mods.push_back(readMod(it->path(), id));
 	}
 	std::sort(mods.begin(), mods.end(), [](const ModInfo &a, const ModInfo &b) {
 		return _stricmp(a.id.c_str(), b.id.c_str()) < 0; // as bbResolvePath sorts its scan

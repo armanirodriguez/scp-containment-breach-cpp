@@ -58,6 +58,15 @@ void testScanAndModIni(const fs::path &dir) {
 		check(b->name == "B" && b->version.empty() && b->required.empty(), "a mod without mod.ini");
 	}
 	if (const ModInfo *c = byId(l.active, "c")) check(c->name == "c", "an empty name is the id");
+
+	fs::path wide = dir / "wide"; // a lone surrogate: a name that no code page can spell, so path::string() throws
+	write(wide / fs::path(L"m\xD800") / "x.txt", "");
+	write(wide / fs::path(L"f\xD800.txt"), "");
+	write(wide / "ok" / "x.txt", "");
+	ModList w = scanMods(wide.string());
+	check(ids(w.active) == "ok" && w.disabled.empty() &&
+	        w.log == std::vector<std::string>{wide.string() + ": a folder whose name has characters the game cannot use is not a mod"},
+	    "a folder whose name the code page cannot spell is skipped with a log line, a file without one");
 }
 
 void testLoadOrder(const fs::path &dir) {

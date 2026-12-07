@@ -167,6 +167,18 @@ void testFiles(const fs::path &dir) {
 	plain.active.push_back({.id = "c", .name = "c"});
 	check(!mergeDataFiles(root.string(), plain, baseFile, log) && fs::exists(out / "x.ini") && log.empty(),
 	    "without a mod's data file nothing is merged and mods/.merged is left alone");
+
+	// A lone surrogate: a name that no code page can spell, so path::string() throws for it.
+	const fs::path wide = dir / "wide";
+	write(wide / "w" / "Data" / fs::path(L"bad\xD800.ini"), "[s]\nk = bad\n");
+	write(wide / "w" / "Data" / fs::path(L"bad\xD800.txt"), "");
+	write(wide / "w" / "Data" / "x.ini", "[s]\nk = w\n");
+	ModList w;
+	w.active.push_back({.id = "w", .name = "w"});
+	check(mergeDataFiles(wide.string(), w, baseFile, log) &&
+	        log == std::vector<std::string>{(wide / "w" / "Data").generic_string() + ": a file whose name has characters the game cannot use is skipped"},
+	    "a data file whose name the code page cannot spell is skipped with a log line, other files without one");
+	check(read(wide / ".merged" / "Data" / "x.ini") == "[s]\nk = w\nother = 1\n", "the mod's other data files are merged");
 }
 
 } // namespace

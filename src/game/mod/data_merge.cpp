@@ -167,9 +167,16 @@ bool mergeDataFiles(const std::string &root, const ModList &mods,
 	std::map<std::string, std::pair<std::string, std::vector<fs::path>>> files;
 	for (auto m = mods.active.rbegin(); m != mods.active.rend(); ++m) {
 		std::error_code ec, ec2;
-		for (fs::directory_iterator it(fs::path(root) / m->id / "Data", ec), end; !ec && it != end; it.increment(ec)) {
-			const std::string name = it->path().filename().string();
-			if (!it->is_regular_file(ec2) || _stricmp(it->path().extension().string().c_str(), ".ini") != 0) continue;
+		const fs::path data = fs::path(root) / m->id / "Data";
+		for (fs::directory_iterator it(data, ec), end; !ec && it != end; it.increment(ec)) {
+			if (!it->is_regular_file(ec2) || _wcsicmp(it->path().extension().c_str(), L".ini") != 0) continue;
+			std::string name;
+			try {
+				name = it->path().filename().string();
+			} catch (const std::system_error &) { // a name the ANSI code page cannot spell, as the engine's listDir skips
+				log.push_back(data.generic_string() + ": a file whose name has characters the game cannot use is skipped");
+				continue;
+			}
 			auto &[shown, copies] = files[Lower(name)];
 			if (shown.empty()) shown = name;
 			copies.push_back(it->path());
