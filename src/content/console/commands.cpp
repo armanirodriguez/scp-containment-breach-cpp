@@ -71,7 +71,7 @@ static void helpAsd(Game &g) {
 	CreateConsoleMsg("HELP - asd");
 	CreateConsoleMsg("******************************");
 	CreateConsoleMsg("Actives godmode, noclip, wireframe and");
-	CreateConsoleMsg("sets fog distance to 20 near, 30 far");
+	CreateConsoleMsg("sets fog distance to 15 near, 20 far");
 	CreateConsoleMsg("******************************");
 }
 
