@@ -86,7 +86,7 @@ src/content/             the base game's content, registered like a mod
 tests/                   engine tests (tests/*.cpp), game unit tests (tests/game/), oracle scenarios (tests/scenarios/),
                          fixtures and the example mod (tests/data/mods/example)
 tools/                   genapi.py, regress.py, lint.py, vcenv.cmd; refactor/tokdiff.py, evalorder.py, extract.py,
-                         rewrite_uses.py
+                         range_for.py, rewrite_uses.py
 docs/                    ARCHITECTURE.md, CONVENTIONS.md, MIGRATION.md
 ```
 
@@ -113,6 +113,7 @@ File names: no file below src/game has the name of a header that is included by 
 | `tokdiff_test` | ctest running tools/refactor/test_tokdiff.py, the tests of the proof tool | exists (M06) |
 | `extract_test` | ctest running tools/refactor/test_extract.py, the tests of extract.py (section 7.3); without an argument, so the part that needs a checkout of 0f84260 is skipped | exists (M15) |
 | `evalorder_test` | ctest running the self-test of tools/refactor/evalorder.py (section 6.3); its check of src/ is a preflight, not part of the gate | exists (M14) |
+| `range_for_test` | ctest running the self-test of tools/refactor/range_for.py, the tool that converts the list loops (section 5) | exists (M41) |
 | source mods | the `SCPCB_SOURCE_MODS` option compiles mod sources into the exe (section 15.6) | exists (M40): the options SCPCB_SOURCE_MODS (OFF) and SCPCB_MODS_DIR (mods/); scpcb_source_mods(<target> <mod folder>...) adds the src/*.cpp of each folder to the target and generates <target>_mods_register.cpp, the target's table sourceMods(); scpcb has the mods of SCPCB_MODS_DIR that have a src folder when the option is on, game_tests none |
 | `scpcb_example` | the game with the example mod (tests/data/mods/example) compiled in, the exe of the scenario mods_example | exists (M40) |
 
@@ -148,13 +149,13 @@ template<class T> T *get(const Ref<T> &r) { return static_cast<T *>(r.live()); }
 ```
 
 Rules:
-- A loop becomes a range-for only if its body does not assign the loop variable and the variable is not read after the loop (M41). All other loops keep the `bbFirst`/`bbAfter` form.
+- A loop becomes a range-for only if its body does not assign the loop variable and the variable is not read after the loop (M41). All other loops keep the `bbFirst`/`bbAfter` form. tools/refactor/range_for.py decides it from the tokens (its docstring has the full rule: also no alias of the variable, and no hook handler that could assign it) and converts what it can prove.
 - `operator->` keeps its log-and-blank behaviour. New code that may meet Null uses `core::get()` and checks the result.
 - Hooks receive `Ref<T> &`, never `T &`. A handler that deletes its own object and then keeps using it must still land on the logged blank object.
 - Each type has one destroy function that frees the engine entities it owns (RemoveNPC, RemoveItem, RemoveDoor, RemoveEvent and so on). The struct's comment lists the handles it owns.
 - The lists stay process-global, because there is only ever one world.
 
-*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07; Ref, each, make, destroy and get exist since M15 (tested in game_tests); the hooks of content/npcs and content/items take `core::Ref` (since M17 and M29), `core::get` guards the coverage hits of the dispatchers (since M15), and nothing else uses them yet; loops are converted in M41.*
+*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07; Ref, each, make, destroy and get exist since M15 (tested in game_tests); the hooks of content/npcs and content/items take `core::Ref` (since M17 and M29), `core::get` guards the coverage hits of the dispatchers (since M15), and since M41 290 of the 382 list loops are `for (core::Ref<T> x : core::each<T>())`. The other 92 keep the `bbFirst`/`bbAfter` form: their variable is a reference to a scratch member (76), a parameter (3), may be aliased or assigned by another mention (9), or may be read after the loop (4). make and destroy are unused yet.*
 
 ## 6. Game state
 
@@ -778,8 +779,8 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | Section | Today | Steps |
 |---|---|---|
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; src/content has register_base and the console (M15), npcs (M17-M20), events (M21-M25), rooms (M26-M27) and items (M29-M31) domains; app.cpp has App::init and App::frame (M35); save/ has save_io.h and sidecar.cpp (M33, M37); mod/ has the merge, the data content of mods and mod_api.h (M37-M40) | M07-M12 (done), M36 (done), M15 (done), M17-M27 and M29-M31 (done), M33, M35 and M37-M40 (done) |
-| 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test and evalorder_test exist; the source mods option and scpcb_example (M40) | M05 (done), M15 (done), M40 (done) |
-| 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (core::Ref in the NPC and item hooks, core::get in the coverage hits, the rest unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
+| 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test, evalorder_test and range_for_test exist; the source mods option and scpcb_example (M40) | M05 (done), M15 (done), M40 (done), M41 (done) |
+| 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (core::Ref in the NPC and item hooks, core::get in the coverage hits, core::Ref and core::each in 290 list loops since M41, make and destroy unused yet); the Types have their singular names | M13 (done), M15 (done), M41 (done) |
 | 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member; the session functions are resetSession, startNewGame and startLoadedGame (M35) | M14 (done), M34 (done), M36 (done), M35 (done), M44-M48 |
 | 7 Registries and content | the content chains are dispatchers over registries, with coverage hits at their heads; core/registry.h and extract.py exist; Registries in Game holds the achievements registry (M16), the console registry, whose commands and help pages are handlers in src/content/console (M15), and the registries of the NPC types (M17-M20), events (M21-M25), rooms (M26-M27), item kinds, combine rules and SCP-914 recipes (M29-M31), whose hooks are in src/content; the MTF unit is in content/npcs (M20); the item templates come from Data/items.ini (M28); M32 made the provably private scratch members handler locals and removed NpcCreateScratch, QuickLoadScratch and PickScratch; mods add fill entries, spawn rules, NPC types, SCP-914 recipes, achievements and console commands (M38-M40) | M15 (done), M17-M31 (done), M32 (done), M38-M40 (done) |
 | 8 Engine facade | int handles | M42-M43 |
