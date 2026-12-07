@@ -254,13 +254,14 @@ Eight tests cover the engine:
 
 Some of them open a window. They drive it with scripted input and do not take the mouse or keyboard.
 
-Five more cover the game's code and open no window. The last four are Python scripts and are registered only if CMake finds Python 3:
+Six more cover the game's code and open no window. The last five are Python scripts and are registered only if CMake finds Python 3:
 
 - `game_tests`: unit tests of the game, in `tests/game/`, linked with the game's objects.
 - `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates. It also fails when clang-format would change a file in `src/` or `tests/game/`; where clang-format is not installed, it says so and skips that check.
 - `tokdiff_test`: the tests of `tools/refactor/tokdiff.py`, which proves that a refactoring commit only reformatted, moved or renamed code.
 - `extract_test`: the tests of `tools/refactor/extract.py`, which moves the branches of a dispatch chain (the long `if`/`switch` chains on event, room, NPC, item and command names) into handler functions and proves that each body is unchanged token for token. Its module docstring is the manual; the job files of each extraction are in `tools/refactor/jobs/<step>/`.
 - `evalorder_test`: the self-test of `tools/refactor/evalorder.py`, which finds statements whose result depends on the order in which the compiler evaluates their operands. A refactoring step that changes how variables are reached runs it first.
+- `range_for_test`: the self-test of `tools/refactor/range_for.py`, which turns the `bbFirst`/`bbAfter` loops over a Type's list into range-for loops over `core::each<T>()` where the loop variable cannot be seen to change (M41).
 
 For scripted runs of the game itself:
 
