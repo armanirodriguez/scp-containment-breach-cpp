@@ -31,10 +31,13 @@ holds, read from the tokens and erring on the side of KEEP:
     hook (a std::function member) only if every function and lambda of the tree that could be its handler is:
     the same number of parameters, a non-const Ref<T> & (or auto &) at that place, and no non-const
     reference parameter of another type than the hook's (an over-approximation of the handlers; the sources
-    of the mods in tests/data/mods and the game tests are read for them too). Types are compared without
-    "N::"; a word that is not a builtin type, a struct, class, union or enum of the sources (not an alias)
-    or a name of std makes the type unknown ("struct Game &" too), and an unknown type (an alias, a template
-    parameter) may be any type, a non-const reference too. Never inside a lambda in BODY;
+    of the mods in tests/data/mods and the game tests are read for them too). A member call ".f(x)" needs a
+    hook f and no "T f(" in a class body or a function body (where the tool reads no functions); it is
+    checked as a call of the hook and of every function f the tool reads (a member function defined outside
+    its class), and kept if none of them has a Ref<T> or an unknown type at that place. Types are compared
+    without "N::"; a word that is not a builtin type, a struct, class, union or enum of the sources (not an
+    alias) or a name of std makes the type unknown ("struct Game &" too), and an unknown type (an alias, a
+    template parameter) may be any type, a non-const reference too. Never inside a lambda in BODY;
   - no other mention of x in the function could let the body see the outer x through another name: none is
     in a lambda (not even "x = ...", as BODY may call the lambda), and each one outside the loop is an
     assignment "x = ..." or passes the same test as a mention in BODY (so x is not bound to a reference, put
@@ -211,6 +214,15 @@ def lambdas_in(toks, pair, lo, hi):
     return out
 
 
+def declared(toks, lo):
+    """The names that toks[lo:] may declare as functions, "T f(" with T a type word, ">", "*" or "&" (a
+    declaration of a variable "T f(x)" or a product "a * f(x)" counts too: more names only keep more loops)."""
+    return {toks[i].text for i in range(max(lo, 1), len(toks) - 1)
+            if toks[i + 1].text == '(' and toks[i].kind == td.IDENT and toks[i].text not in td.KEYWORDS
+            and (toks[i - 1].text in ('>', '>>', '*', '&', '&&') or toks[i - 1].kind == td.IDENT and (
+                toks[i - 1].text not in td.KEYWORDS or toks[i - 1].text in td._TYPEWORDS))}
+
+
 class Tree:
     """Everything read: functions with bodies, signatures by name, hooks by name."""
 
@@ -220,6 +232,7 @@ class Tree:
         self.sigs = {}                                  # name -> [(params, Func or None)]
         self.hooks = {}                                 # member name -> [params]
         self.lambda_names = set()                       # names that a lambda is assigned to ("auto f = [...")
+        self.unread = set()                             # names declared as functions where sigs does not look
         self.units = {}                                 # rel path -> (Source, [Func])
         sources = [(s, 'src/' + rel, True) for rel, s in td.load(os.path.join(root, 'src')).items()]
         for d in extra_sources:
@@ -240,7 +253,9 @@ class Tree:
         self.lambda_names |= {toks[k - 1].text for k in range(1, len(toks) - 1) if toks[k + 1].text == '['
                               and toks[k].text in ('=', '{') and toks[k - 1].kind == td.IDENT}
         for c in flat(s.chunks):
-            if c.kind not in ('function', 'prototype') or c.params is None:
+            fn = c.kind in ('function', 'prototype') and c.params is not None
+            self.unread |= declared(c.tokens, c.params[1] if fn else 0)     # a class body, a local class
+            if not fn:
                 continue
             name = c.name.split('::')[-1]
             pa, pb = c.params[0], c.params[1] - 1
@@ -375,6 +390,8 @@ class Judge:
             sigs = self.tree.hooks.get(name)
             if not sigs:
                 return 'is passed to the member function %s' % name
+            if member and name in self.tree.unread:
+                return 'is passed to %s, and a class or block declares a function %s' % (name, name)
             for ps in sigs:
                 if k < len(ps) and ps[k].ref == 'mut' and ps[k].takes(of):
                     for h in self.tree.funcs:
@@ -384,8 +401,12 @@ class Judge:
                             if why:
                                 return 'is passed to the hook %s, and %s (%s:%d) %s' % (
                                     name, h.name, h.file, h.toks[h.pa].line, why)
-            if member or name not in self.tree.sigs:
+            if member and not any(k < len(ps) and (ps[k].of in ('*', of) or of == '*')
+                                  for ps in sigs + [pss for pss, fd in self.tree.sigs.get(name, ())]):
+                return 'is passed to the member function %s' % name    # neither a hook f nor a known f takes a Ref<T>
+            if name not in self.tree.sigs:
                 return None
+            # a member function f defined outside its class (or a function f) may be the callee: check it below
         sigs = self.tree.sigs.get(name)
         if not sigs:
             return 'is passed to %s, which the tool does not know' % name
@@ -1069,6 +1090,16 @@ void spelled(Hooks *t, Game &g, Tag &k) {
 	for (e = bbFirst<Npc>(); e != nullptr; e = bbAfter(e)) forwards(e);
 	for (f = bbFirst<Npc>(); f != nullptr; f = bbAfter(f)) t->tug(f, k);
 }
+struct Room {};
+struct Kicks { std::function<void(int k)> kick; std::function<void(bbRef<Room> &r)> roll; std::function<void(bbRef<Npc> n)> shake; std::function<void()> hop; };
+struct Mover { void kick(bbRef<Npc> &n) { n = nullptr; } void roll(bbRef<Npc> &n) { n = nullptr; } void shake(bbRef<Npc> &n) { n = nullptr; } };
+void members(Mover *m) {
+	bbRef<Npc> a, b, c, d;
+	for (a = bbFirst<Npc>(); a != nullptr; a = bbAfter(a)) m->kick(a);
+	for (b = bbFirst<Npc>(); b != nullptr; b = bbAfter(b)) m->roll(b);
+	for (c = bbFirst<Npc>(); c != nullptr; c = bbAfter(c)) m->shake(c);
+	for (d = bbFirst<Npc>(); d != nullptr; d = bbAfter(d)) m->hop(d);
+}
 '''
 
 EXPECT = {
@@ -1081,6 +1112,8 @@ EXPECT = {
     'spelled': 'KEEP a: the body: a is passed to the hook nudge|KEEP b: the body: b is passed to the hook shove'
                '|KEEP c: the body: c is passed to pushes|KEEP d: the body: d is passed to zap'
                '|KEEP e: the body: e is passed to forwards|KEEP f: the body: f is passed to the hook tug',
+    'members': 'KEEP a: the body: a is passed to kick, and a class|KEEP b: the body: b is passed to roll, and a class'
+               '|KEEP c: the body: c is passed to shake, and a class|KEEP d: the body: d is passed to the member function hop',
 }
 
 
@@ -1112,9 +1145,9 @@ def selftest():
         assert '\tbbRef<Npc> m;\n\tfor (core::Ref<Npc> n' in new, new   # n left the list of declarators
         assert 'for (core::Ref<Npc> k : core::each<Npc>()) byValue(k);' in new, new
         assert 'for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { n = nullptr; }' in new, new
-        assert lines[-1] == 'RANGE_FOR: 7 converted, 16 kept, 4 declarations deleted', lines[-1]
+        assert lines[-1] == 'RANGE_FOR: 7 converted, 20 kept, 4 declarations deleted', lines[-1]
         again = run(tmp, [], False, extra=())
-        assert again[-1] == 'RANGE_FOR: 0 converted, 16 kept, 0 declarations deleted (nothing written)', again
+        assert again[-1] == 'RANGE_FOR: 0 converted, 20 kept, 0 declarations deleted (nothing written)', again
     finally:
         shutil.rmtree(tmp)
     print('range_for_test: PASS')
