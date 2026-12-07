@@ -514,6 +514,34 @@ def console():
     s.save()
 
 
+# ---------------------------------------------------------------- events_small
+def events_small():
+    # the small events of M21 that no other scenario runs with the player in their room: a teleport tour of two maps
+    # of the seeds scenario (euclid2, keter8; the difficulty is part of the map), godmode and notarget on. A room
+    # that is not the first of its name is reached by its coordinates (the room's position, 0.7 up, as teleport does).
+    s = S('events_small')
+    s.menu()
+
+    def tour(*rooms):
+        for event, where in rooms:
+            s.con(where if where.startswith('tele ') else 'teleport ' + where).add('wait 2000').log('R ' + event)
+            s.look(right=90).add('wait 500')
+
+    s.new_game(seed='euclid2', extra=[(133, 419)])
+    s.con('debughud on', 'godmode on', 'notarget on')
+    tour(('room2fan', 'room2_2'), ('room2doors173', 'room2doors'), ('room3door', 'room3'), ('buttghost', 'room2toilets'))
+    s.pause().click(659, 529).add('wait 900')         # Quit
+    s.click(659, 299).add('wait 2000')                # Quit (without saving)
+    s.new_game(seed='keter8', extra=[(133, 440)])
+    s.con('debughud on', 'godmode on', 'notarget on')
+    tour(('lockroom173', 'lockroom'), ('endroom106', 'endroom'), ('room2elevator', 'tele 96 0.7 112'),
+         ('106victim', 'tele 24 0.7 104'), ('106sinkhole', 'tele 80 0.7 128'), ('room4', 'room4'),
+         ('tunnel106', 'tunnel'), ('tunnel2smoke', 'tunnel2'), ('room3pit1048', 'tele 40 0.7 80'),
+         ('room2pit', 'room2pit'), ('room4tunnels', 'room4tunnels'), ('room2offices2', 'room2offices2'),
+         ('room2offices3', 'room2offices3'), ('room3servers', 'room3servers'), ('682roar', 'room2z3'))
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small):
         make()
