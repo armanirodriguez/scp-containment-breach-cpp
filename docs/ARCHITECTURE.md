@@ -91,7 +91,7 @@ docs/                    ARCHITECTURE.md, CONVENTIONS.md, MIGRATION.md
 Namespaces:
 - Game modules stay in the global namespace. Adding namespaces would touch every call site for little gain.
 - Infrastructure uses `core`, `eng` and `mod`.
-- Base content uses `content` for what other files call: registerBase, the register function of each domain, and the helpers add, alias and set. The handlers are `static` functions at file level, because extract.py writes them there (it refuses a namespace block); their names are file-local, so they never clash with another file.
+- Base content uses `content` for what other files call: registerBase, the register functions of the domains and of the handler files of a domain with several (7.2), and the helpers add, alias and set. The handlers are `static` functions at file level, because extract.py writes them there (it refuses a namespace block); their names are file-local, so they never clash with another file.
 - A source mod uses a namespace named after its id.
 
 File names: no file below src/game has the name of a header that is included by its bare name, which today is game.h. A quoted include looks in the directory of the including file first, so `#include "game.h"` in a .cpp under app/ would find a header app/game.h instead of the umbrella header. That is why struct Game is in app/game_state.h.
@@ -300,18 +300,26 @@ At startup, before the first game file is read:
 There is no static self-registration, because the order of static initialisers across translation units is unspecified.
 
 ```cpp
-// src/content/npcs/scp173.cpp (the shape of every base registration)
-void content::registerScp173(Registries &reg) {
-	reg.npcTypes.add("scp173", {.legacyId = 1, .consoleNames = {"173", "scp173", "scp-173"},
-	                            .create = createScp173, .update = updateScp173, .speedChange = speedScp173});
+// src/content/npcs/scp173.cpp (the shape of a handler file; src/content/console/commands.cpp is the real one)
+static void createScp173(Ref<Npc> &n, Game &g) { /* the CreateNPC case, moved by extract.py */ }
+static void updateScp173(Ref<Npc> &n, Game &g, NpcScratch &s) { /* the UpdateNPCs case */ }
+
+static void registerHooks(core::Registry<NpcType> &reg) { // empty at first; each job appends its lines
+	content::set(reg, "scp173", &NpcType::create, createScp173);
+	content::set(reg, "scp173", &NpcType::update, updateScp173);
+}
+
+void content::registerNpcsScp173(Registries &reg) { // written by hand, declared in npcs/npcs.h
+	registerHooks(reg.npcTypes);
 }
 ```
 
 How a domain is laid out (M15 set this up with the console; M17-M31 follow it):
 - Its files are in src/content/<domain>/, the domains being console, npcs, events, rooms and items. Its Def types and scratch structs are in <domain>/<domain>.h, which game.h includes right behind mod/mod_manager.h, in front of app/game_state.h, because Game holds the registries by value.
 - It has one register function, `content::registerConsole`, `registerNpcs`, `registerEvents`, `registerRooms` or `registerItems`, declared in content/register_base.h and defined in the domain's register.cpp or its main file. registerBase calls each with one line, in that order.
-- Handlers are `static` functions at file level, named by what they are: run and help (console), create, update and speed (NPCs), update, quickLoad, afterLoad and onNewGame (events), fill (rooms), use, pick, drop and remove (items), refine (914). Each extract.py job appends its registration lines to a static function of its handler file, which the domain's register function calls; base registration lines use `content::add` and `content::alias`, and `content::set(reg, "KEY", &Def::member, NAME)` where several chains fill one entry (an NPC kind's create, update and speed come from three jobs): set adds the entry at its first call and sets one member of it at each later one. All three end the program on a failure. The job files are committed in tools/refactor/jobs/<step>/.
-- What extract.py cannot write comes first, in a commit of its own: the registry, the Def type, the empty scratch struct, the handler file with its empty registration functions and the register function, and `Game &g = game();` at the top of the dispatcher, which the handlers receive. Then each job is one commit, which `extract.py verify` proves against its parent.
+- Handlers are `static` functions at file level, named by what they are: run and help (console), create, update and speed (NPCs), update, quickLoad, afterLoad and onNewGame (events), fill (rooms), use, pick, drop and remove (items), refine (914). A job's handlers and its registration function are in one file: extract.py appends the job's registration lines to a static function of the handler file, because only that file sees the handlers. So handler.files, which spreads the handlers of one job over several files, cannot be used with static handlers; a chain whose handlers go to several files is extracted in batches, one per file (branches: the keys of that file; replacement_placed from the second batch on). Base registration lines use `content::add` and `content::alias`, and `content::set(reg, "KEY", &Def::member, NAME)` where several chains fill one entry (an NPC kind's create, update and speed come from three jobs): set adds the entry at its first call and sets one member of it at each later one. All three end the program on a failure. The job files are committed in tools/refactor/jobs/<step>/.
+- A domain of one file (console) calls its static registration functions from the domain's register function. In a domain of several files each handler file also has a register function of its own, `void content::register<Domain><File>(Registries &reg)` (registerNpcsScp173, registerEventsLcz), written by hand and declared in <domain>/<domain>.h, which calls the static registration functions of its file (the example above); the domain's register function calls these, one line per file, in a fixed order.
+- What extract.py cannot write comes first, in a commit of its own: the registry, the Def type, the empty scratch struct, the handler files with their empty registration functions and their register functions, the domain's register function, and `Game &g = game();` at the top of the dispatcher, which the handlers receive. Then each job is one commit, which `extract.py verify` proves against its parent.
 
 *Status: Registries is a member of Game since M16; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. It holds `achievements` and, since M15, `console`. content::registerBase (src/content/register_base.cpp) exists since M15, and bbMain calls it right after startMods. Each other registry arrives with its content step, the freeze with the startup stages. Step 1 exists without the merge since M36: startMods (mod/mod_manager.cpp), the first statement of bbMain, reads the manifests and the load order and calls bbSetModOrder. Hooks are not there yet.*
 
@@ -466,7 +474,7 @@ struct ConsoleCommand {
 
 - Keys are the lower-case command names, and aliases point at the same entry.
 - UpdateConsole keeps the window, scrolling, input and history. It looks the command up and calls run; the unknown-command branch stays its fallback, also for an entry without run.
-- help is a function, not a list of lines. The help pages were a chain of their own inside the help command, and extract.py proves code that moved, not code that became data. The help command looks the name up and calls help, or prints "There is no help available for that command." The pages "1" to "3" (and "" for page 1) are entries with help only. A mod command whose help is a list of lines gets a help function that prints them (M38).
+- help is a function, not a list of lines. The help pages were a chain of their own inside the help command, and extract.py proves code that moved, not code that became data. The help command looks the name up and calls help, or prints "There is no help available for that command." The pages "1" to "3" (and "" for page 1) are entries with help only, so code that lists the commands (M38) skips the entries without run. A mod command whose help is a list of lines gets a help function that prints them (M38).
 - Help pages 1-3 stay verbatim. Mod commands are listed by `help mods`.
 
 *Status: done in M15. src/content/console/commands.cpp has 57 run handlers under 67 names and 18 help handlers under 26 names, all moved by extract.py with the jobs in tools/refactor/jobs/M15; registerConsole registers the commands first and puts the help pages on their entries (setHelp). The plan's run parameter `args` is not there: it would capture the local of that name, which five commands use. `help mods` comes in M38.*

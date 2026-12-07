@@ -42,7 +42,7 @@ Use:
 
 Avoid:
 - New global variables. State lives in `Game` (ARCHITECTURE.md 6).
-- Static self-registration (initialiser order across files is unspecified). Register in register_base.cpp.
+- Static self-registration (initialiser order across files is unspecified). Register through content::registerBase (register_base.cpp; ARCHITECTURE.md 7.2).
 - Macros other than include guards.
 - Virtual hierarchies for content, `dynamic_cast` and RTTI dispatch.
 - `shared_ptr` for world objects (`Ref<T>` is the object model), and raw `new`/`delete` in game code.
@@ -107,7 +107,7 @@ The game's behaviour depends on these. A refactor commit never changes them. Eac
 
 ## 8. Adding content
 
-- Base content goes in src/content and is registered in register_base.cpp. Append new entries; never reorder existing ones.
+- Base content goes in src/content and is registered through content::registerBase (ARCHITECTURE.md 7.2). Append new entries; never reorder existing ones.
 - Each registration states its key, which must be unique. The registry rejects duplicates.
 - Data for base content (items.ini, rooms.ini, ...) keeps its section order. Changing it changes template ids and saves.
 
