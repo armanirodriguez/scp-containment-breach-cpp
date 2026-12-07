@@ -1,0 +1,166 @@
+# events_quickload: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME 
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room3storage
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text tele 126.81 -21.06 133.31
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 4000
+log Q0 room3storage lower level
+shot events_quickload_01_room3storage.png
+key 61 tap
+frames 3
+text teleport room049
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1000
+key 61 tap
+frames 3
+text tele 87.13 -12.81 59.46
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 4000
+log Q1 room049 lower level
+shot events_quickload_02_room049.png
+key 61 tap
+frames 3
+text teleport room860
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text spawnitem scp-860
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+mousemove 640 693
+wait 250
+wait 900
+mouse 1 click
+wait 1000
+mousemove 640 27
+wait 250
+key 61 tap
+frames 3
+text teleport room860
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 900
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+mouse 1 click
+wait 4000
+log Q2 room860 forest
+shot events_quickload_03_forest.png
+key 63 tap
+frames 5
+wait 1000
+log Q3 saved
+key 1 tap
+wait 500
+mousemove 659 370
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log Q4 loaded from the pause menu
+wait 3000
+shot events_quickload_04_reloaded.png
+quit

@@ -584,6 +584,35 @@ def events_pocket_gates():
     s.save()
 
 
+# ---------------------------------------------------------------- events_quickload
+def events_quickload():
+    # the quick-loaded events of M25 that no other scenario reaches (QuickLoadEvents), on seed path1 (the map of play),
+    # godmode and notarget on, then Load Game from the pause menu (LoadGameQuick) in the forest of room860. A lower
+    # level keeps its room as the player room (more than 1.5 below it); a room is turned after it is filled, so its
+    # lower elevator pivot Objects[1] is reached by its turned coordinates. room3storage (104, 128), angle 0: the pivot
+    # at (5840, -5392, 1360) * RoomScale; below -4600 * RoomScale three SCP-939 are quick-loaded. room049 (80, 72),
+    # angle 270: the pivot at (3211, -3280, 1824) * RoomScale, turned to (1824, -3211); below -2848 * RoomScale two
+    # zombies and SCP-049. room860 (104, 24), angle 270: its door is 0.44 from the centre, and SCP-860 selected there
+    # and a click open it into the forest, which quick-loads the forest monster.
+    s = S('events_quickload')
+    s.menu()
+    s.new_game(seed='path1')
+    s.con('debughud on', 'godmode on', 'notarget on')
+    s.con('teleport room3storage').add('wait 1000')
+    s.con('tele 126.81 -21.06 133.31').add('wait 4000').log('Q0 room3storage lower level').shot('room3storage')
+    s.con('teleport room049').add('wait 1000')
+    s.con('tele 87.13 -12.81 59.46').add('wait 4000').log('Q1 room049 lower level').shot('room049')
+    s.con('teleport room860')
+    s.pick('scp-860')
+    s.con('teleport room860')
+    s.inventory(('use', 2)).add('mouse 1 click', 'wait 4000').log('Q2 room860 forest').shot('forest')
+    s.key(63).add('wait 1000').log('Q3 saved')
+    s.pause().click(659, 370, 2)                      # Load Game
+    s.loaded('Q4 loaded from the pause menu').add('wait 3000').shot('reloaded')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small, events_mid, events_pocket_gates):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small, events_mid, events_pocket_gates,
+                 events_quickload):
         make()
