@@ -10,4 +10,8 @@ void content::registerEvents(Registries &reg) {
 	registerEventsAlarm(reg);
 	registerEvents173(reg);
 	registerEventsRoom2tunnel(reg);
+	registerEventsPocketdimension(reg);
+	registerEventsRoom2servers(reg);
+	registerEventsRoom035(reg);
+	registerEventsRoom2sl(reg);
 }
