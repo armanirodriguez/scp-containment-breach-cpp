@@ -19,6 +19,9 @@ level of a target function (SaveGame; LoadGame and LoadGameQuick). Checks, per t
    access on every path is a write. The rule is textual (ARCHITECTURE.md 7.3): "x = <expression without x>;" as
    a statement or as a for-init writes, and so does a declaration of x; any other mention reads; a write inside
    an if, a loop body or a switch is a maybe-write, which does not cover a later read.
+4. No region holds a return or goto: in a helper it would leave only the helper, and the target would go on. No
+   local a helper declares is declared again in an inner scope of the OLD target (a for-init included): the
+   access rule would take that declaration for a write of the local.
 Last line: "SPLIT: PROVEN ..." (exit 0) or "SPLIT: FAILED ..." (exit 1).
 """
 import os
@@ -328,6 +331,7 @@ def check_target(O, N, fo, fn, helpers, target, strip):
     nh, _, na, nb = fn[target]
     need([O[k].text for k in code(O, oh, oa)] == [N[k].text for k in code(N, nh, na)], '%s: the head changed' % target)
     ostm = parse_seq(O, oa + 1, ob)
+    nested = {name for s in ostm if s.kind != 'simple' for name, _, _ in all_decls(O, s.a, s.b)}
     olocals = {}
     for name, typ, init in all_decls(O, oa + 1, ob):
         olocals.setdefault(name, (typ, init))
@@ -391,12 +395,16 @@ def check_target(O, N, fo, fn, helpers, target, strip):
         lo, hi = old_seq[a0][1], old_seq[a1 - 1][1] + 1      # the region in OLD
         need(all(not (s.a < lo < s.b or s.a < hi < s.b) for s in ostm),
              '%s: the region is not whole statements of OLD %s' % (h, target))
+        need(not any(O[j].text in ('return', 'goto') for j in code(O, lo, hi)),
+             '%s: its region holds a return or goto, which would leave the helper, not %s' % (h, target))
         addn = set()
         for typ, name, init in added:
             need(name in olocals, '%s declares %s, which is no local of OLD %s' % (h, name, target))
             need((typ, init) == olocals[name], '%s declares %s %s %s, OLD %s %s %s'
                  % (h, typ, name, ' '.join(init), target, olocals[name][0], ' '.join(olocals[name][1])))
             need(literal(init), '%s: the initialiser of %s is not a literal' % (h, name))
+            need(name not in nested, '%s declares %s, which OLD %s declares again in an inner scope (the access rule '
+                 'would take that one for the local)' % (h, name, target))
             addn.add(name)
         inner = {name for name, _, _ in all_decls(O, lo, hi)}
         used = {O[j].text for j in code(O, lo, hi) if O[j].kind == tokdiff.IDENT and O[j].text in olocals
