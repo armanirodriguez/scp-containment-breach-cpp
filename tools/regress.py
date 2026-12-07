@@ -375,8 +375,7 @@ def check(names, exe, jobs):
 # name of an alias). A chain moved in batches keeps its source entry while branches are left in it and gets one
 # (handler file, registration function, None) per batch. For the NPC kinds they are the NPCtype constants of npc/npc.h.
 CHAINS = {
-    'event': [('game/event/update_events.cpp', 'legacy_update_event', 'e -> EventName'),
-              ('content/events/events_lcz.cpp', 'registerUpdates', None),
+    'event': [('content/events/events_lcz.cpp', 'registerUpdates', None),
               ('content/events/events_hcz.cpp', 'registerUpdates', None),
               ('content/events/events_ez.cpp', 'registerUpdates', None),
               ('content/events/alarm.cpp', 'registerUpdates', None),
@@ -386,8 +385,7 @@ CHAINS = {
               ('content/events/room2servers.cpp', 'registerUpdates', None),
               ('content/events/room035.cpp', 'registerUpdates', None),
               ('content/events/room2sl.cpp', 'registerUpdates', None)],
-    'event_inroom': [('game/event/update_events.cpp', 'legacy_update_event', 'e -> EventName'),
-                     ('content/events/events_lcz.cpp', 'registerUpdates', None),
+    'event_inroom': [('content/events/events_lcz.cpp', 'registerUpdates', None),
                      ('content/events/events_hcz.cpp', 'registerUpdates', None),
                      ('content/events/events_ez.cpp', 'registerUpdates', None),
                      ('content/events/alarm.cpp', 'registerUpdates', None),

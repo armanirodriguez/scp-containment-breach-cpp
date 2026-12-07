@@ -1,79 +1,6 @@
 // Machine-translated from UpdateEvents.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
-// The update code of the events that have no update hook in the registry yet: what is left of the event chain of
-// UpdateEvents, which calls this for such an event. M21-M24 move its branches to src/content; M24 deletes it. Its
-// locals are members of the scratch object of UpdateEvents, bound by reference as in the extracted handlers.
-// One change to the chain: the three "return;" that stood right after a break (pocket dimension, never reached)
-// are gone, because this function returns an EventFlow. (Its label bb_exit1, which returned StopAll, went in M23
-// with the last goto bb_exit1, which moved to content/events/173.cpp.)
-static EventFlow legacy_update_event(bbRef<Event> &e, Game &g, EventScratch &s) {
-	int &tex = s.tex;
-	int &ia = s.ia;
-	int &ib = s.ib;
-	int &ic = s.ic;
-	int &id = s.id;
-	int &tempInt = s.tempInt;
-	int &tempInt2 = s.tempInt2;
-	int &ix = s.ix;
-	int &iy = s.iy;
-	int &oldSeed = s.oldSeed;
-	int &dir = s.dir;
-	int &firstX = s.firstX;
-	int &lastX = s.lastX;
-	int &firstY = s.firstY;
-	int &lastY = s.lastY;
-	int &sf = s.sf;
-	int &b = s.b;
-	int &t = s.t;
-	int &aa = s.aa;
-	int &prevGenLever = s.prevGenLever;
-	int &nazi = s.nazi;
-	int &sound = s.sound;
-	int &place = s.place;
-	bbRef<Door> &do_ = s.do_;
-	bbRef<Door> &dr = s.dr;
-	bbRef<WayPoint> &w = s.w;
-	bbRef<WayPoint> &wayp = s.wayp;
-	bbRef<Decal> &de = s.de;
-	bbRef<Decal> &d = s.d;
-	float &fdir = s.fdir;
-	float &tempF = s.tempF;
-	float &tempF2 = s.tempF2;
-	float &tempF3 = s.tempF3;
-	float &bb = s.bb;
-	float &cc = s.cc;
-	float &ang = s.ang;
-	float &scale = s.scale;
-	float &xspawn = s.xspawn;
-	float &zspawn = s.zspawn;
-	bbVec<int, 8> &Meshes = s.Meshes;
-	std::string &texname = s.texname;
-	bbRef<ItemTemplate> &itt = s.itt;
-	bbRef<Dummy1499> &du = s.du;
-	float &dist = s.dist;
-	int &i = s.i;
-	int &temp = s.temp;
-	int &pvt = s.pvt;
-	std::string &strtemp = s.strtemp;
-	bbRef<Particle> &p = s.p;
-	bbRef<Npc> &n = s.n;
-	bbRef<Room> &r = s.r;
-	bbRef<Event> &e2 = s.e2;
-	bbRef<Item> &it = s.it;
-	bbRef<Item> &it2 = s.it2;
-	bbRef<Emitter> &em = s.em;
-	bbRef<SecurityCam> &sc = s.sc;
-	std::string &CurrTrigger = s.CurrTrigger;
-	float &x = s.x;
-	float &y = s.y;
-	float &z = s.z;
-	float &angle = s.angle;
-	do { // flat else-if chain
-	} while (0);
-	return EventFlow::Next;
-}
-
 void UpdateEvents() {
 	Game &g = game(); // what the event handlers receive
 	EventScratch s; // the locals that the update code uses, zeroed once per call as they were
@@ -96,11 +23,9 @@ void UpdateEvents() {
 			if (e->room == PlayerRoom) core::coverage::hit("event_inroom", e->EventName);
 		}
 		const EventType *type = g.reg.events.find(e->EventName);
-		EventFlow flow;
+		EventFlow flow = EventFlow::Next; // an event with no update hook (gatea, roompj) does nothing here
 		if (type != nullptr && type->update) {
 			flow = type->update(e, g, s);
-		} else {
-			flow = legacy_update_event(e, g, s);
 		}
 		// StopAll is the Blitz Exit out of this loop (formerly goto bb_exit1): no CatchErrors, on to the explosion tail
 		if (flow == EventFlow::StopAll) break;
