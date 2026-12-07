@@ -78,7 +78,14 @@ struct ItemKind {
 
 // The locals of DrawGUI that the combining rules use, bound by reference, as HudScratch (a struct of its own: the
 // HudScratch object stands in another block of DrawGUI). extract.py writes the members.
-struct CombineScratch {};
+struct CombineScratch {
+	int &c;
+	int &ri;
+	bbRef<Item> &added;
+	std::string &b;
+	std::string &b2;
+	int &MouseSlot;
+};
 
 // A rule for dragging the held item (SelectedItem) onto the target (the item in the slot it is dropped on) in the
 // inventory. DrawGUI applies the first rule that matches, where its combining chain stood; when none matches, it
