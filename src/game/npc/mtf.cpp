@@ -19,6 +19,7 @@ void TeleportMTFGroup(bbRef<Npc> n) {
 }
 
 void UpdateMTFUnit(bbRef<Npc> n) {
+	Game &g = game();
 	int pvt = 0, sound = 0, playerDist = 0, prev = 0;
 	float SoundVol173 = 0.0f;
 	bbRef<WayPoint> wp;

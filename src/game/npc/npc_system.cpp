@@ -2,6 +2,7 @@
 #include "game.h"
 
 bbRef<Npc> CreateNPC(int NPCtype, float x, float y, float z) {
+	Game &g = game();
 	bbRef<Room> r;
 	int tex = 0, BLEND_ADD = 0;
 	bbRef<Npc> n = bbNew<Npc>(), n2;
@@ -5190,4 +5191,17 @@ float Animate2(int entity, float curr, int start, int quit, float speed, int loo
 
 	SetAnimTime(entity, newTime);
 	return newTime;
+}
+
+const NpcType *findNpcType(const core::Registry<NpcType> &types, NpcKind kind) {
+	for (const NpcType &type : types)
+		if (type.legacyId == int(kind)) return &type;
+	return nullptr;
+}
+
+const NpcType *findNpcConsoleName(const core::Registry<NpcType> &types, std::string_view name) {
+	for (const NpcType &type : types)
+		for (const std::string &consoleName : type.consoleNames)
+			if (consoleName == name) return &type;
+	return nullptr;
 }

@@ -350,6 +350,7 @@ int Find860Angle(bbRef<Npc> n, bbRef<Forest> fr) {
 }
 
 void Console_SpawnNPC(std::string c_input, std::string c_state) {
+	Game &g = game();
 	bbRef<Npc> n;
 	std::string consoleMSG;
 
@@ -567,6 +568,7 @@ int ChangeAngleValueForCorrectBoneAssigning(float value) {
 }
 
 void NPCSpeedChange(bbRef<Npc> n) {
+	Game &g = game();
 	switch (n->NPCtype) {
 		case NPCtype173:
 		case NPCtypeOldMan:
