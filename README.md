@@ -219,7 +219,7 @@ To add a room:
 2. If it needs props, doors or items, give it a fill hook in `src/content/rooms` and register it under the room's name in that file's `registerFills`.
 3. If it needs scripted behaviour, give it an event: an update hook in `src/content/events`, registered in that file's `registerUpdates`, and a `CreateEvent` call in `src/content/events/spawn_rules.cpp`.
 
-The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySound` and so on. `engine/api/bbapi.h` lists all of them with their C++ signatures.
+The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySound` and so on. `engine/api/bbapi.h` lists all of them with their C++ signatures, with int handles. `src/game/eng/api.h`, which `tools/genapi.py` generates too (`tools/handle_kinds.txt` says which parameters and results are handles), has the commands that take or return a handle again with typed handles (`eng::Entity`, `eng::Texture`, `eng::Channel` and the others of `src/game/eng/handles.h`). A call with a typed argument picks them by itself; a call that creates a handle for a typed field is written `eng::CreatePivot()`.
 
 ## Project layout
 
@@ -254,7 +254,7 @@ Eight tests cover the engine:
 
 Some of them open a window. They drive it with scripted input and do not take the mouse or keyboard.
 
-Six more cover the game's code and open no window. The last five are Python scripts and are registered only if CMake finds Python 3:
+Seven more cover the game's code and open no window. The last six are Python scripts and are registered only if CMake finds Python 3:
 
 - `game_tests`: unit tests of the game, in `tests/game/`, linked with the game's objects.
 - `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates. It also fails when clang-format would change a file in `src/` or `tests/game/`; where clang-format is not installed, it says so and skips that check.
@@ -262,6 +262,7 @@ Six more cover the game's code and open no window. The last five are Python scri
 - `extract_test`: the tests of `tools/refactor/extract.py`, which moves the branches of a dispatch chain (the long `if`/`switch` chains on event, room, NPC, item and command names) into handler functions and proves that each body is unchanged token for token. Its module docstring is the manual; the job files of each extraction are in `tools/refactor/jobs/<step>/`.
 - `evalorder_test`: the self-test of `tools/refactor/evalorder.py`, which finds statements whose result depends on the order in which the compiler evaluates their operands. A refactoring step that changes how variables are reached runs it first.
 - `range_for_test`: the self-test of `tools/refactor/range_for.py`, which turns the `bbFirst`/`bbAfter` loops over a Type's list into range-for loops over `core::each<T>()` where the loop variable cannot be seen to change (M41).
+- `handle_fix_test`: the self-test of `tools/refactor/handle_fix.py`, which reads a build log and fixes the places where the code stores an int into a typed engine handle (M42).
 
 For scripted runs of the game itself:
 
