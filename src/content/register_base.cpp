@@ -5,4 +5,5 @@
 // registration is the order in which a registry lists its entries.
 void content::registerBase(Registries &reg) {
 	registerConsole(reg);
+	registerItems(reg);
 }

@@ -44,6 +44,7 @@
 // --------------------------------------- GUI, menu etc ------------------------------------------------
 
 void DrawGUI() {
+	Game &g = game(); // what the item use handlers receive
 	int width = 0, height = 0, offset = 0, pvt = 0, c = 0, ri = 0, x1 = 0, y1 = 0, x3 = 0, y3 = 0;
 	bbRef<Event> ev;
 	bbRef<Npc> npc, np;
