@@ -639,6 +639,7 @@ struct Display {
 struct Registries {
 	core::Registry<AchievementDef> achievements; // key "s<index>" for the base achievements
 	core::Registry<ConsoleCommand> console; // key = lower-case command name; the other names through alias()
+	core::Registry<EventType> events; // key = event name
 };
 
 struct Game {

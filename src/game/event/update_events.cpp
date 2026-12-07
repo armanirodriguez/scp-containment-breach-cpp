@@ -2,6 +2,7 @@
 #include "game.h"
 
 void UpdateEvents() {
+	Game &g = game(); // what the event handlers receive
 	int tex = 0, ia = 0, ib = 0, ic = 0, id = 0, tempInt = 0, tempInt2 = 0, ix = 0, iy = 0, oldSeed = 0, dir = 0, firstX = 0, lastX = 0, firstY = 0, lastY = 0, sf = 0, b = 0, t = 0, aa = 0, prevGenLever = 0, nazi = 0, sound = 0, place = 0;
 	bbRef<Door> do_, dr;
 	bbRef<WayPoint> w, wayp;

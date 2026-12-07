@@ -1,0 +1,10 @@
+#include "game.h"
+#include "content/register_base.h"
+
+// The events domain registers one handler file after the other (docs/ARCHITECTURE.md 7.2). Append new files;
+// never reorder.
+void content::registerEvents(Registries &reg) {
+	registerEventsLcz(reg);
+	registerEventsHcz(reg);
+	registerEventsEz(reg);
+}
