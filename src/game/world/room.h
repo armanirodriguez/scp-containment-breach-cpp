@@ -9,7 +9,7 @@ bbRef<Material> GetCache(const std::string &name);
 void AddTextureToCache(int texture);
 void ClearTextureCache();
 void FreeTextureCache();
-int LoadRMesh(std::string file, bbRef<RoomTemplate> rt);
+eng::Entity LoadRMesh(std::string file, bbRef<RoomTemplate> rt);
 std::string StripPath(const std::string &file);
 std::string KeyValue(int entity, std::string key, const std::string &defaultvalue = "");
 bbRef<DrawPortal> CreateDrawPortal(float x, float y, float z, float pitch, float yaw, float roll, float w, float h, float camx = 0.0f, float camy = 0.0f, float camz = 0.0f, float campitch = 0.0f, float camyaw = 0.0f, float camroll = 0.0f, float camZoom = 1.0f, int texw = 2048, int texh = 2048);

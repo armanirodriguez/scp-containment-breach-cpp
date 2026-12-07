@@ -623,7 +623,7 @@ void App::init(Game &g) {
 	MonitorTimer = 0.0f;
 	MonitorTimer2 = 0.0f;
 	NoTarget = 0;
-	NVGImages = LoadAnimImage("GFX\\battery.png", 64, 64, 0, 2);
+	NVGImages = eng::LoadAnimImage("GFX\\battery.png", 64, 64, 0, 2);
 	MaskImage(NVGImages, 255, 0, 255);
 	Wearing1499 = 0;
 	UserTrackCheck = 0;
@@ -650,7 +650,7 @@ void App::init(Game &g) {
 		MaskImage(NavImages(i), 255, 0, 255);
 	}
 	NavImages(4) = LoadImage_Strict("GFX\\navigator\\batterymeter.png");
-	NavBG = CreateImage(GraphicWidth, GraphicHeight);
+	NavBG = eng::CreateImage(GraphicWidth, GraphicHeight);
 
 	DrawLoading(35, 1);
 
@@ -775,7 +775,7 @@ static void beginFrame(Game &g) {
 // The main menu, with the breath after an ending.
 static void mainMenuFrame(Game &g) {
 	if (ShouldPlay == 21) {
-		EndBreathSFX = LoadSound("SFX\\Ending\\MenuBreath.ogg");
+		EndBreathSFX = eng::LoadSound("SFX\\Ending\\MenuBreath.ogg");
 		EndBreathCHN = PlaySound(EndBreathSFX);
 		ShouldPlay = 66;
 	} else if (ShouldPlay == 66) {
@@ -810,7 +810,7 @@ static void updateAmbience(Game &g, bbRef<Event> &e, std::string &RN) {
 				if (AmbientSFX(i, CurrAmbientSFX) != 0) {
 					if (ChannelPlaying(AmbientSFXCHN) == 0) {
 						FreeSound_Strict(AmbientSFX(i, CurrAmbientSFX));
-						AmbientSFX(i, CurrAmbientSFX) = 0;
+						AmbientSFX(i, CurrAmbientSFX) = {};
 					}
 				}
 			}

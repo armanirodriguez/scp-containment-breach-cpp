@@ -148,7 +148,7 @@ void DrawEnding() {
 						for (i = 0; i <= 9; i++) {
 							if (TempSounds[i] != 0) {
 								FreeSound_Strict(TempSounds[i]);
-								TempSounds[i] = 0;
+								TempSounds[i] = {};
 							}
 						}
 						SwitchMusicStream(24, 1.0f * MusicVolume, Mode); // v1.3.11 started it at 0, then set this volume

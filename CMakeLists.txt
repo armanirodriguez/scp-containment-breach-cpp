@@ -100,6 +100,8 @@ if(Python3_FOUND)
   set_tests_properties(evalorder_test PROPERTIES PASS_REGULAR_EXPRESSION "evalorder_test: PASS")
   add_test(NAME range_for_test COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/refactor/range_for.py --selftest)
   set_tests_properties(range_for_test PROPERTIES PASS_REGULAR_EXPRESSION "range_for_test: PASS")
+  add_test(NAME handle_fix_test COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/refactor/handle_fix.py --selftest)
+  set_tests_properties(handle_fix_test PROPERTIES PASS_REGULAR_EXPRESSION "handle_fix_test: PASS")
 endif()
 
 # ---- source mods (docs/ARCHITECTURE.md 15.6, src/game/mod/mod_api.h) ----

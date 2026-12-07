@@ -9,7 +9,7 @@ void LoadEntities() {
 	int i = 0;
 
 	for (i = 0; i <= 9; i++) {
-		TempSounds[i] = 0;
+		TempSounds[i] = {};
 	}
 
 	PauseMenuIMG = LoadImage_Strict("GFX\\menu\\pausemenu.jpg");
@@ -37,7 +37,7 @@ void LoadEntities() {
 
 	// TextureLodBias
 
-	AmbientLightRoomTex = CreateTexture(2, 2, 257);
+	AmbientLightRoomTex = eng::CreateTexture(2, 2, 257);
 	TextureBlend(AmbientLightRoomTex, 5);
 	SetBuffer(TextureBuffer(AmbientLightRoomTex));
 	ClsColor(0, 0, 0);
@@ -45,7 +45,7 @@ void LoadEntities() {
 	SetBuffer(BackBuffer());
 	AmbientLightRoomVal = 0;
 
-	SoundEmitter = CreatePivot();
+	SoundEmitter = eng::CreatePivot();
 
 	Camera = CreateCamera();
 	CameraViewport(Camera, 0, 0, GraphicWidth, GraphicHeight);
@@ -57,8 +57,8 @@ void LoadEntities() {
 	CameraFogColor(Camera, float(GetINIInt("options.ini", "options", "fog r")), float(tmp), float(tmp2));
 	AmbientLight(float(Brightness), float(Brightness), float(Brightness));
 
-	ScreenTexs[0] = CreateTexture(512, 512, 1 + 256);
-	ScreenTexs[1] = CreateTexture(512, 512, 1 + 256);
+	ScreenTexs[0] = eng::CreateTexture(512, 512, 1 + 256);
+	ScreenTexs[1] = eng::CreateTexture(512, 512, 1 + 256);
 
 	CreateBlurImage();
 	CameraProjMode(ark_blur_cam, 0);
@@ -66,7 +66,7 @@ void LoadEntities() {
 
 	FogTexture = LoadTexture_Strict("GFX\\fog.jpg", 1);
 
-	Fog = CreateSprite(ark_blur_cam);
+	Fog = eng::CreateSprite(eng::Entity(ark_blur_cam));
 	ScaleSprite(Fog, Max(float(GraphicWidth) / 1240.0f, 1.0f), Max(float(GraphicHeight) / 960.0f * 0.8f, 0.8f));
 	EntityTexture(Fog, FogTexture);
 	EntityBlend(Fog, 2);
@@ -74,7 +74,7 @@ void LoadEntities() {
 	MoveEntity(Fog, 0.0f, 0.0f, 1.0f);
 
 	GasMaskTexture = LoadTexture_Strict("GFX\\GasmaskOverlay.jpg", 1);
-	GasMaskOverlay = CreateSprite(ark_blur_cam);
+	GasMaskOverlay = eng::CreateSprite(eng::Entity(ark_blur_cam));
 	ScaleSprite(GasMaskOverlay, Max(float(GraphicWidth) / 1024.0f, 1.0f), Max(float(GraphicHeight) / 1024.0f * 0.8f, 0.8f));
 	EntityTexture(GasMaskOverlay, GasMaskTexture);
 	EntityBlend(GasMaskOverlay, 2);
@@ -84,7 +84,7 @@ void LoadEntities() {
 	HideEntity(GasMaskOverlay);
 
 	InfectTexture = LoadTexture_Strict("GFX\\InfectOverlay.jpg", 1);
-	InfectOverlay = CreateSprite(ark_blur_cam);
+	InfectOverlay = eng::CreateSprite(eng::Entity(ark_blur_cam));
 	ScaleSprite(InfectOverlay, Max(float(GraphicWidth) / 1024.0f, 1.0f), Max(float(GraphicHeight) / 1024.0f * 0.8f, 0.8f));
 	EntityTexture(InfectOverlay, InfectTexture);
 	EntityBlend(InfectOverlay, 3);
@@ -95,7 +95,7 @@ void LoadEntities() {
 	HideEntity(InfectOverlay);
 
 	NVTexture = LoadTexture_Strict("GFX\\NightVisionOverlay.jpg", 1);
-	NVOverlay = CreateSprite(ark_blur_cam);
+	NVOverlay = eng::CreateSprite(eng::Entity(ark_blur_cam));
 	ScaleSprite(NVOverlay, Max(float(GraphicWidth) / 1024.0f, 1.0f), Max(float(GraphicHeight) / 1024.0f * 0.8f, 0.8f));
 	EntityTexture(NVOverlay, NVTexture);
 	EntityBlend(NVOverlay, 2);
@@ -103,7 +103,7 @@ void LoadEntities() {
 	EntityOrder(NVOverlay, -1003);
 	MoveEntity(NVOverlay, 0.0f, 0.0f, 1.0f);
 	HideEntity(NVOverlay);
-	NVBlink = CreateSprite(ark_blur_cam);
+	NVBlink = eng::CreateSprite(eng::Entity(ark_blur_cam));
 	ScaleSprite(NVBlink, Max(float(GraphicWidth) / 1024.0f, 1.0f), Max(float(GraphicHeight) / 1024.0f * 0.8f, 0.8f));
 	EntityColor(NVBlink, 0.0f, 0.0f, 0.0f);
 	EntityFX(NVBlink, 1);
@@ -115,12 +115,12 @@ void LoadEntities() {
 
 	DrawLoading(5);
 
-	DarkTexture = CreateTexture(1024, 1024, 1 + 2);
+	DarkTexture = eng::CreateTexture(1024, 1024, 1 + 2);
 	SetBuffer(TextureBuffer(DarkTexture));
 	Cls();
 	SetBuffer(BackBuffer());
 
-	Dark = CreateSprite(Camera);
+	Dark = eng::CreateSprite(eng::Entity(Camera));
 	ScaleSprite(Dark, Max(float(GraphicWidth) / 1240.0f, 1.0f), Max(float(GraphicHeight) / 960.0f * 0.8f, 0.8f));
 	EntityTexture(Dark, DarkTexture);
 	EntityBlend(Dark, 1);
@@ -128,7 +128,7 @@ void LoadEntities() {
 	MoveEntity(Dark, 0.0f, 0.0f, 1.0f);
 	EntityAlpha(Dark, 0.0f);
 
-	LightTexture = CreateTexture(1024, 1024, 1 + 2 + 256);
+	LightTexture = eng::CreateTexture(1024, 1024, 1 + 2 + 256);
 	SetBuffer(TextureBuffer(LightTexture));
 	ClsColor(255, 255, 255);
 	Cls();
@@ -137,7 +137,7 @@ void LoadEntities() {
 
 	TeslaTexture = LoadTexture_Strict("GFX\\map\\tesla.jpg", 1 + 2);
 
-	Light = CreateSprite(Camera);
+	Light = eng::CreateSprite(eng::Entity(Camera));
 	ScaleSprite(Light, Max(float(GraphicWidth) / 1240.0f, 1.0f), Max(float(GraphicHeight) / 960.0f * 0.8f, 0.8f));
 	EntityTexture(Light, LightTexture);
 	EntityBlend(Light, 1);
@@ -332,7 +332,7 @@ void LoadEntities() {
 	MonitorTexture2 = LoadTexture_Strict("GFX\\map\\LockdownScreen2.jpg");
 	MonitorTexture3 = LoadTexture_Strict("GFX\\map\\LockdownScreen.jpg");
 	MonitorTexture4 = LoadTexture_Strict("GFX\\map\\LockdownScreen3.jpg");
-	MonitorTextureOff = CreateTexture(1, 1);
+	MonitorTextureOff = eng::CreateTexture(1, 1);
 	SetBuffer(TextureBuffer(MonitorTextureOff));
 	ClsColor(0, 0, 0);
 	Cls();
@@ -539,7 +539,7 @@ void LoadEntities() {
 	SetTemplateGravity(ParticleEffect[2], 0.005f);
 	SetTemplateSubTemplate(ParticleEffect[2], t0);
 
-	Room2slCam = CreateCamera();
+	Room2slCam = eng::CreateCamera();
 	CameraViewport(Room2slCam, 0, 0, 128, 128);
 	CameraRange(Room2slCam, 0.05f, 6.0f);
 	CameraZoom(Room2slCam, 0.8f);

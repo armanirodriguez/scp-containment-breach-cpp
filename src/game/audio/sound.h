@@ -3,8 +3,8 @@
 // ======== functions
 void bbInclude_FMod();
 void AutoReleaseSounds();
-int PlaySound_Strict(int sndHandle);
-int LoadSound_Strict(std::string file);
+eng::Channel PlaySound_Strict(int sndHandle);
+audio::SoundId LoadSound_Strict(std::string file);
 void FreeSound_Strict(int sndHandle);
 int StreamSound_Strict(std::string file, float volume = 1.0f, int custommode = 2);
 void StopStream_Strict(int streamHandle);

@@ -693,7 +693,7 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 							Msg = "Press " + KeyName(KEY_BLINK) + " to blink.";
 							MsgTimer = 280.0f;
 							PlaySound_Strict(IntroSFX(17));
-							IntroSFX(17) = 0;
+							IntroSFX(17) = {};
 						}
 					}
 				}
@@ -1065,11 +1065,11 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 		for (i = 0; i <= 6; i++) {
 			if (IntroSFX(i) != 0) {
 				FreeSound_Strict(IntroSFX(i));
-				IntroSFX(i) = 0;
+				IntroSFX(i) = {};
 			}
 		}
 		FreeSound_Strict(IntroSFX(16));
-		IntroSFX(16) = 0;
+		IntroSFX(16) = {};
 
 		e->EventState2 = 1.0f;
 	}

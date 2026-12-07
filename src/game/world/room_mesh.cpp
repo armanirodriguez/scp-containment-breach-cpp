@@ -325,7 +325,7 @@ void FreeTextureCache() {
 	}
 }
 
-int LoadRMesh(std::string file, bbRef<RoomTemplate> rt) {
+eng::Entity LoadRMesh(std::string file, bbRef<RoomTemplate> rt) {
 	int bumptex = 0, tb = 0, r = 0, g = 0, b = 0, cam = 0;
 	float range = 0.0f, intensity = 0.0f, pitch = 0.0f, roll = 0.0f;
 	std::string lcolor, angles;
@@ -767,7 +767,7 @@ int LoadRMesh(std::string file, bbRef<RoomTemplate> rt) {
 	CloseFile(f);
 
 	CatchErrors("LoadRMesh");
-	return obj;
+	return eng::Entity(obj);
 }
 
 // -----------;;;;

@@ -1320,7 +1320,7 @@ static EventFlow updateRoom106(bbRef<Event> &e, Game &g, EventScratch &s) {
 				} else if (e->EventState3 - FPSfactor < 2900.0f && e->EventState3 >= 2900.0f) {
 					if (FemurBreakerSFX != 0) {
 						FreeSound_Strict(FemurBreakerSFX);
-						FemurBreakerSFX = 0;
+						FemurBreakerSFX = {};
 					}
 
 					d = CreateDecal(0, EntityX(e->room->Objects[7], 1), EntityY(e->room->Objects[7], 1), EntityZ(e->room->Objects[7], 1), 0.0f, 0.0f, 0.0f);

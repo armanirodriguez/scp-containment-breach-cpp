@@ -331,163 +331,163 @@ struct WorldState {
 };
 
 struct Assets {
-	bbArray<int> gorePics; // was GorePics
-	bbVec<int, 3> screenTexs; // was ScreenTexs
-	int room2slCam = 0; // was Room2slCam
-	bbArray<int> particleTextures; // was ParticleTextures
-	int updaterFont = 0; // was UpdaterFont
+	bbArray<eng::Texture> gorePics; // was GorePics
+	bbVec<eng::Texture, 3> screenTexs; // was ScreenTexs
+	eng::Camera room2slCam; // was Room2slCam
+	bbArray<eng::Texture> particleTextures; // was ParticleTextures
+	eng::Font updaterFont; // was UpdaterFont
 	int font1 = 0; // was Font1
 	int font2 = 0; // was Font2
 	int font3 = 0; // was Font3
 	int font4 = 0; // was Font4
 	int font5 = 0; // was Font5
 	int consoleFont = 0; // was ConsoleFont
-	int cursorImg = 0; // was CursorIMG
-	int creditsFont = 0; // was CreditsFont
-	int creditsFont2 = 0; // was CreditsFont2
-	bbArray<int> oldAiPics; // was OldAiPics
-	int nvBlink = 0; // was NVBlink
-	bbArray<int> lightSpriteTex; // was LightSpriteTex
-	int soundEmitter = 0; // was SoundEmitter
-	int monitor2 = 0; // was Monitor2
-	int monitor3 = 0; // was Monitor3
-	int monitorTexture2 = 0; // was MonitorTexture2
-	int monitorTexture3 = 0; // was MonitorTexture3
-	int monitorTexture4 = 0; // was MonitorTexture4
-	int monitorTextureOff = 0; // was MonitorTextureOff
-	int nvgImages = 0; // was NVGImages
-	int ambientLightRoomTex = 0; // was AmbientLightRoomTex
-	bbArray<int> navImages; // was NavImages
-	int navBg = 0; // was NavBG
-	int lightConeModel = 0; // was LightConeModel
+	eng::Image cursorImg; // was CursorIMG
+	eng::Font creditsFont; // was CreditsFont
+	eng::Font creditsFont2; // was CreditsFont2
+	bbArray<eng::Texture> oldAiPics; // was OldAiPics
+	eng::Entity nvBlink; // was NVBlink
+	bbArray<eng::Texture> lightSpriteTex; // was LightSpriteTex
+	eng::Entity soundEmitter; // was SoundEmitter
+	eng::Entity monitor2; // was Monitor2
+	eng::Entity monitor3; // was Monitor3
+	eng::Texture monitorTexture2; // was MonitorTexture2
+	eng::Texture monitorTexture3; // was MonitorTexture3
+	eng::Texture monitorTexture4; // was MonitorTexture4
+	eng::Texture monitorTextureOff; // was MonitorTextureOff
+	eng::Image nvgImages; // was NVGImages
+	eng::Texture ambientLightRoomTex; // was AmbientLightRoomTex
+	bbArray<eng::Image> navImages; // was NavImages
+	eng::Image navBg; // was NavBG
+	eng::Entity lightConeModel; // was LightConeModel
 	bbVec<int, 11> particleEffect; // was ParticleEffect
-	bbVec<int, 9> dTextures; // was DTextures
-	int npc049Obj = 0; // was NPC049OBJ
-	int npc0492Obj = 0; // was NPC0492OBJ
-	int clerkObj = 0; // was ClerkOBJ
+	bbVec<eng::Entity, 9> dTextures; // was DTextures
+	eng::Entity npc049Obj; // was NPC049OBJ
+	eng::Entity npc0492Obj; // was NPC0492OBJ
+	eng::Entity clerkObj; // was ClerkOBJ
 	// -----------------------------------------  Images ----------------------------------------------------------
-	int pauseMenuImg = 0; // was PauseMenuIMG
-	int sprintIcon = 0; // was SprintIcon
-	int blinkIcon = 0; // was BlinkIcon
-	int crouchIcon = 0; // was CrouchIcon
-	int handIcon = 0; // was HandIcon
-	int handIcon2 = 0; // was HandIcon2
-	int staminaMeterImg = 0; // was StaminaMeterIMG
-	int keypadHud = 0; // was KeypadHUD
-	int panel294 = 0; // was Panel294
-	bbArray<int> bigDoorObj; // was BigDoorOBJ
-	bbArray<int> heavyDoorObj; // was HeavyDoorObj
-	bbArray<int> objTunnel; // was OBJTunnel
+	eng::Image pauseMenuImg; // was PauseMenuIMG
+	eng::Image sprintIcon; // was SprintIcon
+	eng::Image blinkIcon; // was BlinkIcon
+	eng::Image crouchIcon; // was CrouchIcon
+	eng::Image handIcon; // was HandIcon
+	eng::Image handIcon2; // was HandIcon2
+	eng::Image staminaMeterImg; // was StaminaMeterIMG
+	eng::Image keypadHud; // was KeypadHUD
+	eng::Image panel294; // was Panel294
+	bbArray<eng::Entity> bigDoorObj; // was BigDoorOBJ
+	bbArray<eng::Entity> heavyDoorObj; // was HeavyDoorObj
+	bbArray<eng::Entity> objTunnel; // was OBJTunnel
 	// ----------------------------------- meshes and textures ----------------------------------------------------------------
-	int fogTexture = 0; // was FogTexture
-	int fog = 0; // was Fog
-	int gasMaskTexture = 0; // was GasMaskTexture
-	int gasMaskOverlay = 0; // was GasMaskOverlay
-	int infectTexture = 0; // was InfectTexture
-	int infectOverlay = 0; // was InfectOverlay
-	int darkTexture = 0; // was DarkTexture
-	int dark = 0; // was Dark
-	int fogNvTexture = 0; // was FogNVTexture
-	int nvTexture = 0; // was NVTexture
-	int nvOverlay = 0; // was NVOverlay
-	int teslaTexture = 0; // was TeslaTexture
-	int lightTexture = 0; // was LightTexture
-	int light = 0; // was Light
-	int doorObj = 0; // was DoorOBJ
-	int doorFrameObj = 0; // was DoorFrameOBJ
-	int leverObj = 0; // was LeverOBJ
-	int leverBaseObj = 0; // was LeverBaseOBJ
-	int doorColl = 0; // was DoorColl
-	int buttonObj = 0; // was ButtonOBJ
-	int buttonKeyObj = 0; // was ButtonKeyOBJ
-	int buttonCodeObj = 0; // was ButtonCodeOBJ
-	int buttonScannerObj = 0; // was ButtonScannerOBJ
-	bbArray<int> decalTextures; // was DecalTextures
-	int monitor = 0; // was Monitor
-	int monitorTexture = 0; // was MonitorTexture
-	int camBaseObj = 0; // was CamBaseOBJ
-	int camObj = 0; // was CamOBJ
-	int liquidObj = 0; // was LiquidObj
-	int mtfObj = 0; // was MTFObj
-	int guardObj = 0; // was GuardObj
-	int classDObj = 0; // was ClassDObj
-	int apacheObj = 0; // was ApacheObj
-	int apacheRotorObj = 0; // was ApacheRotorObj
+	eng::Texture fogTexture; // was FogTexture
+	eng::Entity fog; // was Fog
+	eng::Texture gasMaskTexture; // was GasMaskTexture
+	eng::Entity gasMaskOverlay; // was GasMaskOverlay
+	eng::Texture infectTexture; // was InfectTexture
+	eng::Entity infectOverlay; // was InfectOverlay
+	eng::Texture darkTexture; // was DarkTexture
+	eng::Entity dark; // was Dark
+	eng::Texture fogNvTexture; // was FogNVTexture
+	eng::Texture nvTexture; // was NVTexture
+	eng::Entity nvOverlay; // was NVOverlay
+	eng::Texture teslaTexture; // was TeslaTexture
+	eng::Texture lightTexture; // was LightTexture
+	eng::Entity light; // was Light
+	eng::Entity doorObj; // was DoorOBJ
+	eng::Entity doorFrameObj; // was DoorFrameOBJ
+	eng::Entity leverObj; // was LeverOBJ
+	eng::Entity leverBaseObj; // was LeverBaseOBJ
+	eng::Entity doorColl; // was DoorColl
+	eng::Entity buttonObj; // was ButtonOBJ
+	eng::Entity buttonKeyObj; // was ButtonKeyOBJ
+	eng::Entity buttonCodeObj; // was ButtonCodeOBJ
+	eng::Entity buttonScannerObj; // was ButtonScannerOBJ
+	bbArray<eng::Texture> decalTextures; // was DecalTextures
+	eng::Entity monitor; // was Monitor
+	eng::Texture monitorTexture; // was MonitorTexture
+	eng::Entity camBaseObj; // was CamBaseOBJ
+	eng::Entity camObj; // was CamOBJ
+	eng::Entity liquidObj; // was LiquidObj
+	eng::Entity mtfObj; // was MTFObj
+	eng::Entity guardObj; // was GuardObj
+	eng::Entity classDObj; // was ClassDObj
+	eng::Entity apacheObj; // was ApacheObj
+	eng::Entity apacheRotorObj; // was ApacheRotorObj
 };
 
 struct Sfx {
-	int hissSfx = 0; // was HissSFX
-	int buttonSfx = 0; // was ButtonSFX
-	int explosionSfx = 0; // was ExplosionSFX
-	bbArray<int> radioChn; // was RadioCHN
+	audio::SoundId hissSfx; // was HissSFX
+	audio::SoundId buttonSfx; // was ButtonSFX
+	audio::SoundId explosionSfx; // was ExplosionSFX
+	bbArray<eng::Channel> radioChn; // was RadioCHN
 	// ----------------------------------------------  Sounds -----------------------------------------------------
-	bbVec<int, 11> tempSounds; // was TempSounds
-	int tempSoundChn = 0; // was TempSoundCHN
+	bbVec<audio::SoundId, 11> tempSounds; // was TempSounds
+	eng::Channel tempSoundChn; // was TempSoundCHN
 	int tempSoundIndex = 0; // was TempSoundIndex
-	bbArray<int> openDoorSfx; // was OpenDoorSFX
-	bbArray<int> closeDoorSfx; // was CloseDoorSFX
-	int keyCardSfx1 = 0; // was KeyCardSFX1
-	int keyCardSfx2 = 0; // was KeyCardSFX2
-	int buttonSfx2 = 0; // was ButtonSFX2
-	int scannerSfx1 = 0; // was ScannerSFX1
-	int scannerSfx2 = 0; // was ScannerSFX2
-	int openDoorFastSfx = 0; // was OpenDoorFastSFX
-	int cautionSfx = 0; // was CautionSFX
-	int nuclearSirenSfx = 0; // was NuclearSirenSFX
-	int cameraSfx = 0; // was CameraSFX
-	int stoneDragSfx = 0; // was StoneDragSFX
-	int gunshotSfx = 0; // was GunshotSFX
-	int gunshot2Sfx = 0; // was Gunshot2SFX
-	int gunshot3Sfx = 0; // was Gunshot3SFX
-	int bullethitSfx = 0; // was BullethitSFX
-	int teslaIdleSfx = 0; // was TeslaIdleSFX
-	int teslaActivateSfx = 0; // was TeslaActivateSFX
-	int teslaPowerUpSfx = 0; // was TeslaPowerUpSFX
-	int magnetUpSfx = 0; // was MagnetUpSFX
-	int magnetDownSfx = 0; // was MagnetDownSFX
-	int femurBreakerSfx = 0; // was FemurBreakerSFX
-	int endBreathChn = 0; // was EndBreathCHN
-	int endBreathSfx = 0; // was EndBreathSFX
-	bbArray<int> decaySfx; // was DecaySFX
-	int burstSfx = 0; // was BurstSFX
-	bbArray<int> rustleSfx; // was RustleSFX
-	int use914Sfx = 0; // was Use914SFX
-	int death914Sfx = 0; // was Death914SFX
-	bbArray<int> dripSfx; // was DripSFX
-	int leverSfx = 0; // was LeverSFX
-	int lightSfx = 0; // was LightSFX
-	int buttGhostSfx = 0; // was ButtGhostSFX
-	bbArray<int> radioSfx; // was RadioSFX
-	int radioSquelch = 0; // was RadioSquelch
-	int radioStatic = 0; // was RadioStatic
-	int radioBuzz = 0; // was RadioBuzz
-	int elevatorBeepSfx = 0; // was ElevatorBeepSFX
-	int elevatorMoveSfx = 0; // was ElevatorMoveSFX
-	bbArray<int> pickSfx; // was PickSFX
+	bbArray<audio::SoundId> openDoorSfx; // was OpenDoorSFX
+	bbArray<audio::SoundId> closeDoorSfx; // was CloseDoorSFX
+	audio::SoundId keyCardSfx1; // was KeyCardSFX1
+	audio::SoundId keyCardSfx2; // was KeyCardSFX2
+	audio::SoundId buttonSfx2; // was ButtonSFX2
+	audio::SoundId scannerSfx1; // was ScannerSFX1
+	audio::SoundId scannerSfx2; // was ScannerSFX2
+	audio::SoundId openDoorFastSfx; // was OpenDoorFastSFX
+	audio::SoundId cautionSfx; // was CautionSFX
+	audio::SoundId nuclearSirenSfx; // was NuclearSirenSFX
+	audio::SoundId cameraSfx; // was CameraSFX
+	audio::SoundId stoneDragSfx; // was StoneDragSFX
+	audio::SoundId gunshotSfx; // was GunshotSFX
+	audio::SoundId gunshot2Sfx; // was Gunshot2SFX
+	audio::SoundId gunshot3Sfx; // was Gunshot3SFX
+	audio::SoundId bullethitSfx; // was BullethitSFX
+	audio::SoundId teslaIdleSfx; // was TeslaIdleSFX
+	audio::SoundId teslaActivateSfx; // was TeslaActivateSFX
+	audio::SoundId teslaPowerUpSfx; // was TeslaPowerUpSFX
+	audio::SoundId magnetUpSfx; // was MagnetUpSFX
+	audio::SoundId magnetDownSfx; // was MagnetDownSFX
+	audio::SoundId femurBreakerSfx; // was FemurBreakerSFX
+	eng::Channel endBreathChn; // was EndBreathCHN
+	eng::Sound endBreathSfx; // was EndBreathSFX
+	bbArray<audio::SoundId> decaySfx; // was DecaySFX
+	audio::SoundId burstSfx; // was BurstSFX
+	bbArray<audio::SoundId> rustleSfx; // was RustleSFX
+	audio::SoundId use914Sfx; // was Use914SFX
+	audio::SoundId death914Sfx; // was Death914SFX
+	bbArray<audio::SoundId> dripSfx; // was DripSFX
+	audio::SoundId leverSfx; // was LeverSFX
+	audio::SoundId lightSfx; // was LightSFX
+	audio::SoundId buttGhostSfx; // was ButtGhostSFX
+	bbArray<audio::SoundId> radioSfx; // was RadioSFX
+	audio::SoundId radioSquelch; // was RadioSquelch
+	audio::SoundId radioStatic; // was RadioStatic
+	audio::SoundId radioBuzz; // was RadioBuzz
+	audio::SoundId elevatorBeepSfx; // was ElevatorBeepSFX
+	audio::SoundId elevatorMoveSfx; // was ElevatorMoveSFX
+	bbArray<audio::SoundId> pickSfx; // was PickSFX
 	bbArray<int> ambientSfxAmount; // was AmbientSFXAmount
-	bbArray<int> ambientSfx; // was AmbientSFX
-	bbArray<int> oldManSfx; // was OldManSFX
-	bbArray<int> scp173Sfx; // was Scp173SFX
-	bbArray<int> horrorSfx; // was HorrorSFX
-	bbArray<int> introSfx; // was IntroSFX
+	bbArray<audio::SoundId> ambientSfx; // was AmbientSFX
+	bbArray<audio::SoundId> oldManSfx; // was OldManSFX
+	bbArray<audio::SoundId> scp173Sfx; // was Scp173SFX
+	bbArray<audio::SoundId> horrorSfx; // was HorrorSFX
+	bbArray<audio::SoundId> introSfx; // was IntroSFX
 	// IntroSFX(13) = LoadSound_Strict("SFX\intro\shoot1.ogg")
 	// IntroSFX(14) = LoadSound_Strict("SFX\intro\shoot2.ogg")
-	bbArray<int> alarmSfx; // was AlarmSFX
-	int heartBeatSfx = 0; // was HeartBeatSFX
-	int vomitSfx = 0; // was VomitSFX
-	bbArray<int> breathSfx; // was BreathSFX
-	int breathChn = 0; // was BreathCHN
-	bbArray<int> neckSnapSfx; // was NeckSnapSFX
-	bbArray<int> damageSfx; // was DamageSFX
-	bbArray<int> mtfSfx; // was MTFSFX
-	bbArray<int> coughSfx; // was CoughSFX
-	int coughChn = 0; // was CoughCHN
-	int vomitChn = 0; // was VomitCHN
-	int machineSfx = 0; // was MachineSFX
-	int apacheSfx = 0; // was ApacheSFX
+	bbArray<audio::SoundId> alarmSfx; // was AlarmSFX
+	audio::SoundId heartBeatSfx; // was HeartBeatSFX
+	audio::SoundId vomitSfx; // was VomitSFX
+	bbArray<audio::SoundId> breathSfx; // was BreathSFX
+	eng::Channel breathChn; // was BreathCHN
+	bbArray<audio::SoundId> neckSnapSfx; // was NeckSnapSFX
+	bbArray<audio::SoundId> damageSfx; // was DamageSFX
+	bbArray<audio::SoundId> mtfSfx; // was MTFSFX
+	bbArray<audio::SoundId> coughSfx; // was CoughSFX
+	eng::Channel coughChn; // was CoughCHN
+	eng::Channel vomitChn; // was VomitCHN
+	audio::SoundId machineSfx; // was MachineSFX
+	audio::SoundId apacheSfx; // was ApacheSFX
 	// (normal/metal, walk/run, id)
-	bbArray<int> stepSfx; // was StepSFX
-	bbArray<int> step2Sfx; // was Step2SFX
+	bbArray<audio::SoundId> stepSfx; // was StepSFX
+	bbArray<audio::SoundId> step2Sfx; // was Step2SFX
 };
 
 struct MusicState {

@@ -1410,7 +1410,7 @@ void DrawMapCreatorTooltip(int x, int y, int width, int height, std::string mapn
 
 void ChangeMenu_TestIMG(std::string change) {
 	if (Menu_TestIMG != 0) FreeImage(Menu_TestIMG);
-	AmbientLightRoomTex = CreateTexture(2, 2, 257);
+	AmbientLightRoomTex = eng::CreateTexture(2, 2, 257);
 	TextureBlend(AmbientLightRoomTex, 5);
 	SetBuffer(TextureBuffer(AmbientLightRoomTex));
 	ClsColor(0, 0, 0);
@@ -1420,7 +1420,7 @@ void ChangeMenu_TestIMG(std::string change) {
 	ScaleImage(Menu_TestIMG, MenuScale, MenuScale);
 	MaskImage(Menu_TestIMG, 255, 0, 255);
 	FreeTexture(AmbientLightRoomTex);
-	AmbientLightRoomTex = 0;
+	AmbientLightRoomTex = {};
 
 	CurrMenu_TestIMG = change;
 }

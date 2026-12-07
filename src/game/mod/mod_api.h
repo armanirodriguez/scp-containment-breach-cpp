@@ -16,7 +16,8 @@
 // nothing: the mod logs it (ctx.log) and goes on without that entry.
 //
 // game.h declares the whole game: Game (game()), Registries and the Def types of the content, core::Ref and
-// core::each (core/blitz.h), the Blitz commands (bbapi.h), and ModSaveHooks for the mod's data in the sidecar of
+// core::each (core/blitz.h), the Blitz commands (bbapi.h) and their typed facade (eng/api.h, with the handle types
+// of eng/handles.h), and ModSaveHooks for the mod's data in the sidecar of
 // saves (mod/mod_manager.h). The names are today's: the API is unstable until the old global names are gone (M48).
 #include "game.h"
 

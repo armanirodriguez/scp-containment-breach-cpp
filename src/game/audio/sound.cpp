@@ -33,7 +33,7 @@ void AutoReleaseSounds() {
 	}
 }
 
-int PlaySound_Strict(int sndHandle) {
+eng::Channel PlaySound_Strict(int sndHandle) {
 	int i = 0;
 	bbRef<Sound> snd = bbObject<Sound>(sndHandle);
 	if (snd != nullptr) {
@@ -64,7 +64,7 @@ int PlaySound_Strict(int sndHandle) {
 					}
 					ChannelVolume(snd->channels[i], SFXVolume);
 					snd->releaseTime = MilliSecs2() + 5000; // release after 5 seconds
-					return snd->channels[i];
+					return eng::Channel(snd->channels[i]);
 				}
 			} else {
 				if (snd->internalHandle == 0) {
@@ -91,15 +91,15 @@ int PlaySound_Strict(int sndHandle) {
 				}
 				ChannelVolume(snd->channels[i], SFXVolume);
 				snd->releaseTime = MilliSecs2() + 5000; // release after 5 seconds
-				return snd->channels[i];
+				return eng::Channel(snd->channels[i]);
 			}
 		}
 	}
 
-	return 0;
+	return {};
 }
 
-int LoadSound_Strict(std::string file) {
+audio::SoundId LoadSound_Strict(std::string file) {
 	bbRef<Sound> snd = bbNew<Sound>();
 	snd->name = file;
 	snd->internalHandle = 0;
@@ -110,7 +110,7 @@ int LoadSound_Strict(std::string file) {
 		}
 	}
 
-	return bbHandle(snd);
+	return audio::SoundId(bbHandle(snd));
 }
 
 void FreeSound_Strict(int sndHandle) {
@@ -316,7 +316,7 @@ int LoadTempSound(std::string file) {
 	int TempSound = 0;
 	if (TempSounds[TempSoundIndex] != 0) FreeSound_Strict(TempSounds[TempSoundIndex]);
 	TempSound = LoadSound_Strict(file);
-	TempSounds[TempSoundIndex] = TempSound;
+	TempSounds[TempSoundIndex] = audio::SoundId(TempSound);
 
 	TempSoundIndex = (TempSoundIndex + 1) % 10;
 
@@ -476,7 +476,7 @@ void KillSounds() {
 	for (i = 0; i <= 9; i++) {
 		if (TempSounds[i] != 0) {
 			FreeSound_Strict(TempSounds[i]);
-			TempSounds[i] = 0;
+			TempSounds[i] = {};
 		}
 	}
 	for (core::Ref<Event> e : core::each<Event>()) {
