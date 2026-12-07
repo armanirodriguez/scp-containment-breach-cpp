@@ -146,7 +146,7 @@ static void fillGateaentrance(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[0]->open = 1;
 	PositionEntity(r->RoomDoors[0]->buttons[1], r->x + 688.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[1], 1), r->z + 368.0f * RoomScale, 1);
 	PositionEntity(r->RoomDoors[0]->buttons[0], r->x + 784.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[0], 1), r->z + 656.0f * RoomScale, 1);
-	r->Objects[0] = CreatePivot();
+	r->Objects[0] = eng::CreatePivot();
 	PositionEntity(r->Objects[0], r->x + 1048.0f * RoomScale, 0.0f, r->z + 512.0f * RoomScale, 1);
 	EntityParent(r->Objects[0], r->obj);
 
@@ -173,24 +173,24 @@ static void fillExit1(bbRef<Room> &r, Game &g, FillScratch &s) {
 	PositionEntity(r->RoomDoors[4]->buttons[0], r->x, 7.0f, r->z, 1);
 
 	// k?yt?v?n takaosa
-	r->Objects[3] = CreatePivot();
+	r->Objects[3] = eng::CreatePivot();
 	PositionEntity(r->Objects[3], r->x - 7680.0f * RoomScale, 10992.0f * RoomScale, r->z - 27048.0f * RoomScale, 1);
 	EntityParent(r->Objects[3], r->obj);
 
 	// oikean puolen watchpoint 1
-	r->Objects[4] = CreatePivot();
+	r->Objects[4] = eng::CreatePivot();
 	PositionEntity(r->Objects[4], r->x + 5203.36f * RoomScale, 12128.0f * RoomScale, r->z - 1739.19f * RoomScale, 1);
 	EntityParent(r->Objects[4], r->obj);
 	// oikean puolen watchpoint 2
-	r->Objects[5] = CreatePivot();
+	r->Objects[5] = eng::CreatePivot();
 	PositionEntity(r->Objects[5], r->x + 4363.02f * RoomScale, 10536.0f * RoomScale, r->z + 2766.16f * RoomScale, 1);
 	EntityParent(r->Objects[5], r->obj);
 	// vasemman puolen watchpoint 1
-	r->Objects[6] = CreatePivot();
+	r->Objects[6] = eng::CreatePivot();
 	PositionEntity(r->Objects[6], r->x + 5192.0f * RoomScale, 12192.0f * RoomScale, r->z - 1760.0f * RoomScale, 1);
 	EntityParent(r->Objects[6], r->obj);
 	// vasemman puolen watchpoint 2
-	r->Objects[7] = CreatePivot();
+	r->Objects[7] = eng::CreatePivot();
 	PositionEntity(r->Objects[7], r->x + 5192.0f * RoomScale, 12192.0f * RoomScale, r->z - 4352.0f * RoomScale, 1);
 	EntityParent(r->Objects[7], r->obj);
 
@@ -200,7 +200,7 @@ static void fillExit1(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[0]->open = 1;
 	MoveEntity(r->RoomDoors[0]->buttons[0], 0.0f, 0.0f, 22.0f * RoomScale);
 	MoveEntity(r->RoomDoors[0]->buttons[1], 0.0f, 0.0f, 22.0f * RoomScale);
-	r->Objects[8] = CreatePivot();
+	r->Objects[8] = eng::CreatePivot();
 	PositionEntity(r->Objects[8], r->x + 720.0f * RoomScale, 0.0f, r->z + 1744.0f * RoomScale, 1);
 	EntityParent(r->Objects[8], r->obj);
 
@@ -210,7 +210,7 @@ static void fillExit1(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[1]->open = 0;
 	MoveEntity(r->RoomDoors[1]->buttons[0], 0.0f, 0.0f, 22.0f * RoomScale);
 	MoveEntity(r->RoomDoors[1]->buttons[1], 0.0f, 0.0f, 22.0f * RoomScale);
-	r->Objects[9] = CreatePivot();
+	r->Objects[9] = eng::CreatePivot();
 	PositionEntity(r->Objects[9], r->x - 5424.0f * RoomScale, 10784.0f * RoomScale, r->z - 1068.0f * RoomScale, 1);
 	EntityParent(r->Objects[9], r->obj);
 
@@ -223,12 +223,12 @@ static void fillExit1(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[3]->open = 0;
 
 	// walkway
-	r->Objects[10] = CreatePivot();
+	r->Objects[10] = eng::CreatePivot();
 	PositionEntity(r->Objects[10], r->x + 4352.0f * RoomScale, 10778.0f * RoomScale, r->z + 1344.0f * RoomScale, 1);
 	EntityParent(r->Objects[10], r->obj);
 
 	// "682"
-	r->Objects[11] = CreatePivot();
+	r->Objects[11] = eng::CreatePivot();
 	PositionEntity(r->Objects[11], r->x + 2816.0f * RoomScale, 11024.0f * RoomScale, r->z - 2816.0f * RoomScale, 1);
 	EntityParent(r->Objects[11], r->obj);
 
@@ -244,42 +244,42 @@ static void fillExit1(bbRef<Room> &r, Game &g, FillScratch &s) {
 	d->AutoClose = 0;
 	d->open = 0;
 
-	r->Objects[14] = CreatePivot();
+	r->Objects[14] = eng::CreatePivot();
 	PositionEntity(r->Objects[14], r->x + 3536.0f * RoomScale, 10256.0f * RoomScale, r->z + 5512.0f * RoomScale, 1);
 	EntityParent(r->Objects[14], r->obj);
-	r->Objects[15] = CreatePivot();
+	r->Objects[15] = eng::CreatePivot();
 	PositionEntity(r->Objects[15], r->x + 3536.0f * RoomScale, 10256.0f * RoomScale, r->z + 5824.0f * RoomScale, 1);
 	EntityParent(r->Objects[15], r->obj);
-	r->Objects[16] = CreatePivot();
+	r->Objects[16] = eng::CreatePivot();
 	PositionEntity(r->Objects[16], r->x + 3856.0f * RoomScale, 10256.0f * RoomScale, r->z + 5512.0f * RoomScale, 1);
 	EntityParent(r->Objects[16], r->obj);
-	r->Objects[17] = CreatePivot();
+	r->Objects[17] = eng::CreatePivot();
 	PositionEntity(r->Objects[17], r->x + 3856.0f * RoomScale, 10256.0f * RoomScale, r->z + 5824.0f * RoomScale, 1);
 	EntityParent(r->Objects[17], r->obj);
 
 	// MTF:n spawnpoint
-	r->Objects[18] = CreatePivot();
+	r->Objects[18] = eng::CreatePivot();
 	// PositionEntity(r\Objects[18], r\x+3727.0*RoomScale, 10066.0*RoomScale, r\z+6623.0*RoomScale, True)
 	PositionEntity(r->Objects[18], r->x + 3250.0f * RoomScale, 9896.0f * RoomScale, r->z + 6623.0f * RoomScale, 1);
 	EntityParent(r->Objects[18], r->obj);
 
 	// piste johon helikopterit pakenee nukea
-	r->Objects[19] = CreatePivot();
+	r->Objects[19] = eng::CreatePivot();
 	PositionEntity(r->Objects[19], r->x + 3808.0f * RoomScale, 12320.0f * RoomScale, r->z - 13568.0f * RoomScale, 1);
 	EntityParent(r->Objects[19], r->obj);
 }
 
 static void fillRoom2toilets(bbRef<Room> &r, Game &g, FillScratch &s) {
-	r->Objects[0] = CreatePivot();
+	r->Objects[0] = eng::CreatePivot();
 	PositionEntity(r->Objects[0], r->x + 1040.0f * RoomScale, 192.0f * RoomScale, r->z);
 	EntityParent(r->Objects[0], r->obj);
 
-	r->Objects[1] = CreatePivot();
+	r->Objects[1] = eng::CreatePivot();
 	// PositionEntity(r\Objects[1], r\x + 1270.0*RoomScale, 0.5, r\z+570.0*RoomScale)
 	PositionEntity(r->Objects[1], r->x + 1530.0f * RoomScale, 0.5f, r->z + 512.0f * RoomScale);
 	EntityParent(r->Objects[1], r->obj);
 
-	r->Objects[2] = CreatePivot();
+	r->Objects[2] = eng::CreatePivot();
 	PositionEntity(r->Objects[2], r->x + 1535.0f * RoomScale, r->y + 150.0f * RoomScale, r->z + 512.0f * RoomScale);
 	EntityParent(r->Objects[2], r->obj);
 }
@@ -358,7 +358,7 @@ static void fillRoom2poffices2(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[0] = CreateDoor(r->zone, r->x - 432.0f * RoomScale, 0.0f, r->z, 90.0f, r, 0, 0, 0, "1234");
 	PositionEntity(r->RoomDoors[0]->buttons[0], r->x - 416.0f * RoomScale, EntityY(r->RoomDoors[0]->buttons[0], 1), r->z + 176.0f * RoomScale, 1);
 	FreeEntity(r->RoomDoors[0]->buttons[1]);
-	r->RoomDoors[0]->buttons[1] = 0;
+	r->RoomDoors[0]->buttons[1] = {};
 	r->RoomDoors[0]->AutoClose = 0;
 	r->RoomDoors[0]->open = 0;
 	r->RoomDoors[0]->locked = 1;
@@ -680,9 +680,9 @@ static void fillRoom3gw(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[1]->locked = 1;
 	r->RoomDoors[1]->MTFClose = 0;
 	FreeEntity(r->RoomDoors[1]->obj2);
-	r->RoomDoors[1]->obj2 = 0;
+	r->RoomDoors[1]->obj2 = {};
 
-	r->Objects[0] = CreatePivot();
+	r->Objects[0] = eng::CreatePivot();
 	PositionEntity(r->Objects[0], r->x - 48.0f * RoomScale, 128.0f * RoomScale, r->z + 320.0f * RoomScale);
 	EntityParent(r->Objects[0], r->obj);
 
@@ -704,7 +704,7 @@ static void fillRoom3offices(bbRef<Room> &r, Game &g, FillScratch &s) {
 	PositionEntity(d->buttons[0], r->x + 892.0f * RoomScale, EntityY(d->buttons[0], 1), r->z + 224.0f * RoomScale, 1);
 	PositionEntity(d->buttons[1], r->x + 892.0f * RoomScale, EntityY(d->buttons[1], 1), r->z + 255.0f * RoomScale, 1);
 	FreeEntity(d->obj2);
-	d->obj2 = 0;
+	d->obj2 = {};
 
 	r->Objects[0] = LoadMesh_Strict("GFX\\map\\room3offices_hb.b3d", r->obj);
 	EntityPickMode(r->Objects[0], 2);

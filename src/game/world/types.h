@@ -132,8 +132,8 @@ struct DevilEmitter : bbObj {
 
 // ---- Main.bb
 struct Door : bbObj {
-	int obj = 0, obj2 = 0, frameobj = 0;
-	bbVec<int, 3> buttons;
+	eng::Entity obj, obj2, frameobj;
+	bbVec<eng::Entity, 3> buttons;
 	int locked = 0, open = 0, angle = 0;
 	float openstate = 0.0f;
 	int fastopen = 0;
@@ -147,7 +147,7 @@ struct Door : bbObj {
 
 	float dist = 0.0f;
 
-	int SoundCHN = 0;
+	eng::Channel SoundCHN;
 
 	std::string Code;
 
@@ -165,7 +165,7 @@ struct Door : bbObj {
 	int MTFClose = 0; // Blitz3D ignores the Field initialiser "= 1"
 	int NPCCalledElevator = 0; // Blitz3D ignores the Field initialiser "= 0"
 
-	int DoorHitOBJ = 0;
+	eng::Entity DoorHitOBJ;
 };
 
 // ---- MapSystem.bb
@@ -208,7 +208,8 @@ struct Forest : bbObj {
 	int ID = 0;
 };
 struct RoomTemplate : bbObj {
-	int obj = 0, id = 0;
+	eng::Entity obj;
+	int id = 0;
 	std::string objPath;
 
 	bbVec<int, 6> zone;
@@ -225,7 +226,7 @@ struct RoomTemplate : bbObj {
 	int DisableDecals = 0;
 
 	int TempTriggerboxAmount = 0;
-	bbVec<int, 129> TempTriggerbox;
+	bbVec<eng::Entity, 129> TempTriggerbox;
 	bbVec<std::string, 129> TempTriggerboxName;
 
 	int UseLightCones = 0;
@@ -241,30 +242,30 @@ struct Room : bbObj {
 
 	int found = 0;
 
-	int obj = 0;
+	eng::Entity obj;
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	int angle = 0;
 	bbRef<RoomTemplate> roomTemplate;
 
 	float dist = 0.0f;
 
-	int SoundCHN = 0;
+	eng::Channel SoundCHN;
 
 	bbRef<DrawPortal> dp;
 	bbRef<Forest> fr;
 
 	bbVec<int, 9> SoundEmitter;
-	bbVec<int, 9> SoundEmitterObj;
+	bbVec<eng::Entity, 9> SoundEmitterObj;
 	bbVec<float, 9> SoundEmitterRange;
-	bbVec<int, 9> SoundEmitterCHN;
+	bbVec<eng::Channel, 9> SoundEmitterCHN;
 
-	bbVec<int, 33> Lights;
+	bbVec<eng::Light, 33> Lights;
 	bbVec<float, 33> LightIntensity;
 
-	bbVec<int, 33> LightSprites;
+	bbVec<eng::Entity, 33> LightSprites;
 
-	bbVec<int, 31> Objects;
-	bbVec<int, 12> Levers;
+	bbVec<eng::Entity, 31> Objects;
+	bbVec<eng::Entity, 12> Levers;
 	bbVec<bbRef<Door>, 8> RoomDoors;
 	bbVec<bbRef<Npc>, 13> NPC;
 	bbRef<Grid> grid;
@@ -272,24 +273,24 @@ struct Room : bbObj {
 	bbVec<bbRef<Room>, 5> Adjacent;
 	bbVec<bbRef<Door>, 5> AdjDoor;
 
-	bbVec<int, 11> NonFreeAble;
-	bbVec<int, 11> Textures;
+	bbVec<eng::Surface, 11> NonFreeAble;
+	bbVec<eng::Texture, 11> Textures;
 
 	int MaxLights = 0; // Blitz3D ignores the Field initialiser "= 0"
 	bbVec<int, 33> LightSpriteHidden;
-	bbVec<int, 33> LightSpritesPivot;
-	bbVec<int, 33> LightSprites2;
+	bbVec<eng::Entity, 33> LightSpritesPivot;
+	bbVec<eng::Entity, 33> LightSprites2;
 	bbVec<int, 33> LightHidden;
 	bbVec<int, 33> LightFlicker;
 	bbVec<int, 2> AlarmRotor;
 	bbVec<int, 2> AlarmRotorLight;
 	int TriggerboxAmount = 0;
-	bbVec<int, 129> Triggerbox;
+	bbVec<eng::Entity, 129> Triggerbox;
 	bbVec<std::string, 129> TriggerboxName;
 	float MaxWayPointY = 0.0f;
 	bbVec<float, 33> LightR, LightG, LightB;
-	bbVec<int, 33> LightCone;
-	bbVec<int, 33> LightConeSpark;
+	bbVec<eng::Entity, 33> LightCone;
+	bbVec<eng::Entity, 33> LightConeSpark;
 	bbVec<float, 33> LightConeSparkTimer;
 
 	float MinX = 0.0f, MinY = 0.0f, MinZ = 0.0f;

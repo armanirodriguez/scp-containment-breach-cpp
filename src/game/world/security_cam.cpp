@@ -386,7 +386,7 @@ void FindAndDeleteFakeMonitor(bbRef<Room> r, float x, float y, float z, int Amou
 				if (bbEq(EntityY(r->Objects[i], 1), y)) {
 					if (bbEq(EntityZ(r->Objects[i], 1), z)) {
 						FreeEntity(r->Objects[i]);
-						r->Objects[i] = 0;
+						r->Objects[i] = {};
 						DebugLog("Deleted Fake Monitor: " + bbStr(i));
 						break;
 					}

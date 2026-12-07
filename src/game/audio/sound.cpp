@@ -267,7 +267,7 @@ void UpdateStreamSoundOrigin(int streamHandle, int cam, int entity, float range,
 
 // --------------------------------------- music & sounds ----------------------------------------------
 
-int PlaySound2(int SoundHandle, int cam, int entity, float range, float volume) {
+eng::Channel PlaySound2(int SoundHandle, int cam, int entity, float range, float volume) {
 	range = Max(range, 1.0f);
 	int soundchn = 0;
 
@@ -282,10 +282,10 @@ int PlaySound2(int SoundHandle, int cam, int entity, float range, float volume) 
 		}
 	}
 
-	return soundchn;
+	return eng::Channel(soundchn);
 }
 
-int LoopSound2(int SoundHandle, int Chn, int cam, int entity, float range, float volume) {
+eng::Channel LoopSound2(int SoundHandle, int Chn, int cam, int entity, float range, float volume) {
 	range = Max(range, 1.0f);
 
 	if (volume > 0.0f) {
@@ -309,7 +309,7 @@ int LoopSound2(int SoundHandle, int Chn, int cam, int entity, float range, float
 		}
 	}
 
-	return Chn;
+	return eng::Channel(Chn);
 }
 
 int LoadTempSound(std::string file) {

@@ -755,7 +755,7 @@ void startLoadedGame() {
 	for (core::Ref<RoomTemplate> rt : core::each<RoomTemplate>()) {
 		if (rt->obj != 0) {
 			FreeEntity(rt->obj);
-			rt->obj = 0;
+			rt->obj = {};
 		}
 	}
 
@@ -766,7 +766,7 @@ void startLoadedGame() {
 		if (e->EventName == "dimension1499") {
 			if (bbEq(e->EventState, 2.0f)) {
 				DrawLoading(91);
-				e->room->Objects[0] = CreatePlane();
+				e->room->Objects[0] = eng::CreatePlane();
 				int planetex = LoadTexture_Strict("GFX\\map\\dimension1499\\grit3.jpg");
 				EntityTexture(e->room->Objects[0], planetex);
 				FreeTexture(planetex);

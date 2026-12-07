@@ -444,7 +444,7 @@ static EventFlow updateTestroom173(bbRef<Event> &e, Game &g, EventScratch &s) {
 			} else {
 				if (e->room->Objects[2] == 0) {
 					int Glasstex = LoadTexture_Strict("GFX\\map\\glass.png", 1 + 2);
-					e->room->Objects[2] = CreateSprite();
+					e->room->Objects[2] = eng::CreateSprite();
 					EntityTexture(e->room->Objects[2], Glasstex);
 					SpriteViewMode(e->room->Objects[2], 2);
 					ScaleSprite(e->room->Objects[2], 182.0f * RoomScale * 0.5f, 192.0f * RoomScale * 0.5f);
@@ -476,7 +476,7 @@ static EventFlow updateTestroom173(bbRef<Event> &e, Game &g, EventScratch &s) {
 						} else {
 							PlaySound2(LoadTempSound("SFX\\General\\GlassBreak.ogg"), Camera, Curr173->obj);
 							FreeEntity(e->room->Objects[2]);
-							e->room->Objects[2] = 0;
+							e->room->Objects[2] = {};
 							PositionEntity(Curr173->Collider, EntityX(e->room->Objects[1], 1), 0.5f, EntityZ(e->room->Objects[1], 1));
 							ResetEntity(Curr173->Collider);
 							RemoveEvent(e);
@@ -739,7 +739,7 @@ static EventFlow updateCheckpoint(bbRef<Event> &e, Game &g, EventScratch &s) {
 				angle = WrapAngle(DeltaYaw(Collider, e->room->Objects[1]));
 				if (angle > 90.0f && angle < 270.0f) {
 					FreeEntity(e->room->Objects[1]);
-					e->room->Objects[1] = 0;
+					e->room->Objects[1] = {};
 					e->EventState3 = 5.0f;
 				}
 			}
@@ -2439,7 +2439,7 @@ static EventFlow update1048a(bbRef<Event> &e, Game &g, EventScratch &s) {
 
 					if (e->EventState3 > 1750.0f) {
 						FreeEntity(e->room->Objects[0]);
-						e->room->Objects[0] = 0;
+						e->room->Objects[0] = {};
 						RemoveEvent(e);
 					}
 				}

@@ -8,7 +8,7 @@ int AddLight(bbRef<Room> room, float x, float y, float z, int ltype, float range
 	if (room != nullptr) {
 		for (i = 0; i <= MaxRoomLights - 1; i++) {
 			if (room->Lights[i] == 0) {
-				room->Lights[i] = CreateLight(ltype);
+				room->Lights[i] = eng::CreateLight(ltype);
 				// room\LightDist[i] = range
 				LightRange(room->Lights[i], range);
 				LightColor(room->Lights[i], float(r), float(g), float(b));
@@ -17,7 +17,7 @@ int AddLight(bbRef<Room> room, float x, float y, float z, int ltype, float range
 
 				room->LightIntensity[i] = float(r + g + b) / 255.0f / 3.0f;
 
-				room->LightSprites[i] = CreateSprite();
+				room->LightSprites[i] = eng::CreateSprite();
 				PositionEntity(room->LightSprites[i], x, y, z);
 				ScaleSprite(room->LightSprites[i], 0.13f, 0.13f);
 				EntityTexture(room->LightSprites[i], LightSpriteTex(0));
@@ -25,12 +25,12 @@ int AddLight(bbRef<Room> room, float x, float y, float z, int ltype, float range
 
 				EntityParent(room->LightSprites[i], room->obj);
 
-				room->LightSpritesPivot[i] = CreatePivot();
+				room->LightSpritesPivot[i] = eng::CreatePivot();
 				EntityRadius(room->LightSpritesPivot[i], 0.05f);
 				PositionEntity(room->LightSpritesPivot[i], x, y, z);
 				EntityParent(room->LightSpritesPivot[i], room->obj);
 
-				room->LightSprites2[i] = CreateSprite();
+				room->LightSprites2[i] = eng::CreateSprite();
 				PositionEntity(room->LightSprites2[i], x, y, z);
 				ScaleSprite(room->LightSprites2[i], 0.6f, 0.6f);
 				EntityTexture(room->LightSprites2[i], LightSpriteTex(2));
@@ -285,7 +285,7 @@ void AddLightCones(bbRef<Room> room) {
 			EntityParent(room->LightCone[i], room->LightSpritesPivot[i]);
 
 			if (room->LightFlicker[i] > 4) {
-				room->LightConeSpark[i] = CreateSprite();
+				room->LightConeSpark[i] = eng::CreateSprite();
 				ScaleSprite(room->LightConeSpark[i], 1.0f, 1.0f);
 				EntityTexture(room->LightConeSpark[i], ParticleTextures(8));
 				SpriteViewMode(room->LightConeSpark[i], 2);

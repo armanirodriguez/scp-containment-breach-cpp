@@ -266,7 +266,7 @@ void Use294() {
 				}
 			}
 			Input294 = "";
-			PlayerRoom->SoundCHN = 0;
+			PlayerRoom->SoundCHN = {};
 		}
 	}
 }

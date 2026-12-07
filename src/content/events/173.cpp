@@ -472,9 +472,9 @@ static EventFlow update173(bbRef<Event> &e, Game &g, EventScratch &s) {
 					}
 
 					FreeEntity(e->room->Objects[9]);
-					e->room->Objects[9] = 0;
+					e->room->Objects[9] = {};
 					FreeEntity(e->room->Objects[10]);
-					e->room->Objects[10] = 0;
+					e->room->Objects[10] = {};
 
 					if (e->room->NPC[5] != nullptr) {
 						RemoveNPC(e->room->NPC[5]);

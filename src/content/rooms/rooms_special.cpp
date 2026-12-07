@@ -58,50 +58,50 @@ static void fillGatea(bbRef<Room> &r, Game &g, FillScratch &s) {
 			r->RoomDoors[1]->open = 0;
 			PositionEntity(r->RoomDoors[1]->buttons[0], r->x + 1584.0f * RoomScale, EntityY(r->RoomDoors[1]->buttons[0], 1), r->z + 80.0f * RoomScale, 1);
 			PositionEntity(r->RoomDoors[1]->buttons[1], r->x + 1456.0f * RoomScale, EntityY(r->RoomDoors[1]->buttons[1], 1), r->z - 208.0f * RoomScale, 1);
-			r2->Objects[1] = CreatePivot();
+			r2->Objects[1] = eng::CreatePivot();
 			PositionEntity(r2->Objects[1], r->x + 1848.0f * RoomScale, r->y + 240.0f * RoomScale, r->z - 64.0f * RoomScale, 1);
 			EntityParent(r2->Objects[1], r->obj);
 		}
 	}
 
 	// 106:n spawnpoint
-	r->Objects[3] = CreatePivot();
+	r->Objects[3] = eng::CreatePivot();
 	PositionEntity(r->Objects[3], r->x + 1216.0f * RoomScale, r->y, r->z + 2112.0f * RoomScale, 1);
 	EntityParent(r->Objects[3], r->obj);
 
 	// sillan loppup??
-	r->Objects[4] = CreatePivot();
+	r->Objects[4] = eng::CreatePivot();
 	PositionEntity(r->Objects[4], r->x, r->y + 96.0f * RoomScale, r->z + 6400.0f * RoomScale, 1);
 	EntityParent(r->Objects[4], r->obj);
 
 	// vartiotorni 1
-	r->Objects[5] = CreatePivot();
+	r->Objects[5] = eng::CreatePivot();
 	PositionEntity(r->Objects[5], r->x + 1784.0f * RoomScale, r->y + 2124.0f * RoomScale, r->z + 4512.0f * RoomScale, 1);
 	EntityParent(r->Objects[5], r->obj);
 
 	// vartiotorni 2
-	r->Objects[6] = CreatePivot();
+	r->Objects[6] = eng::CreatePivot();
 	PositionEntity(r->Objects[6], r->x - 5048.0f * RoomScale, r->y + 1912.0f * RoomScale, r->z + 4656.0f * RoomScale, 1);
 	EntityParent(r->Objects[6], r->obj);
 
 	// sillan takareuna
-	r->Objects[7] = CreatePivot();
+	r->Objects[7] = eng::CreatePivot();
 	PositionEntity(r->Objects[7], r->x + 1824.0f * RoomScale, r->y + 224.0f * RoomScale, r->z + 7056.0f * RoomScale, 1);
 	EntityParent(r->Objects[7], r->obj);
 
 	// sillan takareuna2
-	r->Objects[8] = CreatePivot();
+	r->Objects[8] = eng::CreatePivot();
 	PositionEntity(r->Objects[8], r->x - 1824.0f * RoomScale, r->y + 224.0f * RoomScale, r->z + 7056.0f * RoomScale, 1);
 	EntityParent(r->Objects[8], r->obj);
 
 	// "valopyssy"
-	r->Objects[9] = CreatePivot();
+	r->Objects[9] = eng::CreatePivot();
 	PositionEntity(r->Objects[9], r->x + 2624.0f * RoomScale, r->y + 992.0f * RoomScale, r->z + 6157.0f * RoomScale, 1);
 	EntityParent(r->Objects[9], r->obj);
 	// objects[10] = valopyssyn yl?osa
 
 	// tunnelin loppu
-	r->Objects[11] = CreatePivot();
+	r->Objects[11] = eng::CreatePivot();
 	PositionEntity(r->Objects[11], r->x - 4064.0f * RoomScale, r->y - 1248.0f * RoomScale, r->z - 1696.0f * RoomScale, 1);
 	EntityParent(r->Objects[11], r->obj);
 
@@ -207,9 +207,9 @@ static void fillEndroom(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[0]->AutoClose = 0;
 	r->RoomDoors[0]->open = 0;
 	FreeEntity(r->RoomDoors[0]->buttons[0]);
-	r->RoomDoors[0]->buttons[0] = 0;
+	r->RoomDoors[0]->buttons[0] = {};
 	FreeEntity(r->RoomDoors[0]->buttons[1]);
-	r->RoomDoors[0]->buttons[1] = 0;
+	r->RoomDoors[0]->buttons[1] = {};
 }
 
 static void fillEndroomc(bbRef<Room> &r, Game &g, FillScratch &s) {
@@ -223,19 +223,19 @@ static void fillEndroomc(bbRef<Room> &r, Game &g, FillScratch &s) {
 static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
 	bbRef<WayPoint> w;
 	bbRef<WayPoint> w2;
-	r->Objects[0] = CreatePivot();
+	r->Objects[0] = eng::CreatePivot();
 	PositionEntity(r->Objects[0], r->x - 114.0f * RoomScale, 0.0f, r->z);
 	EntityParent(r->Objects[0], r->obj);
 
-	r->Objects[1] = CreatePivot();
+	r->Objects[1] = eng::CreatePivot();
 	PositionEntity(r->Objects[1], r->x + 114.0f * RoomScale, 0.0f, r->z);
 	EntityParent(r->Objects[1], r->obj);
 
-	r->Objects[2] = CreatePivot();
+	r->Objects[2] = eng::CreatePivot();
 	PositionEntity(r->Objects[2], r->x, 0.0f, r->z);
 	EntityParent(r->Objects[2], r->obj);
 
-	r->Objects[3] = CreateSprite();
+	r->Objects[3] = eng::CreateSprite();
 	EntityTexture(r->Objects[3], TeslaTexture);
 	SpriteViewMode(r->Objects[3], 2);
 	// ScaleSprite (r\Objects[3],((512.0 * RoomScale)/2.0),((512.0 * RoomScale)/2.0))
@@ -254,7 +254,7 @@ static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
 	w2->connected[0] = w;
 	w2->dist[0] = w->dist[0];
 
-	r->Objects[4] = CreateSprite();
+	r->Objects[4] = eng::CreateSprite();
 	PositionEntity(r->Objects[4], r->x - 32.0f * RoomScale, 568.0f * RoomScale, r->z);
 	ScaleSprite(r->Objects[4], 0.03f, 0.03f);
 	EntityTexture(r->Objects[4], LightSpriteTex(1));
@@ -262,11 +262,11 @@ static void fillRoom2tesla(bbRef<Room> &r, Game &g, FillScratch &s) {
 	EntityParent(r->Objects[4], r->obj);
 	HideEntity(r->Objects[4]);
 
-	r->Objects[5] = CreatePivot();
+	r->Objects[5] = eng::CreatePivot();
 	PositionEntity(r->Objects[5], r->x, 0.0f, r->z - 800.0f * RoomScale);
 	EntityParent(r->Objects[5], r->obj);
 
-	r->Objects[6] = CreatePivot();
+	r->Objects[6] = eng::CreatePivot();
 	PositionEntity(r->Objects[6], r->x, 0.0f, r->z + 800.0f * RoomScale);
 	EntityParent(r->Objects[6], r->obj);
 
@@ -289,19 +289,19 @@ static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
 	int &i = s.i;
 	int xtemp = 0;
 	int ztemp = 0;
-	r->Objects[0] = CreatePivot();
+	r->Objects[0] = eng::CreatePivot();
 	PositionEntity(r->Objects[0], EntityX(r->obj) + 40.0f * RoomScale, 460.0f * RoomScale, EntityZ(r->obj) + 1072.0f * RoomScale);
-	r->Objects[1] = CreatePivot();
+	r->Objects[1] = eng::CreatePivot();
 	PositionEntity(r->Objects[1], EntityX(r->obj) - 80.0f * RoomScale, 100.0f * RoomScale, EntityZ(r->obj) + 526.0f * RoomScale);
-	r->Objects[2] = CreatePivot();
+	r->Objects[2] = eng::CreatePivot();
 	PositionEntity(r->Objects[2], EntityX(r->obj) - 128.0f * RoomScale, 100.0f * RoomScale, EntityZ(r->obj) + 320.0f * RoomScale);
 
-	r->Objects[3] = CreatePivot();
+	r->Objects[3] = eng::CreatePivot();
 	PositionEntity(r->Objects[3], EntityX(r->obj) + 660.0f * RoomScale, 100.0f * RoomScale, EntityZ(r->obj) + 526.0f * RoomScale);
-	r->Objects[4] = CreatePivot();
+	r->Objects[4] = eng::CreatePivot();
 	PositionEntity(r->Objects[4], EntityX(r->obj) + 700.0f * RoomScale, 100.0f * RoomScale, EntityZ(r->obj) + 320.0f * RoomScale);
 
-	r->Objects[5] = CreatePivot();
+	r->Objects[5] = eng::CreatePivot();
 	PositionEntity(r->Objects[5], EntityX(r->obj) + 1472.0f * RoomScale, 100.0f * RoomScale, EntityZ(r->obj) + 912.0f * RoomScale);
 
 	for (i = 0; i <= 5; i++) {
@@ -314,9 +314,9 @@ static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[1]->open = 0;
 
 	FreeEntity(r->RoomDoors[1]->buttons[0]);
-	r->RoomDoors[1]->buttons[0] = 0;
+	r->RoomDoors[1]->buttons[0] = {};
 	FreeEntity(r->RoomDoors[1]->buttons[1]);
-	r->RoomDoors[1]->buttons[1] = 0;
+	r->RoomDoors[1]->buttons[1] = {};
 
 	float tmp14 = Rnd(360.0f);
 	de = CreateDecal(Rand(4, 5), EntityX(r->Objects[5], 1), 0.002f, EntityZ(r->Objects[5], 1), 90.0f, tmp14, 0.0f);
@@ -344,9 +344,9 @@ static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[2]->open = 0;
 	r->RoomDoors[2]->locked = 1;
 	FreeEntity(r->RoomDoors[2]->buttons[0]);
-	r->RoomDoors[2]->buttons[0] = 0;
+	r->RoomDoors[2]->buttons[0] = {};
 	FreeEntity(r->RoomDoors[2]->buttons[1]);
-	r->RoomDoors[2]->buttons[1] = 0;
+	r->RoomDoors[2]->buttons[1] = {};
 
 	r->RoomDoors[3] = CreateDoor(r->zone, r->x - 2320.0f * RoomScale, 0.0f, r->z - 1248.0f * RoomScale, 90.0f, r, 1);
 	r->RoomDoors[3]->AutoClose = 0;
@@ -403,11 +403,11 @@ static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
 			EntityTexture(d->obj, tex);
 			d->locked = 1;
 			FreeEntity(d->obj2);
-			d->obj2 = 0;
+			d->obj2 = {};
 			FreeEntity(d->buttons[0]);
-			d->buttons[0] = 0;
+			d->buttons[0] = {};
 			FreeEntity(d->buttons[1]);
-			d->buttons[1] = 0;
+			d->buttons[1] = {};
 			d->DisableWaypoint = 1;
 		}
 		for (xtemp = 0; xtemp <= 4; xtemp++) {
@@ -415,11 +415,11 @@ static void fill173(bbRef<Room> &r, Game &g, FillScratch &s) {
 			EntityTexture(d->obj, tex);
 			d->locked = 1;
 			FreeEntity(d->obj2);
-			d->obj2 = 0;
+			d->obj2 = {};
 			FreeEntity(d->buttons[0]);
-			d->buttons[0] = 0;
+			d->buttons[0] = {};
 			FreeEntity(d->buttons[1]);
-			d->buttons[1] = 0;
+			d->buttons[1] = {};
 			d->DisableWaypoint = 1;
 
 			if (xtemp == 2 && ztemp == 1) r->RoomDoors[6] = d;
@@ -462,23 +462,23 @@ static void fillRoom2test1074(bbRef<Room> &r, Game &g, FillScratch &s) {
 	r->RoomDoors[2]->AutoClose = 0;
 	r->RoomDoors[3] = CreateDoor(r->zone, r->x + 672.0f * RoomScale, r->y, r->z, 0.0f, r, 0, 0);
 
-	r->Textures[0] = LoadTexture("GFX\\map\\1074tex0.jpg"); // blank texture (ripped from official article), seen when you put on 714
-	r->Textures[1] = LoadTexture("GFX\\map\\1074tex1.jpg"); // texture depicting subject D-9341 (the player)
+	r->Textures[0] = eng::LoadTexture("GFX\\map\\1074tex0.jpg"); // blank texture (ripped from official article), seen when you put on 714
+	r->Textures[1] = eng::LoadTexture("GFX\\map\\1074tex1.jpg"); // texture depicting subject D-9341 (the player)
 	TextureBlend(r->Textures[0], 5); // texture
 	TextureBlend(r->Textures[1], 5); // blends
 
 	it = CreateItem("Document SCP-1074", "paper", r->x + 300.0f * RoomScale, r->y + 20.0f * RoomScale, r->z + 671.0f * RoomScale);
 	EntityParent(it->collider, r->obj);
 
-	r->Objects[0] = CreatePivot(); // painting pivot: the player will be attracted when it sees this.
+	r->Objects[0] = eng::CreatePivot(); // painting pivot: the player will be attracted when it sees this.
 	PositionEntity(r->Objects[0], r->x + 835.0f * RoomScale, r->y + 165.0f * RoomScale, r->z + 540.0f * RoomScale, 1);
 	EntityParent(r->Objects[0], r->obj);
-	r->Objects[1] = CreatePivot(); // floor pivot: the player will walk to this point when it sees the painting pivot.
+	r->Objects[1] = eng::CreatePivot(); // floor pivot: the player will walk to this point when it sees the painting pivot.
 	PositionEntity(r->Objects[1], r->x + 835.0f * RoomScale, r->y + 10.0f * RoomScale, r->z + 300.0f * RoomScale, 1);
 	EntityParent(r->Objects[1], r->obj);
 	// Local sf,b,t,msh
 	msh = GetChild(r->obj, 2); // the second child is the rendered mesh
-	r->NonFreeAble[0] = GetSurface(msh, 1); // a failsafe if the correct surface isn't found
+	r->NonFreeAble[0] = eng::Surface(GetSurface(msh, 1)); // a failsafe if the correct surface isn't found
 	for (tempint = 1; tempint <= CountSurfaces(msh); tempint++) {
 		sf = GetSurface(msh, tempint);
 		b = GetSurfaceBrush(sf);
@@ -486,7 +486,7 @@ static void fillRoom2test1074(bbRef<Room> &r, Game &g, FillScratch &s) {
 		texname = StripPath(TextureName(t));
 		DebugLog("texname: " + texname);
 		if (Lower(texname) == "1074tex1.jpg") {
-			r->NonFreeAble[0] = sf; // the surface holding 1074's texture
+			r->NonFreeAble[0] = eng::Surface(sf); // the surface holding 1074's texture
 			FreeTexture(t);
 			FreeBrush(b);
 			break;
@@ -601,7 +601,7 @@ static void fillPocketdimension(bbRef<Room> &r, Game &g, FillScratch &s) {
 	PositionEntity(r->Objects[11], r->x, r->y, r->z + 64.0f, 1);
 
 	for (i = 1; i <= 8; i++) {
-		r->Objects[i - 1] = CopyEntity(hallway); // CopyMesh
+		r->Objects[i - 1] = eng::CopyEntity(eng::Entity(hallway)); // CopyMesh
 		ScaleEntity(r->Objects[i - 1], RoomScale, RoomScale, RoomScale);
 		angle = float(i - 1) * (360.0f / 8.0f);
 
@@ -651,17 +651,17 @@ static void fillPocketdimension(bbRef<Room> &r, Game &g, FillScratch &s) {
 	}
 
 	int OldManEyes = LoadTexture_Strict("GFX\\npcs\\oldmaneyes.jpg");
-	r->Objects[17] = CreateSprite();
+	r->Objects[17] = eng::CreateSprite();
 	ScaleSprite(r->Objects[17], 0.03f, 0.03f);
 	EntityTexture(r->Objects[17], OldManEyes);
 	EntityBlend(r->Objects[17], 3);
 	EntityFX(r->Objects[17], 1 + 8);
 	SpriteViewMode(r->Objects[17], 2);
 
-	r->Objects[18] = LoadTexture_Strict("GFX\\npcs\\pdplane.png", 1 + 2);
-	r->Objects[19] = LoadTexture_Strict("GFX\\npcs\\pdplaneeye.png", 1 + 2);
+	r->Objects[18] = eng::Entity(LoadTexture_Strict("GFX\\npcs\\pdplane.png", 1 + 2)); // a texture in an entity slot, as in the original
+	r->Objects[19] = eng::Entity(LoadTexture_Strict("GFX\\npcs\\pdplaneeye.png", 1 + 2)); // a texture in an entity slot, as in the original
 
-	r->Objects[20] = CreateSprite();
+	r->Objects[20] = eng::CreateSprite();
 	ScaleSprite(r->Objects[20], 8.0f, 8.0f);
 	EntityTexture(r->Objects[20], r->Objects[18]);
 	EntityOrder(r->Objects[20], 100);
@@ -678,7 +678,7 @@ static void fillDimension1499(bbRef<Room> &r, Game &g, FillScratch &s) {
 	EntityType(r->Levers[1], HIT_MAP);
 	EntityAlpha(r->Levers[1], 0.0f);
 
-	r->Levers[0] = CreatePivot();
+	r->Levers[0] = eng::CreatePivot();
 	PositionEntity(r->Levers[0], r->x + 205.0f * RoomScale, r->y + 200.0f * RoomScale, r->z + 2287.0f * RoomScale);
 	EntityParent(r->Levers[0], r->obj);
 }

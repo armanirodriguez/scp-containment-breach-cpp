@@ -386,7 +386,7 @@ static EventFlow updateRoom2tunnel(bbRef<Event> &e, Game &g, EventScratch &s) {
 									RemoveDoor(dr);
 								}
 								if (e->room->Objects[3] == 0) {
-									e->room->Objects[3] = tempInt2;
+									e->room->Objects[3] = eng::Entity(tempInt2);
 									PositionEntity(e->room->Objects[1], e->room->x + float(ix) * 2.0f, 8.0f, e->room->z + float(iy) * 2.0f, 1);
 								} else {
 									FreeEntity(tempInt2);
@@ -399,7 +399,7 @@ static EventFlow updateRoom2tunnel(bbRef<Event> &e, Game &g, EventScratch &s) {
 									RemoveDoor(dr);
 								}
 								if (e->room->Objects[5] == 0) {
-									e->room->Objects[5] = tempInt2;
+									e->room->Objects[5] = eng::Entity(tempInt2);
 									PositionEntity(e->room->Objects[0], e->room->x + float(ix) * 2.0f, 8.0f, e->room->z + float(iy) * 2.0f, 1);
 								} else {
 									FreeEntity(tempInt2);
@@ -634,7 +634,7 @@ static EventFlow updateRoom2tunnel(bbRef<Event> &e, Game &g, EventScratch &s) {
 									RemoveDoor(dr);
 								}
 								if (e->room->Objects[3] == 0) {
-									e->room->Objects[3] = tempInt2;
+									e->room->Objects[3] = eng::Entity(tempInt2);
 									PositionEntity(e->room->Objects[1], e->room->x + float(ix) * 2.0f, 8.0f, e->room->z + float(iy) * 2.0f, 1);
 								} else {
 									FreeEntity(tempInt2);
@@ -647,7 +647,7 @@ static EventFlow updateRoom2tunnel(bbRef<Event> &e, Game &g, EventScratch &s) {
 									RemoveDoor(dr);
 								}
 								if (e->room->Objects[5] == 0) {
-									e->room->Objects[5] = tempInt2;
+									e->room->Objects[5] = eng::Entity(tempInt2);
 									PositionEntity(e->room->Objects[0], e->room->x + float(ix) * 2.0f, 8.0f, e->room->z + float(iy) * 2.0f, 1);
 								} else {
 									FreeEntity(tempInt2);

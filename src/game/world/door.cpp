@@ -161,7 +161,7 @@ bbRef<Door> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<Ro
 	return d;
 }
 
-int CreateButton(float x, float y, float z, float pitch, float yaw, float roll) {
+eng::Entity CreateButton(float x, float y, float z, float pitch, float yaw, float roll) {
 	int obj = CopyEntity(ButtonOBJ);
 
 	ScaleEntity(obj, 0.03f, 0.03f, 0.03f);
@@ -171,7 +171,7 @@ int CreateButton(float x, float y, float z, float pitch, float yaw, float roll) 
 
 	EntityPickMode(obj, 2);
 
-	return obj;
+	return eng::Entity(obj);
 }
 
 void UpdateDoors() {

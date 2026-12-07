@@ -1327,8 +1327,8 @@ void LoadGameQuick(std::string file) {
 			// A hacky fix for the case that the intro objects aren't loaded when they should
 			// Altough I'm too lazy to add those objects there because at the time where you can save, those objects are already in the ground anyway - ENDSHN
 			if (e->room->Objects[0] == 0) {
-				e->room->Objects[0] = CreatePivot();
-				e->room->Objects[1] = CreatePivot();
+				e->room->Objects[0] = eng::CreatePivot();
+				e->room->Objects[1] = eng::CreatePivot();
 			}
 		} else if (e->EventName == "room860") {
 			if (bbEq(e->EventState, 1.0f)) {
@@ -1479,14 +1479,14 @@ void LoadGameQuick(std::string file) {
 		if (r->roomTemplate->Name == "gatea") {
 			if (r->Objects[0] != 0) {
 				FreeEntity(r->Objects[0]);
-				r->Objects[0] = 0;
+				r->Objects[0] = {};
 				xtemp = EntityX(r->Objects[9], 1);
 				ztemp = EntityZ(r->Objects[9], 1);
 				FreeEntity(r->Objects[9]);
-				r->Objects[9] = 0;
-				r->Objects[10] = 0; // r\Objects[10] is already deleted because it is a parent object to r\Objects[9] which is already deleted a line before
+				r->Objects[9] = {};
+				r->Objects[10] = {}; // r\Objects[10] is already deleted because it is a parent object to r\Objects[9] which is already deleted a line before
 				// Readding this object, as it is originally inside the "FillRoom" function but gets deleted when it loads GateA
-				r->Objects[9] = CreatePivot();
+				r->Objects[9] = eng::CreatePivot();
 				PositionEntity(r->Objects[9], xtemp, r->y + 992.0f * RoomScale, ztemp, 1);
 				EntityParent(r->Objects[9], r->obj);
 				// The GateA wall pieces
@@ -1507,16 +1507,16 @@ void LoadGameQuick(std::string file) {
 			}
 			if (r->Objects[12] != 0) {
 				FreeEntity(r->Objects[12]);
-				r->Objects[12] = 0;
+				r->Objects[12] = {};
 				FreeEntity(r->Objects[17]);
-				r->Objects[17] = 0;
+				r->Objects[17] = {};
 			}
 		} else if (r->roomTemplate->Name == "exit1") {
 			if (r->Objects[0] != 0) {
 				xtemp = EntityX(r->Objects[0], 1);
 				ztemp = EntityZ(r->Objects[0], 1);
 				FreeEntity(r->Objects[0]);
-				r->Objects[0] = 0;
+				r->Objects[0] = {};
 				r->Objects[0] = CreatePivot(r->obj);
 				PositionEntity(r->Objects[0], xtemp, 9767.0f * RoomScale, ztemp, 1);
 			}

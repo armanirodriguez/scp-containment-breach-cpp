@@ -262,7 +262,7 @@ static EventFlow updateRoom3pit1048(bbRef<Event> &e, Game &g, EventScratch &s) {
 							PickItem(SelectedItem);
 
 							FreeEntity(e->room->Objects[2]);
-							e->room->Objects[2] = 0;
+							e->room->Objects[2] = {};
 
 							e->EventState = 3.0f;
 							RemoveEvent(e);
@@ -351,7 +351,7 @@ static EventFlow updateTestroom(bbRef<Event> &e, Game &g, EventScratch &s) {
 
 				if (bbAbs(TFormedX()) > 725.0f) {
 					FreeEntity(e->room->Objects[7]);
-					e->room->Objects[7] = 0;
+					e->room->Objects[7] = {};
 					e->EventState *= 2.0f;
 				}
 			}

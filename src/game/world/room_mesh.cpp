@@ -44,12 +44,12 @@ void LoadMaterials(std::string file) {
 	CatchErrors("LoadMaterials");
 }
 
-int LoadWorld(std::string file, bbRef<RoomTemplate> rt) {
+eng::Entity LoadWorld(std::string file, bbRef<RoomTemplate> rt) {
 	float range = 0.0f, intensity = 0.0f, pitch = 0.0f, yaw = 0.0f, roll = 0.0f;
 	std::string lcolor, angles;
 	int r = 0, g = 0, b = 0, cam = 0;
 	int map = LoadAnimMesh_Strict(file);
-	if (!map) return 0;
+	if (!map) return {};
 
 	float x = 0.0f, y = 0.0f, z = 0.0f;
 	int i = 0, c = 0;
@@ -241,7 +241,7 @@ int LoadWorld(std::string file, bbRef<RoomTemplate> rt) {
 
 	FreeEntity(map);
 
-	return world;
+	return eng::Entity(world);
 }
 
 // RMESH STUFF;;;;

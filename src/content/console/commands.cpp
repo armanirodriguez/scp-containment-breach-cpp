@@ -687,9 +687,9 @@ static void runStopsound(Game &g, ConsoleScratch &s) {
 			if (e->room->NPC[2] != nullptr) RemoveNPC(e->room->NPC[2]);
 
 			FreeEntity(e->room->Objects[0]);
-			e->room->Objects[0] = 0;
+			e->room->Objects[0] = {};
 			FreeEntity(e->room->Objects[1]);
-			e->room->Objects[1] = 0;
+			e->room->Objects[1] = {};
 			PositionEntity(Curr173->Collider, 0.0f, 0.0f, 0.0f);
 			ResetEntity(Curr173->Collider);
 			ShowEntity(Curr173->obj);

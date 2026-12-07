@@ -231,7 +231,7 @@ void resetSession(int playbuttonsfx) {
 	}
 
 	for (core::Ref<RoomTemplate> rt : core::each<RoomTemplate>()) {
-		rt->obj = 0;
+		rt->obj = {};
 	}
 
 	for (i = 0; i <= 5; i++) {

@@ -1,7 +1,7 @@
 #pragma once
 
 void LoadMaterials(std::string file);
-int LoadWorld(std::string file, bbRef<RoomTemplate> rt);
+eng::Entity LoadWorld(std::string file, bbRef<RoomTemplate> rt);
 std::string StripFilename(const std::string &file);
 int GetTextureFromCache(const std::string &name);
 int GetBumpFromCache(const std::string &name);

@@ -303,8 +303,8 @@ static EventFlow updateAlarm(bbRef<Event> &e, Game &g, EventScratch &s) {
 
 				FreeEntity(e->room->Objects[0]);
 				FreeEntity(e->room->Objects[1]);
-				e->room->Objects[0] = 0;
-				e->room->Objects[1] = 0;
+				e->room->Objects[0] = {};
+				e->room->Objects[1] = {};
 
 				DebugLog("delete alarm");
 

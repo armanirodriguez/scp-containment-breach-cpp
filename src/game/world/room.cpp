@@ -79,7 +79,7 @@ void LoadRoomMesh(bbRef<RoomTemplate> rt) {
 		if (rt->objPath != "") {
 			rt->obj = LoadWorld(rt->objPath, rt);
 		} else {
-			rt->obj = CreatePivot();
+			rt->obj = eng::CreatePivot();
 		}
 	}
 
@@ -105,7 +105,7 @@ void LoadRoomMeshes() {
 			if (rt->objPath != "") {
 				rt->obj = LoadWorld(rt->objPath, rt);
 			} else {
-				rt->obj = CreatePivot();
+				rt->obj = eng::CreatePivot();
 			}
 		}
 		if (!rt->obj) RuntimeError("Failed to load map file " + Chr(34) + bbStr(mapfile) + Chr(34) + ".");
@@ -184,12 +184,12 @@ void PlaceGrid_MapCreator(bbRef<Room> r) {
 					PositionEntity(tempInt2, r->x + float(x) * 2.0f + Cos(EntityYaw(tile_entity, 1)) * 552.0f * RoomScale, 8.0f + 240.0f * RoomScale, r->z + float(y) * 2.0f + Sin(EntityYaw(tile_entity, 1)) * 552.0f * RoomScale);
 					if (r->RoomDoors[1] == nullptr) {
 						r->RoomDoors[1] = dr;
-						r->Objects[3] = tempInt2;
+						r->Objects[3] = eng::Entity(tempInt2);
 						PositionEntity(r->Objects[0], r->x + float(x) * 2.0f, 8.0f, r->z + float(y) * 2.0f, 1);
 						DebugLog("Created door 1 successfully!");
 					} else if (r->RoomDoors[1] != nullptr && r->RoomDoors[3] == nullptr) {
 						r->RoomDoors[3] = dr;
-						r->Objects[5] = tempInt2;
+						r->Objects[5] = eng::Entity(tempInt2);
 						PositionEntity(r->Objects[1], r->x + float(x) * 2.0f, 8.0f, r->z + float(y) * 2.0f, 1);
 						DebugLog("Created door 2 successfully!");
 					}
