@@ -72,7 +72,6 @@ void CreateChunkParts(bbRef<Room> r) {
 bbRef<Chunk> CreateChunk(int obj, float x, float y, float z, int isSpawnChunk) {
 	bbRef<Chunk> ch = bbNew<Chunk>();
 	int i = 0;
-	bbRef<ChunkPart> chp;
 
 	ch->ChunkPivot = CreatePivot();
 	ch->x = x;
@@ -94,7 +93,7 @@ bbRef<Chunk> CreateChunk(int obj, float x, float y, float z, int isSpawnChunk) {
 
 	if (obj > -1) {
 		ch->Amount = GetINIInt("Data\\1499chunks.INI", "chunk" + bbStr(obj), "count");
-		for (chp = bbFirst<ChunkPart>(); chp != nullptr; chp = bbAfter(chp)) {
+		for (core::Ref<ChunkPart> chp : core::each<ChunkPart>()) {
 			if (chp->ID == obj) {
 				for (i = 0; i <= ch->Amount; i++) {
 					ch->obj[i] = CopyEntity(chp->obj[i], ch->ChunkPivot);
@@ -111,7 +110,6 @@ bbRef<Chunk> CreateChunk(int obj, float x, float y, float z, int isSpawnChunk) {
 }
 
 void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
-	bbRef<Chunk> ch;
 	std::string StrTemp;
 	int i = 0;
 	float x = 0.0f, z = 0.0f;
@@ -132,7 +130,7 @@ void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
 
 	do {
 		int chunkfound = 0;
-		for (ch = bbFirst<Chunk>(); ch != nullptr; ch = bbAfter(ch)) {
+		for (core::Ref<Chunk> ch : core::each<Chunk>()) {
 			if (bbEq(ch->x, x)) {
 				if (bbEq(ch->z, z)) {
 					chunkfound = 1;
@@ -153,7 +151,7 @@ void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
 		}
 	} while (!(z > ChunkMaxDistance + ChunkZ * 40.0f));
 
-	for (ch = bbFirst<Chunk>(); ch != nullptr; ch = bbAfter(ch)) {
+	for (core::Ref<Chunk> ch : core::each<Chunk>()) {
 		//		If DebugHUD
 		//			ShowEntity ch\ChunkPivotDebug
 		//		Else
@@ -175,8 +173,7 @@ void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
 	}
 
 	int MaxNPCs = 64; // <---- the maximum amount of NPCs in dimension1499
-	bbRef<Event> e;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->room == PlayerRoom) {
 			if (e->room->NPC[0] != nullptr) {
 				MaxNPCs = 16;
@@ -231,7 +228,7 @@ void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
 		if (Rand(2) == 1) n->State2 = 1500.0f;
 		n->Angle = Rnd(360.0f);
 	} else {
-		for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+		for (core::Ref<Npc> n : core::each<Npc>()) {
 			if (n->NPCtype == NPCtype1499) {
 				if (n->PrevState == 0) {
 					if ((EntityDistance(n->Collider, Collider) > ChunkMaxDistance) | (EntityY(n->Collider) < EntityY(PlayerRoom->obj) - 5.0f)) {
@@ -245,10 +242,9 @@ void UpdateChunks(bbRef<Room> r, int ChunkPartAmount, int spawnNPCs) {
 }
 
 void HideChunks() {
-	bbRef<Chunk> ch;
 	int i = 0;
 
-	for (ch = bbFirst<Chunk>(); ch != nullptr; ch = bbAfter(ch)) {
+	for (core::Ref<Chunk> ch : core::each<Chunk>()) {
 		if (!ch->IsSpawnChunk) {
 			for (i = 0; i <= ch->Amount; i++) {
 				FreeEntity(ch->obj[i]);
@@ -266,14 +262,11 @@ void DeleteChunks() {
 }
 
 void UpdateLeave1499() {
-	bbRef<Room> r;
-	bbRef<Item> it;
-	bbRef<Room> r2;
 	int i = 0;
 	bbRef<Room> r1499;
 
 	if (!Wearing1499 && PlayerRoom->roomTemplate->Name == "dimension1499") {
-		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		for (core::Ref<Room> r : core::each<Room>()) {
 			if (r == NTF_1499PrevRoom) {
 				BlinkTimer = -1.0f;
 				NTF_1499X = EntityX(Collider);
@@ -298,13 +291,13 @@ void UpdateLeave1499() {
 					CameraFogColor(Camera, 0.0f, 0.0f, 0.0f);
 					CameraClsColor(Camera, 0.0f, 0.0f, 0.0f);
 				}
-				for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+				for (core::Ref<Room> r2 : core::each<Room>()) {
 					if (r2->roomTemplate->Name == "dimension1499") {
 						r1499 = r2;
 						break;
 					}
 				}
-				for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+				for (core::Ref<Item> it : core::each<Item>()) {
 					it->disttimer = 0.0f;
 					if (it->itemtemplate->tempname == "scp1499" || it->itemtemplate->tempname == "super1499") {
 						if (EntityY(it->collider) >= EntityY(r1499->obj) - 5.0f) {

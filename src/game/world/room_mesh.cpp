@@ -263,24 +263,21 @@ std::string StripFilename(const std::string &file) {
 }
 
 int GetTextureFromCache(const std::string &name) {
-	bbRef<Material> tc;
-	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
+	for (core::Ref<Material> tc : core::each<Material>()) {
 		if (tc->name == name) return tc->Diff;
 	}
 	return 0;
 }
 
 int GetBumpFromCache(const std::string &name) {
-	bbRef<Material> tc;
-	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
+	for (core::Ref<Material> tc : core::each<Material>()) {
 		if (tc->name == name) return tc->Bump;
 	}
 	return 0;
 }
 
 bbRef<Material> GetCache(const std::string &name) {
-	bbRef<Material> tc;
-	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
+	for (core::Ref<Material> tc : core::each<Material>()) {
 		if (tc->name == name) return tc;
 	}
 	return nullptr;
@@ -312,8 +309,7 @@ void AddTextureToCache(int texture) {
 }
 
 void ClearTextureCache() {
-	bbRef<Material> tc;
-	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
+	for (core::Ref<Material> tc : core::each<Material>()) {
 		if (tc->Diff != 0) FreeTexture(tc->Diff);
 		if (tc->Bump != 0) FreeTexture(tc->Bump);
 		bbDelete(tc);
@@ -321,8 +317,7 @@ void ClearTextureCache() {
 }
 
 void FreeTextureCache() {
-	bbRef<Material> tc;
-	for (tc = bbFirst<Material>(); tc != nullptr; tc = bbAfter(tc)) {
+	for (core::Ref<Material> tc : core::each<Material>()) {
 		if (tc->Diff != 0) FreeTexture(tc->Diff);
 		if (tc->Bump != 0) FreeTexture(tc->Bump);
 		tc->Diff = 0;
@@ -824,7 +819,7 @@ std::string KeyValue(int entity, std::string key, const std::string &defaultvalu
 
 int CreatePropObj(std::string file) {
 	bbRef<Prop> p;
-	for (p = bbFirst<Prop>(); p != nullptr; p = bbAfter(p)) {
+	for (core::Ref<Prop> p : core::each<Prop>()) {
 		if (p->file == file) {
 			return CopyEntity(p->obj);
 		}

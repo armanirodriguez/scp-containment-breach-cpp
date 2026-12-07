@@ -5,7 +5,6 @@ bbRef<Door> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<Ro
 	int parent = 0, i = 0;
 	if (room != nullptr) parent = room->obj;
 
-	bbRef<Door> d2;
 
 	d = bbNew<Door>();
 	if (big == 1) {
@@ -26,7 +25,7 @@ bbRef<Door> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<Ro
 
 		d->frameobj = CopyEntity(DoorFrameOBJ);
 	} else if (big == 3) {
-		for (d2 = bbFirst<Door>(); d2 != nullptr; d2 = bbAfter(d2)) {
+		for (core::Ref<Door> d2 : core::each<Door>()) {
 			if (d2 != d && d2->dir == 3) {
 				d->obj = CopyEntity(d2->obj);
 				d->obj2 = CopyEntity(d2->obj2);
@@ -136,7 +135,7 @@ bbRef<Door> CreateDoor(int lvl, float x, float y, float z, float angle, bbRef<Ro
 	d->MTFClose = 1;
 
 	if (useCollisionMesh) {
-		for (d2 = bbFirst<Door>(); d2 != nullptr; d2 = bbAfter(d2)) {
+		for (core::Ref<Door> d2 : core::each<Door>()) {
 			if (d2 != d) {
 				if (d2->DoorHitOBJ != 0) {
 					d->DoorHitOBJ = CopyEntity(d2->DoorHitOBJ, d->frameobj);
@@ -179,10 +178,9 @@ void UpdateDoors() {
 	int sound = 0;
 
 	int i = 0;
-	bbRef<Door> d;
 	float x = 0.0f, z = 0.0f, dist = 0.0f;
 	if (UpdateDoorsTimer <= 0.0f) {
-		for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+		for (core::Ref<Door> d : core::each<Door>()) {
 			float xdist = bbAbs(EntityX(Collider) - EntityX(d->obj, 1));
 			float zdist = bbAbs(EntityZ(Collider) - EntityZ(d->obj, 1));
 
@@ -221,7 +219,7 @@ void UpdateDoors() {
 	ClosestButton = 0;
 	ClosestDoor = nullptr;
 
-	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Door> d : core::each<Door>()) {
 		if (d->dist < HideDistance * 2.0f || d->IsElevatorDoor > 0) { // Make elevator doors update everytime because if not, this can cause a bug where the elevators suddenly won't work, most noticeable in room2tunnel - ENDSHN
 
 			if ((d->openstate >= 180.0f || d->openstate <= 0.0f) && GrabbedEntity == 0) {

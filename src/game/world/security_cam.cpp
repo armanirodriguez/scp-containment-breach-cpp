@@ -55,14 +55,13 @@ bbRef<SecurityCam> CreateSecurityCam(float x, float y, float z, bbRef<Room> r, i
 
 void UpdateSecurityCams() {
 	CatchErrors("Uncaught (UpdateSecurityCams)");
-	bbRef<SecurityCam> sc;
 
 	// coffineffect = 0, not affected by 895
 	// coffineffect = 1, constantly affected by 895
 	// coffineffect = 2, 079 can broadcast 895 feed on this screen
 	// coffineffect = 3, 079 broadcasting 895 feed
 
-	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (core::Ref<SecurityCam> sc : core::each<SecurityCam>()) {
 		int close = 0;
 		if (sc->room == nullptr) {
 			HideEntity(sc->Cam);
@@ -315,12 +314,11 @@ void UpdateSecurityCams() {
 }
 
 void UpdateMonitorSaving() {
-	bbRef<SecurityCam> sc;
 	int close = 0;
 
 	if (SelectedDifficulty->saveType != SAVEONSCREENS) return;
 
-	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (core::Ref<SecurityCam> sc : core::each<SecurityCam>()) {
 		if (sc->AllowSaving & sc->screen) {
 			close = 0;
 			if (sc->room->dist < 6.0f || PlayerRoom == sc->room) {

@@ -31,8 +31,7 @@ bbRef<Decal> CreateDecal(int id, float x, float y, float z, float pitch, float y
 }
 
 void UpdateDecals() {
-	bbRef<Decal> d;
-	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Decal> d : core::each<Decal>()) {
 		if (bbNe(d->SizeChange, 0.0f)) {
 			d->Size += d->SizeChange * FPSfactor;
 			ScaleSprite(d->obj, d->Size, d->Size);

@@ -15,12 +15,10 @@ void InitParticles(int cam) {
 }
 
 void FreeParticles() {
-	bbRef<DpsTemplate> tmp;
-	bbRef<DpsEmitter> e;
-	for (tmp = bbFirst<DpsTemplate>(); tmp != nullptr; tmp = bbAfter(tmp)) {
+	for (core::Ref<DpsTemplate> tmp : core::each<DpsTemplate>()) {
 		FreeTemplate(bbHandle(tmp));
 	}
-	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<DpsEmitter> e : core::each<DpsEmitter>()) {
 		FreeEmitter(e->ent);
 	}
 	bbDeleteEach<DpsTemplate>();
@@ -256,12 +254,10 @@ int SetEmitter(int owner, int template_, int fixed) {
 }
 
 void FreeEmitter(int ent, int delete_particles) {
-	bbRef<DpsEmitter> e;
-	bbRef<DpsParticle> p;
-	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<DpsEmitter> e : core::each<DpsEmitter>()) {
 		if (e->owner == ent) {
 			if (delete_particles) {
-				for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
+				for (core::Ref<DpsParticle> p : core::each<DpsParticle>()) {
 					if (p->emitter == e) bbDelete(p);
 				}
 				FreeEntity(e->ent);
@@ -275,15 +271,13 @@ void FreeEmitter(int ent, int delete_particles) {
 }
 
 void FreezeEmitter(int ent) {
-	bbRef<DpsEmitter> e;
-	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<DpsEmitter> e : core::each<DpsEmitter>()) {
 		if (e->owner == ent) e->frozen = 1;
 	}
 }
 
 void UnfreezeEmitter(int ent) {
-	bbRef<DpsEmitter> e;
-	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<DpsEmitter> e : core::each<DpsEmitter>()) {
 		if (e->owner == ent) e->frozen = 0;
 	}
 }
@@ -297,13 +291,12 @@ void SetTemplateYaw(int template_, float yaw) {
 void UpdateParticles_Devil() {
 	int cnt_particles = 0, i = 0, frame = 0, del = 0, v1 = 0, v2 = 0, v3 = 0, v4 = 0, r = 0, g = 0, b = 0;
 	float sm = 0.0f, texspeed = 0.0f, x = 0.0f, y = 0.0f, z = 0.0f, sx = 0.0f, sy = 0.0f, v1x = 0.0f, v1y = 0.0f, v1z = 0.0f, v2x = 0.0f, v2y = 0.0f, v2z = 0.0f, v3x = 0.0f, v3y = 0.0f, v3z = 0.0f, v4x = 0.0f, v4y = 0.0f, v4z = 0.0f, a = 0.0f;
-	bbRef<DpsEmitter> e;
 	bbRef<DpsParticle> p;
 
-	for (e = bbFirst<DpsEmitter>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<DpsEmitter> e : core::each<DpsEmitter>()) {
 		if (e->tmp->max_particles > -1) {
 			cnt_particles = 0;
-			for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
+			for (core::Ref<DpsParticle> p : core::each<DpsParticle>()) {
 				if (p->emitter == e) cnt_particles++;
 			}
 		}
@@ -345,7 +338,7 @@ void UpdateParticles_Devil() {
 		frame = bbInt(float(frame) + texspeed);
 		if (e->del) {
 			del = 1;
-			for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
+			for (core::Ref<DpsParticle> p : core::each<DpsParticle>()) {
 				if (p->emitter == e) del = 0;
 			}
 			if (del) {
@@ -359,7 +352,7 @@ void UpdateParticles_Devil() {
 	float cam_pitch = EntityPitch(ParticleCam, 1);
 	float cam_yaw = EntityYaw(ParticleCam, 1);
 	float cam_roll = EntityRoll(ParticleCam, 1);
-	for (p = bbFirst<DpsParticle>(); p != nullptr; p = bbAfter(p)) {
+	for (core::Ref<DpsParticle> p : core::each<DpsParticle>()) {
 		if (p->age > p->max_time) {
 			bbDelete(p);
 		} else {

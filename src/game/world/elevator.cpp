@@ -4,8 +4,6 @@ float UpdateElevators(float State, bbRef<Door> door1, bbRef<Door> door2, int roo
 	float x = 0.0f, z = 0.0f;
 	int sound = 0;
 	float dist = 0.0f, dir = 0.0f;
-	bbRef<Npc> n;
-	bbRef<Item> it;
 
 	door1->IsElevatorDoor = 1;
 	door2->IsElevatorDoor = 1;
@@ -104,7 +102,7 @@ float UpdateElevators(float State, bbRef<Door> door1, bbRef<Door> door2, int roo
 						door2->SoundCHN = PlaySound_Strict(OpenDoorSFX(3, sound));
 					}
 
-					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+					for (core::Ref<Npc> n : core::each<Npc>()) {
 						if (bbAbs(EntityX(n->Collider) - EntityX(room1, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 							if (bbAbs(EntityZ(n->Collider) - EntityZ(room1, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 								if (bbAbs(EntityY(n->Collider) - EntityY(room1, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
@@ -129,7 +127,7 @@ float UpdateElevators(float State, bbRef<Door> door1, bbRef<Door> door2, int roo
 							}
 						}
 					}
-					for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+					for (core::Ref<Item> it : core::each<Item>()) {
 						if (bbAbs(EntityX(it->collider) - EntityX(room1, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 							if (bbAbs(EntityZ(it->collider) - EntityZ(room1, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 								if (bbAbs(EntityY(it->collider) - EntityY(room1, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
@@ -203,7 +201,7 @@ float UpdateElevators(float State, bbRef<Door> door1, bbRef<Door> door2, int roo
 						door1->SoundCHN = PlaySound_Strict(OpenDoorSFX(3, sound));
 					}
 
-					for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+					for (core::Ref<Npc> n : core::each<Npc>()) {
 						if (bbAbs(EntityX(n->Collider) - EntityX(room2, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 							if (bbAbs(EntityZ(n->Collider) - EntityZ(room2, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 								if (bbAbs(EntityY(n->Collider) - EntityY(room2, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
@@ -227,7 +225,7 @@ float UpdateElevators(float State, bbRef<Door> door1, bbRef<Door> door2, int roo
 							}
 						}
 					}
-					for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+					for (core::Ref<Item> it : core::each<Item>()) {
 						if (bbAbs(EntityX(it->collider) - EntityX(room2, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 							if (bbAbs(EntityZ(it->collider) - EntityZ(room2, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {
 								if (bbAbs(EntityY(it->collider) - EntityY(room2, 1)) < 280.0f * RoomScale + 0.015f * FPSfactor) {

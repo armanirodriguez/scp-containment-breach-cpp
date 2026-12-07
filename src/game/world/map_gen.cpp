@@ -4,7 +4,6 @@
 
 void CreateMap() {
 	int yhallways = 0, tempheight = 0, placed = 0, temp2 = 0;
-	bbRef<Room> r2;
 	DebugLog("Generating a map using the seed " + RandomSeed);
 
 	I_Zone->Transition[0] = 13;
@@ -589,7 +588,7 @@ void CreateMap() {
 	r = CreateRoom(0, ROOM1, 8.0f, 800.0f, 0.0f, "dimension1499");
 	MapRoomID(ROOM1)++;
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		PreventRoomOverlap(r);
 	}
 
@@ -667,7 +666,7 @@ void CreateMap() {
 					temp = 0;
 				}
 
-				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				for (core::Ref<Room> r : core::each<Room>()) {
 					r->angle = bbInt(WrapAngle(float(r->angle)));
 					if (bbInt(r->x / 8.0f) == x && bbInt(r->z / 8.0f) == y) {
 						shouldSpawnDoor = 0;
@@ -755,7 +754,7 @@ void CreateMap() {
 		}
 	}
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		// If r\angle >= 360
 		//    r\angle = r\angle-360
 		// EndIf
@@ -764,7 +763,7 @@ void CreateMap() {
 		r->Adjacent[1] = nullptr;
 		r->Adjacent[2] = nullptr;
 		r->Adjacent[3] = nullptr;
-		for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		for (core::Ref<Room> r2 : core::each<Room>()) {
 			if (r != r2) {
 				if (bbEq(r2->z, r->z)) {
 					if (bbEq(r2->x, r->x + 8.0f)) {

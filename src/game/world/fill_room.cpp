@@ -4,9 +4,6 @@ void FillRoom(bbRef<Room> r) {
 	Game &g = game();
 	FillScratch s;
 	int newlt = 0;
-	bbRef<LightTemplate> lt;
-	bbRef<TempScreen> ts;
-	bbRef<TempWayPoint> tw;
 	CatchErrors("Uncaught (FillRoom)");
 	bbRef<SecurityCam> sc2;
 	int &i = s.i;
@@ -19,7 +16,7 @@ void FillRoom(bbRef<Room> r) {
 	}
 	fillRoomFromData(r, g); // the items and doors that mods give the room in Data/rooms.ini
 
-	for (lt = bbFirst<LightTemplate>(); lt != nullptr; lt = bbAfter(lt)) {
+	for (core::Ref<LightTemplate> lt : core::each<LightTemplate>()) {
 		if (lt->roomtemplate == r->roomTemplate) {
 			newlt = AddLight(r, r->x + lt->x, r->y + lt->y, r->z + lt->z, lt->ltype, lt->range, lt->r, lt->g, lt->b);
 			if (newlt != 0) {
@@ -31,13 +28,13 @@ void FillRoom(bbRef<Room> r) {
 		}
 	}
 
-	for (ts = bbFirst<TempScreen>(); ts != nullptr; ts = bbAfter(ts)) {
+	for (core::Ref<TempScreen> ts : core::each<TempScreen>()) {
 		if (ts->roomtemplate == r->roomTemplate) {
 			CreateScreen(r->x + ts->x, r->y + ts->y, r->z + ts->z, ts->imgpath, r);
 		}
 	}
 
-	for (tw = bbFirst<TempWayPoint>(); tw != nullptr; tw = bbAfter(tw)) {
+	for (core::Ref<TempWayPoint> tw : core::each<TempWayPoint>()) {
 		if (tw->roomtemplate == r->roomTemplate) {
 			CreateWaypoint(r->x + tw->x, r->y + tw->y, r->z + tw->z, nullptr, r);
 		}

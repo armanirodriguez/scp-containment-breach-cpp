@@ -18,11 +18,10 @@ bbRef<Screen> CreateScreen(float x, float y, float z, std::string imgpath, bbRef
 }
 
 void UpdateScreens() {
-	bbRef<Screen> s;
 	if (SelectedScreen != nullptr) return;
 	if (SelectedDoor != nullptr) return;
 
-	for (s = bbFirst<Screen>(); s != nullptr; s = bbAfter(s)) {
+	for (core::Ref<Screen> s : core::each<Screen>()) {
 		if (s->room == PlayerRoom) {
 			if (EntityDistance(Collider, s->obj) < 1.2f) {
 				EntityPick(Camera, 1.2f);

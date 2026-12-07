@@ -3,7 +3,6 @@
 
 bbRef<DrawPortal> CreateDrawPortal(float x, float y, float z, float pitch, float yaw, float roll, float w, float h, float camx, float camy, float camz, float campitch, float camyaw, float camroll, float camZoom, int texw, int texh) {
 	int FE_RENDER = 0, FE_ZRENDER = 0, FE_PROJECT = 0, d = 0;
-	bbRef<DrawPortal> c;
 	bbRef<DrawPortal> ndp = bbNew<DrawPortal>();
 
 	ndp->w = w;
@@ -44,7 +43,7 @@ bbRef<DrawPortal> CreateDrawPortal(float x, float y, float z, float pitch, float
 
 	int temp = 0;
 	temp = 0;
-	for (c = bbFirst<DrawPortal>(); c != nullptr; c = bbAfter(c)) {
+	for (core::Ref<DrawPortal> c : core::each<DrawPortal>()) {
 		//	temp=temp+1
 		temp = bbInt(Max(float(c->id), float(temp)));
 	}

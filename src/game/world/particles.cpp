@@ -46,8 +46,7 @@ bbRef<Particle> CreateParticle(float x, float y, float z, int image, float size,
 }
 
 void UpdateParticles() {
-	bbRef<Particle> p;
-	for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
+	for (core::Ref<Particle> p : core::each<Particle>()) {
 		MoveEntity(p->pvt, 0.0f, 0.0f, p->speed * FPSfactor);
 		if (bbNe(p->gravity, 0.0f)) p->yspeed -= p->gravity * FPSfactor;
 		TranslateEntity(p->pvt, 0.0f, p->yspeed * FPSfactor, 0.0f, 1);
@@ -80,9 +79,8 @@ void RemoveParticle(bbRef<Particle> p) {
 }
 
 void UpdateEmitters() {
-	bbRef<Emitter> e;
 	InSmoke = 0;
-	for (e = bbFirst<Emitter>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Emitter> e : core::each<Emitter>()) {
 		if (FPSfactor > 0.0f && (PlayerRoom == e->room || e->room->dist < 8.0f)) {
 			// If ParticleAmount = 2 Or SmokeDelay#=0.0
 			bbRef<Particle> p = CreateParticle(EntityX(e->Obj, 1), EntityY(e->Obj, 1), EntityZ(e->Obj, 1), Rand(e->MinImage, e->MaxImage), e->Size, e->Gravity, e->LifeTime);
@@ -139,7 +137,6 @@ void UpdateEmitters() {
 }
 
 bbRef<Emitter> CreateEmitter(float x, float y, float z, int emittertype) {
-	bbRef<Room> r;
 	bbRef<Emitter> e = bbNew<Emitter>();
 
 	e->Obj = CreatePivot();
@@ -172,7 +169,7 @@ bbRef<Emitter> CreateEmitter(float x, float y, float z, int emittertype) {
 		}
 	}
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		if ((bbAbs(EntityX(e->Obj) - EntityX(r->obj)) < 4.0f) & (bbAbs(EntityZ(e->Obj) - EntityZ(r->obj)) < 4.0f)) {
 			e->room = r;
 		}
@@ -199,10 +196,9 @@ bbRef<DevilEmitter> CreateDevilEmitter(float x, float y, float z, bbRef<Room> ro
 }
 
 void UpdateDevilEmitters() {
-	bbRef<DevilEmitter> dem;
 	int InSmoke_ = 0;
 
-	for (dem = bbFirst<DevilEmitter>(); dem != nullptr; dem = bbAfter(dem)) {
+	for (core::Ref<DevilEmitter> dem : core::each<DevilEmitter>()) {
 		if (FPSfactor > 0.0f && (PlayerRoom == dem->room || dem->room->dist < 8.0f)) {
 			if (bbEq(dem->timer, 0.0f)) {
 				SetEmitter(dem->obj, ParticleEffect[dem->particleID]);

@@ -89,11 +89,10 @@ bbRef<LightTemplate> AddTempLight(bbRef<RoomTemplate> rt, float x, float y, floa
 }
 
 void UpdateRoomLights(int cam) {
-	bbRef<Room> r;
 	int i = 0;
 	float random = 0.0f, alpha = 0.0f, dist = 0.0f;
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		if (r->dist < HideDistance * 0.7f || r == PlayerRoom) {
 			for (i = 0; i <= r->MaxLights; i++) {
 				if (r->Lights[i] != 0) {
