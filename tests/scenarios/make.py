@@ -514,6 +514,282 @@ def console():
     s.save()
 
 
+# ---------------------------------------------------------------- items_use
+# Rounds of (room to teleport to first or None, items to spawn by tempname or name, slots to use, slots to drop
+# afterwards). An item goes into the first free slot when it is picked up, and the order of the picks is not the
+# order of the list, so a round uses every slot its items can be in. Consumables leave their slot; picking up a
+# vest or hazmat suit selects it at once, and the next Escape drops it again. "ReVision Eyedrops" is the name of
+# a template with tempname "eyedrops" ("eyedrops" is the name of another one). The last round holds what changes
+# the player at random (the strange bottle's pocket dimension or bleeding, the syringe's triple speed).
+ITEM_ROUNDS = [
+    (None, ['scp500', 'ReVision Eyedrops', 'supereyedrops', 'syringe'], range(2, 6), ()),
+    ('room4info', ['finesyringe', 'pill', 'scp500death', 'hazmatsuit'], range(2, 6), ()),
+    ('room2scps2', ['420', 'key1', 'scp513', 'firstaid'], range(2, 6), ()),
+    ('room2elevator', ['scp714', 'nav', 'badge', 'key'], range(2, 9), range(2, 6)),
+    ('room2doors', ['oldpaper', 'coin', 'vest', 'veryfinesyringe', 'veryfinefirstaid'], [2, 3, 4, 5, 9], ()),
+]
+
+
+def items_use(name='items_use', rounds=ITEM_ROUNDS):
+    # M29: the branches of DrawGUI's selected-item chain (ui/hud.cpp) that no other scenario reaches, on seed
+    # path1: each item is spawned, picked up and selected from the inventory with a double click. One tempname of
+    # each branch, as far as about 90 s allow; the other tempnames are proven by token identity. "1123" is never
+    # picked up (PickItem returns first), so neither its branch nor its early return is reached; nor is the early
+    # return of "scp1499", which needs a hazmat suit on, and with one on no item can be selected. "420s" is in
+    # items_420s: without SCP-714 on it kills even in godmode, and the random items of the last round make another
+    # round after them unreliable.
+    s = S(name)
+    s.menu()
+    s.new_game(name='items')
+    s.con('debughud on', 'godmode on', 'notarget on')
+
+    def at(slot):
+        return 430 + 105 * (slot % 5), 325 if slot < 5 else 465
+
+    def reset():
+        # Escape twice: the pause menu closes the inventory whatever its state (and drops a vest or hazmat suit
+        # that is being put on); the cursor goes back to the middle while the menu is open, so it turns nothing
+        s.add('key 1 tap', 'frames 3', 'mousemove 640 360', 'frames 3', 'key 1 tap', 'frames 3')
+        s.mx, s.my = 640, 360
+
+    for room, items, use, drop in rounds:
+        if room:
+            s.con('teleport ' + room).add('wait 500')
+        s.con(*['spawnitem ' + t for t in items])
+        # the items fall on the player: step back, crouch (the items must be within 1.2 of the camera), look down,
+        # pick up; step forward for those left behind
+        s.hold(31, 800)
+        s.add('key 29 tap', 'wait 300')
+        s.look(down=60)
+        for n in range(len(items) + 2):
+            if n == len(items):
+                s.hold(17, 400, 300)
+            s.add('frames 20', 'mouse 1 click', 'frames 4')
+        s.look(down=-60).log('picked ' + ', '.join(items))
+        # a click within 800 ms of the one before is a double click, which selects the item and closes the
+        # inventory; the right click puts a document or a first aid kit away again
+        for slot in use:
+            x, y = at(slot)
+            reset()
+            s.add('key 15 tap', 'frames 5', f'mousemove {x} {y}', 'frames 3', 'mouse 1 click', 'frames 12',
+                  'mouse 2 click', 'frames 5')
+            s.log(f'used slot {slot}')
+        # dragging an item out of the inventory drops it, unless the click is a double click
+        for slot in drop:
+            x, y = at(slot)
+            reset()
+            s.add('wait 800', 'key 15 tap', 'frames 5', f'mousemove {x} {y}', 'frames 3', 'mouse 1 down', 'frames 3',
+                  'mousemove 640 620', 'frames 3', 'mouse 1 up', 'frames 5')
+        reset()
+        s.add('key 29 tap', 'wait 300')
+    s.add('wait 1500').log('done').shot('end')
+    s.save()
+
+
+# ---------------------------------------------------------------- items_420s
+def items_420s():
+    # M29: the "420s" branch (the joint), as items_use does it: first put on SCP-714, then smoke the joint, which
+    # with the ring on only shows a message and removes the joint
+    items_use('items_420s', [(None, ['scp714'], [2], ()), (None, ['420s'], [3], ())])
+
+
+# ---------------------------------------------------------------- items_combine, items_wear
+def item_rounds(name, rounds):
+    # M30: the scenarios of the inventory hooks, on seed path1 in godmode. The player starts with two documents in
+    # slots 0 and 1. Each round: teleport (or stay), spawn the items and pick them up as items_use does, then the
+    # actions. An item goes into the first free slot when it is picked up, and the order of the picks depends on how
+    # the items fell, so each round has a map from item to slot, read from the names that ('look',) shows in the
+    # trace. Actions: ('look',) opens the inventory and hovers over every slot (the trace shows each name),
+    # ('onto', a, b) drags a onto b (combining), ('drop', a) drags a out of the inventory, ('use', a) double-clicks
+    # a, which closes the inventory, ('wait', ms) waits.
+    s = S(name)
+    s.menu()
+    s.new_game(name='hooks')
+    s.con('debughud on', 'godmode on', 'notarget on')
+
+    def at(slot):
+        return 430 + 105 * (slot % 5), 325 if slot < 5 else 465
+
+    def reset():
+        # as in items_use: Escape twice closes the inventory whatever its state, and the cursor goes back to the
+        # middle while the pause menu is open
+        s.add('key 1 tap', 'frames 3', 'mousemove 640 360', 'frames 3', 'key 1 tap', 'frames 3')
+        s.mx, s.my = 640, 360
+
+    for room, items, slots, actions in rounds:
+        if room:
+            s.con('teleport ' + room).add('wait 500')
+        if items:
+            # the items fall on the player: step back, crouch (the items must be within 1.2 of the camera), look
+            # down, pick up; step forward for those left behind
+            s.con(*['spawnitem ' + t for t in items])
+            if len(items) == 1:
+                s.add('wait 1500')   # a single item can land on the player: let it fall off first
+            s.hold(31, 800)
+            s.add('key 29 tap', 'wait 300')
+            s.look(down=60)
+            for n in range(len(items) + 2):
+                if n == len(items):
+                    s.hold(17, 400, 300)
+                s.add('frames 20', 'mouse 1 click', 'frames 4')
+            s.look(down=-60)
+            s.add('key 29 tap', 'wait 300')
+            if 'vest' in items:
+                s.add('wait 3000')   # a vest is selected when it is picked up: it is on after about 3 s
+            s.log('picked ' + ', '.join(items))
+        is_open = False
+        for kind, *args in actions:
+            if kind == 'wait':
+                s.add(f'wait {args[0]}')
+                continue
+            if kind == 'look':
+                reset()
+                s.add('key 15 tap', 'frames 5')
+                for slot in range(10):
+                    x, y = at(slot)
+                    s.add(f'mousemove {x} {y}', 'frames 6')
+                s.log('looked')
+                is_open = True
+                continue
+            if not is_open:
+                reset()
+                s.add('key 15 tap', 'frames 5')
+                is_open = True
+            x, y = at(slots[args[0]])
+            if kind == 'use':
+                # two clicks within 800 ms: a double click
+                s.add(f'mousemove {x} {y}', 'frames 3', 'mouse 1 click', 'frames 4', 'mouse 1 click', 'wait 900')
+            else:
+                # the next press must come 800 ms after this one, or it would be a double click
+                tx, ty = (640, 620) if kind == 'drop' else at(slots[args[1]])
+                s.add(f'mousemove {x} {y}', 'frames 3', 'mouse 1 down', 'frames 3', f'mousemove {tx} {ty}',
+                      'frames 3', 'mouse 1 up', 'wait 850')
+            is_open = kind == 'onto'   # a double click and a drop close the inventory
+            s.log(kind + ' ' + ' '.join(args))
+        reset()
+    s.add('wait 1500').log('done').shot('end')
+    s.save()
+
+
+# Rounds of (room or None, items to spawn by tempname or name, {item: slot}, actions on those items).
+COMBINE_ROUNDS = [
+    # documents and cards onto the clipboard and the wallet ("leaflet" and "doc173" are the documents the player
+    # starts with, "misc" is the Playing Card, "origami" a misc that is no card) and onto another item, and an item
+    # no rule takes; then the rest is dropped
+    ('room2elevator', ['clipboard', 'wallet', 'badge', 'key1', 'coin', 'misc', 'oldpaper', 'origami'],
+     {'leaflet': 0, 'doc173': 1, 'wallet': 2, 'oldpaper': 3, 'key1': 4, 'clipboard': 5, 'coin': 6, 'origami': 7,
+      'badge': 8, 'misc': 9},
+     [('look',), ('onto', 'leaflet', 'clipboard'), ('onto', 'badge', 'clipboard'), ('onto', 'key1', 'clipboard'),
+      ('onto', 'coin', 'clipboard'), ('onto', 'coin', 'wallet'), ('onto', 'misc', 'wallet'),
+      ('onto', 'oldpaper', 'wallet'), ('onto', 'oldpaper', 'origami'), ('onto', 'origami', 'clipboard'),
+      ('onto', 'doc173', 'wallet'), ('onto', 'wallet', 'clipboard'),
+      ('drop', 'doc173'), ('drop', 'wallet'), ('drop', 'oldpaper'), ('drop', 'clipboard'), ('drop', 'origami')]),
+    # the batteries onto the navigators, the radios and the goggles
+    ('room2doors', ['bat', 'bat', 'bat', '18vbat', 's-nav 300 navigator', 's-nav navigator ultimate', 'radio',
+                    'fineradio', '18vradio', 'nvgoggles'],
+     {'nav300': 0, '18vbat': 1, 'bat1': 2, 'nvgoggles': 3, '18vradio': 4, 'ultimate': 5, 'fineradio': 6, 'radio': 7,
+      'bat2': 8, 'bat3': 9},
+     [('look',), ('onto', 'bat1', 'nav300'), ('onto', 'bat2', 'ultimate'), ('onto', 'bat2', 'radio'),
+      ('onto', 'bat3', 'fineradio'), ('onto', 'bat3', '18vradio'), ('onto', 'bat3', 'nvgoggles'),
+      ('onto', '18vbat', 'nav300'), ('onto', '18vbat', 'ultimate'), ('onto', '18vbat', 'fineradio'),
+      ('onto', '18vbat', 'radio'), ('onto', '18vbat', '18vradio')]),
+    # into the slots the used batteries left: a battery onto the goggles without a battery slot and onto an item
+    # that takes none, and an item that no rule takes
+    ('room4info', ['bat', '18vbat', 'finenvgoggles', 'gasmask'],
+     {'gasmask': 1, 'finenvgoggles': 2, '18vbat': 8, 'bat': 9},
+     [('look',), ('onto', 'bat', 'finenvgoggles'), ('onto', 'bat', 'gasmask'), ('onto', '18vbat', 'finenvgoggles'),
+      ('onto', 'gasmask', 'bat')]),
+]
+
+WEAR_ROUNDS = [
+    # the pick hooks of SCP-860 and the omni card; the vest is on once it is picked up; then the ring, the gas mask
+    # and the locket on, and a look at their frames
+    ('room2elevator', ['scp714', 'gasmask', 'scp427', 'vest', 'supernv', 'scp860', 'key6'],
+     {'scp427': 2, 'key6': 3, 'gasmask': 4, 'scp714': 5, 'supernv': 6, 'vest': 7, 'scp860': 8},
+     [('look',), ('use', 'scp714'), ('use', 'gasmask'), ('use', 'scp427'), ('look',)]),
+    # refused picks, one item at a time (the newest is the nearest): a second vest and a hazmat suit with the vest
+    # on, the bulky vest, SCP-1123 with the ring on. Then the goggles on, which takes the gas mask off (their
+    # battery is empty, which darkens the screen and keeps its message up: so after the refused picks), a look,
+    # and the wearables come off: dropped, the vest taken off (that drops it too)
+    ('room4info', ['finevest'], {}, []),
+    (None, ['hazmatsuit'], {}, []),
+    (None, ['veryfinevest'], {}, []),
+    (None, ['1123'], {'scp427': 2, 'gasmask': 4, 'scp714': 5, 'supernv': 6, 'vest': 7},
+     [('use', 'supernv'), ('look',), ('drop', 'supernv'), ('drop', 'gasmask'), ('drop', 'scp427'),
+      ('drop', 'scp714'), ('use', 'vest'), ('wait', 3500)]),
+    # the pick hooks of the strange battery and the metal panel; the goggles on (their battery is empty too), a
+    # look, then both pairs and SCP-1499 dropped
+    ('room2doors', ['killbat', 'nvgoggles', 'finenvgoggles', 'scp1499', 'scp148'],
+     {'nvgoggles': 2, 'finenvgoggles': 4, 'killbat': 5, 'scp148': 6, 'scp1499': 7},
+     [('look',), ('use', 'nvgoggles'), ('look',), ('drop', 'nvgoggles'), ('drop', 'finenvgoggles'),
+      ('drop', 'scp1499')]),
+]
+
+
+def items_combine():
+    # M30: the combining rules of the inventory (DrawGUI, ui/hud.cpp): each battery onto each device, documents and
+    # cards onto the clipboard and the wallet and onto other items, and an item no rule takes
+    item_rounds('items_combine', COMBINE_ROUNDS)
+
+
+def items_wear():
+    # M30: the pick, drop and worn-frame hooks of the wearables: picking up the items with a pick hook, wearing
+    # some, the inventory with their frames, the refused picks, then dropping them
+    item_rounds('items_wear', WEAR_ROUNDS)
+
+
+# ---------------------------------------------------------------- items_914_rough, items_914_fine
+# M31: SCP-914's recipes (Use914, item/scp914.cpp), as fixes_main reaches them on seed path1: the room is at
+# (48, 120), turned 180; the intake booth's centre is at (50.78, 117.5); from (48, 119.2) facing yaw 180 the camera
+# points at the knob, which turns 1.5 degrees per pixel moved to the left and stops at rough and very fine;
+# "seteventstate 830" starts a run that ends 10 ticks later. A run refines every item within 0.7 (180 * RoomScale)
+# of the intake's centre. One item of each template whose name has a recipe ("Key Card" and "Cowbell" have no
+# template), the cup, a document and an item that no recipe takes, each by the shortest name or tempname that
+# spawnitem finds that template by (the console types a character a frame). They are spawned in the intake and the
+# player goes to the knob before the console closes: items push each other apart only within 1.6 of the camera, so
+# they stay where they were spawned. The metal panel and the ingot come last: they take an item that lies in either
+# booth; the SCP-1499s and the very fine syringe make NPCs on very fine.
+ITEMS_914 = ['gasmask', 'supergasmask', 'gasmask3', 'vest', 'clipboard', 'supernv', 'nvgoggles', 'finenvgoggles',
+             'hand', 'hand2', 'firstaid', 'firstaid2', 'hazmatsuit', 'hazmatsuit2', 'scp513', 'cup', 'paper', 'origami',
+             'key1', 'key2', 'key3', 'key4', 'key5', 'key6', 'misc', 'coin', '25ct', 'mastercard', 'nav',
+             's-nav 310 navigator', 's-nav navigator', 's-nav navigator ultimate', 'radio', 'fineradio',
+             'veryfineradio', '18vradio', '420', 'cigarette', 'bat', '18vbat', 'killbat', 'eyedrops', 'supereyedrops',
+             'revision eyedrops', 'redvision eyedrops', 'syringe', 'finesyringe', 'veryfinesyringe', 'scp500',
+             'scp500death', 'pill', 'scp1499', 'super1499', 'scp148', 'scp148ingot']
+
+
+def items_914(name, settings):
+    # M31: all the items through each setting in turn; settings: (setting, pixels to move the knob before it)
+    s = S(name)
+    s.menu()
+    s.new_game(name='refine')
+    s.con('debughud on', 'godmode on', 'notarget on', 'teleport 914').add('wait 1000')
+    s.look(right=-15)                                 # yaw 165 at the start: 180
+    for setting, px in settings:
+        if px:
+            # the knob, grabbed and turned; the camera turned with it: back to yaw 180
+            s.con('tele 48 0.3 119.2').add('wait 500')
+            s.mx += px
+            s.add('mouse 1 down', 'frames 2', f'mousemove {s.mx} {s.my}', 'frames 3', 'mouse 1 up', 'wait 500')
+            s.look(right=-0.18 * px).log('knob at ' + setting)
+        s.con('tele 50.78 0.3 117.5', *['spawnitem ' + t for t in ITEMS_914], 'tele 48 0.3 119.2',
+              'seteventstate 830 keep keep')
+        s.add('wait 1000').log('refined on ' + setting)
+    s.con('tele 45.16 0.3 118.6').add('wait 500').look(down=38).add('wait 500').shot('output')
+    s.save()
+
+
+def items_914_rough():
+    # 1:1 (where the knob starts), coarse and rough
+    items_914('items_914_rough', (('1:1', 0), ('coarse', -27), ('rough', -40)))
+
+
+def items_914_fine():
+    # fine and very fine
+    items_914('items_914_fine', (('fine', 27), ('very fine', 60)))
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s, items_combine, items_wear,
+                 items_914_rough, items_914_fine):
         make()

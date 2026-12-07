@@ -1,0 +1,33 @@
+{
+ "source": {
+  "file": "src/game/ui/hud.cpp",
+  "function": "DrawGUI",
+  "key": "SelectedItem->itemtemplate->tempname",
+  "first_key": "paper"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static UseResult NAME(core::Ref<Item> &held, core::Ref<Item> &target, Game &g, CombineScratch &s)",
+  "params": [
+   "g"
+  ],
+  "prefix": "combine",
+  "file": "src/content/items/combine.cpp"
+ },
+ "scratch": {
+  "struct": "CombineScratch",
+  "param": "s",
+  "instance": "cs",
+  "mode": "refs",
+  "file": "src/content/items/items.h"
+ },
+ "subst": {
+  "end": "return UseResult::Next;"
+ },
+ "replacement": "if (const CombineRule *rule = g.reg.combine.first(SelectedItem, Inventory(MouseSlot)); rule != nullptr) {\n\tif (rule->apply(SelectedItem, Inventory(MouseSlot), g, cs) == UseResult::EndHud) return;\n}",
+ "register": {
+  "file": "src/content/items/combine.cpp",
+  "function": "registerCombine",
+  "line": "rules.append(heldIs(\"KEY\", NAME));"
+ }
+}

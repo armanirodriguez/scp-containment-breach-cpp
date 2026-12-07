@@ -77,6 +77,7 @@ bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y,
 }
 
 void RemoveItem(bbRef<Item> i) {
+	Game &g = game(); // what the remove handlers receive
 	CatchErrors("Uncaught (RemoveItem)");
 	int n = 0;
 	FreeEntity(i->model);
@@ -92,21 +93,7 @@ void RemoveItem(bbRef<Item> i) {
 		}
 	}
 	if (SelectedItem == i) {
-		if (SelectedItem->itemtemplate->tempname == "nvgoggles" || SelectedItem->itemtemplate->tempname == "supernv") {
-			WearingNightVision = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "gasmask" || SelectedItem->itemtemplate->tempname == "supergasmask" || SelectedItem->itemtemplate->tempname == "gasmask2" || SelectedItem->itemtemplate->tempname == "gasmask3") {
-			WearingGasMask = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "vest" || SelectedItem->itemtemplate->tempname == "finevest" || SelectedItem->itemtemplate->tempname == "veryfinevest") {
-			WearingVest = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "hazmatsuit" || SelectedItem->itemtemplate->tempname == "hazmatsuit2" || SelectedItem->itemtemplate->tempname == "hazmatsuit3") {
-			WearingHazmat = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "scp714") {
-			Wearing714 = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "scp1499" || SelectedItem->itemtemplate->tempname == "super1499") {
-			Wearing1499 = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "scp427") {
-			I_427->Using = 0;
-		}
+		if (const ItemKind *kind = g.reg.itemKinds.find(SelectedItem->itemtemplate->tempname); kind != nullptr && kind->onRemove) kind->onRemove(i, g);
 
 		SelectedItem = nullptr;
 	}
@@ -267,6 +254,7 @@ void UpdateItems() {
 }
 
 void PickItem(bbRef<Item> item) {
+	Game &g = game(); // what the pick handlers receive
 	bbRef<Event> e;
 	int z = 0;
 	int n = 0;
@@ -290,108 +278,11 @@ void PickItem(bbRef<Item> item) {
 	if (!fullINV) {
 		for (n = 0; n <= MaxItemAmount - 1; n++) {
 			if (Inventory(n) == nullptr) {
-				if (item->itemtemplate->tempname == "1123") {
-					if (!(Wearing714 == 1)) {
-						if (PlayerRoom->roomTemplate->Name != "room1123") {
-							ShowEntity(Light);
-							LightFlash = 7.0f;
-							PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Touch.ogg"));
-							DeathMSG = "Subject D-9341 was shot dead after attempting to attack a member of Nine-Tailed Fox. Surveillance tapes show that the subject had been ";
-							DeathMSG = DeathMSG + "wandering around the site approximately 9 minutes prior, shouting the phrase " + Chr(34) + "get rid of the four pests" + Chr(34);
-							DeathMSG += " in chinese. SCP-1123 was found in [REDACTED] nearby, suggesting the subject had come into physical contact with it. How ";
-							DeathMSG += "exactly SCP-1123 was removed from its containment chamber is still unknown.";
-							Kill();
-						}
-						for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
-							if (e->EventName == "room1123") {
-								if (bbEq(e->EventState, 0.0f)) {
-									ShowEntity(Light);
-									LightFlash = 3.0f;
-									PlaySound_Strict(LoadTempSound("SFX\\SCP\\1123\\Touch.ogg"));
-								}
-								e->EventState = Max(1.0f, e->EventState);
-
-								break;
-							}
-						}
-					}
-
-					return;
-				} else if (item->itemtemplate->tempname == "killbat") {
-					ShowEntity(Light);
-					LightFlash = 1.0f;
-					PlaySound_Strict(IntroSFX(11));
-					DeathMSG = "Subject D-9341 found dead inside SCP-914's output booth next to what appears to be an ordinary nine-volt battery. The subject is covered in severe ";
-					DeathMSG += "electrical burns, and assumed to be killed via an electrical shock caused by the battery. The battery has been stored for further study.";
-					Kill();
-				} else if (item->itemtemplate->tempname == "scp148") {
-					GiveAchievement(Achv::Scp148);
-				} else if (item->itemtemplate->tempname == "scp513") {
-					GiveAchievement(Achv::Scp513);
-				} else if (item->itemtemplate->tempname == "scp860") {
-					GiveAchievement(Achv::Scp860);
-				} else if (item->itemtemplate->tempname == "key6") {
-					GiveAchievement(Achv::Omni);
-				} else if (item->itemtemplate->tempname == "veryfinevest") {
-					Msg = "The vest is too heavy to pick up.";
-					MsgTimer = 420.0f;
-					break;
-				} else if (item->itemtemplate->tempname == "firstaid" || item->itemtemplate->tempname == "finefirstaid" || item->itemtemplate->tempname == "veryfinefirstaid" || item->itemtemplate->tempname == "firstaid2") {
-					item->state = 0.0f;
-				} else if (item->itemtemplate->tempname == "navigator" || item->itemtemplate->tempname == "nav") {
-					if (item->itemtemplate->name == "S-NAV Navigator Ultimate") GiveAchievement(Achv::Snav);
-				} else if (item->itemtemplate->tempname == "hazmatsuit" || item->itemtemplate->tempname == "hazmatsuit2" || item->itemtemplate->tempname == "hazmatsuit3") {
-					canpickitem = 1;
-					for (z = 0; z <= MaxItemAmount - 1; z++) {
-						if (Inventory(z) != nullptr) {
-							if (Inventory(z)->itemtemplate->tempname == "hazmatsuit" || Inventory(z)->itemtemplate->tempname == "hazmatsuit2" || Inventory(z)->itemtemplate->tempname == "hazmatsuit3") {
-								canpickitem = 0;
-								break;
-							} else if (Inventory(z)->itemtemplate->tempname == "vest" || Inventory(z)->itemtemplate->tempname == "finevest") {
-								canpickitem = 2;
-								break;
-							}
-						}
-					}
-
-					if (canpickitem == 0) {
-						Msg = "You are not able to wear two hazmat suits at the same time.";
-						MsgTimer = 350.0f;
-						return;
-					} else if (canpickitem == 2) {
-						Msg = "You are not able to wear a vest and a hazmat suit at the same time.";
-						MsgTimer = 350.0f;
-						return;
-					} else {
-						// TakeOffStuff(1+16)
-						SelectedItem = item;
-					}
-				} else if (item->itemtemplate->tempname == "vest" || item->itemtemplate->tempname == "finevest") {
-					canpickitem = 1;
-					for (z = 0; z <= MaxItemAmount - 1; z++) {
-						if (Inventory(z) != nullptr) {
-							if (Inventory(z)->itemtemplate->tempname == "vest" || Inventory(z)->itemtemplate->tempname == "finevest") {
-								canpickitem = 0;
-								break;
-							} else if (Inventory(z)->itemtemplate->tempname == "hazmatsuit" || Inventory(z)->itemtemplate->tempname == "hazmatsuit2" || Inventory(z)->itemtemplate->tempname == "hazmatsuit3") {
-								canpickitem = 2;
-								break;
-							}
-						}
-					}
-
-					if (canpickitem == 0) {
-						Msg = "You are not able to wear two vests at the same time.";
-						MsgTimer = 350.0f;
-						return;
-					} else if (canpickitem == 2) {
-						Msg = "You are not able to wear a vest and a hazmat suit at the same time.";
-						MsgTimer = 350.0f;
-						return;
-					} else {
-						// TakeOffStuff(2)
-						SelectedItem = item;
-					}
+				PickScratch s{e, z, canpickitem};
+				if (const ItemKind *kind = g.reg.itemKinds.find(item->itemtemplate->tempname); kind != nullptr && kind->onPick) {
+					PickResult result = kind->onPick(item, g, s);
+					if (result == PickResult::EndPick) return;
+					if (result == PickResult::Leave) break;
 				}
 
 				if (item->itemtemplate->sound != 66) PlaySound_Strict(PickSFX(item->itemtemplate->sound));
@@ -414,6 +305,7 @@ void PickItem(bbRef<Item> item) {
 }
 
 void DropItem(bbRef<Item> item, int playdropsound) {
+	Game &g = game(); // what the drop handlers receive
 	int z = 0;
 	if (WearingHazmat > 0) {
 		Msg = "You cannot drop any items while wearing a hazmat suit.";
@@ -440,34 +332,7 @@ void DropItem(bbRef<Item> item, int playdropsound) {
 	for (z = 0; z <= MaxItemAmount - 1; z++) {
 		if (Inventory(z) == item) Inventory(z) = nullptr;
 	}
-	if (item->itemtemplate->tempname == "gasmask" || item->itemtemplate->tempname == "supergasmask" || item->itemtemplate->tempname == "gasmask3") {
-		WearingGasMask = 0;
-	} else if (item->itemtemplate->tempname == "hazmatsuit" || item->itemtemplate->tempname == "hazmatsuit2" || item->itemtemplate->tempname == "hazmatsuit3") {
-		WearingHazmat = 0;
-	} else if (item->itemtemplate->tempname == "vest" || item->itemtemplate->tempname == "finevest") {
-		WearingVest = 0;
-	} else if (item->itemtemplate->tempname == "nvgoggles") {
-		if (WearingNightVision == 1) {
-			CameraFogFar = StoredCameraFogFar;
-			WearingNightVision = 0;
-		}
-	} else if (item->itemtemplate->tempname == "supernv") {
-		if (WearingNightVision == 2) {
-			CameraFogFar = StoredCameraFogFar;
-			WearingNightVision = 0;
-		}
-	} else if (item->itemtemplate->tempname == "finenvgoggles") {
-		if (WearingNightVision == 3) {
-			CameraFogFar = StoredCameraFogFar;
-			WearingNightVision = 0;
-		}
-	} else if (item->itemtemplate->tempname == "scp714") {
-		Wearing714 = 0;
-	} else if (item->itemtemplate->tempname == "scp1499" || item->itemtemplate->tempname == "super1499") {
-		Wearing1499 = 0;
-	} else if (item->itemtemplate->tempname == "scp427") {
-		I_427->Using = 0;
-	}
+	if (const ItemKind *kind = g.reg.itemKinds.find(item->itemtemplate->tempname); kind != nullptr && kind->onDrop) kind->onDrop(item, g);
 
 	CatchErrors("DropItem");
 }

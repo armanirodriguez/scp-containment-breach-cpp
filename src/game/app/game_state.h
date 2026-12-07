@@ -640,6 +640,10 @@ struct Registries {
 	core::Registry<AchievementDef> achievements; // key "s<index>" for the base achievements
 	core::Registry<ConsoleCommand> console; // key = lower-case command name; the other names through alias()
 	core::Registry<RoomType> rooms; // key = room template name (the section of Data/rooms.ini)
+	core::Registry<ItemKind> itemKinds; // key = tempname; a branch of several tempnames has an entry for each
+	core::OrderedRules<CombineRule> combine; // dragging one item onto another in the inventory; first match wins
+	core::Registry<Refine914> refineByName; // key = item template name; SCP-914's recipes, an entry for each name
+	core::Registry<Refine914> refineByKind; // key = tempname; asked when no name matches
 };
 
 struct Game {

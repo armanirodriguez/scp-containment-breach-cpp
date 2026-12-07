@@ -1,0 +1,762 @@
+# items_combine: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text hooks
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME hooks
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room2elevator
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text spawnitem clipboard
+key 28 tap
+frames 3
+text spawnitem wallet
+key 28 tap
+frames 3
+text spawnitem badge
+key 28 tap
+frames 3
+text spawnitem key1
+key 28 tap
+frames 3
+text spawnitem coin
+key 28 tap
+frames 3
+text spawnitem misc
+key 28 tap
+frames 3
+text spawnitem oldpaper
+key 28 tap
+frames 3
+text spawnitem origami
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked clipboard, wallet, badge, key1, coin, misc, oldpaper, origami
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 430 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto leaflet clipboard
+mousemove 745 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto badge clipboard
+mousemove 850 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto key1 clipboard
+mousemove 535 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto coin clipboard
+mousemove 535 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 850
+log onto coin wallet
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 850
+log onto misc wallet
+mousemove 745 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 850
+log onto oldpaper wallet
+mousemove 745 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 465
+frames 3
+mouse 1 up
+wait 850
+log onto oldpaper origami
+mousemove 640 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto origami clipboard
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 850
+log onto doc173 wallet
+mousemove 640 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto wallet clipboard
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop doc173
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop wallet
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 745 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop oldpaper
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop clipboard
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop origami
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text teleport room2doors
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text spawnitem bat
+key 28 tap
+frames 3
+text spawnitem bat
+key 28 tap
+frames 3
+text spawnitem bat
+key 28 tap
+frames 3
+text spawnitem 18vbat
+key 28 tap
+frames 3
+text spawnitem s-nav 300 navigator
+key 28 tap
+frames 3
+text spawnitem s-nav navigator ultimate
+key 28 tap
+frames 3
+text spawnitem radio
+key 28 tap
+frames 3
+text spawnitem fineradio
+key 28 tap
+frames 3
+text spawnitem 18vradio
+key 28 tap
+frames 3
+text spawnitem nvgoggles
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked bat, bat, bat, 18vbat, s-nav 300 navigator, s-nav navigator ultimate, radio, fineradio, 18vradio, nvgoggles
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 640 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 325
+frames 3
+mouse 1 up
+wait 850
+log onto bat1 nav300
+mousemove 745 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto bat2 ultimate
+mousemove 745 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 465
+frames 3
+mouse 1 up
+wait 850
+log onto bat2 radio
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 535 465
+frames 3
+mouse 1 up
+wait 850
+log onto bat3 fineradio
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 850 325
+frames 3
+mouse 1 up
+wait 850
+log onto bat3 18vradio
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 745 325
+frames 3
+mouse 1 up
+wait 850
+log onto bat3 nvgoggles
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 325
+frames 3
+mouse 1 up
+wait 850
+log onto 18vbat nav300
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 430 465
+frames 3
+mouse 1 up
+wait 850
+log onto 18vbat ultimate
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 535 465
+frames 3
+mouse 1 up
+wait 850
+log onto 18vbat fineradio
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 465
+frames 3
+mouse 1 up
+wait 850
+log onto 18vbat radio
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 850 325
+frames 3
+mouse 1 up
+wait 850
+log onto 18vbat 18vradio
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text teleport room4info
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text spawnitem bat
+key 28 tap
+frames 3
+text spawnitem 18vbat
+key 28 tap
+frames 3
+text spawnitem finenvgoggles
+key 28 tap
+frames 3
+text spawnitem gasmask
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked bat, 18vbat, finenvgoggles, gasmask
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 850
+log onto bat finenvgoggles
+mousemove 850 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 535 325
+frames 3
+mouse 1 up
+wait 850
+log onto bat gasmask
+mousemove 745 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 325
+frames 3
+mouse 1 up
+wait 850
+log onto 18vbat finenvgoggles
+mousemove 535 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 850 465
+frames 3
+mouse 1 up
+wait 850
+log onto gasmask bat
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+wait 1500
+log done
+shot items_combine_01_end.png
+quit

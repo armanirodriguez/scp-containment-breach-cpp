@@ -1,0 +1,25 @@
+{
+ "source": {
+  "file": "src/game/item/item_system.cpp",
+  "function": "DropItem",
+  "key": "item->itemtemplate->tempname"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(core::Ref<Item> &item, Game &g)",
+  "params": [
+   "item",
+   "g"
+  ],
+  "prefix": "drop",
+  "file": "src/content/items/inventory.cpp"
+ },
+ "subst": {},
+ "replacement": "if (const ItemKind *kind = g.reg.itemKinds.find(item->itemtemplate->tempname); kind != nullptr && kind->onDrop) kind->onDrop(item, g);",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/items/inventory.cpp",
+  "function": "registerDrop",
+  "line": "content::set(reg, \"KEY\", &ItemKind::onDrop, NAME);"
+ }
+}

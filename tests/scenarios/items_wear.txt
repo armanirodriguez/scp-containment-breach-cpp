@@ -1,0 +1,755 @@
+# items_wear: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 285
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text hooks
+frames 3
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text path1
+frames 3
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME hooks
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room2elevator
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text spawnitem scp714
+key 28 tap
+frames 3
+text spawnitem gasmask
+key 28 tap
+frames 3
+text spawnitem scp427
+key 28 tap
+frames 3
+text spawnitem vest
+key 28 tap
+frames 3
+text spawnitem supernv
+key 28 tap
+frames 3
+text spawnitem scp860
+key 28 tap
+frames 3
+text spawnitem key6
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+wait 3000
+log picked scp714, gasmask, scp427, vest, supernv, scp860, key6
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 430 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log use scp714
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log use gasmask
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log use scp427
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text teleport room4info
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text spawnitem finevest
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked finevest
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text spawnitem hazmatsuit
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked hazmatsuit
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text spawnitem veryfinevest
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked veryfinevest
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text spawnitem 1123
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 1500
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked 1123
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 535 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log use supernv
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 535 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop supernv
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop gasmask
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 640 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop scp427
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop scp714
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log use vest
+wait 3500
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 61 tap
+frames 3
+text teleport room2doors
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 500
+key 61 tap
+frames 3
+text spawnitem killbat
+key 28 tap
+frames 3
+text spawnitem nvgoggles
+key 28 tap
+frames 3
+text spawnitem finenvgoggles
+key 28 tap
+frames 3
+text spawnitem scp1499
+key 28 tap
+frames 3
+text spawnitem scp148
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 31 down
+wait 800
+key 31 up
+wait 500
+key 29 tap
+wait 300
+mousemove 640 693
+wait 250
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+key 17 down
+wait 400
+key 17 up
+wait 300
+frames 20
+mouse 1 click
+frames 4
+frames 20
+mouse 1 click
+frames 4
+mousemove 640 27
+wait 250
+key 29 tap
+wait 300
+log picked killbat, nvgoggles, finenvgoggles, scp1499, scp148
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 640 325
+frames 3
+mouse 1 click
+frames 4
+mouse 1 click
+wait 900
+log use nvgoggles
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 430 325
+frames 6
+mousemove 535 325
+frames 6
+mousemove 640 325
+frames 6
+mousemove 745 325
+frames 6
+mousemove 850 325
+frames 6
+mousemove 430 465
+frames 6
+mousemove 535 465
+frames 6
+mousemove 640 465
+frames 6
+mousemove 745 465
+frames 6
+mousemove 850 465
+frames 6
+log looked
+mousemove 640 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop nvgoggles
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 850 325
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop finenvgoggles
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+key 15 tap
+frames 5
+mousemove 640 465
+frames 3
+mouse 1 down
+frames 3
+mousemove 640 620
+frames 3
+mouse 1 up
+wait 850
+log drop scp1499
+key 1 tap
+frames 3
+mousemove 640 360
+frames 3
+key 1 tap
+frames 3
+wait 1500
+log done
+shot items_wear_01_end.png
+quit

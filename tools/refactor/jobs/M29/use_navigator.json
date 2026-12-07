@@ -1,0 +1,36 @@
+{
+ "source": {
+  "file": "src/game/ui/hud.cpp",
+  "function": "DrawGUI",
+  "key": "SelectedItem->itemtemplate->tempname",
+  "first_key": "ring"
+ },
+ "branches": [
+  "navigator"
+ ],
+ "handler": {
+  "signature": "static UseResult NAME(core::Ref<Item> &item, Game &g, HudScratch &s)",
+  "params": [
+   "g"
+  ],
+  "prefix": "use",
+  "file": "src/content/items/use_navigator.cpp"
+ },
+ "scratch": {
+  "struct": "HudScratch",
+  "param": "s",
+  "mode": "refs",
+  "file": "src/content/items/items.h"
+ },
+ "subst": {
+  "end": "return UseResult::Next;",
+  "return": "return UseResult::EndHud;"
+ },
+ "replacement": "if (const ItemKind *kind = g.reg.itemKinds.find(SelectedItem->itemtemplate->tempname); kind != nullptr && kind->use) {\n\tif (kind->use(SelectedItem, g, s) == UseResult::EndHud) return;\n}",
+ "register": {
+  "file": "src/content/items/use_navigator.cpp",
+  "function": "registerNavigator",
+  "line": "content::add(reg, \"KEY\", {.use = NAME});"
+ },
+ "replacement_placed": true
+}

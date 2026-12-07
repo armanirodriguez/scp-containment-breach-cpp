@@ -382,8 +382,13 @@ CHAINS = {
              ('content/rooms/rooms_lcz.cpp', 'registerFills', None),
              ('content/rooms/rooms_hcz.cpp', 'registerFills', None),
              ('content/rooms/rooms_special.cpp', 'registerFills', None)],
-    'item': [('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname')],
-    '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting
+    'item': [('content/items/use_wearables.cpp', 'registerWearables', None),
+             ('content/items/use_medical.cpp', 'registerMedical', None),
+             ('content/items/use_documents.cpp', 'registerDocuments', None),
+             ('content/items/use_radio.cpp', 'registerRadio', None),
+             ('content/items/use_navigator.cpp', 'registerNavigator', None),
+             ('content/items/use_scp.cpp', 'registerScp', None)],
+    '914': [('content/items/recipes914.cpp', 'registerRefineByName', None)],   # hit key: name|setting
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
 NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number
