@@ -7,4 +7,7 @@ void content::registerEvents(Registries &reg) {
 	registerEventsLcz(reg);
 	registerEventsHcz(reg);
 	registerEventsEz(reg);
+	registerEventsAlarm(reg);
+	registerEvents173(reg);
+	registerEventsRoom2tunnel(reg);
 }

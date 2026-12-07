@@ -2,7 +2,8 @@
 
 // The events of the base game (docs/ARCHITECTURE.md 7.5). game.h includes this header in front of
 // app/game_state.h, because Registries holds the events registry by value. The update handlers are in
-// content/events/events_lcz.cpp, events_hcz.cpp and events_ez.cpp; content/events/register.cpp registers them.
+// content/events/events_lcz.cpp, events_hcz.cpp and events_ez.cpp, and in a file of their own for the events over
+// about 300 lines (alarm.cpp, 173.cpp, room2tunnel.cpp); content/events/register.cpp registers them.
 #include <functional>
 
 struct Game;
@@ -91,4 +92,7 @@ namespace content {
 void registerEventsLcz(Registries &reg); // content/events/events_lcz.cpp
 void registerEventsHcz(Registries &reg); // content/events/events_hcz.cpp
 void registerEventsEz(Registries &reg); // content/events/events_ez.cpp
+void registerEventsAlarm(Registries &reg); // content/events/alarm.cpp
+void registerEvents173(Registries &reg); // content/events/173.cpp
+void registerEventsRoom2tunnel(Registries &reg); // content/events/room2tunnel.cpp
 } // namespace content
