@@ -77,8 +77,8 @@ src/content/             the base game's content, registered like a mod
   npcs/<kind>.cpp        create, update and speed hooks per NPC kind; mtf_unit.cpp
   events/                <name>.cpp for events over about 300 lines; events_lcz.cpp, events_hcz.cpp and events_ez.cpp
                          for the small ones; spawn_rules.cpp (InitEvents); dimension1499.cpp; endings.cpp
-  rooms/                 rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp, rooms_special.cpp; <room>.h for object slots
-                         that a room and its event share
+  rooms/                 rooms_lcz.cpp, rooms_hcz.cpp, rooms_ez.cpp, rooms_special.cpp; register.cpp (registerRooms);
+                         <room>.h for object slots that a room and its event share
   items/                 use_*.cpp, combine.cpp, recipes914.cpp
   console/commands.cpp   the run and help handlers of the commands, and registerConsole
 tests/                   engine tests (tests/*.cpp), game unit tests (tests/game/), oracle scenarios (tests/scenarios/),
@@ -411,7 +411,7 @@ void UpdateEvents() {                         // event/event_system.cpp
 ### 7.6 Rooms
 
 ```cpp
-struct RoomType { std::function<void(Ref<Room> &r, Game &g, FillScratch &s)> fill; };   // one FillRoom branch
+struct RoomType { std::function<void(bbRef<Room> &r, Game &g, FillScratch &s)> fill; };   // one FillRoom branch
 ```
 
 FillRoom (world/fill_room.cpp) works in this order:
@@ -421,7 +421,7 @@ FillRoom (world/fill_room.cpp) works in this order:
 
 When an object slot (`r->Objects[n]`) is shared by a room's fill and its event, the slot gets a named constant in content/rooms/<room>.h the next time either is touched.
 
-*Status: M26-M27.*
+*Status: M26 and M27 are done. Registries holds the room registry `rooms` (key: the room template name), and content/rooms/rooms.h has RoomType and FillScratch, which holds the 35 locals of FillRoom that its branches use. All 75 FillRoom blocks are fill hooks in content/rooms, under 79 keys (4 of them aliases: room3_3, room2gw_b, room2tesla_lcz, room2tesla_hcz): rooms_ez.cpp has 22, rooms_lcz.cpp 23, rooms_hcz.cpp 20 and rooms_special.cpp 10, and content::registerRooms in rooms/register.cpp registers them. A room is in the file of the zone CreateMap places it in, or of zone1 in Data/rooms.ini for a room it picks by commonness. rooms_special.cpp holds the gates, the checkpoints, the rooms that several zones share (endroom, the tesla gates), the intro room 173, the dimensions, and endroomc and room2test1074, which rooms.ini has no section for. FillRoom does step 1 as a plain if between its prologue and the shared tail; its chain is gone; step 2 comes with M38. No named constants for shared object slots exist yet. The hooks take `bbRef<Room> &`, not `Ref<Room> &`, because Ref is core::Ref and game code is in the global namespace.*
 
 ### 7.7 Items
 
@@ -746,11 +746,11 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 
 | Section | Today | Steps |
 |---|---|---|
-| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; src/content has register_base and the console domain | M07-M12 (done), M36 (done), M15 (done), M17-M31 |
+| 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; src/content has register_base and the console domain, and the rooms domain since M26 | M07-M12 (done), M36 (done), M15 (done), M17-M31 |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test and evalorder_test exist | M05 (done), M15 (done), M40 |
 | 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
 | 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member | M14 (done), M34 (done), M36 (done), M35, M44-M48 |
-| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h and extract.py exist; Registries in Game holds the achievements registry (M16) and the console registry, whose commands and help pages are handlers in src/content/console (M15); the item templates come from Data/items.ini (M28) | M15 (done), M17-M32 |
+| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h and extract.py exist; Registries in Game holds the achievements registry (M16) and the console registry, whose commands and help pages are handlers in src/content/console (M15); the item templates come from Data/items.ini (M28); Registries also holds the room registry, whose fill hooks in src/content/rooms are all 75 FillRoom blocks (M26, M27) | M15 (done), M17-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain (app/app.cpp) | M35 |
 | 13 Saving | the translated SaveGame, LoadGame, LoadGameQuick and LoadMap, in save/ | M33, M37 |

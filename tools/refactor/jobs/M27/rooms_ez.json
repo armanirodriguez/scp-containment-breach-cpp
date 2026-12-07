@@ -1,0 +1,46 @@
+{
+ "source": {
+  "file": "src/game/world/fill_room.cpp",
+  "function": "FillRoom",
+  "key": "r->roomTemplate->Name"
+ },
+ "branches": [
+  "room2offices",
+  "room2offices2",
+  "room2offices3",
+  "room2ccont",
+  "room3z3",
+  "room1lifts",
+  "room2servers2",
+  "room3gw",
+  "room3offices",
+  "room2offices4",
+  "medibay"
+ ],
+ "handler": {
+  "signature": "static void NAME(bbRef<Room> &r, Game &g, FillScratch &s)",
+  "params": [
+   "r",
+   "g"
+  ],
+  "prefix": "fill",
+  "file": "src/content/rooms/rooms_ez.cpp"
+ },
+ "scratch": {
+  "struct": "FillScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/rooms/rooms.h"
+ },
+ "subst": {
+  "break": "return;"
+ },
+ "replacement": "if (const RoomType *type = g.reg.rooms.find(r->roomTemplate->Name); type != nullptr && type->fill) {\n\ttype->fill(r, g, s);\n\tbreak;\n}",
+ "register": {
+  "file": "src/content/rooms/rooms_ez.cpp",
+  "function": "registerFills",
+  "line": "content::add(reg, \"KEY\", {.fill = NAME});",
+  "alias": "content::alias(reg, \"ALIAS\", \"KEY\");"
+ },
+ "replacement_placed": true
+}

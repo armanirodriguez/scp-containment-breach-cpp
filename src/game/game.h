@@ -28,6 +28,7 @@
 #include "ui/achievements.h"
 #include "mod/mod_manager.h"
 #include "content/console/console.h"
+#include "content/rooms/rooms.h"
 
 #include "app/game_state.h"
 #include "app/legacy_globals.h"
