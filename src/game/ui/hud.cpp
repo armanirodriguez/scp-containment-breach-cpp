@@ -1138,8 +1138,6 @@ void DrawGUI() {
 				}
 			} else if (SelectedItem->itemtemplate->tempname == "battery") {
 				// InvOpen = True
-			} else if (SelectedItem->itemtemplate->tempname == "key1" || SelectedItem->itemtemplate->tempname == "key2" || SelectedItem->itemtemplate->tempname == "key3" || SelectedItem->itemtemplate->tempname == "key4" || SelectedItem->itemtemplate->tempname == "key5" || SelectedItem->itemtemplate->tempname == "key6" || SelectedItem->itemtemplate->tempname == "keyomni" || SelectedItem->itemtemplate->tempname == "scp860" || SelectedItem->itemtemplate->tempname == "hand" || SelectedItem->itemtemplate->tempname == "hand2" || SelectedItem->itemtemplate->tempname == "25ct") {
-				DrawImage(SelectedItem->itemtemplate->invimg, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->invimg) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->invimg) >> 1));
 			} else if (SelectedItem->itemtemplate->tempname == "scp513") {
 				PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\Bell1.ogg"));
 
@@ -1172,46 +1170,6 @@ void DrawGUI() {
 					RemoveItem(SelectedItem);
 					SelectedItem = nullptr;
 				}
-			} else if (SelectedItem->itemtemplate->tempname == "paper" || SelectedItem->itemtemplate->tempname == "ticket") {
-				if (SelectedItem->itemtemplate->img == 0) {
-					if (SelectedItem->itemtemplate->name == "Burnt Note") {
-						SelectedItem->itemtemplate->img = LoadImage_Strict("GFX\\items\\bn.it");
-						SetBuffer(ImageBuffer(SelectedItem->itemtemplate->img));
-						Color(0, 0, 0);
-						AAText(277, 469, bbStr(AccessCode), 1, 1);
-						Color(255, 255, 255);
-						SetBuffer(BackBuffer());
-					} else if (SelectedItem->itemtemplate->name == "Document SCP-372") {
-						SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
-						SelectedItem->itemtemplate->img = ResizeImage2(SelectedItem->itemtemplate->img, bbInt(float(ImageWidth(SelectedItem->itemtemplate->img)) * MenuScale), bbInt(float(ImageHeight(SelectedItem->itemtemplate->img)) * MenuScale));
-
-						SetBuffer(ImageBuffer(SelectedItem->itemtemplate->img));
-						Color(37, 45, 137);
-						AASetFont(Font5);
-						temp = AccessCode * 3 % 10000;
-						if (temp < 1000) temp += 1000;
-						AAText(bbInt(383.0f * MenuScale), bbInt(734.0f * MenuScale), bbStr(temp), 1, 1);
-						Color(255, 255, 255);
-						SetBuffer(BackBuffer());
-					} else if (SelectedItem->itemtemplate->name == "Movie Ticket") {
-						// don't resize because it messes up the masking
-						SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
-
-						if (bbEq(SelectedItem->state, 0.0f)) {
-							Msg = Chr(34) + "Hey, I remember this movie!" + Chr(34);
-							MsgTimer = 700.0f;
-							PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(1, 5)) + ".ogg"));
-							SelectedItem->state = 1.0f;
-						}
-					} else {
-						SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
-						SelectedItem->itemtemplate->img = ResizeImage2(SelectedItem->itemtemplate->img, bbInt(float(ImageWidth(SelectedItem->itemtemplate->img)) * MenuScale), bbInt(float(ImageHeight(SelectedItem->itemtemplate->img)) * MenuScale));
-					}
-
-					MaskImage(SelectedItem->itemtemplate->img, 255, 0, 255);
-				}
-
-				DrawImage(SelectedItem->itemtemplate->img, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->img) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->img) >> 1));
 			} else if (SelectedItem->itemtemplate->tempname == "scp1025") {
 				GiveAchievement(Achv::Scp1025);
 				if (SelectedItem->itemtemplate->img == 0) {
@@ -2004,25 +1962,6 @@ void DrawGUI() {
 					// MsgTimer = 70 * 5
 					SelectedItem = nullptr;
 				}
-			} else if (SelectedItem->itemtemplate->tempname == "badge") {
-				if (SelectedItem->itemtemplate->img == 0) {
-					SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
-					// SelectedItem\itemtemplate\img = ResizeImage2(SelectedItem\itemtemplate\img, ImageWidth(SelectedItem\itemtemplate\img) * MenuScale, ImageHeight(SelectedItem\itemtemplate\img) * MenuScale)
-
-					MaskImage(SelectedItem->itemtemplate->img, 255, 0, 255);
-				}
-
-				DrawImage(SelectedItem->itemtemplate->img, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->img) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->img) >> 1));
-
-				if (bbEq(SelectedItem->state, 0.0f)) {
-					PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(6, 10)) + ".ogg"));
-					if (SelectedItem->itemtemplate->name == "Old Badge") {
-						Msg = Chr(34) + "Huh? This guy looks just like me!" + Chr(34);
-						MsgTimer = 700.0f;
-					}
-
-					SelectedItem->state = 1.0f;
-				}
 			} else if (SelectedItem->itemtemplate->tempname == "key") {
 				if (bbEq(SelectedItem->state, 0.0f)) {
 					PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(6, 10)) + ".ogg"));
@@ -2033,26 +1972,6 @@ void DrawGUI() {
 
 				SelectedItem->state = 1.0f;
 				SelectedItem = nullptr;
-			} else if (SelectedItem->itemtemplate->tempname == "oldpaper") {
-				if (SelectedItem->itemtemplate->img == 0) {
-					SelectedItem->itemtemplate->img = LoadImage_Strict(SelectedItem->itemtemplate->imgpath);
-					SelectedItem->itemtemplate->img = ResizeImage2(SelectedItem->itemtemplate->img, bbInt(float(ImageWidth(SelectedItem->itemtemplate->img)) * MenuScale), bbInt(float(ImageHeight(SelectedItem->itemtemplate->img)) * MenuScale));
-
-					MaskImage(SelectedItem->itemtemplate->img, 255, 0, 255);
-				}
-
-				DrawImage(SelectedItem->itemtemplate->img, (GraphicWidth >> 1) - (ImageWidth(SelectedItem->itemtemplate->img) >> 1), (GraphicHeight >> 1) - (ImageHeight(SelectedItem->itemtemplate->img) >> 1));
-
-				if (bbEq(SelectedItem->state, 0.0f)) {
-					if (SelectedItem->itemtemplate->name == "Disciplinary Hearing DH-S-4137-17092") {
-						BlurTimer = 1000.0f;
-
-						Msg = Chr(34) + "Why does this seem so familiar?" + Chr(34);
-						MsgTimer = 700.0f;
-						PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(6, 10)) + ".ogg"));
-						SelectedItem->state = 1.0f;
-					}
-				}
 			} else if (SelectedItem->itemtemplate->tempname == "coin") {
 				if (bbEq(SelectedItem->state, 0.0f)) {
 					PlaySound_Strict(LoadTempSound("SFX\\SCP\\1162\\NostalgiaCancer" + bbStr(Rand(1, 5)) + ".ogg"));
