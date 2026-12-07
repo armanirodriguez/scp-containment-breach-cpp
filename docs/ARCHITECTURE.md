@@ -153,7 +153,7 @@ Rules:
 - Each type has one destroy function that frees the engine entities it owns (RemoveNPC, RemoveItem, RemoveDoor, RemoveEvent and so on). The struct's comment lists the handles it owns.
 - The lists stay process-global, because there is only ever one world.
 
-*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07; Ref, each, make, destroy and get exist since M15 (tested in game_tests); the hooks of content/npcs and content/items take `core::Ref` (since M17 and M29), and nothing else uses them yet; loops are converted in M41.*
+*Status: the bblang semantics exist. Since M13 the Types have singular names (`Npc`, `Room`, `Item`; MIGRATION.md M13 has the map). core/blitz.h exists since M07; Ref, each, make, destroy and get exist since M15 (tested in game_tests); the hooks of content/npcs and content/items take `core::Ref` (since M17 and M29), `core::get` guards the coverage hits of the dispatchers (since M15), and nothing else uses them yet; loops are converted in M41.*
 
 ## 6. Game state
 
@@ -757,7 +757,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 |---|---|---|
 | 3 Layout | the code and its headers are in the module directories of src/game; game.h is the umbrella header; mod/ has the mod manager; src/content has register_base and the console (M15), npcs (M17-M20), events (M21-M25), rooms (M26-M27) and items (M29-M31) domains | M07-M12 (done), M36 (done), M15 (done), M17-M27 and M29-M31 (done) |
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test and evalorder_test exist | M05 (done), M15 (done), M40 |
-| 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (core::Ref in the NPC and item hooks, the rest unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
+| 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (core::Ref in the NPC and item hooks, core::get in the coverage hits, the rest unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
 | 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member | M14 (done), M34 (done), M36 (done), M35, M44-M48 |
 | 7 Registries and content | the content chains are dispatchers over registries, with coverage hits at their heads; core/registry.h and extract.py exist; Registries in Game holds the achievements registry (M16), the console registry, whose commands and help pages are handlers in src/content/console (M15), and the registries of the NPC types (M17-M20), events (M21-M25), rooms (M26-M27), item kinds, combine rules and SCP-914 recipes (M29-M31), whose hooks are in src/content; the MTF unit is in content/npcs (M20); the item templates come from Data/items.ini (M28); the scratch structs still hold every former local | M15 (done), M17-M31 (done), M32 |
 | 8 Engine facade | int handles | M42-M43 |
