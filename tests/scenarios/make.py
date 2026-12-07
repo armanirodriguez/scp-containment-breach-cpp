@@ -827,7 +827,106 @@ def npc_quickload():
     s.save()
 
 
+# ---------------------------------------------------------------- events_small
+def events_small():
+    # the small events of M21 that no other scenario runs with the player in their room: a teleport tour of two maps
+    # of the seeds scenario (euclid2, keter8; the difficulty is part of the map), godmode and notarget on. A room
+    # that is not the first of its name is reached by its coordinates (the room's position, 0.7 up, as teleport does).
+    s = S('events_small')
+    s.menu()
+
+    def tour(*rooms):
+        for event, where in rooms:
+            s.con(where if where.startswith('tele ') else 'teleport ' + where).add('wait 2000').log('R ' + event)
+            s.look(right=90).add('wait 500')
+
+    s.new_game(seed='euclid2', extra=[(133, 419)])
+    s.con('debughud on', 'godmode on', 'notarget on')
+    tour(('room2fan', 'room2_2'), ('room2doors173', 'room2doors'), ('room3door', 'room3'), ('buttghost', 'room2toilets'))
+    s.pause().click(659, 529).add('wait 900')         # Quit
+    s.click(659, 299).add('wait 2000')                # Quit (without saving)
+    s.new_game(seed='keter8', extra=[(133, 440)])
+    s.con('debughud on', 'godmode on', 'notarget on')
+    tour(('lockroom173', 'lockroom'), ('endroom106', 'endroom'), ('room2elevator', 'tele 96 0.7 112'),
+         ('106victim', 'tele 24 0.7 104'), ('106sinkhole', 'tele 80 0.7 128'), ('room4', 'room4'),
+         ('tunnel106', 'tunnel'), ('tunnel2smoke', 'tunnel2'), ('room3pit1048', 'tele 40 0.7 80'),
+         ('room2pit', 'room2pit'), ('room4tunnels', 'room4tunnels'), ('room2offices2', 'room2offices2'),
+         ('room2offices3', 'room2offices3'), ('room3servers', 'room3servers'), ('682roar', 'room2z3'))
+    s.save()
+
+
+# ---------------------------------------------------------------- events_mid
+def events_mid():
+    # the mid-size events of M22 that no other scenario runs with the player in their room, on the keter8 map of
+    # events_small, godmode and notarget on: coffin (keter8's coffin room has it instead of coffin106) and 096spawn
+    # (the room3z2 at 80, 80). room2test1074 cannot be reached: InitEvents never creates it.
+    s = S('events_mid')
+    s.menu()
+    s.new_game(seed='keter8', extra=[(133, 440)])
+    s.con('debughud on', 'godmode on', 'notarget on')
+    for event, where in (('coffin', 'teleport coffin'), ('096spawn', 'tele 80 0.7 80')):
+        s.con(where).add('wait 2000').log('R ' + event)
+        s.look(right=90).add('wait 500')
+    s.save()
+
+
+# ---------------------------------------------------------------- events_pocket_gates
+def events_pocket_gates():
+    # the events of M24 that no other scenario runs with the player in their room, on seed path1 (the map of play),
+    # godmode and notarget on: the pocket dimension, Gate B and Gate A (both UpdateEndings), each gate in a game of
+    # its own. The pocket dimension: teleported into its starting room (136, 136) with its state2 and state3 reset,
+    # then 7 away from its centre, where it sends the player somewhere else at random. Gate B: exit1 is at (88, 16),
+    # angle 180; the MTF spawn there first (near gateaentrance), so that Gate B removes them as it sets itself up (MTF
+    # that spawn after that crash the game), then tele to the outside of the upper elevator, above 1040 * RoomScale,
+    # where UpdateEndings takes over from UpdateEvents. Both gates show a loading screen that waits for a key.
+    s = S('events_pocket_gates')
+    s.menu()
+    s.new_game(seed='path1')
+    s.con('debughud on', 'godmode on', 'notarget on')
+    for n in range(6):
+        s.con('teleport pocketdimension', 'seteventstate keep 0 0', 'tele 143 0.5 136').add('wait 3000')
+        s.log(f'P{n} pocket dimension').shot(f'pocket{n}')
+    s.con('teleport exit1').add('wait 3000').log('G0 exit1, MTF spawned')
+    s.con('tele 109.19 42.6 22.64')
+    s.loaded('G1 gate B').look(right=180).add('wait 4000').shot('gateb')
+    s.pause().click(659, 529).add('wait 900')         # Quit
+    s.click(659, 299).add('wait 2000')                # Quit (the game cannot be saved here)
+    s.new_game(seed='path1')
+    s.con('debughud on', 'godmode on', 'notarget on', 'teleport gatea')
+    s.loaded('G2 gate A').add('wait 5000').shot('gatea')
+    s.save()
+
+
+# ---------------------------------------------------------------- events_quickload
+def events_quickload():
+    # the quick-loaded events of M25 that no other scenario reaches (QuickLoadEvents), on seed path1 (the map of play),
+    # godmode and notarget on, then Load Game from the pause menu (LoadGameQuick) in the forest of room860. A lower
+    # level keeps its room as the player room (more than 1.5 below it); a room is turned after it is filled, so its
+    # lower elevator pivot Objects[1] is reached by its turned coordinates. room3storage (104, 128), angle 0: the pivot
+    # at (5840, -5392, 1360) * RoomScale; below -4600 * RoomScale three SCP-939 are quick-loaded. room049 (80, 72),
+    # angle 270: the pivot at (3211, -3280, 1824) * RoomScale, turned to (1824, -3211); below -2848 * RoomScale two
+    # zombies and SCP-049. room860 (104, 24), angle 270: its door is 0.44 from the centre, and SCP-860 selected there
+    # and a click open it into the forest, which quick-loads the forest monster.
+    s = S('events_quickload')
+    s.menu()
+    s.new_game(seed='path1')
+    s.con('debughud on', 'godmode on', 'notarget on')
+    s.con('teleport room3storage').add('wait 1000')
+    s.con('tele 126.81 -21.06 133.31').add('wait 4000').log('Q0 room3storage lower level').shot('room3storage')
+    s.con('teleport room049').add('wait 1000')
+    s.con('tele 87.13 -12.81 59.46').add('wait 4000').log('Q1 room049 lower level').shot('room049')
+    s.con('teleport room860')
+    s.pick('scp-860')
+    s.con('teleport room860')
+    s.inventory(('use', 2)).add('mouse 1 click', 'wait 4000').log('Q2 room860 forest').shot('forest')
+    s.key(63).add('wait 1000').log('Q3 saved')
+    s.pause().click(659, 370, 2)                      # Load Game
+    s.loaded('Q4 loaded from the pause menu').add('wait 3000').shot('reloaded')
+    s.save()
+
+
 if __name__ == '__main__':
     for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s, items_combine, items_wear,
-                 items_914_rough, items_914_fine, npc_spawn, npc_quickload):
+                 items_914_rough, items_914_fine, npc_spawn, npc_quickload, events_small, events_mid,
+                 events_pocket_gates, events_quickload):
         make()

@@ -31,6 +31,7 @@
 #include "content/rooms/rooms.h"
 #include "content/items/items.h"
 #include "content/npcs/npcs.h"
+#include "content/events/events.h"
 
 #include "app/game_state.h"
 #include "app/legacy_globals.h"

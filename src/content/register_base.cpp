@@ -8,4 +8,5 @@ void content::registerBase(Registries &reg) {
 	registerRooms(reg);
 	registerItems(reg);
 	registerNpcs(reg);
+	registerEvents(reg);
 }

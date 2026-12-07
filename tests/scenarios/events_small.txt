@@ -1,0 +1,379 @@
+# events_small: written by make.py
+wait 1000
+key 57 tap
+wait 1500
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text euclid2
+frames 3
+mousemove 133 419
+frames 3
+mouse 1 click
+frames 5
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME 
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport room2_2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room2fan
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2doors
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room2doors173
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room3
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room3door
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2toilets
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R buttghost
+mousemove 1140 360
+wait 250
+wait 500
+key 1 tap
+wait 500
+mousemove 659 529
+frames 3
+mouse 1 click
+frames 5
+wait 900
+mousemove 659 299
+frames 3
+mouse 1 click
+frames 5
+wait 2000
+mousemove 252 225
+frames 3
+mouse 1 click
+frames 5
+mousemove 287 313
+frames 3
+mouse 1 click
+frames 3
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+key 14 tap
+frames 2
+text keter8
+frames 3
+mousemove 133 440
+frames 3
+mouse 1 click
+frames 5
+mousemove 463 534
+frames 3
+mouse 1 click
+frames 2
+wait 2500
+key 57 tap
+wait 2000
+log IN_GAME 
+key 61 tap
+frames 3
+text debughud on
+key 28 tap
+frames 3
+text godmode on
+key 28 tap
+frames 3
+text notarget on
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+key 61 tap
+frames 3
+text teleport lockroom
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R lockroom173
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport endroom
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R endroom106
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text tele 96 0.7 112
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room2elevator
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text tele 24 0.7 104
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R 106victim
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text tele 80 0.7 128
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R 106sinkhole
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room4
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room4
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport tunnel
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R tunnel106
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport tunnel2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R tunnel2smoke
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text tele 40 0.7 80
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room3pit1048
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2pit
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room2pit
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room4tunnels
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room4tunnels
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2offices2
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room2offices2
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2offices3
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room2offices3
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room3servers
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R room3servers
+mousemove 1140 360
+wait 250
+wait 500
+key 61 tap
+frames 3
+text teleport room2z3
+key 28 tap
+frames 3
+key 61 tap
+frames 5
+wait 2000
+log R 682roar
+mousemove 1140 360
+wait 250
+wait 500
+quit

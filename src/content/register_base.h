@@ -18,6 +18,7 @@ void registerConsole(Registries &reg); // content/console/commands.cpp
 void registerRooms(Registries &reg); // content/rooms/register.cpp
 void registerItems(Registries &reg); // content/items/register.cpp
 void registerNpcs(Registries &reg); // content/npcs/types.cpp
+void registerEvents(Registries &reg); // content/events/register.cpp
 
 // Base registration: a key that is taken, or an alias of a key that is not there, is a bug of the base game and
 // ends the program (ARCHITECTURE.md 7.1). The registry itself only reports the failure.

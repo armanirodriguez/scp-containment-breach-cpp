@@ -1,0 +1,50 @@
+{
+ "source": {
+  "file": "src/game/event/update_events.cpp",
+  "function": "legacy_update_event",
+  "key": "e->EventName"
+ },
+ "branches": [
+  "checkpoint",
+  "room2storage",
+  "room2test1074",
+  "room3storage",
+  "room012",
+  "room205",
+  "room860",
+  "room1123",
+  "914",
+  "1048a",
+  "room1162",
+  "room_gw"
+ ],
+ "handler": {
+  "signature": "static EventFlow NAME(bbRef<Event> &e, Game &g, EventScratch &s)",
+  "params": [
+   "e",
+   "g"
+  ],
+  "prefix": "update",
+  "file": "src/content/events/events_lcz.cpp"
+ },
+ "scratch": {
+  "struct": "EventScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/events/events.h"
+ },
+ "subst": {
+  "end": "return EventFlow::Next;",
+  "break": "return EventFlow::Next;",
+  "goto": {
+   "bb_exit1": "return EventFlow::StopAll;"
+  }
+ },
+ "replacement": "",
+ "register": {
+  "file": "src/content/events/events_lcz.cpp",
+  "function": "registerUpdates",
+  "line": "content::add(reg, \"KEY\", {.update = NAME});",
+  "alias": "content::alias(reg, \"ALIAS\", \"KEY\");"
+ }
+}

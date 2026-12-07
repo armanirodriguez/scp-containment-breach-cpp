@@ -1,0 +1,30 @@
+{
+ "source": {
+  "file": "src/game/event/event_system.cpp",
+  "function": "QuickLoadEvents",
+  "key": "e->EventName"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(bbRef<Event> &e, Game &g, QuickLoadScratch &s)",
+  "params": [
+   "e",
+   "g"
+  ],
+  "prefix": "quickLoad",
+  "file": "src/content/events/quick_load.cpp"
+ },
+ "scratch": {
+  "struct": "QuickLoadScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/events/events.h"
+ },
+ "replacement": "if (const EventType *type = g.reg.events.find(e->EventName); type != nullptr && type->quickLoad) type->quickLoad(e, g, s);",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/events/quick_load.cpp",
+  "function": "registerQuickLoads",
+  "line": "content::set(reg, \"KEY\", &EventType::quickLoad, NAME);"
+ }
+}

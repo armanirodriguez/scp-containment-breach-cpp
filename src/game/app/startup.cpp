@@ -553,6 +553,7 @@ void LoadEntities() {
 }
 
 void InitNewGame() {
+	Game &g = game(); // what the onNewGame handlers of the events receive
 	CatchErrors("Uncaught (InitNewGame)");
 	int i = 0;
 	bbRef<Decal> de;
@@ -682,18 +683,7 @@ void InitNewGame() {
 	if (SelectedMap == "") InitEvents();
 
 	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
-		if (e->EventName == "room2nuke") {
-			e->EventState = 1.0f;
-			DebugLog("room2nuke");
-		}
-		if (e->EventName == "room106") {
-			e->EventState2 = 1.0f;
-			DebugLog("room106");
-		}
-		if (e->EventName == "room2sl") {
-			e->EventState3 = 1.0f;
-			DebugLog("room2sl");
-		}
+		if (const EventType *type = g.reg.events.find(e->EventName); type != nullptr && type->onNewGame) type->onNewGame(e, g);
 	}
 
 	MoveMouse(viewport_center_x, viewport_center_y); // 320, 240
