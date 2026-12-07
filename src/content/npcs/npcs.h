@@ -2,7 +2,7 @@
 
 // The NPC types of the base game (docs/ARCHITECTURE.md 7.4). game.h includes this header in front of
 // app/game_state.h, because Registries holds the NPC type registry by value. The hooks and their registration
-// are in content/npcs/types.cpp; npc/npc.h declares the lookups.
+// are in content/npcs/types.cpp, the update hooks in content/npcs/update.cpp; npc/npc.h declares the lookups.
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -46,6 +46,10 @@ struct NpcCreateScratch {
 	int i = 0;
 };
 
+// The locals of UpdateNPCs that the update hooks use (CONVENTIONS.md 4.15): one object per call, shared by all
+// NPCs of the loop, as the locals were. extract.py writes the members.
+struct NpcScratch {};
+
 // An entry of the NPC type registry. The key is the name of its NpcKind in lower case ("scp173", "classd",
 // "pdplane"). Hooks may be empty: a kind without a case in a chain had none there.
 struct NpcType {
@@ -53,6 +57,7 @@ struct NpcType {
 	std::vector<std::string> consoleNames; // the names the spawn command accepts, in Console_SpawnNPC's order
 	std::string mtfName; // what UpdateMTFUnit's error message calls the kind
 	std::function<void(core::Ref<Npc> &n, Game &g, NpcCreateScratch &s)> create; // the CreateNPC case
+	std::function<void(core::Ref<Npc> &n, Game &g, NpcScratch &s)> update; // the UpdateNPCs case
 	std::function<void(core::Ref<Npc> &n)> speedChange; // the NPCSpeedChange case
 	// The Console_SpawnNPC branch: spawns the NPC into n and sets the message (or says that it cannot).
 	std::function<void(core::Ref<Npc> &n, Game &g, std::string &consoleMSG)> consoleSpawned;
@@ -61,3 +66,7 @@ struct NpcType {
 // The base types while the chains on the NPCtype number register their hooks, indexed by that number
 // (content/npcs/types.cpp).
 using BaseNpcTypes = std::array<NpcType, int(NpcKind::Clerk) + 1>;
+
+namespace content {
+void registerNpcsUpdate(BaseNpcTypes &base); // content/npcs/update.cpp: the update hooks, by NPCtype number
+}

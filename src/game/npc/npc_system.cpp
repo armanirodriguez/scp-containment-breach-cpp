@@ -87,6 +87,7 @@ void RemoveNPC(bbRef<Npc> n) {
 }
 
 void UpdateNPCs() {
+	Game &g = game();
 	int temp = 0, pvt = 0, pick = 0, j = 0, instaKillPlayer = 0, x2 = 0, z2 = 0;
 	float SoundVol = 0.0f, closestdist = 0.0f, currdist = 0.0f, MaxX = 0.0f, MinX = 0.0f, MaxZ = 0.0f, MinZ = 0.0f;
 	bbRef<WayPoint> w, wayPointCloseToPlayer, wp;

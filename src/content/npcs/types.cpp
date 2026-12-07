@@ -921,6 +921,7 @@ void content::registerNpcs(Registries &reg) {
 	registerCreate(base);
 	registerSpeed(base);
 	registerMtfNames(base);
+	registerNpcsUpdate(base);
 	addTypes(reg.npcTypes, base);
 	registerConsoleSpawn(reg.npcTypes);
 }
