@@ -20,7 +20,10 @@
 //
 // A mod whose requirement is missing or disabled is disabled too, and so is every mod in a cycle of requirements.
 // A required mod should have a lower priority than the mod that requires it; otherwise a warning is logged.
+#include <functional>
 #include <string>
+#include <string_view>
+#include <utility>
 #include <vector>
 
 struct Game;
@@ -42,6 +45,39 @@ struct ModList {
 // Reads the mods in root ("mods" in the game). Without that directory the lists are empty and there is no log.
 [[nodiscard]] ModList scanMods(const std::string &root);
 
-// Start-up: scans "mods", stores the result in g.mods, gives the engine the order of the active mods
-// (bbSetModOrder) and writes the log lines to the debug log and the console.
+// Start-up: scans "mods", stores the result in g.mods, merges the data files of the active mods (below), gives the
+// engine the order of the active mods (bbSetModOrder), with ".merged" first when there was something to merge, and
+// writes the log lines to the debug log and the console.
 void startMods(Game &g);
+
+// Merged data files (docs/ARCHITECTURE.md 15.4, mod/data_merge.cpp). For every Data/*.ini that an active mod
+// ships, startMods writes mods/.merged/Data/<file>: the base game's file with the mods' copies applied to it, lowest
+// priority first. When no active mod ships one, nothing is written, and a mods/.merged of an earlier start is not
+// used; otherwise mods/.merged is built anew.
+//
+// Lines, sections and keys are found as GetINIString (core/ini.cpp) finds them, so a mod changes what the game reads:
+// - a line ends at a CR, an LF or a CR LF;
+// - a line that starts with [ starts a section, which runs up to the next such line. Its name is the text between
+//   the first and the last character, in lower case: "[Room1]" names room1, "[room1] " and " [room1]" do not;
+// - a key is the text before the first =, trimmed and in lower case; the key of ";speed = 1" is ";speed";
+// - GetINIString reads the first section of a name, and in it the first line of a key.
+// A mod's copy is applied section by section, in its order:
+// - "remove = 1" (the first remove line of the section decides) deletes every section of that name;
+// - a section that the merged text does not have yet is appended at its end, as the mod wrote it;
+// - otherwise each key line of the mod's section sets the first line of that key in the first section of that
+//   name to the base line's text up to its = and the mod's text after its =; a key the section lacks is added
+//   after its last line that is not blank. Lines without =, keys that start with ; and remove are not applied.
+// Lines before the mod's first section are ignored, with a log line for a key. The base text stays byte for byte
+// apart from the lines changed; an added line ends like the base's first line (CR LF when the base has none).
+// A byte order mark at the start of a mod's copy is dropped.
+
+// The merged text of one file: base and the mods' copies (a name for the log, the text), lowest priority first.
+[[nodiscard]] std::string mergeIni(std::string_view base, const std::vector<std::pair<std::string, std::string>> &mods,
+    std::vector<std::string> &log);
+
+// Writes root/.merged/Data/<file> for every Data/*.ini that a mod in mods.active ships. baseFile("Data/<file>") is the
+// path of the base game's file; a missing one counts as empty. Returns whether root/.merged now holds the merge:
+// false, with nothing changed, when no active mod ships a data file, and false when root/.merged cannot be cleared.
+// Problems go to log, one line each.
+bool mergeDataFiles(const std::string &root, const ModList &mods,
+    const std::function<std::string(const std::string &)> &baseFile, std::vector<std::string> &log);

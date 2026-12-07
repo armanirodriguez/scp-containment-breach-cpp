@@ -127,6 +127,33 @@ void testResolver(const fs::path &dir) {
 	check(bbResolvePath("GFX/g.txt") == "GFX/g.txt", "a file no mod has is the path itself");
 	bbSetModOrder({});
 	check(bbResolvePath("GFX/f.txt") == "GFX/f.txt", "an empty order means no mods, and no scan");
+	bbSetModOrder({".merged", "b", "a"});
+	check(bbResolvePath("GFX/f.txt") == "mods/.merged/GFX/f.txt", "a dot folder in the set order is used");
+	fs::current_path(cwd, ec);
+}
+
+// startMods in a game folder: the merged copy of a mod's data file comes first; a merge of an earlier start that no
+// active mod needs now is not used. It sets the engine's mod order and Game::mods, as the game does.
+void testStartMods(const fs::path &dir) {
+	fs::path game = dir / "start", stale = dir / "stale";
+	write(game / "Data" / "x.ini", "[s]\nk = base\nj = 1\n");
+	write(game / "mods" / "a" / "Data" / "x.ini", "[S]\nk = a\n");
+	write(stale / "Data" / "x.ini", "[s]\nk = base\n");
+	write(stale / "mods" / ".merged" / "Data" / "x.ini", "[s]\nk = stale\n");
+	write(stale / "mods" / "a" / "GFX" / "f.txt", "");
+	std::error_code ec;
+	fs::path cwd = fs::current_path();
+	fs::current_path(game);
+	startMods(gGame);
+	check(bbResolvePath("Data\\x.ini") == "mods/.merged/Data/x.ini", "the merged copy is first");
+	check(GetINIString("Data\\x.ini", "s", "k") == "a" && GetINIString("Data\\x.ini", "s", "j") == "1",
+	    "the game reads the mod's value and the base's");
+	fs::current_path(stale);
+	startMods(gGame);
+	check(bbResolvePath("Data\\x.ini") == "Data/x.ini", "a stale merge is not used");
+	check(fs::exists(stale / "mods" / ".merged" / "Data" / "x.ini"), "and it is left alone");
+	gGame.mods = {};
+	bbSetModOrder({});
 	fs::current_path(cwd, ec);
 }
 
@@ -140,6 +167,7 @@ void testModManager() {
 	testLoadOrder(dir);
 	testRequirements(dir);
 	testResolver(dir);
+	testStartMods(dir);
 	fs::remove_all(dir, ec);
 	check(!fs::exists(dir), "the temporary directory is gone");
 }

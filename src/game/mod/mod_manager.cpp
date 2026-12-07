@@ -164,6 +164,10 @@ void startMods(Game &g) {
 	g.mods = scanMods("mods");
 	std::vector<std::string> ids;
 	for (const ModInfo &m : g.mods.active) ids.push_back(m.id);
+	if (!ids.empty()) {
+		bbSetModOrder({}); // the merge reads the base game's files
+		if (mergeDataFiles("mods", g.mods, bbResolvePath, g.mods.log)) ids.insert(ids.begin(), ".merged");
+	}
 	bbSetModOrder(ids);
 	for (const std::string &line : g.mods.log) {
 		DebugLog(line);

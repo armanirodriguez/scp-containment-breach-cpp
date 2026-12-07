@@ -13,6 +13,7 @@ void testItemTemplates(); // item_templates_test.cpp
 void testRegisterBase(); // register_base_test.cpp
 void testNpcTypes(); // npc_types_test.cpp
 void testSaveIo(); // save_io_test.cpp
+void testDataMerge(); // data_merge_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -32,6 +33,7 @@ int main() {
 	testRegisterBase();
 	testNpcTypes();
 	testSaveIo();
+	testDataMerge();
 	testModManager();
 
 	if (failures != 0) {
