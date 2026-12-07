@@ -1,0 +1,24 @@
+{
+ "source": {
+  "file": "src/game/app/startup.cpp",
+  "function": "InitNewGame",
+  "key": "e->EventName"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(bbRef<Event> &e, Game &g)",
+  "params": [
+   "e",
+   "g"
+  ],
+  "prefix": "onNewGame",
+  "file": "src/content/events/new_game.cpp"
+ },
+ "replacement": "if (const EventType *type = g.reg.events.find(e->EventName); type != nullptr && type->onNewGame) type->onNewGame(e, g);",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/events/new_game.cpp",
+  "function": "registerNewGame",
+  "line": "content::set(reg, \"KEY\", &EventType::onNewGame, NAME);"
+ }
+}
