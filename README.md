@@ -48,7 +48,7 @@ Windows 10 or 11, 64-bit, with:
 build.bat
 ```
 
-This configures and builds into `build\`. The game is `build\bin\scpcb.exe`.
+This configures and builds into `build\`. The game is `build\bin\scpcb.exe`; the build also makes `build\bin\scpcb_example.exe`, the game with the code of the example mod compiled in (see Modding).
 
 To build by hand from a Developer Command Prompt instead:
 
@@ -193,7 +193,7 @@ void register_example(ModContext &ctx) {
 
 | Directory | Contents |
 |---|---|
-| `app/` | start-up, the main loop (`bbMain` in `app.cpp`), rendering, and the state of the game: `struct Game` in `game_state.h` holds what were the global variables, and `legacy_globals.h` keeps their old names working |
+| `app/` | start-up and the main loop (`App::init` and `App::frame` in `app.cpp`, with the stages of a frame), rendering, and the state of the game: `struct Game` in `game_state.h` holds what were the global variables, and `legacy_globals.h` keeps their old names working |
 | `player/` | movement, infection and SCP-427, death |
 | `world/` | map generation, room loading, `FillRoom` (`fill_room.cpp`), which runs a room's fill hook and then what all rooms share, the door and button logic, lights and particles |
 | `event/` | the event loop (`UpdateEvents` in `update_events.cpp`), which runs each event's update hook, and creating, placing and quick-loading events |
@@ -232,7 +232,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 | `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
 | `engine/lang/bblang.h` | language support for the translated code: Blitz conversions and rounding, Type objects and lists, arrays, `Data` |
 | `docs/` | `ARCHITECTURE.md`: how the code is organised and the design it is moving to, including the modding model; `CONVENTIONS.md`: rules for contributors; `MIGRATION.md`: the numbered steps of the refactor and their status |
-| `tests/` | engine tests; `tests/game/` holds the unit tests of the game and `tests/scenarios/` the game scenarios of the regression checks |
+| `tests/` | engine tests; `tests/game/` holds the unit tests of the game, `tests/scenarios/` the game scenarios of the regression checks, and `tests/data/mods/` the mods of the tests and the example mod |
 | `GFX/`, `SFX/`, `Data/`, `Loadingscreens/`, `Map Creator/Maps/` | game assets and data |
 
 ## Tests
@@ -280,7 +280,7 @@ python tools\regress.py coverage          :: which keys of the content chains th
 
 The last line of the output is `REGRESS: PASS n/n` or `REGRESS: FAIL k/n <scenarios>`. The exit code is 0 on a pass and 1 on a fail.
 
-There are 22 scenarios. A full check takes about four minutes and runs four of them at once; `-j <n>` changes that.
+There are 24 scenarios. A full check takes about five minutes and runs four of them at once; `-j <n>` changes that.
 
 - All but the three `fixes_*` scenarios are written by `python tests\scenarios\make.py`. Edit them there, then record again.
 - `seeds` starts 30 new games, ten on each of the three difficulties, each with its own map seed.
@@ -296,6 +296,8 @@ There are 22 scenarios. A full check takes about four minutes and runs four of t
 - `items_combine` drags items onto the clipboard, the wallet, the radios, the navigators and the goggles.
 - `items_wear` picks up, wears, drops and removes the wearables.
 - `items_914_rough` (1:1, coarse, rough) and `items_914_fine` (fine, very fine) refine every item that has a recipe in SCP-914.
+- `save_roundtrip` saves, loads, saves, loads, quick-loads and saves again. v1.3.11 does not write the same bytes on such a round trip; the scenario's comment in `make.py` lists the fields that differ.
+- `mods_example` plays the example mod with `build\bin\scpcb_example.exe`. `SETUP` in `tools\regress.py` names the exe of such a scenario and the mods that are copied into its run directory.
 - `fixes_main`, `fixes_npcs` and `fixes_world` show the bug fixes of `CHANGELOG.md`. Each is written by the script of the same name next to it.
 
 How it works:
