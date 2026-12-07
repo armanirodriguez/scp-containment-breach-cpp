@@ -796,6 +796,225 @@ static void fillTestroom(bbRef<Room> &r, Game &g, FillScratch &s) {
 	EntityParent(it->collider, r->obj);
 }
 
+static void fillCoffin(bbRef<Room> &r, Game &g, FillScratch &s) {
+	bbRef<Door> &d = s.d;
+	bbRef<SecurityCam> &sc = s.sc;
+	bbRef<Item> &it = s.it;
+	int &i = s.i;
+	d = CreateDoor(r->zone, r->x, 0.0f, r->z - 448.0f * RoomScale, 0.0f, r, 0, 1, 2);
+	d->AutoClose = 0;
+	d->open = 0;
+	PositionEntity(d->buttons[0], r->x - 384.0f * RoomScale, 0.7f, r->z - 280.0f * RoomScale, 1);
+
+	sc = CreateSecurityCam(r->x - 320.0f * RoomScale, r->y + 704.0f * RoomScale, r->z + 288.0f * RoomScale, r, 1);
+	sc->angle = 225.0f;
+	sc->turn = 45.0f;
+	sc->CoffinEffect = 1;
+	TurnEntity(sc->CameraObj, 120.0f, 0.0f, 0.0f);
+	EntityParent(sc->obj, r->obj);
+
+	CoffinCam = sc;
+
+	PositionEntity(sc->ScrObj, r->x - 800.0f * RoomScale, 288.0f * RoomScale, r->z - 340.0f * RoomScale);
+	EntityParent(sc->ScrObj, r->obj);
+	TurnEntity(sc->ScrObj, 0.0f, 180.0f, 0.0f);
+
+	r->Objects[2] = CopyEntity(LeverBaseOBJ);
+	r->Objects[3] = CopyEntity(LeverOBJ);
+
+	r->Levers[0] = r->Objects[3];
+
+	for (i = 0; i <= 1; i++) {
+		ScaleEntity(r->Objects[2 + i], 0.04f, 0.04f, 0.04f);
+		PositionEntity(r->Objects[2 + i], r->x - 800.0f * RoomScale, r->y + 180.0f * RoomScale, r->z - 336.0f * RoomScale, 1);
+
+		EntityParent(r->Objects[2 + i], r->obj);
+	}
+	RotateEntity(r->Objects[2], 0.0f, 180.0f, 0.0f);
+	RotateEntity(r->Objects[3], 10.0f, 0.0f, 0.0f);
+
+	EntityPickMode(r->Objects[3], 1, 0);
+	EntityRadius(r->Objects[3], 0.1f);
+
+	r->Objects[0] = CreatePivot();
+	PositionEntity(r->Objects[0], r->x, -1320.0f * RoomScale, r->z + 2304.0f * RoomScale);
+	EntityParent(r->Objects[0], r->obj);
+
+	it = CreateItem("Document SCP-895", "paper", r->x - 688.0f * RoomScale, r->y + 133.0f * RoomScale, r->z - 304.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+
+	it = CreateItem("Level 3 Key Card", "key3", r->x + 240.0f * RoomScale, r->y - 1456.0f * RoomScale, r->z + 2064.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+
+	it = CreateItem("Night Vision Goggles", "nvgoggles", r->x + 280.0f * RoomScale, r->y - 1456.0f * RoomScale, r->z + 2164.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+	it->state = 400.0f;
+
+	r->Objects[1] = CreatePivot(r->obj);
+	PositionEntity(r->Objects[1], r->x + 96.0f * RoomScale, -1532.0f * RoomScale, r->z + 2016.0f * RoomScale, 1);
+
+	// de.Decals = CreateDecal(0, r\x + 96.0*RoomScale, -1535.0 * RoomScale, r\z + 32.0 * RoomScale, 90, Rand(360), 0)
+	// EntityParent de\obj, r\obj
+}
+
+static void fillRoom106(bbRef<Room> &r, Game &g, FillScratch &s) {
+	int &n = s.n;
+	bbRef<Door> &d = s.d;
+	bbRef<SecurityCam> &sc = s.sc;
+	bbRef<Item> &it = s.it;
+	int &i = s.i;
+	it = CreateItem("Level 5 Key Card", "key5", r->x - 752.0f * RoomScale, r->y - 592.0f * RoomScale, r->z + 3026.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+
+	it = CreateItem("Dr. Allok's Note", "paper", r->x - 416.0f * RoomScale, r->y - 576.0f * RoomScale, r->z + 2492.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+
+	it = CreateItem("Recall Protocol RP-106-N", "paper", r->x + 268.0f * RoomScale, r->y - 576.0f * RoomScale, r->z + 2593.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+
+	d = CreateDoor(r->zone, r->x - 968.0f * RoomScale, -764.0f * RoomScale, r->z + 1392.0f * RoomScale, 0.0f, r, 0, 0, 4);
+	d->AutoClose = 0;
+	d->open = 0;
+
+	d = CreateDoor(r->zone, r->x, 0.0f, r->z - 464.0f * RoomScale, 0.0f, r, 0, 0, 4);
+	d->AutoClose = 0;
+	d->open = 0;
+
+	d = CreateDoor(r->zone, r->x - 624.0f * RoomScale, -1280.0f * RoomScale, r->z, 90.0f, r, 0, 0, 4);
+	d->AutoClose = 0;
+	d->open = 0;
+
+	r->Objects[6] = LoadMesh_Strict("GFX\\map\\room1062.b3d");
+
+	ScaleEntity(r->Objects[6], RoomScale, RoomScale, RoomScale);
+	EntityType(r->Objects[6], HIT_MAP);
+	EntityPickMode(r->Objects[6], 3);
+	PositionEntity(r->Objects[6], r->x + 784.0f * RoomScale, -980.0f * RoomScale, r->z + 720.0f * RoomScale, 1);
+
+	// If BumpEnabled Then
+	//
+	//	For i = 1 To CountSurfaces(r\Objects[6])
+	//		sf = GetSurface(r\Objects[6],i)
+	//		b = GetSurfaceBrush( sf )
+	//		t = GetBrushTexture(b,1)
+	//		texname$ =  StripPath(TextureName(t))
+	//
+	//		mat.Materials=GetCache(texname)
+	//		If mat<>Null Then
+	//			If mat\Bump<>0 Then
+	//				t1 = GetBrushTexture(b,0)
+	//
+	//				BrushTexture b, t1, 0, 0
+	//				BrushTexture b, mat\Bump, 0, 1
+	//				BrushTexture b, t, 0, 2
+	//
+	//				PaintSurface sf,b
+	//
+	//				If t1<>0 Then FreeTexture t1 : t1=0
+	//			EndIf
+	//		EndIf
+	//
+	//		If t<>0 Then FreeTexture t : t=0
+	//		If b<>0 Then FreeBrush b : b=0
+	//	Next
+	//
+	// EndIf
+
+	EntityParent(r->Objects[6], r->obj);
+
+	for (n = 0; n <= 2; n += 2) {
+		r->Objects[n] = CopyEntity(LeverBaseOBJ);
+		r->Objects[n + 1] = CopyEntity(LeverOBJ);
+
+		r->Levers[n >> 1] = r->Objects[n + 1];
+
+		for (i = 0; i <= 1; i++) {
+			ScaleEntity(r->Objects[n + i], 0.04f, 0.04f, 0.04f);
+			PositionEntity(r->Objects[n + i], r->x - (555.0f - 81.0f * float(n >> 1)) * RoomScale, r->y - 576.0f * RoomScale, r->z + 3040.0f * RoomScale, 1);
+
+			EntityParent(r->Objects[n + i], r->obj);
+		}
+		RotateEntity(r->Objects[n], 0.0f, 0.0f, 0.0f);
+		RotateEntity(r->Objects[n + 1], 10.0f, -180.0f, 0.0f);
+
+		// EntityPickMode(r\Objects[n * 2 + 1], 2)
+		EntityPickMode(r->Objects[n + 1], 1, 0);
+		EntityRadius(r->Objects[n + 1], 0.1f);
+		// makecollbox(r\Objects[n * 2 + 1])
+	}
+
+	RotateEntity(r->Objects[1], 81.0f, -180.0f, 0.0f);
+	RotateEntity(r->Objects[3], -81.0f, -180.0f, 0.0f);
+
+	r->Objects[4] = CreateButton(r->x - 146.0f * RoomScale, r->y - 576.0f * RoomScale, r->z + 3045.0f * RoomScale, 0.0f, 0.0f, 0.0f);
+	EntityParent(r->Objects[4], r->obj);
+
+	sc = CreateSecurityCam(r->x + 768.0f * RoomScale, r->y + 1392.0f * RoomScale, r->z + 1696.0f * RoomScale, r, 1);
+	sc->angle = 315.0f;
+	sc->turn = 20.0f;
+	TurnEntity(sc->CameraObj, 45.0f, 0.0f, 0.0f);
+	EntityParent(sc->obj, r->obj);
+
+	r->Objects[7] = sc->CameraObj;
+	r->Objects[8] = sc->obj;
+
+	PositionEntity(sc->ScrObj, r->x - 272.0f * RoomScale, -544.0f * RoomScale, r->z + 3020.0f * RoomScale);
+	TurnEntity(sc->ScrObj, 0.0f, -10.0f, 0.0f);
+	EntityParent(sc->ScrObj, r->obj);
+	sc->CoffinEffect = 0;
+
+	// r\NPC[0] = CreateNPC(NPCtypeD, r\x + 1088.0 * RoomScale, 1096.0 * RoomScale, r\z + 1728.0 * RoomScale)
+	r->Objects[5] = CreatePivot();
+	TurnEntity(r->Objects[5], 0.0f, 180.0f, 0.0f);
+	PositionEntity(r->Objects[5], r->x + 1088.0f * RoomScale, 1104.0f * RoomScale, r->z + 1888.0f * RoomScale);
+	EntityParent(r->Objects[5], r->obj);
+	// HideEntity r\NPC[0]\obj
+
+	r->Objects[9] = CreatePivot(r->obj);
+	PositionEntity(r->Objects[9], r->x - 272.0f * RoomScale, r->y - 672.0f * RoomScale, r->z + 2736.0f * RoomScale, 1);
+
+	r->Objects[10] = CreatePivot(r->obj);
+	PositionEntity(r->Objects[10], r->x, r->y, r->z - 720.0f * RoomScale, 1);
+}
+
+static void fillRoom3z2(bbRef<Room> &r, Game &g, FillScratch &s) {
+	bbRef<Room> &r2 = s.r2;
+	for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		if (r2->roomTemplate->Name == r->roomTemplate->Name && r2 != r) {
+			r->Objects[0] = CopyEntity(r2->Objects[0], r->obj);
+			break;
+		}
+	}
+	if (r->Objects[0] == 0) r->Objects[0] = LoadMesh_Strict("GFX\\map\\room3z2_hb.b3d", r->obj);
+	EntityPickMode(r->Objects[0], 2);
+	EntityType(r->Objects[0], HIT_MAP);
+	EntityAlpha(r->Objects[0], 0.0f);
+}
+
+static void fillRoom2cpit(bbRef<Room> &r, Game &g, FillScratch &s) {
+	bbRef<Emitter> &em = s.em;
+	bbRef<Door> &d = s.d;
+	bbRef<Item> &it = s.it;
+	em = CreateEmitter(r->x + 512.0f * RoomScale, -76.0f * RoomScale, r->z - 688.0f * RoomScale, 0);
+	TurnEntity(em->Obj, -90.0f, 0.0f, 0.0f);
+	EntityParent(em->Obj, r->obj);
+	em->RandAngle = 55.0f;
+	em->Speed = 0.0005f;
+	em->Achange = -0.015f;
+	em->SizeChange = 0.007f;
+
+	d = CreateDoor(r->zone, r->x - 256.0f * RoomScale, 0.0f, r->z - 752.0f * RoomScale, 90.0f, r, 0, 2, 3);
+	d->locked = 1;
+	d->open = 0;
+	d->AutoClose = 0;
+	d->MTFClose = 0;
+	d->DisableWaypoint = 1;
+	PositionEntity(d->buttons[0], r->x - 240.0f * RoomScale, EntityY(d->buttons[0], 1), EntityZ(d->buttons[0], 1), 1);
+
+	it = CreateItem("Dr L's Note", "paper", r->x - 160.0f * RoomScale, 32.0f * RoomScale, r->z - 353.0f * RoomScale);
+	EntityParent(it->collider, r->obj);
+}
+
 static void registerFills(core::Registry<RoomType> &reg) {
 	content::add(reg, "room079", {.fill = fillRoom079});
 	content::add(reg, "room2pit", {.fill = fillRoom2pit});
@@ -813,6 +1032,10 @@ static void registerFills(core::Registry<RoomType> &reg) {
 	content::add(reg, "room3pit", {.fill = fillRoom3pit});
 	content::add(reg, "room2servers", {.fill = fillRoom2servers});
 	content::add(reg, "testroom", {.fill = fillTestroom});
+	content::add(reg, "coffin", {.fill = fillCoffin});
+	content::add(reg, "room106", {.fill = fillRoom106});
+	content::add(reg, "room3z2", {.fill = fillRoom3z2});
+	content::add(reg, "room2cpit", {.fill = fillRoom2cpit});
 }
 
 void content::registerRoomsHcz(Registries &reg) {
