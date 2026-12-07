@@ -36,49 +36,41 @@ enum class NpcKind : std::uint8_t {
 	Clerk = 22,
 };
 
-// The locals of CreateNPC that the create hooks use (CONVENTIONS.md 4.15). extract.py writes the members.
-struct NpcCreateScratch {
-	bbRef<Room> r;
-	int tex = 0;
-	int BLEND_ADD = 0;
-	bbRef<Npc> n2;
-	float temp = 0.0f;
-	int i = 0;
-};
-
 // The locals of UpdateNPCs that the update hooks use (CONVENTIONS.md 4.15): one object per call, shared by all
-// NPCs of the loop, as the locals were. extract.py writes the members.
+// NPCs of the loop, as the locals were. extract.py writes the members. By the rule of docs/ARCHITECTURE.md 7.3 only
+// RN could be a local (of updateScp372, M32: tools/refactor/extract.py analyse): every other member is bound by a
+// hook that does not write it first at its top level. Each member names who reads the value it carries in from an
+// earlier NPC of the loop; "nobody" means that every hook writes it before reading it, on every path.
 struct NpcScratch {
-	int temp = 0;
-	int pvt = 0;
-	int pick = 0;
-	int j = 0;
-	int instaKillPlayer = 0;
-	int x2 = 0;
-	int z2 = 0;
-	float SoundVol = 0.0f;
-	float closestdist = 0.0f;
-	float currdist = 0.0f;
-	bbRef<WayPoint> w;
-	bbRef<WayPoint> wayPointCloseToPlayer;
-	bbRef<WayPoint> wp;
-	bbRef<Event> e;
-	bbRef<Room> closestRoom;
-	bbRef<Particle> p;
-	bbRef<Npc> n2;
-	bbRef<Door> d;
-	bbRef<Decal> de;
-	bbRef<Room> r;
-	int i = 0;
-	float dist = 0.0f;
-	float dist2 = 0.0f;
-	float angle = 0.0f;
-	float x = 0.0f;
-	float z = 0.0f;
-	float prevFrame = 0.0f;
-	int PlayerSeeAble = 0;
-	std::string RN;
-	int target = 0;
+	int temp = 0; // carried value read by: nobody
+	int pvt = 0; // BUG?: read by updateGuard: state 4 calls EntityVisible(pvt, Collider) unset (an earlier hook's freed pivot, or 0)
+	int pick = 0; // carried value read by: nobody
+	int j = 0; // carried value read by: nobody
+	int instaKillPlayer = 0; // carried value read by: nobody
+	int x2 = 0; // carried value read by: nobody
+	int z2 = 0; // carried value read by: nobody
+	float SoundVol = 0.0f; // BUG?: read by updateScp173 at a distance of 15 to 0.8 * HideDistance (if HideDistance > 18.75)
+	float closestdist = 0.0f; // carried value read by: nobody
+	float currdist = 0.0f; // carried value read by: nobody
+	bbRef<WayPoint> w; // carried value read by: nobody
+	bbRef<WayPoint> wayPointCloseToPlayer; // carried value read by: nobody
+	bbRef<WayPoint> wp; // carried value read by: nobody
+	bbRef<Event> e; // carried value read by: nobody; the gravity tail of UpdateNPCs uses it too
+	bbRef<Room> closestRoom; // carried value read by: nobody
+	bbRef<Particle> p; // carried value read by: nobody
+	bbRef<Npc> n2; // carried value read by: nobody
+	bbRef<Door> d; // carried value read by: nobody
+	bbRef<Decal> de; // carried value read by: nobody
+	bbRef<Room> r; // carried value read by: nobody; the gravity tail of UpdateNPCs uses it too
+	int i = 0; // carried value read by: nobody; the gravity tail of UpdateNPCs uses it too
+	float dist = 0.0f; // carried value read by: nobody
+	float dist2 = 0.0f; // carried value read by: nobody
+	float angle = 0.0f; // carried value read by: nobody
+	float x = 0.0f; // carried value read by: nobody
+	float z = 0.0f; // carried value read by: nobody
+	float prevFrame = 0.0f; // carried value read by: nobody
+	int PlayerSeeAble = 0; // carried value read by: nobody
+	int target = 0; // carried value read by: nobody (updateApache writes it in both of the states that use it)
 };
 
 // An entry of the NPC type registry. The key is the name of its NpcKind in lower case ("scp173", "classd",
@@ -87,7 +79,7 @@ struct NpcType {
 	int legacyId = 0; // the NPCtype number (NpcKind), which is also the NPC byte of a save
 	std::vector<std::string> consoleNames; // the names the spawn command accepts, in Console_SpawnNPC's order
 	std::string mtfName; // what UpdateMTFUnit's error message calls the kind
-	std::function<void(core::Ref<Npc> &n, Game &g, NpcCreateScratch &s)> create; // the CreateNPC case
+	std::function<void(core::Ref<Npc> &n, Game &g)> create; // the CreateNPC case
 	std::function<void(core::Ref<Npc> &n, Game &g, NpcScratch &s)> update; // the UpdateNPCs case
 	std::function<void(core::Ref<Npc> &n)> speedChange; // the NPCSpeedChange case
 	// The Console_SpawnNPC branch: spawns the NPC into n and sets the message (or says that it cannot).

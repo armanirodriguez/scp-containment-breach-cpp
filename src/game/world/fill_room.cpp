@@ -3,47 +3,13 @@
 void FillRoom(bbRef<Room> r) {
 	Game &g = game();
 	FillScratch s;
-	bbRef<Emitter> &em = s.em;
-	int &Glasstex = s.Glasstex;
-	int &n = s.n;
-	int &temp = s.temp;
-	int &tex = s.tex;
-	int &chance_ = s.chance_;
-	int &temp3 = s.temp3;
-	int &msh = s.msh;
-	int &tempint = s.tempint;
-	int &sf = s.sf;
-	int &b = s.b;
-	int &t = s.t;
-	int &terrain = s.terrain;
-	int &entity = s.entity;
 	int newlt = 0;
-	float &x = s.x;
-	float &z = s.z;
-	float &dz = s.dz;
-	float &y = s.y;
-	float &angle = s.angle;
-	float &scale = s.scale;
-	bbRef<WayPoint> &w = s.w;
-	bbRef<WayPoint> &w2 = s.w2;
-	std::string &tempstr = s.tempstr;
-	std::string &tempstr2 = s.tempstr2;
-	std::string &texname = s.texname;
 	bbRef<LightTemplate> lt;
 	bbRef<TempScreen> ts;
 	bbRef<TempWayPoint> tw;
 	CatchErrors("Uncaught (FillRoom)");
-	bbRef<Door> &d = s.d;
-	bbRef<Door> &d2 = s.d2;
-	bbRef<SecurityCam> &sc = s.sc;
-	bbRef<Decal> &de = s.de;
-	bbRef<Room> &r2 = s.r2;
 	bbRef<SecurityCam> sc2;
-	bbRef<Item> &it = s.it;
 	int &i = s.i;
-	int &xtemp = s.xtemp;
-	int &ytemp = s.ytemp;
-	int &ztemp = s.ztemp;
 
 	int t1 = 0; // , Bump
 

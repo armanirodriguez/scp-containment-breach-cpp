@@ -92,8 +92,8 @@ static void registerWorn(core::Registry<ItemKind> &reg) {
 	content::set(reg, "scp427", &ItemKind::isWorn, wornScp427);
 }
 
-static PickResult pick1123(core::Ref<Item> &item, Game &g, PickScratch &s) {
-	bbRef<Event> &e = s.e;
+static PickResult pick1123(core::Ref<Item> &item, Game &g) {
+	bbRef<Event> e;
 	if (!(Wearing714 == 1)) {
 		if (PlayerRoom->roomTemplate->Name != "room1123") {
 			ShowEntity(Light);
@@ -122,7 +122,7 @@ static PickResult pick1123(core::Ref<Item> &item, Game &g, PickScratch &s) {
 	return PickResult::EndPick;
 }
 
-static PickResult pickKillbat(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickKillbat(core::Ref<Item> &item, Game &g) {
 	ShowEntity(Light);
 	LightFlash = 1.0f;
 	PlaySound_Strict(IntroSFX(11));
@@ -132,45 +132,45 @@ static PickResult pickKillbat(core::Ref<Item> &item, Game &g, PickScratch &s) {
 	return PickResult::Next;
 }
 
-static PickResult pickScp148(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickScp148(core::Ref<Item> &item, Game &g) {
 	GiveAchievement(Achv::Scp148);
 	return PickResult::Next;
 }
 
-static PickResult pickScp513(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickScp513(core::Ref<Item> &item, Game &g) {
 	GiveAchievement(Achv::Scp513);
 	return PickResult::Next;
 }
 
-static PickResult pickScp860(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickScp860(core::Ref<Item> &item, Game &g) {
 	GiveAchievement(Achv::Scp860);
 	return PickResult::Next;
 }
 
-static PickResult pickKey6(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickKey6(core::Ref<Item> &item, Game &g) {
 	GiveAchievement(Achv::Omni);
 	return PickResult::Next;
 }
 
-static PickResult pickVeryfinevest(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickVeryfinevest(core::Ref<Item> &item, Game &g) {
 	Msg = "The vest is too heavy to pick up.";
 	MsgTimer = 420.0f;
 	return PickResult::Leave;
 }
 
-static PickResult pickFirstaid(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickFirstaid(core::Ref<Item> &item, Game &g) {
 	item->state = 0.0f;
 	return PickResult::Next;
 }
 
-static PickResult pickNavigator(core::Ref<Item> &item, Game &g, PickScratch &s) {
+static PickResult pickNavigator(core::Ref<Item> &item, Game &g) {
 	if (item->itemtemplate->name == "S-NAV Navigator Ultimate") GiveAchievement(Achv::Snav);
 	return PickResult::Next;
 }
 
-static PickResult pickHazmatsuit(core::Ref<Item> &item, Game &g, PickScratch &s) {
-	int &z = s.z;
-	int &canpickitem = s.canpickitem;
+static PickResult pickHazmatsuit(core::Ref<Item> &item, Game &g) {
+	int z = 0;
+	int canpickitem = 1;
 	canpickitem = 1;
 	for (z = 0; z <= MaxItemAmount - 1; z++) {
 		if (Inventory(z) != nullptr) {
@@ -199,9 +199,9 @@ static PickResult pickHazmatsuit(core::Ref<Item> &item, Game &g, PickScratch &s)
 	return PickResult::Next;
 }
 
-static PickResult pickVest(core::Ref<Item> &item, Game &g, PickScratch &s) {
-	int &z = s.z;
-	int &canpickitem = s.canpickitem;
+static PickResult pickVest(core::Ref<Item> &item, Game &g) {
+	int z = 0;
+	int canpickitem = 1;
 	canpickitem = 1;
 	for (z = 0; z <= MaxItemAmount - 1; z++) {
 		if (Inventory(z) != nullptr) {

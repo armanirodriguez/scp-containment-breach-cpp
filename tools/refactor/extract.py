@@ -6,6 +6,8 @@ Python 3.11, standard library only; uses the tokenizer and chunker of tokdiff.py
     extract.py survey FILE FUNCTION [KEYEXPR]     lists the chains of a function; changes nothing
     extract.py apply JOB ROOT [--dry-run]         does the extraction of JOB in the tree ROOT, then proves it
     extract.py verify OLD_TREE NEW_TREE JOB       proves an extraction from two trees alone; writes nothing
+    extract.py analyse ROOT FILE FUNCTION STRUCT [--write]
+                                                  which members of a scratch struct can be handler locals (M32)
 
 Exit code 0 = proven (survey: listed), 1 = not proven or refused, 2 = usage or internal error. The last
 output line of apply and verify is "EXTRACT: PROVEN n branches ..." or "EXTRACT: FAILED ..." ("EXTRACT: ERROR
@@ -458,8 +460,52 @@ survey after a batch: the placed lookup is a branch without a key that uses the 
 condition or its init statement); a note says so instead of a PROBLEM line. survey without KEYEXPR guesses
 the key from comparisons with literals only: give KEYEXPR for an if chain on named constants.
 apply writes each file under a new temporary name beside it (one no other file has) and then moves it there.
-Not written yet: the analysis that decides which scratch members can become real locals (M32); Stmt (the
-statement tree), scope() and analyse() are what it will build on.
+
+ANALYSE (M32: the rules of docs/ARCHITECTURE.md 7.3 for loop and single-branch dispatchers)
+FILE (relative to ROOT) holds the dispatcher FUNCTION. STRUCT is the one definition "struct STRUCT {" in the
+files under ROOT/src, and the handlers are all the functions under ROOT/src that take "STRUCT &name". Mode
+"own" (every member a value): the dispatcher declares the scratch object "STRUCT s;" at the top level of its
+body. Mode "refs" (every member a reference "T &x;"; a struct of both kinds is refused): the dispatcher declares
+the locals and, anywhere in its body, the scratch object "STRUCT s{x, y};", whose list must be the members in
+their order. A binding line is a statement "T &x = name.x;" of the top level of a body, with T the type of the
+member x; a handler must not mention its name anywhere else (refused).
+A member is kept if the dispatcher mentions it outside its binding line (mode "own": by its bound name or as
+"s.x"; mode "refs": by its name outside the name of its declarator and the list of the scratch object; the
+prologue, the loop head, the tail; passing s itself is the call of the hooks, which the report lists). In mode
+"refs" it is also kept if its declaration cannot move into the handlers: it is no local of the dispatcher (a
+parameter, a variable of a statement head), it is declared static, const, auto, as an array, or its initialiser
+may have an effect (only literals after "=", or none for a std::string, bbRef or bbVec, have none).
+The dispatcher is a single-branch one if it runs one handler per scratch object: no goto, and every call that
+passes s stands in no loop, or in one loop with only ifs and blocks between the two, one of those blocks ending
+in break or return, and no continue of that loop (PickItem); two calls stand in the two parts of an if
+(Use914). Then every member that is not kept is private: the prologue never writes it and the tail never reads
+it, so the handler starts from the same first value. In a loop dispatcher a member that is not kept is private
+only if the first free mention of it in each handler that binds it (found as apply finds the mentions it
+binds: a variable of that name declared inside the body is another one) is an unconditional write: a statement
+"x = ...;" of the top level of the body, or the init statement of a for loop there ("for (x = ...; ...)"),
+that mentions x nowhere else. Every other first mention counts as a read: a write inside an if, a loop body, a
+switch, a block, a ternary, a short-circuit operand or a lambda; a mention inside a lambda; a compound
+assignment, ++ or --; a call that gets x (a non-const reference) or an address of it. A member that no handler
+binds and the dispatcher does not use is private too.
+The report names the mode and the rule, and gives each member: private, with the handlers that bind it (loop:
+that write it first); or kept, with what keeps it: the dispatcher's mention, why its declaration cannot move,
+the handlers that may read the value they are given (the first mention that no write precedes on some path,
+found by a pass that serves only the report: a branch of an if writes only if the other one writes or leaves
+too, a loop body or a case may not run, every mention but the target of a plain "x = ..." statement or for-init
+reads; a variable x declared in the body makes its first mention the read), and in a loop dispatcher the
+handlers that write it on every path before they read it, but not first at the top level. The last line is
+"ANALYSE: n members of STRUCT: p private, k kept (...); nothing written" (exit code 0), with --write "...;
+written: FILES", and "; STRUCT removed" when no member is left. A refusal (also a macro of the tree in the
+dispatcher or a handler) writes nothing.
+--write makes every private member a handler local: its binding line in a handler becomes the declaration of
+the member as the struct has it ("int i = 0;"), in mode "refs" as the dispatcher declares the local; its line
+in the struct is deleted, and so are its binding line in the dispatcher (mode "own") or its declarator, with
+the whole declaration when none is left, and its name in the list of the scratch object (mode "refs"). When no
+member is left, the struct goes with the comment lines right above it, and so do the scratch object, its
+argument in each hook call ("..., s)") and the parameter "STRUCT &name" of every function and hook type under
+src; STRUCT must stand nowhere else. Lines that are deleted must hold nothing else, and a declaration that
+loses a declarator must hold no comment. Run clang-format afterwards; tokdiff functions --expect-changed (those
+handlers and the dispatcher) proves that nothing else changed.
 """
 import argparse
 import bisect
@@ -4288,6 +4334,427 @@ def survey(fn, ch, n):
         '%s(%d)' % (x, every[x]) for x in sorted(every, key=lambda x: names[x].order)) or '-'))
 
 
+# ---------------------------------------------------------------------------------------------- analyse
+
+def _binding(c, st, inst, members):
+    """The member that the top-level statement st binds ("T &x = inst.x;" with the member's type), or None."""
+    x = texts(c, st.a, st.b)
+    if st.kind != 'simple' or len(x) < 8 or x[-7:-5] != ['&', x[-2]] or x[-5:-2] != ['=', inst, '.'] or x[-1] != ';':
+        return None
+    return x[-2] if x[-2] in members and tuple(x[:-7]) == members[x[-2]][0] else None
+
+
+def _first_mentions(fn, inst, watch, body):
+    """For the statements body of fn (its top level without the binding lines): {name: code index of its first
+    free mention} for the names of watch, in the order analyse() reads a body (shadowing included), the names of
+    watch that the body declares somewhere (another variable there), and the variables of fn ({name: Local})."""
+    c, F = fn.c, fn.src.full
+    names = scope(fn, fn.hi, inst)[0]
+    b = Branch()
+    b.n, b.ba, b.bb, b.cb, b.stmts = 0, body[0].a if body else fn.hi, fn.hi, fn.hi + 1, body
+    b.fa, b.fb, b.fbb, b.line, b.last = F[fn.lo], F[fn.hi] + 1, F[fn.hi], c[fn.lo].line, c[fn.hi].line
+    ch = Chain('elseif', [], fn.lo, fn.hi + 1)
+    ch.branches = [b]
+    info = analyse(fn, ch, b, names, set(watch))
+    return info.mentions, info.decl, names
+
+
+def _writes_first(fn, names, body, m, x):
+    """True if the first free mention c[m] of x in the statements body is an unconditional write: the target
+    of a plain assignment "x = ..." that is a statement of the top level, or the init statement of a for loop
+    there, and that mentions x nowhere else. Anything else is a read: a write inside an if, a loop body, a
+    switch, a block, a ternary, a short-circuit operand or a lambda; a mention inside a lambda; a compound
+    assignment, ++ or --; a reference or address that is taken; a call that gets x."""
+    c = fn.c
+    top = next(st for st in body if st.a <= m < st.b)
+    if top.kind == 'simple':
+        lo, hi = top.a, top.b - 1
+    else:
+        hp = head_parts(c, top) if top.kind == 'for' else []
+        lo, hi = hp[0][:2] if len(hp) >= 3 else (-1, -1)
+    arrows = _arrows(c, body[0].a, fn.hi)
+    return lo == m and hi > m + 1 and c[m + 1].text == '=' and not any(
+        c[j].kind == IDENT and c[j].text == x and _free(c, j, names, arrows) for j in range(m + 1, hi))
+
+
+class _Read(Exception):
+    pass
+
+
+def _carried_read(fn, names, body, x, shadowed):
+    """The code index of the first mention of x in the statements body that may see the value the handler was
+    given (no write before it on some path), or None. For the report only, not for the verdict: a write is a
+    plain assignment statement or for-init "x = ..." that mentions x nowhere else (anything else that mentions
+    x, a lambda, a call, a reference, reads it); a branch of an if writes only if both do (or the other one
+    leaves), a loop body or a case may not run. If the body declares a variable x somewhere (shadowed), the
+    first mention."""
+    c = fn.c
+    arrows = _arrows(c, body[0].a, fn.hi) if body else set()
+
+    def ments(lo, hi):
+        return [j for j in range(lo, hi) if c[j].kind == IDENT and c[j].text == x and _free(c, j, names, arrows)]
+    if shadowed:
+        m = ments(body[0].a, fn.hi) if body else []
+        return m[0] if m else None
+
+    def expr(lo, hi, w):
+        m = [] if w else ments(lo, hi)
+        if m:
+            raise _Read(m[0])
+        return w
+
+    def simple(lo, hi, w):
+        m = ments(lo, hi)
+        return True if m == [lo] and lo + 1 < hi and c[lo + 1].text == '=' else expr(lo, hi, w)
+
+    def seq(items, w):
+        for st in items:
+            w = one(st, w)
+        return w
+
+    def one(st, w):
+        k = st.kind
+        hp = head_parts(c, st) if st.head and k != 'case' else []
+        if k == 'simple':
+            return simple(st.a, st.b - 1, w)
+        if k == 'block':
+            return seq(st.kids, w)
+        if k == 'if':
+            for lo, hi, _ in hp:
+                w = expr(lo, hi, w)
+            outs = [one(kid, w) or _leaves(kid) for kid in st.kids]
+            return all(outs + [w] * (len(outs) == 1))
+        if k == 'for' and len(hp) >= 3:                 # (a continue reaches the increment and the do's condition
+            w = expr(hp[1][0], hp[1][1], simple(hp[0][0], hp[0][1], w))   # with less written: the state before the body)
+            one(st.kids[0], w)
+            for lo, hi, _ in hp[2:]:
+                expr(lo, hi, w)
+            return w
+        if k in ('for', 'while', 'switch', 'catch'):
+            for lo, hi, _ in hp:
+                w = expr(lo, hi, w)
+            kids = st.kids[0].kids if k == 'switch' and st.kids[0].kind == 'block' else st.kids
+            wk = w
+            for kid in kids:                            # (a case label starts again from the head's state)
+                wk = w if kid.kind in _LABELS else one(kid, wk)
+            return w
+        if k == 'do':
+            one(st.kids[0], w)
+            expr(st.head[0], st.head[1], w)
+            return w
+        if k == 'return':
+            expr(st.a, st.b, w)
+        if k in _JUMPS:
+            return True
+        if k == 'try':
+            for kid in st.kids:
+                one(kid, w)
+            return w
+        return seq(st.kids, w)                          # (a label)
+    try:
+        seq(body, False)
+    except _Read as e:
+        return e.args[0]
+    return None
+
+
+def _line_span(src, a, b, what):
+    """The text range of the whole lines of src that hold the code tokens [a, b), which must be alone there."""
+    text = src.text
+    lo, hi = text.rfind('\n', 0, src.code[a].start) + 1, text.find('\n', src.code[b - 1].end)
+    hi = len(text) if hi < 0 else hi + 1
+    if text[lo:src.code[a].start].strip() or text[src.code[b - 1].end:hi].strip():
+        raise Refuse('%s:%d: something else stands on the line of %s' % (src.rel, src.code[a].line, what))
+    return lo, hi
+
+
+def cmd_analyse(a):
+    tree, struct = Tree(a.root), a.struct
+    if not os.path.isfile(os.path.join(a.root, a.file)):
+        raise Usage('no such file: ' + a.file)
+    try:
+        return analyse_scratch(tree, a.file, a.function, struct, a.write)
+    except Refuse as e:
+        return refused(e, 'nothing written')
+
+
+_LOOPS = ('for', 'while', 'do')
+
+
+def _ancestors(fn, j):
+    """The statements of fn that hold the code index j, outermost first (the body of fn first)."""
+    out = [fn.block]
+    while True:
+        kid = next((k for k in out[-1].kids if k.a <= j < k.b), None)
+        if kid is None:
+            return out
+        out.append(kid)
+
+
+def _own_continue(items):
+    """True if the statements hold a continue of the loop around them (not one of a loop inside them)."""
+    return any(st.kind == 'continue' or (st.kind not in _LOOPS and _own_continue(st.kids)) for st in items)
+
+
+def _one_call(fn, passes):
+    """'' if the hook calls at the code indices passes run at most once per call of the dispatcher fn, else why
+    they may not. Once: fn has no goto; a call stands in no loop, or in one loop, with only ifs and blocks between
+    the two, one of those blocks ending in break or return, and no continue of that loop; two calls stand in the
+    two parts of an if."""
+    c = fn.c
+    if not passes:
+        return 'it does not pass the scratch object'
+    if any(st.kind in ('goto', 'label') for st in _every(fn.stmts)):
+        return 'it has a goto'
+    paths = [_ancestors(fn, p) for p in passes]
+    for p, path in zip(passes, paths):
+        loops = [n for n, st in enumerate(path) if st.kind in _LOOPS]
+        inner = path[loops[0] + 1:-1] if loops else []
+        if loops and (len(loops) > 1 or any(st.kind not in ('block', 'if') for st in inner) or _own_continue(path[loops[0]].kids)
+                      or not any(st.kind == 'block' and st.kids and st.kids[-1].kind in ('break', 'return') for st in inner)):
+            return 'the hook call at line %d stands in a loop that may run it again' % c[p].line
+    for n, a in enumerate(paths):
+        for m, b in enumerate(paths[:n]):
+            k = 0
+            while k < min(len(a), len(b)) and a[k] is b[k]:
+                k += 1
+            if a[k - 1].kind != 'if' or k == len(a) or k == len(b):
+                return 'the hook calls at lines %d and %d may both run' % (c[passes[m]].line, c[passes[n]].line)
+    return ''
+
+
+def _no_effect(loc):
+    """True if the declaration of the local loc does nothing but give it its first value: literals after "=", or
+    no initialiser for a std::string, bbRef or bbVec (a built-in type would stay unset, another class may do
+    anything)."""
+    if loc.init is None:
+        return '*' not in loc.ops and not all(x in _BUILTIN or x in _CV for x in loc.type) and not _class_type(loc.type, loc.ops)
+    return loc.ikind == '=' and _literal_init(loc.init)
+
+
+def _struct_span(src, a, b):
+    """The text range of the lines of a struct definition (code tokens [a, b)) with the comment lines right above
+    it, and the blank line after it if a blank line stands before them too."""
+    text = src.text
+    lo, hi = _line_span(src, a, b, 'the struct')
+    while lo:
+        prev = text.rfind('\n', 0, lo - 1) + 1
+        if not text[prev:lo].strip().startswith('//'):
+            break
+        lo = prev
+    before = text[text.rfind('\n', 0, lo - 1) + 1:lo] if lo else 'x'
+    end = text.find('\n', hi)
+    after = text[hi:len(text) if end < 0 else end + 1]
+    if not before.strip() and after and not after.strip():
+        hi += len(after)
+    return lo, hi
+
+
+def analyse_scratch(tree, file, function, struct, write):
+    """The analysis of M32 (ARCHITECTURE.md 7.3); see ANALYSE in the module docstring."""
+    rels = []
+    for base, sub, files in os.walk(os.path.join(tree.root, 'src')):
+        sub[:] = sorted(x for x in sub if x[:1] != '.')
+        rels += [os.path.relpath(os.path.join(base, f), tree.root).replace(os.sep, '/') for f in sorted(files)
+                 if os.path.splitext(f)[1].lower() in T.SOURCE_EXT]
+    rels = [r for r in rels if struct.encode('latin-1') in tree.data(r)]
+    macros = macro_table(tree, ['src']) if os.path.isdir(os.path.join(tree.root, 'src')) else {}
+    defs = [(r, d) for r in rels for d in [struct_members(tree.src(r), struct)] if d]
+    if len(defs) != 1:
+        raise Refuse('%d definitions of struct %s under src' % (len(defs), struct))
+    srel, sdef = defs[0]
+    members = sdef[3]
+    refs = [x for x, m in members.items() if m[1]]
+    if refs and (len(refs) != len(members) or any(m[1] != ('&',) or m[2] is not None for m in members.values())):
+        raise Refuse('%s: %s has members that are no plain values (%s) and members that are no plain references: '
+                     'one of the modes "own" and "refs" is analysed' % (srel, struct, ', '.join(refs)))
+    mode = 'refs' if refs else 'own'
+    problems = []
+
+    def no_macros(fn):
+        problems.extend('%s: the macro %s, which the tool does not read' % (_where(t), t.text)
+                        for t in fn.c[fn.lo:fn.hi] if t.kind == IDENT and t.text in macros)
+    # the dispatcher: its scratch object, its binding lines or the locals the object refers to, what it mentions besides
+    dfn = Fn(tree.src(file), function, macros)
+    no_macros(dfn)
+    c = dfn.c
+    dbinds, locs, fixed = {}, {}, {}                    # fixed: {member: why its declaration stays in the dispatcher}
+    if mode == 'own':
+        decl = [st for st in dfn.stmts if st.kind == 'simple' and len(texts(c, st.a, st.b)) == 3 and c[st.a].text == struct]
+        if len(decl) != 1:
+            raise Refuse('%s: %s declares %d objects "%s name;" at the top level of its body (one is analysed)'
+                         % (file, function, len(decl), struct))
+        decl = decl[0]
+        inst = c[decl.a + 1].text
+        dbinds = {x: st for st in dfn.stmts for x in [_binding(c, st, inst, members)] if x}
+        skip = [(st.a, st.b) for st in list(dbinds.values()) + [decl]]
+    else:
+        decl = [st for st in _every(dfn.stmts) if st.kind == 'simple' and st.b - st.a >= 5 and c[st.a].text == struct
+                and c[st.a + 1].kind == IDENT and c[st.a + 2].text == '{' and _close(c, st.a + 2, st.b) == st.b - 2]
+        if len(decl) != 1:
+            raise Refuse('%s: %s declares %d objects "%s name{...};" (one is analysed)' % (file, function, len(decl), struct))
+        decl = decl[0]
+        inst = c[decl.a + 1].text
+        if texts(c, decl.a + 3, decl.b - 2) != [t for x in members for t in (',', x)][1:]:
+            raise Refuse('%s:%d: the list of "%s %s{...}" is not the members of %s in their order'
+                         % (file, c[decl.a].line, struct, inst, struct))
+        names = scope(dfn, decl.a)[0]
+        plain = {x: names[x] for x in members if x in names and names[x].kind == 'plain'}
+        for x in members:
+            loc = names.get(x)
+            if x not in plain:
+                fixed[x] = ('not a local of the dispatcher' if loc is None else 'a parameter of the dispatcher' if loc.kind == 'param'
+                            else 'declared in the head of a statement' if loc.kind == 'head' else 'declared where the tool cannot read it')
+            elif loc.why:
+                fixed[x] = loc.why
+            elif not _no_effect(loc):
+                fixed[x] = ('its initialiser "%s" may have an effect' % show(loc.itext, 40) if loc.init is not None
+                            else 'declared without an initialiser')
+            else:
+                locs[x] = loc
+        skip = [(decl.a, decl.b)] + [(loc.d.ds[loc.k].name, loc.d.ds[loc.k].name + 1) for loc in plain.values()]
+    keep, passes = {}, []
+    for j in range(dfn.lo + 1, dfn.hi):
+        t = c[j]
+        if t.kind != IDENT or any(a <= j < b for a, b in skip) or not _free(c, j, {}):
+            continue
+        if t.text == inst:
+            if c[j + 1].text == '.' and c[j + 2].text in members:
+                keep.setdefault(c[j + 2].text, 'the dispatcher %s (%s:%d)' % (function, file, t.line))
+            else:
+                passes.append(j)
+        elif t.text in (dbinds if mode == 'own' else members):
+            keep.setdefault(t.text, 'the dispatcher %s (%s:%d)' % (function, file, t.line))
+    loop = _one_call(dfn, passes)                       # '' for a single-branch dispatcher
+    # the handlers: every function under src that takes "STRUCT &"
+    handlers, uses = [], defaultdict(list)              # uses: {member: [(handler, kind, where)]}
+    for rel in rels:
+        src = tree.src(rel)
+        for k in src.chunks():
+            p = [t.text for t in k.tokens[k.params[0]:k.params[1]]] if k.kind == 'function' else []
+            at = next((n for n in range(len(p) - 2) if p[n:n + 2] == [struct, '&'] and _name(p[n + 2])), None)
+            if at is None:
+                continue
+            fn = Fn(src, k.name, macros)
+            no_macros(fn)
+            hc, P, binds = fn.c, p[at + 2], {}
+            for st in fn.stmts:
+                x = _binding(hc, st, P, members)
+                if x is not None and x not in binds:
+                    binds[x] = st
+            body = [st for st in fn.stmts if all(st is not b for b in binds.values())]
+            problems.extend('%s: %s mentions its scratch parameter %s outside its binding lines' % (
+                _where(hc[j]), fn.name, P) for st in body for j in range(st.a, st.b)
+                if hc[j].kind == IDENT and hc[j].text == P and _free(hc, j, {}))
+            mentions, declared, names = _first_mentions(fn, P, binds, body)
+            handlers.append((fn, binds))
+            for x in binds:                             # (a name bound and never mentioned is written first, vacuously)
+                ok = x not in mentions or _writes_first(fn, names, body, mentions[x], x)
+                r = None if ok else _carried_read(fn, names, body, x, x in declared)
+                uses[x].append((fn.name, ok, '%s:%d' % (rel, hc[mentions[x]].line) if x in mentions else rel,
+                                None if r is None else '%s:%d' % (rel, hc[r].line)))
+    if problems:
+        raise Refuse(*problems)
+    # the verdict per member
+    private, carried = [], 0
+    print('analyse %s: %d members (%s, mode %s), dispatcher %s in %s, %d handlers in %d files' % (
+        struct, len(members), srel, mode, function, file, len(handlers), len({h[0].src.rel for h in handlers})))
+    print('  the dispatcher %s; passes %s at line %s' % (
+        'binds ' + (' '.join(dbinds) or 'nothing') if mode == 'own' else 'declares %s at line %d' % (inst, c[decl.a].line),
+        inst, ', '.join(str(c[j].line) for j in passes) or '(nowhere)'))
+    print('  rule: %s' % ('a loop dispatcher (%s): private if every handler writes it first' % loop if loop else
+                          'a single-branch dispatcher (it runs one handler per scratch object): private if the dispatcher '
+                          'does not use it, since the handler starts from its first value'))
+    for x in members:
+        reads = ['%s (%s)' % (h, r) for h, _, _, r in uses[x] if r]
+        conds = ['%s (%s)' % (h, w) for h, ok, w, r in uses[x] if not ok and not r] if loop else []
+        why = (['used by ' + keep[x]] if x in keep else []) + ([fixed[x]] if x in fixed else [])
+        if why or (loop and (reads or conds)):
+            carried += bool(reads)
+            print('  kept     %s: %s' % (x, '; '.join(
+                why + (['may read the value it is given: ' + ', '.join(reads)] if reads else [])
+                + (['writes it on every path before reading it, but not first at the top level: ' + ', '.join(conds)] if conds else []))))
+            continue
+        private.append(x)
+        hs = ', '.join(u[0] for u in uses[x])
+        print('  private  %s: %s' % (x, ('%d handler%s write%s it first (%s)' % (
+            len(uses[x]), 's' * (len(uses[x]) != 1), 's' * (len(uses[x]) == 1), hs) if loop else
+            'the dispatcher does not use it; %d handler%s bind%s it (%s)' % (
+                len(uses[x]), 's' * (len(uses[x]) != 1), 's' * (len(uses[x]) == 1), hs)) if uses[x] else 'no handler binds it'))
+    edits = defaultdict(list)                           # {rel: [(start, end, text)]}
+    empty = write and private and len(private) == len(members)
+    if write and private:
+        ssrc, dsrc = tree.src(srel), dfn.src
+        for x in private:
+            mst = members[x][3]
+            if mode == 'own':
+                text = ssrc.text[ssrc.code[mst.a].start:ssrc.code[mst.b - 1].end]
+            else:
+                loc = locs[x]
+                text = '%s %s%s%s;' % (loc.ttext, ''.join(loc.ops), x, ' = ' + loc.itext if loc.init is not None else '')
+            for fn, binds in handlers:
+                if x in binds:
+                    st = binds[x]
+                    edits[fn.src.rel].append((fn.c[st.a].start, fn.c[st.b - 1].end, text))
+            if x in dbinds:
+                edits[file].append(_line_span(dsrc, dbinds[x].a, dbinds[x].b, 'the binding of ' + x) + ('',))
+            if not empty:
+                edits[srel].append(_line_span(ssrc, mst.a, mst.b, 'the member ' + x) + ('',))
+        if mode == 'refs':                              # the declarations of the locals and the list of the scratch object
+            groups = {}
+            for x in private:
+                groups.setdefault(id(locs[x].st), (locs[x].st, locs[x].d, set()))[2].add(locs[x].k)
+            for st, d, gone in groups.values():
+                if len(gone) == len(d.ds):
+                    edits[file].append(_line_span(dsrc, st.a, st.b, 'the declaration of ' + c[d.ds[0].name].text) + ('',))
+                    continue
+                a, b = d.ds[0].lo, d.ds[-1].hi
+                if any(t.kind == COMMENT for t in dsrc.toks[dsrc.full[a]:dsrc.full[b - 1]]):
+                    raise Refuse('%s:%d: a comment stands in the declaration of %s, which would lose it'
+                                 % (file, c[st.a].line, ', '.join(c[d.ds[k].name].text for k in sorted(gone))))
+                edits[file].append((c[a].start, c[b - 1].end, ', '.join(
+                    dsrc.text[c[dd.lo].start:c[dd.hi - 1].end] for k, dd in enumerate(d.ds) if k not in gone)))
+            if empty:
+                edits[file].append(_line_span(dsrc, decl.a, decl.b, 'the scratch object') + ('',))
+            else:
+                edits[file].append((c[decl.a + 2].end, c[decl.b - 2].start, ', '.join(x for x in members if x not in private)))
+        if empty:                                       # no member left: the struct, the scratch object, the parameter go
+            a0 = ssrc.ci(ssrc.toks[sdef[0]])
+            edits[srel].append(_struct_span(ssrc, a0, ssrc.ci(ssrc.toks[sdef[2]]) + 1) + ('',))
+            if mode == 'own':
+                edits[file].append(_line_span(dsrc, decl.a, decl.b, 'the scratch object') + ('',))
+            for j in passes:
+                if c[j - 1].text != ',' or c[j + 1].text not in (')', ','):
+                    raise Refuse('%s:%d: the scratch object %s is passed otherwise than as an argument after another one'
+                                 % (file, c[j].line, inst))
+                edits[file].append((c[j - 1].start, c[j].end, ''))
+            for rel in rels:
+                k = tree.src(rel).code
+                for j, t in enumerate(k):
+                    if t.kind != IDENT or t.text != struct or (rel == srel and j == a0 + 1) or (rel == file and j == decl.a):
+                        continue
+                    if k[j - 1].text != ',' or k[j + 1].text != '&' or k[j + 2].kind != IDENT or k[j + 3].text not in (')', ','):
+                        raise Refuse('%s:%d: %s stands there otherwise than as a parameter "%s &name" after another one'
+                                     % (rel, t.line, struct, struct))
+                    edits[rel].append((k[j - 1].start, k[j + 2].end, ''))
+        files = {}
+        for rel, ed in edits.items():
+            out = tree.src(rel).text
+            ed = sorted(ed, reverse=True)
+            if any(lo < hi2 for (lo, _, _), (_, hi2, _) in zip(ed, ed[1:])):
+                raise Refuse('%s: two of the edits overlap' % rel)
+            for lo, hi, new in ed:
+                out = out[:lo] + new + out[hi:]
+            files[rel] = out.encode('latin-1')
+        _write(tree.root, tree, files)
+    print('ANALYSE: %d members of %s: %d private, %d kept (%d used by the dispatcher, %s%d maybe read before a handler '
+          'writes them); %s%s' % (len(members), struct, len(private), len(members) - len(private), len(keep),
+                                  '%d declared so that they cannot move, ' % len(fixed) if mode == 'refs' else '', carried,
+                                  'written: %s' % ', '.join(sorted(edits)) if edits else 'nothing written',
+                                  '; %s removed' % struct if empty else ''))
+    return 0
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, 'reconfigure'):
@@ -4310,6 +4777,13 @@ def main(argv=None):
     s.add_argument('new')
     s.add_argument('job')
     s.set_defaults(fn=cmd_verify)
+    s = sub.add_parser('analyse')
+    s.add_argument('root')
+    s.add_argument('file')
+    s.add_argument('function')
+    s.add_argument('struct')
+    s.add_argument('--write', action='store_true', help='make the private members handler locals')
+    s.set_defaults(fn=cmd_analyse)
     try:
         a = ap.parse_args(argv)
     except SystemExit as e:

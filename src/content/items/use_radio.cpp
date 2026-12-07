@@ -15,7 +15,7 @@ static UseResult useRadio(core::Ref<Item> &item, Game &g, HudScratch &s) {
 	int &x = s.x;
 	int &y = s.y;
 	int &i = s.i;
-	std::string &strtemp = s.strtemp;
+	std::string strtemp;
 	if (SelectedItem->state <= 100.0f) SelectedItem->state = Max(0.0f, SelectedItem->state - FPSfactor * 0.004f);
 
 	if (SelectedItem->itemtemplate->img == 0) {

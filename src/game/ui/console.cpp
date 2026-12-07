@@ -18,12 +18,7 @@ void CreateConsoleMsg(std::string txt, int r, int g, int b, int isCommand) {
 
 void UpdateConsole() {
 	Game &g = game(); // what the console handlers receive
-	int inBar = 0, inBox = 0, mouseScroll = 0, c = 0, sf = 0, b = 0, t = 0;
-	std::string texname, args, StrTemp2, StrTemp3;
-	bbRef<ItemTemplate> itt;
-	bbRef<Npc> n;
-	bbRef<Sound> snd;
-	bbRef<Event> e;
+	int inBar = 0, inBox = 0, mouseScroll = 0;
 
 	if (CanOpenConsole == 0) {
 		ConsoleOpen = 0;
@@ -41,10 +36,6 @@ void UpdateConsole() {
 
 		int x = 0, y = bbInt(float(GraphicHeight) - 300.0f * MenuScale), width = GraphicWidth, height = bbInt(300.0f * MenuScale - 30.0f * MenuScale);
 		std::string StrTemp;
-		int temp = 0, i = 0;
-		bbRef<Event> ev;
-		bbRef<Room> r;
-		bbRef<Item> it;
 
 		DrawFrame(x, y, width, bbInt(float(height) + 30.0f * MenuScale));
 
@@ -205,7 +196,7 @@ void UpdateConsole() {
 			}
 
 			if (core::coverage::on()) core::coverage::hit("console", Lower(StrTemp));
-			ConsoleScratch s{c, sf, b, t, texname, args, StrTemp2, StrTemp3, itt, n, snd, e, StrTemp, temp, i, ev, r, it};
+			ConsoleScratch s{StrTemp};
 			if (const ConsoleCommand *cmd = g.reg.console.find(Lower(StrTemp)); cmd != nullptr && cmd->run) {
 				cmd->run(g, s);
 			} else {

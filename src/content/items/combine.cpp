@@ -14,11 +14,11 @@ static CombineRule heldIs(const char *tempname, decltype(CombineRule::apply) app
 }
 
 static UseResult combinePaper(core::Ref<Item> &held, core::Ref<Item> &target, Game &g, CombineScratch &s) {
-	int &c = s.c;
-	int &ri = s.ri;
-	bbRef<Item> &added = s.added;
-	std::string &b = s.b;
-	std::string &b2 = s.b2;
+	int c = 0;
+	int ri = 0;
+	bbRef<Item> added;
+	std::string b;
+	std::string b2;
 	int &MouseSlot = s.MouseSlot;
 	if (Inventory(MouseSlot)->itemtemplate->tempname == "clipboard") {
 		// Add an item to clipboard

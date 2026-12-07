@@ -6,7 +6,7 @@
 // tools/refactor/jobs/M29/use_medical.json. Each handler is the body of its branch, token for token.
 
 static UseResult useVeryfinefirstaid(core::Ref<Item> &item, Game &g, HudScratch &s) {
-	bbRef<Room> &r = s.r;
+	bbRef<Room> r;
 	if (CanUseItem(0, 0, 1)) {
 		switch (Rand(5)) {
 			case 1: {

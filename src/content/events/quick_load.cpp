@@ -6,8 +6,8 @@
 // QuickLoad_CurrEvent, the percentage and CatchErrors. extract.py moves them here from the chain of QuickLoadEvents
 // with the job tools/refactor/jobs/M25/quick_load.json. Each handler is the body of its branch, token for token.
 
-static void quickLoadRoom2sl(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
-	bbRef<Npc> &n = s.n;
+static void quickLoadRoom2sl(bbRef<Event> &e, Game &g) {
+	bbRef<Npc> n;
 	if (bbEq(e->EventState, 0.0f) && e->EventStr != "") {
 		if ((e->EventStr != "") & (Left(e->EventStr, 4) != "load")) {
 			QuickLoadPercent += 5;
@@ -62,7 +62,7 @@ static void quickLoadRoom2sl(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
 	}
 }
 
-static void quickLoadRoom2closets(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
+static void quickLoadRoom2closets(bbRef<Event> &e, Game &g) {
 	if (bbEq(e->EventState, 0.0f)) {
 		if (e->EventStr == "load0") {
 			QuickLoadPercent = 10;
@@ -102,7 +102,7 @@ static void quickLoadRoom2closets(bbRef<Event> &e, Game &g, QuickLoadScratch &s)
 	}
 }
 
-static void quickLoadRoom3storage(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
+static void quickLoadRoom3storage(bbRef<Event> &e, Game &g) {
 	if (e->room->NPC[0] == nullptr) {
 		e->room->NPC[0] = CreateNPC(NPCtype939, 0.0f, 0.0f, 0.0f);
 		QuickLoadPercent = 20;
@@ -117,8 +117,8 @@ static void quickLoadRoom3storage(bbRef<Event> &e, Game &g, QuickLoadScratch &s)
 	}
 }
 
-static void quickLoadRoom049(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
-	bbRef<Npc> &n = s.n;
+static void quickLoadRoom049(bbRef<Event> &e, Game &g) {
+	bbRef<Npc> n;
 	if (bbEq(e->EventState, 0.0f)) {
 		if (e->EventStr == "load0") {
 			n = CreateNPC(NPCtypeZombie, EntityX(e->room->Objects[4], 1), EntityY(e->room->Objects[4], 1), EntityZ(e->room->Objects[4], 1));
@@ -158,8 +158,8 @@ static void quickLoadRoom049(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
 	}
 }
 
-static void quickLoadRoom205(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
-	int &i = s.i;
+static void quickLoadRoom205(bbRef<Event> &e, Game &g) {
+	int i = 0;
 	if (bbEq(e->EventState, 0.0f) || e->room->Objects[0] == 0) {
 		if (e->EventStr == "load0") {
 			e->room->Objects[3] = LoadAnimMesh_Strict("GFX\\npcs\\205_demon1.b3d");
@@ -201,7 +201,7 @@ static void quickLoadRoom205(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
 	}
 }
 
-static void quickLoadRoom860(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
+static void quickLoadRoom860(bbRef<Event> &e, Game &g) {
 	if (e->EventStr == "load0") {
 		QuickLoadPercent = 15;
 		ForestNPC = CreateSprite();
@@ -226,7 +226,7 @@ static void quickLoadRoom860(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
 	}
 }
 
-static void quickLoadRoom966(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
+static void quickLoadRoom966(bbRef<Event> &e, Game &g) {
 	if (bbEq(e->EventState, 1.0f)) {
 		e->EventState2 += FPSfactor;
 		if (e->EventState2 > 30.0f) {
@@ -245,10 +245,10 @@ static void quickLoadRoom966(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
 	}
 }
 
-static void quickLoadDimension1499(bbRef<Event> &e, Game &g, QuickLoadScratch &s) {
-	int &i = s.i;
-	float &x = s.x;
-	float &z = s.z;
+static void quickLoadDimension1499(bbRef<Event> &e, Game &g) {
+	int i = 0;
+	float x = 0.0f;
+	float z = 0.0f;
 	if (bbEq(e->EventState, 0.0f)) {
 		if (e->EventStr == "load0") {
 			QuickLoadPercent = 10;

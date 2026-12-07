@@ -12,30 +12,24 @@ struct Game;
 struct Registries;
 
 // The locals of DrawGUI that the use handlers use, bound by reference: they stay declared in DrawGUI, so each
-// handler sees them as its branch did (CONVENTIONS.md 4.15). extract.py writes the members.
+// handler sees them as its branch did (CONVENTIONS.md 4.15). extract.py writes the members. DrawGUI runs one use
+// handler per call, so by the rule of docs/ARCHITECTURE.md 7.3 every local that DrawGUI itself does not use and
+// whose declaration has no effect is a local of the handlers (M32: tools/refactor/extract.py analyse). The members
+// left are locals that the rest of DrawGUI uses too. None carries a value from one to the other: every use handler
+// that binds one writes it before reading it, and after the use chain DrawGUI reads only i and it, which it writes
+// first.
 struct HudScratch {
-	int &width;
-	int &height;
-	int &x1;
-	int &y1;
-	int &x3;
-	int &y3;
-	bbRef<Npc> &np;
-	float &dist;
-	bbRef<Room> &r;
-	int &temp;
-	int &x;
-	int &y;
-	int &i;
-	float &yawvalue;
-	float &x2;
-	float &y2;
-	float &z2;
-	int &xtemp;
-	int &ytemp;
-	std::string &strtemp;
-	bbRef<Event> &e;
-	bbRef<Item> &it;
+	int &width; // carried value read by: nobody
+	int &height; // carried value read by: nobody
+	int &temp; // carried value read by: nobody
+	int &x; // carried value read by: nobody
+	int &y; // carried value read by: nobody
+	int &i; // carried value read by: nobody
+	float &yawvalue; // carried value read by: nobody
+	int &xtemp; // carried value read by: nobody
+	int &ytemp; // carried value read by: nobody
+	bbRef<Event> &e; // carried value read by: nobody
+	bbRef<Item> &it; // carried value read by: nobody
 };
 
 // What a use handler tells DrawGUI. Next: DrawGUI goes on after its selected-item chain, as after any branch.
@@ -43,14 +37,6 @@ struct HudScratch {
 enum class UseResult {
 	Next,
 	EndHud
-};
-
-// The locals of PickItem that the pick handlers use, bound by reference, as HudScratch. extract.py writes the
-// members.
-struct PickScratch {
-	bbRef<Event> &e;
-	int &z;
-	int &canpickitem;
 };
 
 // What a pick handler tells PickItem. Next: PickItem goes on after its tempname chain and puts the item into the
@@ -73,19 +59,16 @@ enum class PickResult {
 struct ItemKind {
 	std::function<UseResult(core::Ref<Item> &item, Game &g, HudScratch &s)> use;
 	std::function<bool(const core::Ref<Item> &item, const Game &g)> isWorn;
-	std::function<PickResult(core::Ref<Item> &item, Game &g, PickScratch &s)> onPick;
+	std::function<PickResult(core::Ref<Item> &item, Game &g)> onPick;
 	std::function<void(core::Ref<Item> &item, Game &g)> onDrop, onRemove;
 };
 
 // The locals of DrawGUI that the combining rules use, bound by reference, as HudScratch (a struct of its own: the
-// HudScratch object stands in another block of DrawGUI). extract.py writes the members.
+// HudScratch object stands in another block of DrawGUI). extract.py writes the members. DrawGUI applies one rule per
+// call, so by the rule of docs/ARCHITECTURE.md 7.3 every local that DrawGUI itself does not use and whose
+// declaration has no effect is a local of the rules (M32: tools/refactor/extract.py analyse). Only MouseSlot is left.
 struct CombineScratch {
-	int &c;
-	int &ri;
-	bbRef<Item> &added;
-	std::string &b;
-	std::string &b2;
-	int &MouseSlot;
+	int &MouseSlot; // carried value read by: every combining rule (the inventory slot the held item is dropped on, which DrawGUI sets)
 };
 
 // A rule for dragging the held item (SelectedItem) onto the target (the item in the slot it is dropped on) in the
@@ -97,14 +80,11 @@ struct CombineRule {
 };
 
 // The locals of Use914 that the recipes use, bound by reference, as HudScratch. extract.py writes the members.
+// Use914 runs one recipe per call, so by the rule of docs/ARCHITECTURE.md 7.3 every local that Use914 itself does
+// not use and whose declaration has no effect is a local of the recipes (M32: tools/refactor/extract.py analyse).
+// Only it2, the result, is left.
 struct Refine914Scratch {
-	bbRef<Decal> &d;
-	bbRef<Npc> &n;
-	int &i;
-	int &CurrAchvAmount;
-	bbRef<Item> &it;
-	bbRef<Item> &it3;
-	bbRef<Item> &it2;
+	bbRef<Item> &it2; // carried value read by: the recipes that return it on a path that does not set it (Null then: Use914 declares it right before the lookup); Use914 assigns the result to it
 };
 
 // A recipe of SCP-914: refine works on the item in the intake booth with the knob at setting ("rough", "coarse",

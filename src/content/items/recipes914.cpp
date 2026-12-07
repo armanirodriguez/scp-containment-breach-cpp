@@ -7,7 +7,7 @@
 // token for token, followed by "return it2;"; a branch of several names is registered under each of them.
 
 static core::Ref<Item> refineGasMask(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -25,8 +25,8 @@ static core::Ref<Item> refineGasMask(core::Ref<Item> &item, const std::string &s
 }
 
 static core::Ref<Item> refineSCP1499(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	bbRef<Npc> &n = s.n;
+	bbRef<Decal> d;
+	bbRef<Npc> n;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -51,7 +51,7 @@ static core::Ref<Item> refineSCP1499(core::Ref<Item> &item, const std::string &s
 }
 
 static core::Ref<Item> refineBallisticVest(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -72,8 +72,8 @@ static core::Ref<Item> refineBallisticVest(core::Ref<Item> &item, const std::str
 }
 
 static core::Ref<Item> refineClipboard(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	int &i = s.i;
+	bbRef<Decal> d;
+	int i = 0;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(7, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -100,7 +100,7 @@ static core::Ref<Item> refineClipboard(core::Ref<Item> &item, const std::string 
 }
 
 static core::Ref<Item> refineCowbell(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -116,7 +116,7 @@ static core::Ref<Item> refineCowbell(core::Ref<Item> &item, const std::string &s
 }
 
 static core::Ref<Item> refineNightVisionGoggles(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -138,7 +138,7 @@ static core::Ref<Item> refineNightVisionGoggles(core::Ref<Item> &item, const std
 }
 
 static core::Ref<Item> refineMetalPanel(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Item> &it = s.it;
+	bbRef<Item> it;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		it2 = CreateItem("SCP-148 Ingot", "scp148ingot", x, y, z);
@@ -186,7 +186,7 @@ static core::Ref<Item> refineMetalPanel(core::Ref<Item> &item, const std::string
 }
 
 static core::Ref<Item> refineSeveredHand(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(3, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -204,7 +204,7 @@ static core::Ref<Item> refineSeveredHand(core::Ref<Item> &item, const std::strin
 }
 
 static core::Ref<Item> refineFirstAidKit(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -226,9 +226,9 @@ static core::Ref<Item> refineFirstAidKit(core::Ref<Item> &item, const std::strin
 }
 
 static core::Ref<Item> refineLevel1KeyCard(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	int &i = s.i;
-	int &CurrAchvAmount = s.CurrAchvAmount;
+	bbRef<Decal> d;
+	int i = 0;
+	int CurrAchvAmount = 0;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -413,7 +413,7 @@ static core::Ref<Item> refineLevel1KeyCard(core::Ref<Item> &item, const std::str
 }
 
 static core::Ref<Item> refineKeyCardOmni(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -434,7 +434,7 @@ static core::Ref<Item> refineKeyCardOmni(core::Ref<Item> &item, const std::strin
 }
 
 static core::Ref<Item> refinePlayingCard(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -450,8 +450,8 @@ static core::Ref<Item> refinePlayingCard(core::Ref<Item> &item, const std::strin
 }
 
 static core::Ref<Item> refineMastercard(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	bbRef<Item> &it3 = s.it3;
+	bbRef<Decal> d;
+	bbRef<Item> it3;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -514,8 +514,8 @@ static core::Ref<Item> refineRadioTransceiver(core::Ref<Item> &item, const std::
 }
 
 static core::Ref<Item> refineSCP513(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	bbRef<Npc> &n = s.n;
+	bbRef<Decal> d;
+	bbRef<Npc> n;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		PlaySound_Strict(LoadTempSound("SFX\\SCP\\513\\914Refine.ogg"));
@@ -535,7 +535,7 @@ static core::Ref<Item> refineSCP513(core::Ref<Item> &item, const std::string &se
 }
 
 static core::Ref<Item> refineSomeSCP420J(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -555,7 +555,7 @@ static core::Ref<Item> refineSomeSCP420J(core::Ref<Item> &item, const std::strin
 }
 
 static core::Ref<Item> refine9VBattery(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -575,7 +575,7 @@ static core::Ref<Item> refine9VBattery(core::Ref<Item> &item, const std::string 
 }
 
 static core::Ref<Item> refineReVisionEyedrops(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -595,7 +595,7 @@ static core::Ref<Item> refineReVisionEyedrops(core::Ref<Item> &item, const std::
 }
 
 static core::Ref<Item> refineHazmatSuit(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -616,8 +616,8 @@ static core::Ref<Item> refineHazmatSuit(core::Ref<Item> &item, const std::string
 }
 
 static core::Ref<Item> refineSyringe(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	bbRef<Npc> &n = s.n;
+	bbRef<Decal> d;
+	bbRef<Npc> n;
 	bbRef<Item> &it2 = s.it2;
 	if (item->itemtemplate->tempname == "syringe") {
 		if (setting == "rough" || setting == "coarse") {
@@ -660,8 +660,8 @@ static core::Ref<Item> refineSyringe(core::Ref<Item> &item, const std::string &s
 }
 
 static core::Ref<Item> refineSCP50001(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
-	bbRef<Item> &it3 = s.it3;
+	bbRef<Decal> d;
+	bbRef<Item> it3;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -741,7 +741,7 @@ static void registerRefineByName(core::Registry<Refine914> &reg) {
 }
 
 static core::Ref<Item> refineKindCup(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(0, x, 8.0f * RoomScale + 0.01f, z, 90.0f, float(Rand(360)), 0.0f);
@@ -776,7 +776,7 @@ static core::Ref<Item> refineKindCup(core::Ref<Item> &item, const std::string &s
 }
 
 static core::Ref<Item> refineKindPaper(core::Ref<Item> &item, const std::string &setting, float x, float y, float z, Game &g, Refine914Scratch &s) {
-	bbRef<Decal> &d = s.d;
+	bbRef<Decal> d;
 	bbRef<Item> &it2 = s.it2;
 	if (setting == "rough" || setting == "coarse") {
 		d = CreateDecal(7, x, 8.0f * RoomScale + 0.005f, z, 90.0f, float(Rand(360)), 0.0f);

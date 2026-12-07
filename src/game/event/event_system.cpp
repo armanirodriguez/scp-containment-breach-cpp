@@ -87,18 +87,13 @@ void QuickLoadEvents() {
 	bbRef<SecurityCam> sc, sc2;
 	float scale = 0.0f;
 	int pvt = 0;
-	QuickLoadScratch s;
-	bbRef<Npc> &n = s.n;
 	int tex = 0;
-	int &i = s.i;
-	float &x = s.x;
-	float &z = s.z;
 
 	// might be a good idea to use QuickLoadPercent to determine the "steps" of the loading process
 	// instead of magic values in e\eventState and e\eventStr
 
 	if (core::coverage::on() && core::get(e)) core::coverage::hit("quickload", e->EventName);
-	if (const EventType *type = g.reg.events.find(e->EventName); type != nullptr && type->quickLoad) type->quickLoad(e, g, s);
+	if (const EventType *type = g.reg.events.find(e->EventName); type != nullptr && type->quickLoad) type->quickLoad(e, g);
 
 	CatchErrors("QuickLoadEvents " + e->EventName);
 }
