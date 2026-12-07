@@ -93,6 +93,10 @@ ModList scanMods(const std::string &root) {
 		out.log.push_back("Mod " + m->id + " is disabled: " + reason);
 	};
 
+	// The sidecar of saves (save/save.h) has a line <id>=<version> per mod, which such an id would break.
+	for (ModInfo &m : mods)
+		if (m.id[0] == '[' || m.id.find('=') != std::string::npos) disable(&m, "its folder name starts with [ or holds =");
+
 	// The load order: the listed mods, then the others alphabetically.
 	std::vector<ModInfo *> order;
 	for (const std::string &line : readLines(fs::path(root) / "load_order.txt")) {

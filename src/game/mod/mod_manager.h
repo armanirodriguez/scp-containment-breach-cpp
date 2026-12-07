@@ -3,8 +3,9 @@
 // The mod manager (docs/ARCHITECTURE.md 15.1-15.3): which mods are active, and in which order.
 //
 // A mod is a directory mods/<id>. Directories whose names start with a dot are not mods, and neither are those whose
-// names the ANSI code page cannot spell (with a log line). Ids compare without regard to case, as folder names do on
-// Windows. A mod may have a mod.ini:
+// names the ANSI code page cannot spell (with a log line). A directory whose name starts with [ or holds = is a
+// disabled mod, because the sidecar of saves (save/save.h) cannot hold its id. Ids compare without regard to case, as
+// folder names do on Windows. A mod may have a mod.ini:
 //
 //   [mod]
 //   name = My Lab           shown by the console command "mods"; the id when missing

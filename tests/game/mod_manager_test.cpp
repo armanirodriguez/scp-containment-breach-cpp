@@ -67,6 +67,13 @@ void testScanAndModIni(const fs::path &dir) {
 	check(ids(w.active) == "ok" && w.disabled.empty() &&
 	        w.log == std::vector<std::string>{wide.string() + ": a folder whose name has characters the game cannot use is not a mod"},
 	    "a folder whose name the code page cannot spell is skipped with a log line, a file without one");
+
+	fs::path keys = dir / "keys"; // the sidecar of saves writes <id>=<version> lines
+	for (const char *id : {"a=b", "[x", "x]", "ok"}) write(keys / id / "x.txt", "");
+	ModList k = scanMods(keys.string());
+	check(ids(k.active) == "ok,x]" && ids(k.disabled) == "[x,a=b", "an id that starts with [ or holds = is disabled");
+	check(logged(k, "Mod a=b is disabled", "starts with [ or holds =") && logged(k, "Mod [x is disabled", "") && k.log.size() == 2,
+	    "with a log line each");
 }
 
 void testLoadOrder(const fs::path &dir) {
