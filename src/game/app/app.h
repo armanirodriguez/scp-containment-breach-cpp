@@ -37,5 +37,11 @@ int CreateQuad();
 void ResetInput();
 void bbMain();
 
+// The main program (docs/ARCHITECTURE.md 9): bbMain calls init once, then frame for every frame.
+struct App {
+	static void init(Game &g);
+	static void frame(Game &g);
+};
+
 // WorldDump.cpp: with BB_DUMPWORLD set, appends the state of the world to worlddump.txt (the oracle compares it)
 void dumpWorld(std::string_view cause);

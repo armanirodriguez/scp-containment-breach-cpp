@@ -294,3 +294,135 @@ int CheckForPlayerInFacility() {
 
 	return 1;
 }
+
+// The blink, sanity and status block of the main loop, called by the game frame after the blur: blinking, sanity,
+// eye drops, death and falling darken the screen, and the light flash.
+void updatePlayerStatus(Game &g) {
+	float darkA = 0.0f;
+
+	darkA = 0.0f;
+	if (!MenuOpen) {
+		if (Sanity < 0.0f) {
+			if (RestoreSanity) Sanity = Min(Sanity + FPSfactor, 0.0f);
+			if (Sanity < -200.0f) {
+				darkA = Max(Min((-Sanity - 200.0f) / 700.0f, 0.6f), darkA);
+				if (KillTimer >= 0.0f) {
+					HeartBeatVolume = Min(bbAbs(Sanity + 200.0f) / 500.0f, 1.0f);
+					HeartBeatRate = Max(70.0f + bbAbs(Sanity + 200.0f) / 6.0f, HeartBeatRate);
+				}
+			}
+		}
+
+		if (EyeStuck > 0.0f) {
+			BlinkTimer = BLINKFREQ;
+			EyeStuck = Max(EyeStuck - FPSfactor, 0.0f);
+
+			if (EyeStuck < 9000.0f) BlurTimer = Max(BlurTimer, (9000.0f - EyeStuck) * 0.5f);
+			if (EyeStuck < 6000.0f) darkA = Min(Max(darkA, (6000.0f - EyeStuck) / 5000.0f), 1.0f);
+			if (EyeStuck < 9000.0f && EyeStuck + FPSfactor >= 9000.0f) {
+				Msg = "The eyedrops are causing your eyes to tear up.";
+				MsgTimer = 420.0f;
+			}
+		}
+
+		if (BlinkTimer < 0.0f) {
+			if (BlinkTimer > -5.0f) {
+				darkA = Max(darkA, Sin(bbAbs(BlinkTimer * 18.0f)));
+			} else if (BlinkTimer > -15.0f) {
+				darkA = 1.0f;
+			} else {
+				darkA = Max(darkA, bbAbs(Sin(BlinkTimer * 18.0f)));
+			}
+
+			if (BlinkTimer <= -20.0f) {
+				// Randomizes the frequency of blinking. Scales with difficulty.
+				switch (SelectedDifficulty->otherFactors) {
+					case EASY: {
+						BLINKFREQ = Rnd(490.0f, 700.0f);
+						break;
+					}
+					case NORMAL: {
+						BLINKFREQ = Rnd(455.0f, 665.0f);
+						break;
+					}
+					case HARD: {
+						BLINKFREQ = Rnd(420.0f, 630.0f);
+						break;
+					}
+				}
+				BlinkTimer = BLINKFREQ;
+			}
+
+			BlinkTimer -= FPSfactor;
+		} else {
+			BlinkTimer -= FPSfactor * 0.6f * BlinkEffect;
+			if (EyeIrritation > 0.0f) BlinkTimer -= Min(EyeIrritation / 100.0f + 1.0f, 4.0f) * FPSfactor;
+
+			darkA = Max(darkA, 0.0f);
+		}
+
+		EyeIrritation = Max(0.0f, EyeIrritation - FPSfactor);
+
+		if (BlinkEffectTimer > 0.0f) {
+			BlinkEffectTimer -= FPSfactor / 70.0f;
+		} else {
+			if (bbNe(BlinkEffect, 1.0f)) BlinkEffect = 1.0f;
+		}
+
+		LightBlink = Max(LightBlink - FPSfactor / 35.0f, 0.0f);
+		if (LightBlink > 0.0f) darkA = Min(Max(darkA, LightBlink * Rnd(0.3f, 0.8f)), 1.0f);
+
+		if (Using294) darkA = 1.0f;
+
+		if (!WearingNightVision) darkA = Max((1.0f - SecondaryLightOn) * 0.9f, darkA);
+
+		if (KillTimer < 0.0f) {
+			InvOpen = 0;
+			SelectedItem = nullptr;
+			SelectedScreen = nullptr;
+			SelectedMonitor = nullptr;
+			BlurTimer = bbAbs(KillTimer * 5.0f);
+			KillTimer -= FPSfactor * 0.8f;
+			if (KillTimer < -360.0f) {
+				MenuOpen = 1;
+				if (SelectedEnding != "") EndingTimer = Min(KillTimer, -0.1f);
+			}
+			darkA = Max(darkA, Min(bbAbs(KillTimer / 400.0f), 1.0f));
+		}
+
+		if (FallTimer < 0.0f) {
+			if (SelectedItem != nullptr) {
+				if (Instr(SelectedItem->itemtemplate->tempname, "hazmatsuit") | Instr(SelectedItem->itemtemplate->tempname, "vest")) {
+					if (WearingHazmat == 0 && WearingVest == 0) {
+						DropItem(SelectedItem);
+					}
+				}
+			}
+			InvOpen = 0;
+			SelectedItem = nullptr;
+			SelectedScreen = nullptr;
+			SelectedMonitor = nullptr;
+			BlurTimer = bbAbs(FallTimer * 10.0f);
+			FallTimer -= FPSfactor;
+			darkA = Max(darkA, Min(bbAbs(FallTimer / 400.0f), 1.0f));
+		}
+
+		if (SelectedItem != nullptr) {
+			if (SelectedItem->itemtemplate->tempname == "navigator" || SelectedItem->itemtemplate->tempname == "nav") darkA = Max(darkA, 0.5f);
+		}
+		if (SelectedScreen != nullptr) darkA = Max(darkA, 0.5f);
+
+		EntityAlpha(Dark, darkA);
+	}
+
+	if (LightFlash > 0.0f) {
+		ShowEntity(Light);
+		EntityAlpha(Light, Max(Min(LightFlash + Rnd(-0.2f, 0.2f), 1.0f), 0.0f));
+		LightFlash = Max(LightFlash - FPSfactor / 70.0f, 0.0f);
+	} else {
+		HideEntity(Light);
+		// EntityAlpha(Light, LightFlash)
+	}
+
+	EntityColor(Light, 255.0f, 255.0f, 255.0f);
+}

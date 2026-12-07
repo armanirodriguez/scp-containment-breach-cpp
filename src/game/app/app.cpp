@@ -292,19 +292,31 @@ const bbDataItem bbData[] = {
     0,
     bbDataItem()};
 
-// Top-level statements of Main.bb, in program order.
+// Top-level statements of Main.bb, in program order: the start-up, the main loop and the statement after it.
 void bbMain() {
+	App::init(game());
+
+	// ----------------------------------------------------------------------------------------------------------------------------------------------------
+	// ----------------------------------------------       		MAIN LOOP                 ---------------------------------------------------------------
+	// ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+	for (;;) {
+		App::frame(game());
+	}
+	CreditsTimer = 0.0f;
+
+	// ----------------------------------------------------------------------------------------------
+
+	// Include "LoadAllSounds.bb": declarations only
+
+	// Include "Save.bb": declarations only
+}
+
+// The start-up statements of Main.bb, in their order.
+void App::init(Game &g) {
 	// main-program variables declared by use or inside a block
 	int samefound = 0;
 	int n = 0;
-	int WaitingTime = 0;
-	int prevmousedown1 = 0;
-	bbRef<Event> e;
-	std::string RN;
-	float darkA = 0.0f;
-	std::string W;
-	float V = 0.0f;
-	int temp = 0;
 	int i = 0;
 
 	startMods(game()); // first: from here on the engine overlays the active mods only, in their order
@@ -699,604 +711,526 @@ void bbMain() {
 	Input_ResetTime = 0.0f;
 	I_427 = bbNew<SCP427>();
 	I_Zone = bbNew<MapZone>();
+}
 
-	// ----------------------------------------------------------------------------------------------------------------------------------------------------
-	// ----------------------------------------------       		MAIN LOOP                 ---------------------------------------------------------------
-	// ----------------------------------------------------------------------------------------------------------------------------------------------------
+// The stages of a frame (docs/ARCHITECTURE.md 9), in the order of the old main loop. Each body is a piece of that
+// loop as it was.
 
-	for (;;) {
-		Cls();
+// The clock and FPSfactor, the frame limit, the FPS counter and the mouse buttons.
+static void beginFrame(Game &g) {
+	int WaitingTime = 0;
+	int prevmousedown1 = 0;
 
-		CurTime = MilliSecs2();
-		ElapsedTime = float(CurTime - PrevTime) / 1000.0f;
-		PrevTime = CurTime;
-		PrevFPSFactor = FPSfactor;
-		FPSfactor = Max(Min(ElapsedTime * 70.0f, 5.0f), 0.2f);
-		FPSfactor2 = FPSfactor;
+	Cls();
 
-		if (MenuOpen || InvOpen || OtherOpen != nullptr || ConsoleOpen || SelectedDoor != nullptr || SelectedScreen != nullptr || Using294) FPSfactor = 0.0f;
+	CurTime = MilliSecs2();
+	ElapsedTime = float(CurTime - PrevTime) / 1000.0f;
+	PrevTime = CurTime;
+	PrevFPSFactor = FPSfactor;
+	FPSfactor = Max(Min(ElapsedTime * 70.0f, 5.0f), 0.2f);
+	FPSfactor2 = FPSfactor;
 
-		if (Framelimit > 0) {
-			// Framelimit
-			WaitingTime = bbInt(1000.0f / float(Framelimit) - float(MilliSecs2() - LoopDelay));
-			Delay(WaitingTime);
+	if (MenuOpen || InvOpen || OtherOpen != nullptr || ConsoleOpen || SelectedDoor != nullptr || SelectedScreen != nullptr || Using294) FPSfactor = 0.0f;
 
-			LoopDelay = MilliSecs2();
+	if (Framelimit > 0) {
+		// Framelimit
+		WaitingTime = bbInt(1000.0f / float(Framelimit) - float(MilliSecs2() - LoopDelay));
+		Delay(WaitingTime);
+
+		LoopDelay = MilliSecs2();
+	}
+
+	// Counting the fps
+	if (CheckFPS < MilliSecs2()) {
+		FPS = ElapsedLoops;
+		ElapsedLoops = 0;
+		CheckFPS = MilliSecs2() + 1000;
+	}
+	ElapsedLoops++;
+
+	if (Input_ResetTime <= 0.0f) {
+		DoubleClick = 0;
+		MouseHit1 = MouseHit(1);
+		if (MouseHit1) {
+			if (MilliSecs2() - LastMouseHit1 < 800) DoubleClick = 1;
+			LastMouseHit1 = MilliSecs2();
 		}
 
-		// Counting the fps
-		if (CheckFPS < MilliSecs2()) {
-			FPS = ElapsedLoops;
-			ElapsedLoops = 0;
-			CheckFPS = MilliSecs2() + 1000;
-		}
-		ElapsedLoops++;
-
-		if (Input_ResetTime <= 0.0f) {
-			DoubleClick = 0;
-			MouseHit1 = MouseHit(1);
-			if (MouseHit1) {
-				if (MilliSecs2() - LastMouseHit1 < 800) DoubleClick = 1;
-				LastMouseHit1 = MilliSecs2();
-			}
-
-			prevmousedown1 = MouseDown1;
-			MouseDown1 = MouseDown(1);
-			if (prevmousedown1 == 1 && MouseDown1 == 0) {
-				MouseUp1 = 1;
-			} else {
-				MouseUp1 = 0;
-			}
-
-			MouseHit2 = MouseHit(2);
-
-			if (!MouseDown1 && !MouseHit1) GrabbedEntity = 0;
+		prevmousedown1 = MouseDown1;
+		MouseDown1 = MouseDown(1);
+		if (prevmousedown1 == 1 && MouseDown1 == 0) {
+			MouseUp1 = 1;
 		} else {
-			Input_ResetTime = Max(Input_ResetTime - FPSfactor, 0.0f);
+			MouseUp1 = 0;
 		}
 
-		UpdateMusic();
-		if (EnableSFXRelease) AutoReleaseSounds();
+		MouseHit2 = MouseHit(2);
 
-		if (MainMenuOpen) {
-			if (ShouldPlay == 21) {
-				EndBreathSFX = LoadSound("SFX\\Ending\\MenuBreath.ogg");
-				EndBreathCHN = PlaySound(EndBreathSFX);
-				ShouldPlay = 66;
-			} else if (ShouldPlay == 66) {
-				if (!ChannelPlaying(EndBreathCHN)) {
-					FreeSound(EndBreathSFX);
-					ShouldPlay = 11;
-				}
-			} else {
-				ShouldPlay = 11;
-			}
-			UpdateMainMenu();
-		} else {
-			UpdateStreamSounds();
+		if (!MouseDown1 && !MouseHit1) GrabbedEntity = 0;
+	} else {
+		Input_ResetTime = Max(Input_ResetTime - FPSfactor, 0.0f);
+	}
+}
 
-			ShouldPlay = bbInt(Min(float(PlayerZone), 2.0f));
-
-			DrawHandIcon = 0;
-
-			RestoreSanity = 1;
-			ShouldEntitiesFall = 1;
-
-			if (FPSfactor > 0.0f && PlayerRoom->roomTemplate->Name != "dimension1499") UpdateSecurityCams();
-
-			if (PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "gatea" && PlayerRoom->roomTemplate->Name != "exit1" && !MenuOpen && !ConsoleOpen && !InvOpen) {
-				if (Rand(1500) == 1) {
-					for (i = 0; i <= 5; i++) {
-						if (AmbientSFX(i, CurrAmbientSFX) != 0) {
-							if (ChannelPlaying(AmbientSFXCHN) == 0) {
-								FreeSound_Strict(AmbientSFX(i, CurrAmbientSFX));
-								AmbientSFX(i, CurrAmbientSFX) = 0;
-							}
-						}
-					}
-
-					float tmp = Rnd(-1.0f, 1.0f);
-					PositionEntity(SoundEmitter, EntityX(Camera) + tmp, 0.0f, EntityZ(Camera) + Rnd(-1.0f, 1.0f));
-
-					if (Rand(3) == 1) PlayerZone = 3;
-
-					if (PlayerRoom->roomTemplate->Name == "173") {
-						PlayerZone = 4;
-					} else if (PlayerRoom->roomTemplate->Name == "room860") {
-						for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
-							if (e->EventName == "room860") {
-								if (bbEq(e->EventState, 1.0f)) {
-									PlayerZone = 5;
-									PositionEntity(SoundEmitter, EntityX(SoundEmitter), 30.0f, EntityZ(SoundEmitter));
-								}
-
-								break;
-							}
-						}
-					}
-
-					CurrAmbientSFX = Rand(0, AmbientSFXAmount(PlayerZone) - 1);
-
-					switch (PlayerZone) {
-						case 0:
-						case 1:
-						case 2: {
-							if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Zone" + bbStr(PlayerZone + 1) + "\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
-							break;
-						}
-						case 3: {
-							if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\General\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
-							break;
-						}
-						case 4: {
-							if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Pre-breach\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
-							break;
-						}
-						case 5: {
-							if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Forest\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
-							break;
-						}
-					}
-
-					AmbientSFXCHN = PlaySound2(AmbientSFX(PlayerZone, CurrAmbientSFX), Camera, SoundEmitter);
-				}
-				UpdateSoundOrigin(AmbientSFXCHN, Camera, SoundEmitter);
-
-				if (Rand(50000) == 3) {
-					RN = PlayerRoom->roomTemplate->Name;
-					if (RN != "room860" && RN != "room1123" && RN != "173" && RN != "dimension1499") {
-						if (FPSfactor > 0.0f) LightBlink = Rnd(1.0f, 2.0f);
-						PlaySound_Strict(LoadTempSound("SFX\\SCP\\079\\Broadcast" + bbStr(Rand(1, 7)) + ".ogg"));
-					}
-				}
-			}
-
-			UpdateCheckpoint1 = 0;
-			UpdateCheckpoint2 = 0;
-
-			if (!MenuOpen && !InvOpen && OtherOpen == nullptr && SelectedDoor == nullptr && ConsoleOpen == 0 && Using294 == 0 && SelectedScreen == nullptr && EndingTimer >= 0.0f) {
-				LightVolume = CurveValue(TempLightVolume, LightVolume, 50.0f);
-				CameraFogRange(Camera, CameraFogNear * LightVolume, CameraFogFar * LightVolume);
-				CameraFogColor(Camera, 0.0f, 0.0f, 0.0f);
-				CameraFogMode(Camera, 1);
-				CameraRange(Camera, 0.05f, Min(CameraFogFar * LightVolume * 1.5f, 28.0f));
-				if (PlayerRoom->roomTemplate->Name != "pocketdimension") {
-					CameraClsColor(Camera, 0.0f, 0.0f, 0.0f);
-				}
-
-				AmbientLight(float(Brightness), float(Brightness), float(Brightness));
-				PlayerSoundVolume = CurveValue(0.0f, PlayerSoundVolume, 5.0f);
-
-				CanSave = 1;
-				UpdateDeafPlayer();
-				UpdateEmitters();
-				MouseLook();
-				if (PlayerRoom->roomTemplate->Name == "dimension1499" && QuickLoadPercent > 0 && QuickLoadPercent < 100) {
-					ShouldEntitiesFall = 0;
-				}
-				MovePlayer();
-				InFacility = CheckForPlayerInFacility();
-				if (PlayerRoom->roomTemplate->Name == "dimension1499") {
-					if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
-						UpdateDimension1499();
-					}
-					UpdateLeave1499();
-				} else if (int(PlayerRoom->roomTemplate->Name == "gatea") | ((PlayerRoom->roomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale))) {
-					UpdateDoors();
-					if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
-						UpdateEndings();
-					}
-					UpdateScreens();
-					UpdateRoomLights(Camera);
-				} else {
-					UpdateDoors();
-					if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
-						UpdateEvents();
-					}
-					UpdateScreens();
-					TimeCheckpointMonitors();
-					Update294();
-					UpdateRoomLights(Camera);
-				}
-				UpdateDecals();
-				UpdateMTF();
-				UpdateNPCs();
-				UpdateItems();
-				UpdateParticles();
-				Use427();
-				UpdateMonitorSaving();
-				// Added a simple code for updating the Particles function depending on the FPSFactor (still WIP, might not be the final version of it) - ENDSHN
-				UpdateParticles_Time = Min(1.0f, UpdateParticles_Time + FPSfactor);
-				if (bbEq(UpdateParticles_Time, 1.0f)) {
-					UpdateDevilEmitters();
-					UpdateParticles_Devil();
-					UpdateParticles_Time = 0.0f;
-				}
-			}
-
-			if (InfiniteStamina) Stamina = Min(100.0f, Stamina + (100.0f - Stamina) * 0.01f * FPSfactor);
-
-			if (bbEq(FPSfactor, 0.0f)) {
-				UpdateWorld(0.0f);
-			} else {
-				UpdateWorld();
-				ManipulateNPCBones();
-			}
-			RenderWorld2();
-
-			BlurVolume = Min(CurveValue(0.0f, BlurVolume, 20.0f), 0.95f);
-			if (BlurTimer > 0.0f) {
-				BlurVolume = Max(Min(0.95f, BlurTimer / 1000.0f), BlurVolume);
-				BlurTimer = Max(BlurTimer - FPSfactor, 0.0f);
-			}
-
-			UpdateBlur(BlurVolume);
-
-
-			darkA = 0.0f;
-			if (!MenuOpen) {
-				if (Sanity < 0.0f) {
-					if (RestoreSanity) Sanity = Min(Sanity + FPSfactor, 0.0f);
-					if (Sanity < -200.0f) {
-						darkA = Max(Min((-Sanity - 200.0f) / 700.0f, 0.6f), darkA);
-						if (KillTimer >= 0.0f) {
-							HeartBeatVolume = Min(bbAbs(Sanity + 200.0f) / 500.0f, 1.0f);
-							HeartBeatRate = Max(70.0f + bbAbs(Sanity + 200.0f) / 6.0f, HeartBeatRate);
-						}
-					}
-				}
-
-				if (EyeStuck > 0.0f) {
-					BlinkTimer = BLINKFREQ;
-					EyeStuck = Max(EyeStuck - FPSfactor, 0.0f);
-
-					if (EyeStuck < 9000.0f) BlurTimer = Max(BlurTimer, (9000.0f - EyeStuck) * 0.5f);
-					if (EyeStuck < 6000.0f) darkA = Min(Max(darkA, (6000.0f - EyeStuck) / 5000.0f), 1.0f);
-					if (EyeStuck < 9000.0f && EyeStuck + FPSfactor >= 9000.0f) {
-						Msg = "The eyedrops are causing your eyes to tear up.";
-						MsgTimer = 420.0f;
-					}
-				}
-
-				if (BlinkTimer < 0.0f) {
-					if (BlinkTimer > -5.0f) {
-						darkA = Max(darkA, Sin(bbAbs(BlinkTimer * 18.0f)));
-					} else if (BlinkTimer > -15.0f) {
-						darkA = 1.0f;
-					} else {
-						darkA = Max(darkA, bbAbs(Sin(BlinkTimer * 18.0f)));
-					}
-
-					if (BlinkTimer <= -20.0f) {
-						// Randomizes the frequency of blinking. Scales with difficulty.
-						switch (SelectedDifficulty->otherFactors) {
-							case EASY: {
-								BLINKFREQ = Rnd(490.0f, 700.0f);
-								break;
-							}
-							case NORMAL: {
-								BLINKFREQ = Rnd(455.0f, 665.0f);
-								break;
-							}
-							case HARD: {
-								BLINKFREQ = Rnd(420.0f, 630.0f);
-								break;
-							}
-						}
-						BlinkTimer = BLINKFREQ;
-					}
-
-					BlinkTimer -= FPSfactor;
-				} else {
-					BlinkTimer -= FPSfactor * 0.6f * BlinkEffect;
-					if (EyeIrritation > 0.0f) BlinkTimer -= Min(EyeIrritation / 100.0f + 1.0f, 4.0f) * FPSfactor;
-
-					darkA = Max(darkA, 0.0f);
-				}
-
-				EyeIrritation = Max(0.0f, EyeIrritation - FPSfactor);
-
-				if (BlinkEffectTimer > 0.0f) {
-					BlinkEffectTimer -= FPSfactor / 70.0f;
-				} else {
-					if (bbNe(BlinkEffect, 1.0f)) BlinkEffect = 1.0f;
-				}
-
-				LightBlink = Max(LightBlink - FPSfactor / 35.0f, 0.0f);
-				if (LightBlink > 0.0f) darkA = Min(Max(darkA, LightBlink * Rnd(0.3f, 0.8f)), 1.0f);
-
-				if (Using294) darkA = 1.0f;
-
-				if (!WearingNightVision) darkA = Max((1.0f - SecondaryLightOn) * 0.9f, darkA);
-
-				if (KillTimer < 0.0f) {
-					InvOpen = 0;
-					SelectedItem = nullptr;
-					SelectedScreen = nullptr;
-					SelectedMonitor = nullptr;
-					BlurTimer = bbAbs(KillTimer * 5.0f);
-					KillTimer -= FPSfactor * 0.8f;
-					if (KillTimer < -360.0f) {
-						MenuOpen = 1;
-						if (SelectedEnding != "") EndingTimer = Min(KillTimer, -0.1f);
-					}
-					darkA = Max(darkA, Min(bbAbs(KillTimer / 400.0f), 1.0f));
-				}
-
-				if (FallTimer < 0.0f) {
-					if (SelectedItem != nullptr) {
-						if (Instr(SelectedItem->itemtemplate->tempname, "hazmatsuit") | Instr(SelectedItem->itemtemplate->tempname, "vest")) {
-							if (WearingHazmat == 0 && WearingVest == 0) {
-								DropItem(SelectedItem);
-							}
-						}
-					}
-					InvOpen = 0;
-					SelectedItem = nullptr;
-					SelectedScreen = nullptr;
-					SelectedMonitor = nullptr;
-					BlurTimer = bbAbs(FallTimer * 10.0f);
-					FallTimer -= FPSfactor;
-					darkA = Max(darkA, Min(bbAbs(FallTimer / 400.0f), 1.0f));
-				}
-
-				if (SelectedItem != nullptr) {
-					if (SelectedItem->itemtemplate->tempname == "navigator" || SelectedItem->itemtemplate->tempname == "nav") darkA = Max(darkA, 0.5f);
-				}
-				if (SelectedScreen != nullptr) darkA = Max(darkA, 0.5f);
-
-				EntityAlpha(Dark, darkA);
-			}
-
-			if (LightFlash > 0.0f) {
-				ShowEntity(Light);
-				EntityAlpha(Light, Max(Min(LightFlash + Rnd(-0.2f, 0.2f), 1.0f), 0.0f));
-				LightFlash = Max(LightFlash - FPSfactor / 70.0f, 0.0f);
-			} else {
-				HideEntity(Light);
-				// EntityAlpha(Light, LightFlash)
-			}
-
-			EntityColor(Light, 255.0f, 255.0f, 255.0f);
-
-
-			if (KeyHit(KEY_INV) & int(VomitTimer >= 0.0f)) {
-				if (!UnableToMove && !IsZombie && !Using294) {
-					W = "";
-					V = 0.0f;
-					if (SelectedItem != nullptr) {
-						W = SelectedItem->itemtemplate->tempname;
-						V = SelectedItem->state;
-					}
-					if ((W != "vest" && W != "finevest" && W != "hazmatsuit" && W != "hazmatsuit2" && W != "hazmatsuit3") || bbEq(V, 0.0f) || bbEq(V, 100.0f)) {
-						if (InvOpen) {
-							ResumeSounds();
-							MouseXSpeed();
-							MouseYSpeed();
-							MouseZSpeed();
-							mouse_x_speed_1 = 0.0f;
-							mouse_y_speed_1 = 0.0f;
-						} else {
-							PauseSounds();
-						}
-						InvOpen = !InvOpen;
-						if (OtherOpen != nullptr) OtherOpen = nullptr;
-						SelectedItem = nullptr;
-					}
-				}
-			}
-
-			if (KeyHit(KEY_SAVE)) {
-				if (SelectedDifficulty->saveType == SAVEANYWHERE) {
-					RN = PlayerRoom->roomTemplate->Name;
-					if (int(RN == "173") | ((RN == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) || RN == "gatea") {
-						Msg = "You cannot save in this location.";
-						MsgTimer = 280.0f;
-						// SetSaveMSG("You cannot save in this location.")
-					} else if (!CanSave || QuickLoadPercent > -1) {
-						Msg = "You cannot save at this moment.";
-						MsgTimer = 280.0f;
-						// SetSaveMSG("You cannot save at this moment.")
-						if (QuickLoadPercent > -1) {
-							Msg += " (game is loading)";
-							// Save_MSG = Save_MSG + " (game is loading)"
-						}
-					} else {
-						SaveGame(SavePath + CurrSave + "\\");
-					}
-				} else if (SelectedDifficulty->saveType == SAVEONSCREENS) {
-					if (SelectedScreen == nullptr && SelectedMonitor == nullptr) {
-						Msg = "Saving is only permitted on clickable monitors scattered throughout the facility.";
-						MsgTimer = 280.0f;
-						// SetSaveMSG("Saving is only permitted on clickable monitors scattered throughout the facility.")
-					} else {
-						RN = PlayerRoom->roomTemplate->Name;
-						if (int(RN == "173") | ((RN == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) || RN == "gatea") {
-							Msg = "You cannot save in this location.";
-							MsgTimer = 280.0f;
-							// SetSaveMSG("You cannot save in this location.")
-						} else if (!CanSave || QuickLoadPercent > -1) {
-							Msg = "You cannot save at this moment.";
-							MsgTimer = 280.0f;
-							// SetSaveMSG("You cannot save at this moment.")
-							if (QuickLoadPercent > -1) {
-								Msg += " (game is loading)";
-								// Save_MSG = Save_MSG + " (game is loading)"
-							}
-						} else {
-							if (SelectedScreen != nullptr) {
-								GameSaved = 0;
-								Playable = 1;
-								DropSpeed = 0.0f;
-							}
-							SaveGame(SavePath + CurrSave + "\\");
-						}
-					}
-				} else {
-					Msg = "Quick saving is disabled.";
-					MsgTimer = 280.0f;
-					// SetSaveMSG("Quick saving is disabled.")
-				}
-			} else if (SelectedDifficulty->saveType == SAVEONSCREENS && (SelectedScreen != nullptr || SelectedMonitor != nullptr)) {
-				if ((Msg != "Game progress saved." && Msg != "You cannot save in this location." && Msg != "You cannot save at this moment.") || MsgTimer <= 0.0f) {
-					Msg = "Press " + KeyName(KEY_SAVE) + " to save.";
-					MsgTimer = 280.0f;
-					// SetSaveMSG("Press "+KeyName(KEY_SAVE)+" to save.")
-				}
-
-				if (MouseHit2) SelectedMonitor = nullptr;
-			}
-
-			if (KeyHit(KEY_CONSOLE)) {
-				if (CanOpenConsole) {
-					if (ConsoleOpen) {
-						UsedConsole = 1;
-						ResumeSounds();
-						MouseXSpeed();
-						MouseYSpeed();
-						MouseZSpeed();
-						mouse_x_speed_1 = 0.0f;
-						mouse_y_speed_1 = 0.0f;
-					} else {
-						PauseSounds();
-					}
-					ConsoleOpen = !ConsoleOpen;
-					FlushKeys();
-				}
-			}
-
-			DrawGUI();
-
-			if (EndingTimer < 0.0f) {
-				if (SelectedEnding != "") DrawEnding();
-			} else {
-				DrawMenu();
-			}
-
-			UpdateConsole();
-
-			if (PlayerRoom != nullptr) {
-				if (PlayerRoom->roomTemplate->Name == "173") {
-					for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
-						if (e->EventName == "173") {
-							if (e->EventState3 >= 40.0f && e->EventState3 < 50.0f) {
-								if (InvOpen) {
-									Msg = "Double click on the document to view it.";
-									MsgTimer = 490.0f;
-									e->EventState3 = 50.0f;
-								}
-							}
-						}
-					}
-				}
-			}
-
-			if (MsgTimer > 0.0f) {
-				temp = 0;
-				if (!InvOpen) {
-					if (SelectedItem != nullptr) {
-						if (SelectedItem->itemtemplate->tempname == "paper" || SelectedItem->itemtemplate->tempname == "oldpaper") {
-							temp = 1;
-						}
-					}
-				}
-
-				if (!temp) {
-					Color(0, 0, 0);
-					AAText((GraphicWidth >> 1) + 1, (GraphicHeight >> 1) + 201, Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
-					Color(255, 255, 255); // Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255)
-					if (Left(Msg, 14) == "Blitz3D Error!") {
-						Color(255, 0, 0);
-					}
-					AAText(GraphicWidth >> 1, (GraphicHeight >> 1) + 200, Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
-				} else {
-					Color(0, 0, 0);
-					AAText((GraphicWidth >> 1) + 1, bbInt(float(GraphicHeight) * 0.94f + 1.0f), Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
-					Color(255, 255, 255); // Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255)
-					if (Left(Msg, 14) == "Blitz3D Error!") {
-						Color(255, 0, 0);
-					}
-					AAText(GraphicWidth >> 1, bbInt(float(GraphicHeight) * 0.94f), Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
-				}
-				MsgTimer -= FPSfactor2;
-			}
-
-			Color(255, 255, 255);
-			if (ShowFPS) {
-				AASetFont(ConsoleFont);
-				AAText(20, 20, "FPS: " + bbStr(FPS));
-				AASetFont(Font1);
-			}
-
-			DrawQuickLoading();
-
-			UpdateAchievementMsg();
-			// UpdateSaveMSG()
+// The main menu, with the breath after an ending.
+static void mainMenuFrame(Game &g) {
+	if (ShouldPlay == 21) {
+		EndBreathSFX = LoadSound("SFX\\Ending\\MenuBreath.ogg");
+		EndBreathCHN = PlaySound(EndBreathSFX);
+		ShouldPlay = 66;
+	} else if (ShouldPlay == 66) {
+		if (!ChannelPlaying(EndBreathCHN)) {
+			FreeSound(EndBreathSFX);
+			ShouldPlay = 11;
 		}
+	} else {
+		ShouldPlay = 11;
+	}
+	UpdateMainMenu();
+}
 
-		if (BorderlessWindowed) {
-			if (RealGraphicWidth != GraphicWidth || RealGraphicHeight != GraphicHeight) {
-				SetBuffer(TextureBuffer(fresize_texture));
-				ClsColor(0, 0, 0);
-				Cls();
-				CopyRect(0, 0, GraphicWidth, GraphicHeight, 1024 - (GraphicWidth >> 1), 1024 - (GraphicHeight >> 1), BackBuffer(), TextureBuffer(fresize_texture));
-				SetBuffer(BackBuffer());
-				ClsColor(0, 0, 0);
-				Cls();
-				ScaleRender(0.0f, 0.0f, 2050.0f / float(GraphicWidth) * AspectRatioRatio, 2050.0f / float(GraphicWidth) * AspectRatioRatio);
-				// might want to replace Float(GraphicWidth) with Max(GraphicWidth,GraphicHeight) if portrait sizes cause issues
-				// everyone uses landscape so it's probably a non-issue
+// Sound streams, security cameras, the ambient sounds and SCP-079's broadcasts.
+static void updateAmbience(Game &g, bbRef<Event> &e, std::string &RN) {
+	int i = 0;
+
+	UpdateStreamSounds();
+
+	ShouldPlay = bbInt(Min(float(PlayerZone), 2.0f));
+
+	DrawHandIcon = 0;
+
+	RestoreSanity = 1;
+	ShouldEntitiesFall = 1;
+
+	if (FPSfactor > 0.0f && PlayerRoom->roomTemplate->Name != "dimension1499") UpdateSecurityCams();
+
+	if (PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "gatea" && PlayerRoom->roomTemplate->Name != "exit1" && !MenuOpen && !ConsoleOpen && !InvOpen) {
+		if (Rand(1500) == 1) {
+			for (i = 0; i <= 5; i++) {
+				if (AmbientSFX(i, CurrAmbientSFX) != 0) {
+					if (ChannelPlaying(AmbientSFXCHN) == 0) {
+						FreeSound_Strict(AmbientSFX(i, CurrAmbientSFX));
+						AmbientSFX(i, CurrAmbientSFX) = 0;
+					}
+				}
 			}
+
+			float tmp = Rnd(-1.0f, 1.0f);
+			PositionEntity(SoundEmitter, EntityX(Camera) + tmp, 0.0f, EntityZ(Camera) + Rnd(-1.0f, 1.0f));
+
+			if (Rand(3) == 1) PlayerZone = 3;
+
+			if (PlayerRoom->roomTemplate->Name == "173") {
+				PlayerZone = 4;
+			} else if (PlayerRoom->roomTemplate->Name == "room860") {
+				for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+					if (e->EventName == "room860") {
+						if (bbEq(e->EventState, 1.0f)) {
+							PlayerZone = 5;
+							PositionEntity(SoundEmitter, EntityX(SoundEmitter), 30.0f, EntityZ(SoundEmitter));
+						}
+
+						break;
+					}
+				}
+			}
+
+			CurrAmbientSFX = Rand(0, AmbientSFXAmount(PlayerZone) - 1);
+
+			switch (PlayerZone) {
+				case 0:
+				case 1:
+				case 2: {
+					if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Zone" + bbStr(PlayerZone + 1) + "\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
+					break;
+				}
+				case 3: {
+					if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\General\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
+					break;
+				}
+				case 4: {
+					if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Pre-breach\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
+					break;
+				}
+				case 5: {
+					if (AmbientSFX(PlayerZone, CurrAmbientSFX) == 0) AmbientSFX(PlayerZone, CurrAmbientSFX) = LoadSound_Strict("SFX\\Ambient\\Forest\\ambient" + bbStr(CurrAmbientSFX + 1) + ".ogg");
+					break;
+				}
+			}
+
+			AmbientSFXCHN = PlaySound2(AmbientSFX(PlayerZone, CurrAmbientSFX), Camera, SoundEmitter);
 		}
+		UpdateSoundOrigin(AmbientSFXCHN, Camera, SoundEmitter);
 
-		// not by any means a perfect solution
-		// Not even proper gamma correction but it's a nice looking alternative that works in windowed mode
-		if (ScreenGamma > 1.0f) {
-			CopyRect(0, 0, RealGraphicWidth, RealGraphicHeight, 1024 - (RealGraphicWidth >> 1), 1024 - (RealGraphicHeight >> 1), BackBuffer(), TextureBuffer(fresize_texture));
-			EntityBlend(fresize_image, 1);
-			ClsColor(0, 0, 0);
-			Cls();
-			ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
-			EntityFX(fresize_image, 1 + 32);
-			EntityBlend(fresize_image, 3);
-			EntityAlpha(fresize_image, ScreenGamma - 1.0f);
-			ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
-		} else if (ScreenGamma < 1.0f) { // todo: maybe optimize this if it's too slow, alternatively give players the option to disable gamma
-			CopyRect(0, 0, RealGraphicWidth, RealGraphicHeight, 1024 - (RealGraphicWidth >> 1), 1024 - (RealGraphicHeight >> 1), BackBuffer(), TextureBuffer(fresize_texture));
-			EntityBlend(fresize_image, 1);
-			ClsColor(0, 0, 0);
-			Cls();
-			ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
-			EntityFX(fresize_image, 1 + 32);
-			EntityBlend(fresize_image, 2);
-			EntityAlpha(fresize_image, 1.0f);
-			SetBuffer(TextureBuffer(fresize_texture2));
-			ClsColor(bbInt(255.0f * ScreenGamma), bbInt(255.0f * ScreenGamma), bbInt(255.0f * ScreenGamma));
-			Cls();
-			SetBuffer(BackBuffer());
-			ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
-			SetBuffer(TextureBuffer(fresize_texture2));
-			ClsColor(0, 0, 0);
-			Cls();
-			SetBuffer(BackBuffer());
-		}
-		EntityFX(fresize_image, 1);
-		EntityBlend(fresize_image, 1);
-		EntityAlpha(fresize_image, 1.0f);
-
-		CatchErrors("Main loop / uncaught");
-
-		if (Vsync == 0) {
-			Flip(0);
-		} else {
-			Flip(1);
+		if (Rand(50000) == 3) {
+			RN = PlayerRoom->roomTemplate->Name;
+			if (RN != "room860" && RN != "room1123" && RN != "173" && RN != "dimension1499") {
+				if (FPSfactor > 0.0f) LightBlink = Rnd(1.0f, 2.0f);
+				PlaySound_Strict(LoadTempSound("SFX\\SCP\\079\\Broadcast" + bbStr(Rand(1, 7)) + ".ogg"));
+			}
 		}
 	}
-	CreditsTimer = 0.0f;
+}
 
-	// ----------------------------------------------------------------------------------------------
+// While nothing is open: the fog, mouse look, movement, then the world by area (doors, events, screens,
+// checkpoints, SCP-294, lights), decals, the MTF, NPCs, items, particles and SCP-427.
+static void updateGameplay(Game &g) {
+	UpdateCheckpoint1 = 0;
+	UpdateCheckpoint2 = 0;
 
-	// Include "LoadAllSounds.bb": declarations only
+	if (!MenuOpen && !InvOpen && OtherOpen == nullptr && SelectedDoor == nullptr && ConsoleOpen == 0 && Using294 == 0 && SelectedScreen == nullptr && EndingTimer >= 0.0f) {
+		LightVolume = CurveValue(TempLightVolume, LightVolume, 50.0f);
+		CameraFogRange(Camera, CameraFogNear * LightVolume, CameraFogFar * LightVolume);
+		CameraFogColor(Camera, 0.0f, 0.0f, 0.0f);
+		CameraFogMode(Camera, 1);
+		CameraRange(Camera, 0.05f, Min(CameraFogFar * LightVolume * 1.5f, 28.0f));
+		if (PlayerRoom->roomTemplate->Name != "pocketdimension") {
+			CameraClsColor(Camera, 0.0f, 0.0f, 0.0f);
+		}
 
-	// Include "Save.bb": declarations only
+		AmbientLight(float(Brightness), float(Brightness), float(Brightness));
+		PlayerSoundVolume = CurveValue(0.0f, PlayerSoundVolume, 5.0f);
+
+		CanSave = 1;
+		UpdateDeafPlayer();
+		UpdateEmitters();
+		MouseLook();
+		if (PlayerRoom->roomTemplate->Name == "dimension1499" && QuickLoadPercent > 0 && QuickLoadPercent < 100) {
+			ShouldEntitiesFall = 0;
+		}
+		MovePlayer();
+		InFacility = CheckForPlayerInFacility();
+		if (PlayerRoom->roomTemplate->Name == "dimension1499") {
+			if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
+				UpdateDimension1499();
+			}
+			UpdateLeave1499();
+		} else if (int(PlayerRoom->roomTemplate->Name == "gatea") | ((PlayerRoom->roomTemplate->Name == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale))) {
+			UpdateDoors();
+			if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
+				UpdateEndings();
+			}
+			UpdateScreens();
+			UpdateRoomLights(Camera);
+		} else {
+			UpdateDoors();
+			if (QuickLoadPercent == -1 || QuickLoadPercent == 100) {
+				UpdateEvents();
+			}
+			UpdateScreens();
+			TimeCheckpointMonitors();
+			Update294();
+			UpdateRoomLights(Camera);
+		}
+		UpdateDecals();
+		UpdateMTF();
+		UpdateNPCs();
+		UpdateItems();
+		UpdateParticles();
+		Use427();
+		UpdateMonitorSaving();
+		// Added a simple code for updating the Particles function depending on the FPSFactor (still WIP, might not be the final version of it) - ENDSHN
+		UpdateParticles_Time = Min(1.0f, UpdateParticles_Time + FPSfactor);
+		if (bbEq(UpdateParticles_Time, 1.0f)) {
+			UpdateDevilEmitters();
+			UpdateParticles_Devil();
+			UpdateParticles_Time = 0.0f;
+		}
+	}
+}
+
+// Infinite stamina, UpdateWorld, RenderWorld2 and the blur.
+static void renderScene(Game &g) {
+	if (InfiniteStamina) Stamina = Min(100.0f, Stamina + (100.0f - Stamina) * 0.01f * FPSfactor);
+
+	if (bbEq(FPSfactor, 0.0f)) {
+		UpdateWorld(0.0f);
+	} else {
+		UpdateWorld();
+		ManipulateNPCBones();
+	}
+	RenderWorld2();
+
+	BlurVolume = Min(CurveValue(0.0f, BlurVolume, 20.0f), 0.95f);
+	if (BlurTimer > 0.0f) {
+		BlurVolume = Max(Min(0.95f, BlurTimer / 1000.0f), BlurVolume);
+		BlurTimer = Max(BlurTimer - FPSfactor, 0.0f);
+	}
+
+	UpdateBlur(BlurVolume);
+}
+
+// The inventory, quick-save and console keys.
+static void handleGameKeys(Game &g, std::string &RN) {
+	std::string W;
+	float V = 0.0f;
+
+	if (KeyHit(KEY_INV) & int(VomitTimer >= 0.0f)) {
+		if (!UnableToMove && !IsZombie && !Using294) {
+			W = "";
+			V = 0.0f;
+			if (SelectedItem != nullptr) {
+				W = SelectedItem->itemtemplate->tempname;
+				V = SelectedItem->state;
+			}
+			if ((W != "vest" && W != "finevest" && W != "hazmatsuit" && W != "hazmatsuit2" && W != "hazmatsuit3") || bbEq(V, 0.0f) || bbEq(V, 100.0f)) {
+				if (InvOpen) {
+					ResumeSounds();
+					MouseXSpeed();
+					MouseYSpeed();
+					MouseZSpeed();
+					mouse_x_speed_1 = 0.0f;
+					mouse_y_speed_1 = 0.0f;
+				} else {
+					PauseSounds();
+				}
+				InvOpen = !InvOpen;
+				if (OtherOpen != nullptr) OtherOpen = nullptr;
+				SelectedItem = nullptr;
+			}
+		}
+	}
+
+	if (KeyHit(KEY_SAVE)) {
+		if (SelectedDifficulty->saveType == SAVEANYWHERE) {
+			RN = PlayerRoom->roomTemplate->Name;
+			if (int(RN == "173") | ((RN == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) || RN == "gatea") {
+				Msg = "You cannot save in this location.";
+				MsgTimer = 280.0f;
+				// SetSaveMSG("You cannot save in this location.")
+			} else if (!CanSave || QuickLoadPercent > -1) {
+				Msg = "You cannot save at this moment.";
+				MsgTimer = 280.0f;
+				// SetSaveMSG("You cannot save at this moment.")
+				if (QuickLoadPercent > -1) {
+					Msg += " (game is loading)";
+					// Save_MSG = Save_MSG + " (game is loading)"
+				}
+			} else {
+				SaveGame(SavePath + CurrSave + "\\");
+			}
+		} else if (SelectedDifficulty->saveType == SAVEONSCREENS) {
+			if (SelectedScreen == nullptr && SelectedMonitor == nullptr) {
+				Msg = "Saving is only permitted on clickable monitors scattered throughout the facility.";
+				MsgTimer = 280.0f;
+				// SetSaveMSG("Saving is only permitted on clickable monitors scattered throughout the facility.")
+			} else {
+				RN = PlayerRoom->roomTemplate->Name;
+				if (int(RN == "173") | ((RN == "exit1") & (EntityY(Collider) > 1040.0f * RoomScale)) || RN == "gatea") {
+					Msg = "You cannot save in this location.";
+					MsgTimer = 280.0f;
+					// SetSaveMSG("You cannot save in this location.")
+				} else if (!CanSave || QuickLoadPercent > -1) {
+					Msg = "You cannot save at this moment.";
+					MsgTimer = 280.0f;
+					// SetSaveMSG("You cannot save at this moment.")
+					if (QuickLoadPercent > -1) {
+						Msg += " (game is loading)";
+						// Save_MSG = Save_MSG + " (game is loading)"
+					}
+				} else {
+					if (SelectedScreen != nullptr) {
+						GameSaved = 0;
+						Playable = 1;
+						DropSpeed = 0.0f;
+					}
+					SaveGame(SavePath + CurrSave + "\\");
+				}
+			}
+		} else {
+			Msg = "Quick saving is disabled.";
+			MsgTimer = 280.0f;
+			// SetSaveMSG("Quick saving is disabled.")
+		}
+	} else if (SelectedDifficulty->saveType == SAVEONSCREENS && (SelectedScreen != nullptr || SelectedMonitor != nullptr)) {
+		if ((Msg != "Game progress saved." && Msg != "You cannot save in this location." && Msg != "You cannot save at this moment.") || MsgTimer <= 0.0f) {
+			Msg = "Press " + KeyName(KEY_SAVE) + " to save.";
+			MsgTimer = 280.0f;
+			// SetSaveMSG("Press "+KeyName(KEY_SAVE)+" to save.")
+		}
+
+		if (MouseHit2) SelectedMonitor = nullptr;
+	}
+
+	if (KeyHit(KEY_CONSOLE)) {
+		if (CanOpenConsole) {
+			if (ConsoleOpen) {
+				UsedConsole = 1;
+				ResumeSounds();
+				MouseXSpeed();
+				MouseYSpeed();
+				MouseZSpeed();
+				mouse_x_speed_1 = 0.0f;
+				mouse_y_speed_1 = 0.0f;
+			} else {
+				PauseSounds();
+			}
+			ConsoleOpen = !ConsoleOpen;
+			FlushKeys();
+		}
+	}
+}
+
+// The HUD, the pause menu or the end screen, the console, messages, the FPS counter, the quick-load bar and the
+// achievement popups.
+static void drawGameHud(Game &g, bbRef<Event> &e) {
+	int temp = 0;
+
+	DrawGUI();
+
+	if (EndingTimer < 0.0f) {
+		if (SelectedEnding != "") DrawEnding();
+	} else {
+		DrawMenu();
+	}
+
+	UpdateConsole();
+
+	if (PlayerRoom != nullptr) {
+		if (PlayerRoom->roomTemplate->Name == "173") {
+			for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+				if (e->EventName == "173") {
+					if (e->EventState3 >= 40.0f && e->EventState3 < 50.0f) {
+						if (InvOpen) {
+							Msg = "Double click on the document to view it.";
+							MsgTimer = 490.0f;
+							e->EventState3 = 50.0f;
+						}
+					}
+				}
+			}
+		}
+	}
+
+	if (MsgTimer > 0.0f) {
+		temp = 0;
+		if (!InvOpen) {
+			if (SelectedItem != nullptr) {
+				if (SelectedItem->itemtemplate->tempname == "paper" || SelectedItem->itemtemplate->tempname == "oldpaper") {
+					temp = 1;
+				}
+			}
+		}
+
+		if (!temp) {
+			Color(0, 0, 0);
+			AAText((GraphicWidth >> 1) + 1, (GraphicHeight >> 1) + 201, Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
+			Color(255, 255, 255); // Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255)
+			if (Left(Msg, 14) == "Blitz3D Error!") {
+				Color(255, 0, 0);
+			}
+			AAText(GraphicWidth >> 1, (GraphicHeight >> 1) + 200, Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
+		} else {
+			Color(0, 0, 0);
+			AAText((GraphicWidth >> 1) + 1, bbInt(float(GraphicHeight) * 0.94f + 1.0f), Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
+			Color(255, 255, 255); // Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255), Min(MsgTimer / 2, 255)
+			if (Left(Msg, 14) == "Blitz3D Error!") {
+				Color(255, 0, 0);
+			}
+			AAText(GraphicWidth >> 1, bbInt(float(GraphicHeight) * 0.94f), Msg, 1, 0, Min(MsgTimer / 2.0f, 255.0f) / 255.0f);
+		}
+		MsgTimer -= FPSfactor2;
+	}
+
+	Color(255, 255, 255);
+	if (ShowFPS) {
+		AASetFont(ConsoleFont);
+		AAText(20, 20, "FPS: " + bbStr(FPS));
+		AASetFont(Font1);
+	}
+
+	DrawQuickLoading();
+
+	UpdateAchievementMsg();
+	// UpdateSaveMSG()
+}
+
+// A frame of the running game.
+static void gameFrame(Game &g) {
+	// Locals of the old main loop that two stages use. Each stage assigns them before it reads them.
+	bbRef<Event> e;
+	std::string RN;
+
+	updateAmbience(g, e, RN);
+	updateGameplay(g);
+	renderScene(g);
+	updatePlayerStatus(g);
+	handleGameKeys(g, RN);
+	drawGameHud(g, e);
+}
+
+// The scaling of borderless windowed mode, the gamma, CatchErrors and Flip.
+static void endFrame(Game &g) {
+	if (BorderlessWindowed) {
+		if (RealGraphicWidth != GraphicWidth || RealGraphicHeight != GraphicHeight) {
+			SetBuffer(TextureBuffer(fresize_texture));
+			ClsColor(0, 0, 0);
+			Cls();
+			CopyRect(0, 0, GraphicWidth, GraphicHeight, 1024 - (GraphicWidth >> 1), 1024 - (GraphicHeight >> 1), BackBuffer(), TextureBuffer(fresize_texture));
+			SetBuffer(BackBuffer());
+			ClsColor(0, 0, 0);
+			Cls();
+			ScaleRender(0.0f, 0.0f, 2050.0f / float(GraphicWidth) * AspectRatioRatio, 2050.0f / float(GraphicWidth) * AspectRatioRatio);
+			// might want to replace Float(GraphicWidth) with Max(GraphicWidth,GraphicHeight) if portrait sizes cause issues
+			// everyone uses landscape so it's probably a non-issue
+		}
+	}
+
+	// not by any means a perfect solution
+	// Not even proper gamma correction but it's a nice looking alternative that works in windowed mode
+	if (ScreenGamma > 1.0f) {
+		CopyRect(0, 0, RealGraphicWidth, RealGraphicHeight, 1024 - (RealGraphicWidth >> 1), 1024 - (RealGraphicHeight >> 1), BackBuffer(), TextureBuffer(fresize_texture));
+		EntityBlend(fresize_image, 1);
+		ClsColor(0, 0, 0);
+		Cls();
+		ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
+		EntityFX(fresize_image, 1 + 32);
+		EntityBlend(fresize_image, 3);
+		EntityAlpha(fresize_image, ScreenGamma - 1.0f);
+		ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
+	} else if (ScreenGamma < 1.0f) { // todo: maybe optimize this if it's too slow, alternatively give players the option to disable gamma
+		CopyRect(0, 0, RealGraphicWidth, RealGraphicHeight, 1024 - (RealGraphicWidth >> 1), 1024 - (RealGraphicHeight >> 1), BackBuffer(), TextureBuffer(fresize_texture));
+		EntityBlend(fresize_image, 1);
+		ClsColor(0, 0, 0);
+		Cls();
+		ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
+		EntityFX(fresize_image, 1 + 32);
+		EntityBlend(fresize_image, 2);
+		EntityAlpha(fresize_image, 1.0f);
+		SetBuffer(TextureBuffer(fresize_texture2));
+		ClsColor(bbInt(255.0f * ScreenGamma), bbInt(255.0f * ScreenGamma), bbInt(255.0f * ScreenGamma));
+		Cls();
+		SetBuffer(BackBuffer());
+		ScaleRender(-1.0f / float(RealGraphicWidth), 1.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth), 2048.0f / float(RealGraphicWidth));
+		SetBuffer(TextureBuffer(fresize_texture2));
+		ClsColor(0, 0, 0);
+		Cls();
+		SetBuffer(BackBuffer());
+	}
+	EntityFX(fresize_image, 1);
+	EntityBlend(fresize_image, 1);
+	EntityAlpha(fresize_image, 1.0f);
+
+	CatchErrors("Main loop / uncaught");
+
+	if (Vsync == 0) {
+		Flip(0);
+	} else {
+		Flip(1);
+	}
+}
+
+void App::frame(Game &g) {
+	beginFrame(g);
+
+	UpdateMusic();
+	if (EnableSFXRelease) AutoReleaseSounds();
+
+	if (MainMenuOpen) {
+		mainMenuFrame(g);
+	} else {
+		gameFrame(g);
+	}
+
+	endFrame(g);
 }
