@@ -61,9 +61,13 @@ void LoadSaveGames() {
 		CloseFile(f);
 
 		// The menu greys out the Load button of a save from another version and shows its version in red; a save
-		// whose mods are not all active gets that treatment, and the list of the missing mods for its version.
+		// whose mods are not all active gets that treatment, and the list of the missing mods for its version; so does
+		// one whose NPC types of mods are not all there now, with their keys.
 		if (std::string missing = missingMods(SavePath + SaveGames(i - 1) + "\\", game().mods); !missing.empty()) {
 			SaveGameVersion(i - 1) = "Missing mods: " + missing;
+		} else if (std::string types = missingNpcTypes(SavePath + SaveGames(i - 1) + "\\", game().mods, game().reg.npcTypes);
+		    !types.empty()) {
+			SaveGameVersion(i - 1) = "Missing NPC types: " + types;
 		}
 	}
 

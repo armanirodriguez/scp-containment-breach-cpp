@@ -35,6 +35,13 @@ void report(const std::string &line) {
 	CreateConsoleMsg(line, 255, 150, 0);
 }
 
+// The NPC byte that the key of an [npcs] line names, 128 to 254, or 0 when it is no such number.
+int npcByte(const std::string &text) {
+	int b = 0;
+	const auto [end, ec] = std::from_chars(text.data(), text.data() + text.size(), b);
+	return ec == std::errc() && end == text.data() + text.size() && b >= 128 && b <= 254 ? b : 0;
+}
+
 } // namespace
 
 void writeSidecar(const std::string &dir, const ModList &mods, const Registries &reg) {
@@ -82,6 +89,15 @@ std::string missingMods(const std::string &dir, const ModList &mods) {
 	return missing;
 }
 
+std::string missingNpcTypes(const std::string &dir, const ModList &mods, const core::Registry<NpcType> &types) {
+	std::string missing;
+	if (mods.active.empty()) return missing;
+	std::map<std::string, ModValues> sections = readSidecar(dir + "mods.ini");
+	for (const auto &[byte, key] : sections["npcs"])
+		if (npcByte(byte) != 0 && types.find(key) == nullptr) missing += (missing.empty() ? "" : ", ") + key;
+	return missing;
+}
+
 void loadSidecar(const std::string &dir, ModList &mods, const Registries &reg) {
 	if (mods.active.empty()) return;
 	std::map<std::string, ModValues> sections = readSidecar(dir + "mods.ini");
@@ -104,9 +120,8 @@ std::array<int, 256> npcKindMap(const std::string &dir, const ModList &mods, con
 	if (mods.active.empty()) return kinds;
 	std::map<std::string, ModValues> sections = readSidecar(dir + "mods.ini");
 	for (const auto &[byte, key] : sections["npcs"]) {
-		int b = 0;
-		const auto [end, ec] = std::from_chars(byte.data(), byte.data() + byte.size(), b);
-		if (ec != std::errc() || end != byte.data() + byte.size() || b < 128 || b > 254) continue;
+		const int b = npcByte(byte);
+		if (b == 0) continue;
 		const NpcType *type = types.find(key);
 		kinds[b] = type != nullptr ? type->legacyId : 0;
 		if (kinds[b] == 0) report("The save's NPC type " + key + " is not there now: its NPCs are loaded without a type");

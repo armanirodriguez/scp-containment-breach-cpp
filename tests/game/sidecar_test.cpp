@@ -110,10 +110,15 @@ void testSidecar() {
 	check(kinds[128] == 130 && kinds[129] == 129 && unchanged(kinds, {128}), "a byte of [npcs] becomes the byte of its key now");
 	check(unchanged(npcKindMap(s4, {}, now), {}), "without active mods every byte stays");
 	check(unchanged(npcKindMap(s2, modList({{"m", ""}}), now), {}), "without a sidecar every byte stays");
-	write(dir / "s5" / "mods.ini", "[mods]\nm=\n[npcs]\n128=m_gone\n129= m_x\n127=m_x\n255=m_x\nx=m_x\n0130=m_x\n");
+	write(dir / "s5" / "mods.ini", "[mods]\nm=\n[npcs]\n128=m_gone\n129= m_x\n127=m_x\n255=m_x\nx=m_x\n0130=m_x\n254x=m_none\n");
 	kinds = npcKindMap(saveDir(dir / "s5"), modList({{"m", ""}}), now);
 	check(kinds[128] == 0 && kinds[129] == 0 && unchanged(kinds, {128, 129}),
 	    "a key no type has now gives 0 (the key is not trimmed); bytes out of 128 to 254 are ignored");
+	check(missingNpcTypes(saveDir(dir / "s5"), modList({{"m", ""}}), now) == "m_gone,  m_x",
+	    "the save list names the keys that give 0, and not those of lines that are ignored");
+	check(missingNpcTypes(s4, modList({{"m", ""}}), now).empty(), "no type is missing when all moved to other bytes");
+	check(missingNpcTypes(saveDir(dir / "s5"), {}, now).empty() && missingNpcTypes(s2, modList({{"m", ""}}), now).empty(),
+	    "none without active mods or without a sidecar");
 
 	// The unlocked mod achievements: [achievements], given back on loading where they are registered.
 	ModList unlocked = modList({{"m", ""}});
