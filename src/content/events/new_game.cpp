@@ -1,8 +1,8 @@
 #include "game.h"
 #include "content/register_base.h"
 
-// The new-game presets of the events (docs/ARCHITECTURE.md 7.5): InitNewGame (app/startup.cpp) calls them once the
-// events of a new game are placed. extract.py moves them here from InitNewGame with the job
+// The new-game presets of the events (docs/ARCHITECTURE.md 7.5): startNewGame (app/startup.cpp) calls them once the
+// events of a new game are placed. extract.py moved them here from InitNewGame (now startNewGame) with the job
 // tools/refactor/jobs/M25/new_game.json. Each handler is the body of its branch, token for token.
 
 static void onNewGameRoom2nuke(bbRef<Event> &e, Game &g) {

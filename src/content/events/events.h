@@ -96,7 +96,7 @@ struct QuickLoadScratch {
 
 // An entry of the events registry; the key is the event name. UpdateEvents calls update for every event of that
 // name, every frame. QuickLoadEvents calls quickLoad for the event that is being quick-loaded (QuickLoad_CurrEvent),
-// once a frame until it is done. InitNewGame calls onNewGame for every event of that name, once the events are
+// once a frame until it is done. startNewGame calls onNewGame for every event of that name, once the events are
 // placed.
 struct EventType {
 	std::function<EventFlow(bbRef<Event> &e, Game &g, EventScratch &s)> update;

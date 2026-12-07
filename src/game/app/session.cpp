@@ -1,6 +1,6 @@
 #include "game.h"
 
-void NullGame(int playbuttonsfx) {
+void resetSession(int playbuttonsfx) {
 	bbRef<Prop> pr;
 	bbRef<Decal> de;
 	bbRef<Npc> n;
