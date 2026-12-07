@@ -477,6 +477,372 @@ static EventFlow updateRoom1lifts(bbRef<Event> &e, Game &g, EventScratch &s) {
 	return EventFlow::Next;
 }
 
+static EventFlow updateRoom2tesla(bbRef<Event> &e, Game &g, EventScratch &s) {
+	int &i = s.i;
+	int &temp = s.temp;
+	bbRef<Particle> &p = s.p;
+	bbRef<Npc> &n = s.n;
+	bbRef<Event> &e2 = s.e2;
+	temp = 1;
+	if (e->EventState2 > 70.0f * 3.5f && e->EventState2 < 6300.0f) temp = 0;
+
+	if (temp & int(EntityY(Collider, 1) > EntityY(e->room->obj, 1)) & int(EntityY(Collider, 1) < 4.0f)) {
+		if (e->Sound == 0) e->Sound = LoadSound_Strict("SFX\\Room\\Tesla\\Shock.ogg");
+
+		if (bbEq(e->EventState, 0.0f)) {
+			if (e->room->dist < 8.0f) {
+				HideEntity(e->room->Objects[3]);
+				if (MilliSecs2() % 1500 < 800) {
+					ShowEntity(e->room->Objects[4]);
+				} else {
+					HideEntity(e->room->Objects[4]);
+				}
+
+				if (e->SoundCHN == 0) { // humming when the player isn't close
+					e->SoundCHN = PlaySound2(TeslaIdleSFX, Camera, e->room->Objects[3], 4.0f, 0.5f);
+				} else {
+					if (!ChannelPlaying(e->SoundCHN)) e->SoundCHN = PlaySound2(TeslaIdleSFX, Camera, e->room->Objects[3], 4.0f, 0.5f);
+				}
+
+				for (i = 0; i <= 2; i++) {
+					if (Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->Objects[i], 1), EntityZ(e->room->Objects[i], 1)) < 300.0f * RoomScale) {
+						// play the activation sound
+						if (KillTimer >= 0.0f) {
+							PlayerSoundVolume = Max(8.0f, PlayerSoundVolume);
+							StopChannel(e->SoundCHN);
+							e->SoundCHN = PlaySound2(TeslaActivateSFX, Camera, e->room->Objects[3], 4.0f, 0.5f);
+							e->EventState = 1.0f;
+							break;
+						}
+					}
+				}
+
+				int temp2 = 1;
+				for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
+					if (e2->EventName == e->EventName && e2 != e) {
+						if (e2->EventStr != "") {
+							temp2 = 0;
+							e->EventStr = "done";
+							break;
+						}
+					}
+				}
+
+				int temp3 = 0;
+				if (temp2) {
+					if (e->EventStr == "" && PlayerRoom == e->room) {
+						if (EntityDistance(e->room->Objects[5], Collider) < EntityDistance(e->room->Objects[6], Collider)) {
+							temp3 = 6;
+						} else {
+							temp3 = 5;
+						}
+
+						e->room->NPC[0] = CreateNPC(NPCtypeClerk, EntityX(e->room->Objects[temp3], 1), 0.5f, EntityZ(e->room->Objects[temp3], 1));
+						PointEntity(e->room->NPC[0]->Collider, e->room->Objects[2]);
+						e->room->NPC[0]->State = 2.0f;
+						e->EventStr = "step1";
+						e->EventState = 0.0f;
+						e->EventState2 = 0.0f;
+						e->EventState3 = 0.0f;
+					}
+				}
+			} else {
+				HideEntity(e->room->Objects[4]);
+			}
+
+			if (Curr106->State < -10.0f && bbEq(e->EventState, 0.0f)) {
+				for (i = 0; i <= 2; i++) {
+					if (Distance(EntityX(Curr106->Collider), EntityZ(Curr106->Collider), EntityX(e->room->Objects[i], 1), EntityZ(e->room->Objects[i], 1)) < 300.0f * RoomScale) {
+						// play the activation sound
+						if (KillTimer >= 0.0f) {
+							StopChannel(e->SoundCHN);
+							e->SoundCHN = PlaySound2(TeslaActivateSFX, Camera, e->room->Objects[3], 4.0f, 0.5f);
+							HideEntity(e->room->Objects[4]);
+							e->EventState = 1.0f;
+							Curr106->State = float(70 * 60 * Rand(10, 13));
+							GiveAchievement(Achv::Tesla);
+							break;
+						}
+					}
+				}
+			}
+		} else {
+			e->EventState += FPSfactor;
+			if (e->EventState <= 40.0f) {
+				HideEntity(e->room->Objects[3]);
+				if (MilliSecs2() % 100 < 50) {
+					ShowEntity(e->room->Objects[4]);
+				} else {
+					HideEntity(e->room->Objects[4]);
+				}
+			} else {
+				if (e->room->dist < 2.0f) {
+					if (e->EventState - FPSfactor <= 40.0f) PlaySound_Strict(e->Sound);
+				} else {
+					if (e->EventState - FPSfactor <= 40.0f) PlaySound2(e->Sound, Camera, e->room->Objects[2]);
+				}
+				if (e->EventState < 70.0f) {
+					if (KillTimer >= 0.0f) {
+						for (i = 0; i <= 2; i++) {
+							if (Distance(EntityX(Collider), EntityZ(Collider), EntityX(e->room->Objects[i], 1), EntityZ(e->room->Objects[i], 1)) < 250.0f * RoomScale) {
+								ShowEntity(Light);
+								LightFlash = 0.4f;
+								CameraShake = 1.0f;
+								Kill();
+								DeathMSG = "Subject D-9341 killed by the Tesla gate at [REDACTED].";
+							}
+						}
+					}
+
+					if (e->EventStr == "step1") {
+						e->room->NPC[0]->State = 3.0f;
+					}
+
+					if (Curr106->State < -10.0f) {
+						for (i = 0; i <= 2; i++) {
+							if (Distance(EntityX(Curr106->Collider), EntityZ(Curr106->Collider), EntityX(e->room->Objects[i], 1), EntityZ(e->room->Objects[i], 1)) < 250.0f * RoomScale) {
+								ShowEntity(Light);
+								LightFlash = 0.3f;
+								if (ParticleAmount > 0) {
+									for (i = 0; i <= 5 + 5 * (ParticleAmount - 1); i++) {
+										p = CreateParticle(EntityX(Curr106->Collider, 1), EntityY(Curr106->Collider, 1), EntityZ(Curr106->Collider, 1), 0, 0.015f, -0.2f, 250);
+										p->size = 0.03f;
+										p->gravity = -0.2f;
+										p->lifetime = 200.0f;
+										p->SizeChange = 0.005f;
+										p->speed = 0.001f;
+										float tmp2 = Rnd(360.0f);
+										RotateEntity(p->pvt, Rnd(360.0f), tmp2, 0.0f, 1);
+									}
+								}
+								Curr106->State = -20000.0f;
+								TranslateEntity(Curr106->Collider, 0.0f, -50.0f, 0.0f, 1);
+							}
+						}
+					}
+
+					HideEntity(e->room->Objects[3]);
+					HideEntity(e->room->Objects[4]);
+
+					if (Rand(5) < 5) {
+						PositionTexture(TeslaTexture, 0.0f, Rnd(0.0f, 1.0f));
+						ShowEntity(e->room->Objects[3]);
+					}
+				} else {
+					if (e->EventState - FPSfactor < 70.0f) {
+						StopChannel(e->SoundCHN);
+						e->SoundCHN = PlaySound2(TeslaPowerUpSFX, Camera, e->room->Objects[3], 4.0f, 0.5f);
+					}
+					HideEntity(e->room->Objects[3]);
+
+					if (e->EventState > 150.0f) e->EventState = 0.0f;
+				}
+			}
+		}
+	} else {
+		HideEntity(e->room->Objects[4]);
+	}
+
+	if (e->room->NPC[0] != nullptr) {
+		if (e->EventStr == "step1" && bbNe(e->room->NPC[0]->State, 3.0f)) {
+			if (bbEq(e->EventState, 0.0f)) {
+				for (i = 0; i <= 2; i++) {
+					if (Distance(EntityX(e->room->NPC[0]->Collider), EntityZ(e->room->NPC[0]->Collider), EntityX(e->room->Objects[i], 1), EntityZ(e->room->Objects[i], 1)) < 400.0f * RoomScale) {
+						StopChannel(e->SoundCHN);
+						e->SoundCHN = PlaySound2(TeslaActivateSFX, Camera, e->room->Objects[3], 4.0f, 0.5f);
+						HideEntity(e->room->Objects[4]);
+						e->EventState = 1.0f;
+						break;
+					}
+				}
+			}
+		} else if (e->EventStr == "step1" && bbEq(e->room->NPC[0]->State, 3.0f)) {
+			e->room->NPC[0]->CurrSpeed = 0.0f;
+			AnimateNPC(e->room->NPC[0], 41.0f, 60.0f, 0.5f, 0);
+			if (bbEq(e->room->NPC[0]->Frame, 60.0f)) {
+				e->room->NPC[0]->IsDead = 1;
+				e->EventStr = "step2";
+				SetNPCFrame(e->room->NPC[0], 57.0f);
+			}
+		} else if (e->EventStr == "step2") {
+			AnimateNPC(e->room->NPC[0], 57.0f, 60.0f, 0.5f, 0);
+			if (bbEq(e->room->NPC[0]->Frame, 60.0f)) {
+				e->EventStr = "0";
+			}
+		} else if (e->EventStr != "" && e->EventStr != "step1" && e->EventStr != "done") {
+			if (bbFloat(e->EventStr) < 700.0f) {
+				if (ParticleAmount > 0) {
+					if (Rand(20 - 10 * (ParticleAmount - 1)) == 1) {
+						// p.Particles = CreateParticle(EntityX(e\room\NPC[0]\Collider),EntityY(e\room\NPC[0]\obj)+0.05,EntityZ(e\room\NPC[0]\Collider),6,0.05,0,60)
+						p = CreateParticle(EntityX(e->room->NPC[0]->Collider), EntityY(e->room->NPC[0]->obj) + 0.05f, EntityZ(e->room->NPC[0]->Collider), 0, 0.05f, 0.0f, 60);
+						p->speed = 0.002f;
+						RotateEntity(p->pvt, 0.0f, EntityYaw(e->room->NPC[0]->Collider), 0.0f);
+						float tmp3 = Rnd(-0.1f, 0.1f);
+						MoveEntity(p->pvt, tmp3, 0.0f, 0.1f + Rnd(0.0f, 0.5f));
+						RotateEntity(p->pvt, -90.0f, EntityYaw(e->room->NPC[0]->Collider), 0.0f);
+						p->Achange = -0.02f;
+					}
+				}
+				e->EventStr = bbStr(bbFloat(e->EventStr) + FPSfactor);
+			} else {
+				e->EventStr = "done";
+			}
+		}
+	}
+
+	if (PlayerRoom->roomTemplate->Name != "pocketdimension" && PlayerRoom->roomTemplate->Name != "room860") {
+		if (bbEq(e->EventState2, 0.0f)) {
+			if (e->EventState3 <= 0.0f) {
+				temp = 0;
+				for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+					if (n->NPCtype == NPCtypeMTF) {
+						if (bbAbs(EntityX(n->Collider) - EntityX(e->room->obj, 1)) < 4.0f) {
+							if (bbAbs(EntityZ(n->Collider) - EntityZ(e->room->obj, 1)) < 4.0f) {
+								temp = 1;
+								if (bbEq(e->EventState2, 0.0f)) {
+									n->Sound = LoadSound_Strict("SFX\\Character\\MTF\\Tesla0.ogg");
+									PlayMTFSound(n->Sound, n);
+
+									// LoadEventSound(e,"SFX\Character\MTF\Tesla1.ogg")
+									// e\SoundCHN = PlaySound_Strict (e\Sound)
+									// PlayAnnouncement("SFX\Character\MTF\Tesla"+Rand(1,3)+".ogg")
+									n->Idle = 700.0f;
+									e->EventState2 = 7000.0f;
+								}
+							}
+						}
+					}
+				}
+				if (temp == 0) e->EventState2 = 70.0f * 3.5f;
+				e->EventState3 += 140.0f;
+			} else {
+				e->EventState3 -= FPSfactor;
+			}
+		} else {
+			if (e->EventState2 >= 6440.0f && e->EventState2 - FPSfactor < 6440.0f) {
+				PlayAnnouncement("SFX\\Character\\MTF\\Tesla" + bbStr(Rand(1, 3)) + ".ogg");
+			}
+
+			e->EventState2 = Max(e->EventState2 - FPSfactor, 0.0f);
+		}
+	}
+
+	return EventFlow::Next;
+}
+
+static EventFlow updateRoom079(bbRef<Event> &e, Game &g, EventScratch &s) {
+	bbRef<Event> &e2 = s.e2;
+	if (PlayerRoom == e->room) {
+		if (bbEq(e->EventState, 0.0f)) {
+			e->room->NPC[0] = CreateNPC(NPCtypeGuard, EntityX(e->room->Objects[2], 1), EntityY(e->room->Objects[2], 1) + 0.5f, EntityZ(e->room->Objects[2], 1));
+			PointEntity(e->room->NPC[0]->Collider, e->room->obj);
+			RotateEntity(e->room->NPC[0]->Collider, 0.0f, EntityYaw(e->room->NPC[0]->Collider), 0.0f, 1);
+			// SetAnimTime e\room\NPC[0]\obj, 906
+			SetNPCFrame(e->room->NPC[0], 288.0f);
+			e->room->NPC[0]->State = 8.0f;
+
+			e->EventState = 1.0f;
+		}
+
+		ShouldPlay = 4;
+		if (RemoteDoorOn) {
+			if (e->room->RoomDoors[0]->open) {
+				if ((e->room->RoomDoors[0]->openstate > 50.0f) | (EntityDistance(Collider, e->room->RoomDoors[0]->frameobj) < 0.5f)) {
+					e->room->RoomDoors[0]->openstate = Min(e->room->RoomDoors[0]->openstate, 50.0f);
+					e->room->RoomDoors[0]->open = 0;
+					PlaySound_Strict(LoadTempSound("SFX\\Door\\DoorError.ogg"));
+				}
+			}
+		} else if (e->EventState < 10000.0f) {
+			if (bbEq(e->EventState, 1.0f)) {
+				e->EventState = 2.0f;
+			} else if (bbEq(e->EventState, 2.0f)) {
+				if (EntityDistance(e->room->Objects[0], Collider) < 3.0f) {
+					GiveAchievement(Achv::Scp079);
+					e->EventState = 3.0f;
+					e->EventState2 = 1.0f;
+					// e\Sound = LoadSound_Strict("SFX\SCP\079\Speech.ogg")
+					// LoadEventSound(e,"SFX\SCP\079\Speech.ogg")
+					// e\SoundCHN = PlaySound_Strict (e\Sound)
+					e->SoundCHN = StreamSound_Strict("SFX\\SCP\\079\\Speech.ogg", SFXVolume, 0);
+					e->SoundCHN_isStream = 1;
+				}
+				// ElseIf e\EventState = 3
+			} else if (e->EventState < 2000.0f) { // 3500
+				// If ChannelPlaying(e\SoundCHN) Then
+				if (IsStreamPlaying_Strict(e->SoundCHN)) {
+					if (Rand(3) == 1) {
+						EntityTexture(e->room->Objects[1], OldAiPics(0));
+						ShowEntity(e->room->Objects[1]);
+					} else if (Rand(10) == 1) {
+						HideEntity(e->room->Objects[1]);
+					}
+				} else {
+					// If e\Sound <> 0 Then FreeSound_Strict e\Sound : e\Sound = 0
+					if (e->SoundCHN != 0) {
+						StopStream_Strict(e->SoundCHN);
+						e->SoundCHN = 0;
+					}
+					EntityTexture(e->room->Objects[1], OldAiPics(1));
+					ShowEntity(e->room->Objects[1]);
+					e->EventState += FPSfactor;
+				}
+			} else {
+				if (EntityDistance(e->room->Objects[0], Collider) < 2.5f) {
+					e->EventState = 10001.0f;
+					// e\Sound = LoadSound_Strict("SFX\SCP\079\Refuse.ogg")
+					// LoadEventSound(e,"SFX\SCP\079\Refuse.ogg")
+					// e\SoundCHN = PlaySound_Strict (e\Sound)
+					if (e->SoundCHN != 0) {
+						StopStream_Strict(e->SoundCHN);
+						e->SoundCHN = 0;
+					}
+					e->SoundCHN = StreamSound_Strict("SFX\\SCP\\079\\Refuse.ogg", SFXVolume, 0);
+					// EntityTexture(e\room\Objects[1], OldAiPics(1))
+					// ShowEntity (e\room\Objects[1])
+				}
+			}
+		} else {
+			if (e->SoundCHN != 0) {
+				if (!IsStreamPlaying_Strict(e->SoundCHN)) {
+					e->SoundCHN = 0;
+					EntityTexture(e->room->Objects[1], OldAiPics(1));
+					ShowEntity(e->room->Objects[1]);
+				} else {
+					if (Rand(3) == 1) {
+						EntityTexture(e->room->Objects[1], OldAiPics(0));
+						ShowEntity(e->room->Objects[1]);
+					} else if (Rand(10) == 1) {
+						HideEntity(e->room->Objects[1]);
+					}
+				}
+			}
+		}
+	}
+
+	if (bbEq(e->EventState2, 1.0f)) {
+		if (RemoteDoorOn) {
+			// LoadEventSound(e,"SFX\SCP\079\GateB.ogg")
+			// e\SoundCHN = PlaySound_Strict (e\Sound)
+			if (e->SoundCHN != 0) {
+				StopStream_Strict(e->SoundCHN);
+				e->SoundCHN = 0;
+			}
+			e->SoundCHN = StreamSound_Strict("SFX\\SCP\\079\\GateB.ogg", SFXVolume, 0);
+			e->SoundCHN_isStream = 1;
+			e->EventState2 = 2.0f;
+
+			for (e2 = bbFirst<Event>(); e2 != nullptr; e2 = bbAfter(e2)) {
+				if (e2->EventName == "exit1" || e2->EventName == "gateaentrance") {
+					e2->EventState3 = 1.0f;
+				}
+			}
+		}
+	}
+
+	return EventFlow::Next;
+}
+
 static void registerUpdates(core::Registry<EventType> &reg) {
 	content::add(reg, "exit1", {.update = updateExit1});
 	content::add(reg, "buttghost", {.update = updateButtghost});
@@ -493,6 +859,8 @@ static void registerUpdates(core::Registry<EventType> &reg) {
 	content::add(reg, "dimension1499", {.update = updateDimension1499});
 	content::add(reg, "room2offices035", {.update = updateRoom2offices035});
 	content::add(reg, "room1lifts", {.update = updateRoom1lifts});
+	content::add(reg, "room2tesla", {.update = updateRoom2tesla});
+	content::add(reg, "room079", {.update = updateRoom079});
 }
 
 void content::registerEventsEz(Registries &reg) {
