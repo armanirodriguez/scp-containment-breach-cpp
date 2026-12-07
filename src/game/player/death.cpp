@@ -12,6 +12,7 @@ void Kill() {
 		PlaySound_Strict(DamageSFX(0));
 		if (SelectedDifficulty->permaDeath) {
 			DeleteFile(CurrentDir() + SavePath + CurrSave + "\\save.txt");
+			DeleteFile(CurrentDir() + SavePath + CurrSave + "\\mods.ini"); // the sidecar of a save made with mods
 			DeleteDir(SavePath + CurrSave);
 			LoadSaveGames();
 		}
