@@ -542,6 +542,21 @@ def events_small():
     s.save()
 
 
+# ---------------------------------------------------------------- events_mid
+def events_mid():
+    # the mid-size events of M22 that no other scenario runs with the player in their room, on the keter8 map of
+    # events_small, godmode and notarget on: coffin (keter8's coffin room has it instead of coffin106) and 096spawn
+    # (the room3z2 at 80, 80). room2test1074 cannot be reached: InitEvents never creates it.
+    s = S('events_mid')
+    s.menu()
+    s.new_game(seed='keter8', extra=[(133, 440)])
+    s.con('debughud on', 'godmode on', 'notarget on')
+    for event, where in (('coffin', 'teleport coffin'), ('096spawn', 'tele 80 0.7 80')):
+        s.con(where).add('wait 2000').log('R ' + event)
+        s.look(right=90).add('wait 500')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, events_small, events_mid):
         make()
