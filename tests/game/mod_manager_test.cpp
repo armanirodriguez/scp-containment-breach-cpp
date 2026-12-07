@@ -58,6 +58,22 @@ void testScanAndModIni(const fs::path &dir) {
 		check(b->name == "B" && b->version.empty() && b->required.empty(), "a mod without mod.ini");
 	}
 	if (const ModInfo *c = byId(l.active, "c")) check(c->name == "c", "an empty name is the id");
+
+	fs::path wide = dir / "wide"; // a lone surrogate: a name that no code page can spell, so path::string() throws
+	write(wide / fs::path(L"m\xD800") / "x.txt", "");
+	write(wide / fs::path(L"f\xD800.txt"), "");
+	write(wide / "ok" / "x.txt", "");
+	ModList w = scanMods(wide.string());
+	check(ids(w.active) == "ok" && w.disabled.empty() &&
+	        w.log == std::vector<std::string>{wide.string() + ": a folder whose name has characters the game cannot use is not a mod"},
+	    "a folder whose name the code page cannot spell is skipped with a log line, a file without one");
+
+	fs::path keys = dir / "keys"; // the sidecar of saves writes <id>=<version> lines
+	for (const char *id : {"a=b", "[x", "x]", "ok"}) write(keys / id / "x.txt", "");
+	ModList k = scanMods(keys.string());
+	check(ids(k.active) == "ok,x]" && ids(k.disabled) == "[x,a=b", "an id that starts with [ or holds = is disabled");
+	check(logged(k, "Mod a=b is disabled", "starts with [ or holds =") && logged(k, "Mod [x is disabled", "") && k.log.size() == 2,
+	    "with a log line each");
 }
 
 void testLoadOrder(const fs::path &dir) {
@@ -127,6 +143,33 @@ void testResolver(const fs::path &dir) {
 	check(bbResolvePath("GFX/g.txt") == "GFX/g.txt", "a file no mod has is the path itself");
 	bbSetModOrder({});
 	check(bbResolvePath("GFX/f.txt") == "GFX/f.txt", "an empty order means no mods, and no scan");
+	bbSetModOrder({".merged", "b", "a"});
+	check(bbResolvePath("GFX/f.txt") == "mods/.merged/GFX/f.txt", "a dot folder in the set order is used");
+	fs::current_path(cwd, ec);
+}
+
+// startMods in a game folder: the merged copy of a mod's data file comes first; a merge of an earlier start that no
+// active mod needs now is not used. It sets the engine's mod order and Game::mods, as the game does.
+void testStartMods(const fs::path &dir) {
+	fs::path game = dir / "start", stale = dir / "stale";
+	write(game / "Data" / "x.ini", "[s]\nk = base\nj = 1\n");
+	write(game / "mods" / "a" / "Data" / "x.ini", "[S]\nk = a\n");
+	write(stale / "Data" / "x.ini", "[s]\nk = base\n");
+	write(stale / "mods" / ".merged" / "Data" / "x.ini", "[s]\nk = stale\n");
+	write(stale / "mods" / "a" / "GFX" / "f.txt", "");
+	std::error_code ec;
+	fs::path cwd = fs::current_path();
+	fs::current_path(game);
+	startMods(gGame);
+	check(bbResolvePath("Data\\x.ini") == "mods/.merged/Data/x.ini", "the merged copy is first");
+	check(GetINIString("Data\\x.ini", "s", "k") == "a" && GetINIString("Data\\x.ini", "s", "j") == "1",
+	    "the game reads the mod's value and the base's");
+	fs::current_path(stale);
+	startMods(gGame);
+	check(bbResolvePath("Data\\x.ini") == "Data/x.ini", "a stale merge is not used");
+	check(fs::exists(stale / "mods" / ".merged" / "Data" / "x.ini"), "and it is left alone");
+	gGame.mods = {};
+	bbSetModOrder({});
 	fs::current_path(cwd, ec);
 }
 
@@ -140,6 +183,7 @@ void testModManager() {
 	testLoadOrder(dir);
 	testRequirements(dir);
 	testResolver(dir);
+	testStartMods(dir);
 	fs::remove_all(dir, ec);
 	check(!fs::exists(dir), "the temporary directory is gone");
 }

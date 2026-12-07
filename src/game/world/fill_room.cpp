@@ -17,6 +17,7 @@ void FillRoom(bbRef<Room> r) {
 	if (const RoomType *type = g.reg.rooms.find(r->roomTemplate->Name); type != nullptr && type->fill) {
 		type->fill(r, g, s);
 	}
+	fillRoomFromData(r, g); // the items and doors that mods give the room in Data/rooms.ini
 
 	for (lt = bbFirst<LightTemplate>(); lt != nullptr; lt = bbAfter(lt)) {
 		if (lt->roomtemplate == r->roomTemplate) {

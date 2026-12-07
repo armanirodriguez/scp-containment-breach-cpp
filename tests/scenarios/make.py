@@ -926,8 +926,78 @@ def events_quickload():
     s.save()
 
 
+# ---------------------------------------------------------------- save_roundtrip
+def save_roundtrip():
+    # M33: save, load, save again, on seed path1 (godmode and notarget on) with a wallet picked up (a second
+    # inventory: the inventory section of the save). S1 Save & Quit, LoadGame from the menu's list; S2 Save & Quit
+    # (overwrites the save), LoadGame again, then Load Game in the pause menu (LoadGameQuick); S3 Save & Quit. Only
+    # S3 stays in Saves/roundtrip. The game does not write the same bytes on a round trip, as v1.3.11 does not (S1, S2
+    # and S3 have the same length; runs cut after S1 and S2 compared field by field):
+    # - heady grows by 0.05 a load: both loaders put Head 0.05 above its saved y, as the collider; nothing else moves
+    #   Head until a death puts it at the camera, so it is harmless;
+    # - the alarm event's EventState3 grows by 1 a load: sounds are not saved, the channel of its PA line is not
+    #   playing after a load, so the event starts the next line;
+    # - the 2 s the game runs between a load and the next save: BlinkTimer, NPC AnimTime, State2 and y, the
+    #   EventState of coffin106 and EventState2/3 of room2tesla;
+    # - angles are read back from the entity's matrix: NPC pitch 0 / -0 and yaw 180 / -180, the same orientation;
+    #   item yaws differ in the last bits;
+    # - floor decals (pitch 90) lose their turn in the floor plane on every load: at pitch 90 the matrix holds only
+    #   a combination of yaw and roll, and EntityYaw and EntityRoll (matrixYaw, matrixRoll in geom.h) compute them
+    #   from rounding residues, so the pair SaveGame writes does not give back the decal's orientation. Some only
+    #   change to an equivalent pair ((90, -0, 0) / (90, 180, -180)); many turn: in S2, decal1 (90, -180, -90) comes
+    #   back as (90, -0, 0), 90 degrees, decal22 (90, -180, -26.6) as (90, -180, 180), 153 degrees; in S3, decal5
+    #   (90, -90, -90) as (90, -0, -0), 180 degrees;
+    # - door obj and obj2 x/z differ in the last bits: LoadGame places them globally, they are children of the
+    #   room, so the position goes through the room's matrix and back;
+    # - door175, between two rooms at (100, 104): after L1 its frame reads back at z 103.99999 instead of 104, so
+    #   LoadGame, which finds a door by comparing the frame's position with the saved one exactly, does not find it
+    #   and applies none of its saved state: its panels stay at the frame's centre, where CreateDoor puts them,
+    #   instead of 1/32 to each side (S2 has x 100 for both). From L2 on the frame matches again (S2 and S3 agree).
+    s = S('save_roundtrip')
+    s.menu()
+    s.new_game(name='roundtrip')
+    s.con('godmode on', 'notarget on')
+    s.pick('wallet').add('wait 1000').log('W wallet picked')
+    for tag in ('S1', 'S2'):
+        s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log(tag + ' saved and quit')
+        s.click(252, 295, 10).click(359, 303, 2)      # LOAD GAME, the save
+        s.loaded('L' + tag[1] + ' loaded from the menu')
+    s.pause().click(659, 370, 2)                      # Load Game
+    s.loaded('L3 quick-loaded')
+    s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S3 saved and quit')
+    s.save()
+
+
+# ---------------------------------------------------------------- mods_example
+def mods_example():
+    # M40: the example mod, tests/data/mods/example. tools/regress.py runs this scenario with scpcb_example.exe (the
+    # game with the mod's code) and the mod copied into mods/ (SETUP). On seed path1, godmode and notarget on: the
+    # commands mods, help mods, help example_hello and example_hello; room2scps, with the note, the open door and the
+    # janitor of the mod's fill entries, where the mod's event example_lab shows its message and gives the achievement
+    # example_visitor; the janitor spawned by its console name; the Example Note through SCP-914 on 1:1, which the
+    # mod's recipe turns into a Level 1 Key Card (the 914 moves as in items_914). Save & Quit writes save.txt and the
+    # sidecar mods.ini; the save is loaded from the menu's list.
+    s = S('mods_example')
+    s.menu()
+    s.new_game(name='example')
+    s.con('godmode on', 'notarget on', 'mods', 'help mods', 'help example_hello', 'example_hello',
+          'example_hello Dr. Example')
+    s.log('C commands')
+    s.con('teleport room2scps').add('wait 3000').log('R room2scps').shot('room2scps')
+    s.con('spawn janitor').add('wait 1500').log('N janitor spawned')
+    s.con('teleport 914').add('wait 1000')
+    s.look(right=-15)
+    s.con('tele 50.78 0.3 117.5', 'spawnitem Example Note', 'tele 48 0.3 119.2', 'seteventstate 830 keep keep')
+    s.add('wait 1000').log('refined on 1:1')
+    s.con('tele 45.16 0.3 118.6').add('wait 500').look(down=38).add('wait 500').shot('output')
+    s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S saved and quit')
+    s.click(252, 295, 10).shot('loadlist').click(359, 303, 2)     # LOAD GAME, the save
+    s.loaded('L loaded from the menu').add('wait 2000')
+    s.save()
+
+
 if __name__ == '__main__':
     for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s, items_combine, items_wear,
                  items_914_rough, items_914_fine, npc_spawn, npc_quickload, events_small, events_mid,
-                 events_pocket_gates, events_quickload):
+                 events_pocket_gates, events_quickload, save_roundtrip, mods_example):
         make()

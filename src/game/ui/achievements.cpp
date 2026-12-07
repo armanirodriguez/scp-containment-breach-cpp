@@ -1,6 +1,9 @@
 // Machine-translated from Achievements.bb of SCP - Containment Breach v1.3.11 (Blitz3D BASIC), now maintained as C++.
 #include "game.h"
 
+#include <algorithm>
+#include <iterator>
+
 // achievement menu & messages by InnocentSam
 
 void GiveAchievement(Achv achv, int showMessage) {
@@ -14,6 +17,18 @@ void GiveAchievement(Achv achv, int showMessage) {
 			// MsgTimer=70*7
 			CreateAchievementMsg(achvname, AchievementName);
 		}
+	}
+}
+
+void GiveAchievement(std::string_view key, int showMessage) {
+	Game &g = game();
+	const AchievementDef *def = g.reg.achievements.find(key);
+	if (def == nullptr) {
+		DebugLog("GiveAchievement: there is no achievement " + std::string(key));
+	} else if (def->index < kBaseAchievementCount) {
+		GiveAchievement(Achv(def->index), showMessage);
+	} else if (g.mods.achievements.insert(def->key).second && (AchvMSGenabled & showMessage)) {
+		CreateAchievementMsg(def->index, def->title);
 	}
 }
 
@@ -148,14 +163,34 @@ AchievementDef readAchievementDef(int index) {
 	return def;
 }
 
+// Registers the mod achievements after the base ones, with the indexes from kBaseAchievementCount on, which are their
+// slots in AchvIMG. One whose image does not load is skipped, with a log line in the console.
+static void registerModAchievements(std::vector<AchievementDef> &defs) {
+	int index = kBaseAchievementCount;
+	for (AchievementDef &def : defs) {
+		const std::string file = "GFX\\menu\\achievements\\" + def.image + ".jpg";
+		int img = LoadImage(file);
+		if (img == 0) {
+			const std::string line = "achievementstrings.ini [" + def.key + "] is skipped: cannot load the image " + file;
+			DebugLog(line);
+			CreateConsoleMsg(line, 255, 150, 0);
+			continue;
+		}
+		AchvIMG(index) = ResizeImage2(img, bbInt(float(ImageWidth(img) * GraphicHeight) / 768.0f), bbInt(float(ImageHeight(img) * GraphicHeight) / 768.0f));
+		def.index = index++;
+		(void)game().reg.achievements.add(def.key, def); // the keys of mods cannot be "s<index>"
+	}
+}
+
 // Top-level statements of Achievements.bb, in program order.
 void bbInclude_Achievements() {
 	// main-program variables declared by use or inside a block
 	int i = 0;
+	std::vector<AchievementDef> modDefs = modAchievements(game().mods); // none without mods
 
 	Achievements.dim(kBaseAchievementCount);
 	AchvMSGenabled = GetINIInt("options.ini", "options", "achievement popup enabled");
-	AchvIMG.dim(kBaseAchievementCount);
+	AchvIMG.dim(kBaseAchievementCount + int(modDefs.size())); // the images of mod achievements follow the base ones
 	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
 		AchievementDef def = readAchievementDef(i);
 
@@ -166,4 +201,37 @@ void bbInclude_Achievements() {
 	AchvLocked = LoadImage_Strict("GFX\\menu\\achievements\\achvlocked.jpg");
 	AchvLocked = ResizeImage2(AchvLocked, bbInt(float(ImageWidth(AchvLocked) * GraphicHeight) / 768.0f), bbInt(float(ImageHeight(AchvLocked) * GraphicHeight) / 768.0f));
 	CurrAchvMSGID = 0;
+	registerModAchievements(modDefs);
+}
+
+void drawModAchievementPages(int page, int x, int y, int achvXImg, int separation, float scale) {
+	const Game &g = game();
+	const int count = int(std::distance(g.reg.achievements.begin(), g.reg.achievements.end())) - kBaseAchievementCount;
+	if (count <= 0) return;
+	const int basePages = (kBaseAchievementCount + 11) / 12, lastPage = basePages + (count + 11) / 12;
+	if (page >= basePages && page < lastPage) { // the base pages before the last have their own
+		if (DrawButton(bbInt(float(x) + 341.0f * MenuScale), bbInt(float(y) + 344.0f * MenuScale), bbInt(50.0f * MenuScale),
+		        bbInt(60.0f * MenuScale), ">"))
+			AchievementsMenu++;
+	}
+	if (AchievementsMenu <= basePages) return;
+	const int first = kBaseAchievementCount + (AchievementsMenu - basePages - 1) * 12, size = bbInt(64.0f * scale);
+	const int shown = std::min(12, kBaseAchievementCount + count - first);
+	const auto at = [&](int i) { return std::pair(achvXImg + i % 4 * separation, bbInt(float(y) + float((i >> 2) * 120) * MenuScale)); };
+	for (int i = 0; i < shown; i++) { // as DrawAchvIMG draws a base one
+		const AchievementDef &def = g.reg.achievements.begin()[first + i];
+		const auto [ix, iy] = at(i);
+		Color(0, 0, 0);
+		Rect(ix, iy, size, size, 1);
+		DrawImage(g.mods.achievements.contains(def.key) ? AchvIMG(def.index) : AchvLocked, ix, iy);
+		Color(50, 50, 50);
+		Rect(ix, iy, size, size, 0);
+	}
+	for (int i = 0; i < shown; i++) {
+		const auto [ix, iy] = at(i);
+		if (MouseOn(ix, iy, size, size)) {
+			AchievementTooltip(first + i);
+			break;
+		}
+	}
 }

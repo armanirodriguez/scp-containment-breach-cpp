@@ -1,5 +1,6 @@
 // The mod manager: scan, load order and requirements (mod_manager.h has the file formats).
 #include "game.h"
+#include "mod/mod_api.h"
 
 #include "bbpath.h"
 
@@ -69,8 +70,15 @@ ModList scanMods(const std::string &root) {
 	std::vector<ModInfo> mods;
 	std::error_code ec;
 	for (fs::directory_iterator it(root, ec), end; !ec && it != end; it.increment(ec)) {
-		std::string id = it->path().filename().string();
-		if (it->is_directory(ec) && id[0] != '.') mods.push_back(readMod(it->path(), id));
+		if (!it->is_directory(ec)) continue;
+		std::string id;
+		try {
+			id = it->path().filename().string();
+		} catch (const std::system_error &) { // a name the ANSI code page cannot spell, as the engine's listDir skips
+			out.log.push_back(root + ": a folder whose name has characters the game cannot use is not a mod");
+			continue;
+		}
+		if (id[0] != '.') mods.push_back(readMod(it->path(), id));
 	}
 	std::sort(mods.begin(), mods.end(), [](const ModInfo &a, const ModInfo &b) {
 		return _stricmp(a.id.c_str(), b.id.c_str()) < 0; // as bbResolvePath sorts its scan
@@ -85,6 +93,10 @@ ModList scanMods(const std::string &root) {
 		m->disabledReason = reason;
 		out.log.push_back("Mod " + m->id + " is disabled: " + reason);
 	};
+
+	// The sidecar of saves (save/save.h) has a line <id>=<version> per mod, which such an id would break.
+	for (ModInfo &m : mods)
+		if (m.id[0] == '[' || m.id.find('=') != std::string::npos) disable(&m, "its folder name starts with [ or holds =");
 
 	// The load order: the listed mods, then the others alphabetically.
 	std::vector<ModInfo *> order;
@@ -164,9 +176,28 @@ void startMods(Game &g) {
 	g.mods = scanMods("mods");
 	std::vector<std::string> ids;
 	for (const ModInfo &m : g.mods.active) ids.push_back(m.id);
+	if (!ids.empty()) {
+		bbSetModOrder({}); // the merge reads the base game's files
+		if (mergeDataFiles("mods", g.mods, bbResolvePath, g.mods.log)) ids.insert(ids.begin(), ".merged");
+	}
 	bbSetModOrder(ids);
 	for (const std::string &line : g.mods.log) {
 		DebugLog(line);
 		CreateConsoleMsg(line, 255, 150, 0);
+	}
+}
+
+void ModContext::log(const std::string &line) const {
+	DebugLog(id + ": " + line);
+	CreateConsoleMsg(id + ": " + line, 255, 150, 0);
+}
+
+void registerSourceMods(Registries &reg, const ModList &mods, std::span<const SourceMod> table) {
+	for (auto m = mods.active.rbegin(); m != mods.active.rend(); ++m) {
+		for (const SourceMod &s : table) {
+			if (!sameText(m->id, s.id)) continue;
+			ModContext ctx{m->id, reg};
+			s.registerMod(ctx);
+		}
 	}
 }

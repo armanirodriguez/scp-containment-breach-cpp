@@ -924,4 +924,5 @@ void content::registerNpcs(Registries &reg) {
 	registerNpcsUpdate(base);
 	addTypes(reg.npcTypes, base);
 	registerConsoleSpawn(reg.npcTypes);
+	registerModNpcTypes(reg.npcTypes, game().mods); // the types of the mods' Data/NPCs.ini, behind the base types
 }

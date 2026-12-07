@@ -8,7 +8,8 @@
   options: --exe <file> (default build/bin/scpcb.exe), -j <n> scenarios at once (default 4)
 
 A scenario is tests/scenarios/<name>.txt (a BB_AUTOMATION script) with <name>.ini (its options.ini). Each runs in
-a fresh directory build/regress/<golden|check>/<name>/ with BB_DETERMINISTIC=1, BB_TRACE and BB_TRACE_TEXT=1
+a fresh directory build/regress/<golden|check>/<name>/ (a scenario of SETUP runs its own exe, which lies beside --exe,
+with mods copied into the run directory's mods/) with BB_DETERMINISTIC=1, BB_TRACE and BB_TRACE_TEXT=1
 (engine/gx/gxtrace.h): one line per presented frame with hashes of its pixels, its sound and its 2D text, followed
 by the text itself. BB_DUMPWORLD=1 makes the game append the world it generated or loaded to worlddump.txt
 (src/game/world/world_dump.cpp). Compared are the traces, frame by frame, and every file the game wrote (Saves/,
@@ -44,6 +45,11 @@ SCENARIOS = os.path.join(REPO, 'tests', 'scenarios')
 OUT = os.path.join(REPO, 'build', 'regress')
 GOLDEN = os.path.join(OUT, 'golden')
 FPS = 60   # gxRuntime::DET_HZ
+# The scenarios that do not run --exe without mods: name -> (their exe, a file beside --exe; the mod folders, relative
+# to the repository, that are copied into the mods/ of the run directory, where the game looks for mods).
+SETUP = {
+    'mods_example': ('scpcb_example.exe', ('tests/data/mods/example',)),   # M40
+}
 
 
 def scenario_names(wanted):
@@ -55,11 +61,18 @@ def scenario_names(wanted):
 
 
 # ---------------------------------------------------------------- running
+def scenario_exe(name, exe):
+    """The exe that scenario name runs, given --exe."""
+    return os.path.join(os.path.dirname(exe), SETUP[name][0]) if name in SETUP else exe
+
+
 def run(name, exe, rundir, shots=()):
     """Runs a scenario in a fresh rundir; returns a result dict. The trace ends up as trace.txt.gz."""
     if os.path.exists(rundir):
         shutil.rmtree(rundir)
     os.makedirs(os.path.join(rundir, 'Saves'))
+    for mod in SETUP[name][1] if name in SETUP else ():
+        shutil.copytree(os.path.join(REPO, mod), os.path.join(rundir, 'mods', os.path.basename(mod)))
     shutil.copy(os.path.join(SCENARIOS, name + '.ini'), os.path.join(rundir, 'options.ini'))
     trace = os.path.join(rundir, 'trace.txt')
     env = dict(os.environ, BB_BASEDIR=REPO, BB_AUTOMATION=os.path.join(SCENARIOS, name + '.txt'),
@@ -103,7 +116,7 @@ def run_all(names, exe, base, jobs):
     # The slowest first, going by the golden runs: started last, the longest scenario would run on alone.
     order = sorted(names, key=golden_seconds, reverse=True)
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        futures = {pool.submit(run, n, exe, os.path.join(base, n)): n for n in order}
+        futures = {pool.submit(run, n, scenario_exe(n, exe), os.path.join(base, n)): n for n in order}
         for f in concurrent.futures.as_completed(futures):
             r = f.result()
             print(f"  {r['name']}: {r['frames']} frames ({r['frames'] / FPS:.0f} s of game time) in "
@@ -316,7 +329,7 @@ def compare_files(gdir, cdir, out):
 def record(names, exe, jobs):
     results = list(run_all(names, exe, GOLDEN, jobs))
     for n in names:   # the exe that made the golden, for the screenshots of a later divergence
-        shutil.copy(exe, os.path.join(GOLDEN, n, 'scpcb.exe'))
+        shutil.copy(scenario_exe(n, exe), os.path.join(GOLDEN, n, 'scpcb.exe'))
     for r in results:   # how long each took: run_all starts the slowest first
         with open(os.path.join(GOLDEN, r['name'], 'seconds.txt'), 'w') as f:
             f.write(f"{r['seconds']:.0f}\n")
@@ -351,7 +364,7 @@ def check(names, exe, jobs):
         with concurrent.futures.ThreadPoolExecutor(2 * jobs) as pool:
             jobs_ = {}
             for name, n in shots.items():
-                for who, e in (('golden', os.path.join(GOLDEN, name, 'scpcb.exe')), ('current', exe)):
+                for who, e in (('golden', os.path.join(GOLDEN, name, 'scpcb.exe')), ('current', scenario_exe(name, exe))):
                     d = os.path.join(base, name, 'frame_' + who)
                     jobs_[pool.submit(run, name, e, d, (n,))] = (name, who, os.path.join(d, f'trace.txt_{n}.png'))
             for f in concurrent.futures.as_completed(jobs_):
@@ -550,8 +563,12 @@ def main():
     if a.command == 'coverage':
         coverage(names)
         return 0
+    exe = os.path.abspath(a.exe)
+    for e in sorted({scenario_exe(n, exe) for n in names}):
+        if not os.path.exists(e):
+            sys.exit(f'regress: there is no {e}: build all targets first')
     start = time.time()
-    failed, n = (record if a.command == 'record' else check)(names, os.path.abspath(a.exe), max(1, a.j))
+    failed, n = (record if a.command == 'record' else check)(names, exe, max(1, a.j))
     print(f'REGRESS: {"FAIL" if failed else "PASS"} {n - len(failed)}/{n} {" ".join(failed)}'.rstrip()
           + f' ({a.command}, {time.time() - start:.0f} s)')
     return 1 if failed else 0

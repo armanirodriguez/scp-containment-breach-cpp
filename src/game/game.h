@@ -66,5 +66,6 @@
 #include "app/difficulty.h"
 #include "app/render.h"
 #include "app/app.h"
+#include "save/save_io.h"
 
 #endif

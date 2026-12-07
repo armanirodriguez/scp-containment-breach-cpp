@@ -201,6 +201,28 @@ static void helpPlaymusic(Game &g) {
 	CreateConsoleMsg("******************************");
 }
 
+// Not moved from UpdateConsole: the page "help mods" and the help pages of mod commands (M38).
+std::function<void(Game &g)> helpFromLines(const std::vector<std::string> &lines) {
+	return [lines](Game &) {
+		for (const std::string &line : lines) CreateConsoleMsg(line);
+	};
+}
+
+std::vector<std::string> modsHelpPage(const core::Registry<ConsoleCommand> &commands) {
+	std::vector<std::string> listed;
+	for (const ConsoleCommand &c : commands)
+		if (c.run && !c.usage.empty()) listed.push_back("- " + c.usage);
+	std::vector<std::string> page{"HELP - mods", "******************************", "Lists the active mods and their versions,",
+	    "then the disabled mods and why.", listed.empty() ? "No mod adds console commands." : "Commands that mods add:"};
+	page.insert(page.end(), listed.begin(), listed.end());
+	page.push_back("******************************");
+	return page;
+}
+
+static void helpMods(Game &g) {
+	helpFromLines(modsHelpPage(g.reg.console))(g);
+}
+
 static void registerHelp(core::Registry<ConsoleCommand> &reg) {
 	setHelp(reg, "1", helpPage1);
 	setHelp(reg, "", helpPage1);
@@ -228,6 +250,7 @@ static void registerHelp(core::Registry<ConsoleCommand> &reg) {
 	setHelp(reg, "scp-420-j", helpWeed);
 	setHelp(reg, "420", helpWeed);
 	setHelp(reg, "playmusic", helpPlaymusic);
+	setHelp(reg, "mods", helpMods);
 }
 
 static void runHelp(Game &g, ConsoleScratch &s) {

@@ -12,6 +12,16 @@ void testAchievements(); // achievements_test.cpp
 void testItemTemplates(); // item_templates_test.cpp
 void testRegisterBase(); // register_base_test.cpp
 void testNpcTypes(); // npc_types_test.cpp
+void testSaveIo(); // save_io_test.cpp
+void testDataMerge(); // data_merge_test.cpp
+void testSidecar(); // sidecar_test.cpp
+void testModData(); // mod_data_test.cpp
+void testModsHelp(); // mods_help_test.cpp
+void testModNpcTypes(); // mod_npcs_test.cpp
+void testModRecipes914(); // mod_recipes_test.cpp
+void testModAchievements(); // mod_achievements_test.cpp
+void testSourceMods(); // source_mods_test.cpp
+void testExampleMod(); // example_mod_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -30,6 +40,16 @@ int main() {
 	testItemTemplates();
 	testRegisterBase();
 	testNpcTypes();
+	testSaveIo();
+	testDataMerge();
+	testSidecar();
+	testModData();
+	testModsHelp();
+	testModNpcTypes();
+	testModRecipes914();
+	testModAchievements();
+	testSourceMods();
+	testExampleMod();
 	testModManager();
 
 	if (failures != 0) {

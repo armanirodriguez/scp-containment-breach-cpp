@@ -557,6 +557,7 @@ void DrawMenu() {
 
 			if (AchievementsMenu > 0) {
 				// DebugLog AchievementsMenu
+				const int achievementsPage = AchievementsMenu; // the page before the buttons below change it
 				if (double(AchievementsMenu) <= Floor(float(kBaseAchievementCount - 1) / 12.0f)) {
 					if (DrawButton(bbInt(float(x) + 341.0f * MenuScale), bbInt(float(y) + 344.0f * MenuScale), bbInt(50.0f * MenuScale), bbInt(60.0f * MenuScale), ">")) {
 						AchievementsMenu++;
@@ -586,6 +587,7 @@ void DrawMenu() {
 						break;
 					}
 				}
+				drawModAchievementPages(achievementsPage, x, y, AchvXIMG, SeparationConst, scale);
 			}
 		}
 

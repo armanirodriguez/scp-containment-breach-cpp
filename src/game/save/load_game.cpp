@@ -1,44 +1,14 @@
 #include "game.h"
 
-void LoadGame(std::string file) {
-	int tex = 0, found = 0, level = 0, temp2 = 0, red = 0, green = 0, blue = 0, a = 0, nt = 0, j = 0;
-	bbRef<Npc> n2;
-	bbRef<RoomTemplate> rt;
-	float lx = 0.0f, ly = 0.0f, lz = 0.0f, dist = 0.0f, dist2 = 0.0f;
-	bbRef<Event> e;
-	bbRef<ItemTemplate> itt;
-	bbRef<Item> ij;
-	bbRef<Room> closestroom, r2;
-	std::string version = "";
+// The regions that LoadGame and LoadGameQuick share, token for token; where the two loaders differ, the code
+// stays in each. A reader declares the locals of the loaders that it uses, with their initialisers; each is
+// written before it is read, here and in the loaders after the call (tools/refactor/jobs/M33/split_check.py).
 
-	CatchErrors("Uncaught (LoadGame)");
-	DebugLog("---------------------------------------------------------------------------");
-
-	DropSpeed = 0.0f;
-
-	DebugHUD = 0;
-
-	GameSaved = 1;
-
+// The head, the view, the version of the save, the vital signs and effects (savePlayer after the position).
+static void loadPlayer(SaveReader &f, std::string &version) {
 	float x = 0.0f, y = 0.0f, z = 0.0f;
-	int i = 0, temp = 0;
+	int i = 0;
 	std::string strtemp;
-	bbRef<Room> r;
-	int id = 0;
-	bbRef<Npc> n;
-	bbRef<Door> do_;
-	int f = ReadFile(file + "save.txt");
-
-	strtemp = ReadString(f);
-	strtemp = ReadString(f);
-
-	PlayTime = ReadInt(f);
-
-	x = ReadFloat(f);
-	y = ReadFloat(f);
-	z = ReadFloat(f);
-	PositionEntity(Collider, x, y + 0.05f, z);
-	ResetEntity(Collider);
 
 	x = ReadFloat(f);
 	y = ReadFloat(f);
@@ -88,7 +58,10 @@ void LoadGame(std::string file) {
 	Vomit = ReadByte(f);
 	CameraShakeTimer = ReadFloat(f);
 	Infect = ReadFloat(f);
+}
 
+// See saveDifficulty.
+static void loadDifficulty(SaveReader &f) {
 	int difficultyIndex = ReadByte(f);
 	SelectedDifficulty = difficulties(difficultyIndex);
 	if (difficultyIndex == CUSTOM) {
@@ -97,7 +70,10 @@ void LoadGame(std::string file) {
 		SelectedDifficulty->saveType = ReadByte(f);
 		SelectedDifficulty->otherFactors = ReadByte(f);
 	}
+}
 
+// See saveStatus, up to the room of SCP-1499: the loaders read its coordinates and find it after the rooms.
+static void loadStatus(SaveReader &f) {
 	MonitorTimer = ReadFloat(f);
 
 	Sanity = ReadFloat(f);
@@ -114,8 +90,11 @@ void LoadGame(std::string file) {
 	NTF_1499X = ReadFloat(f);
 	NTF_1499Y = ReadFloat(f);
 	NTF_1499Z = ReadFloat(f);
-	float r1499_x = ReadFloat(f);
-	float r1499_z = ReadFloat(f);
+}
+
+// See saveProgress.
+static void loadProgress(SaveReader &f) {
+	int i = 0;
 
 	SuperMan = ReadByte(f);
 	SuperManTimer = ReadFloat(f);
@@ -133,21 +112,242 @@ void LoadGame(std::string file) {
 		Achievements(i) = ReadByte(f);
 	}
 	RefinedItems = ReadInt(f);
+}
 
-	MapWidth = ReadInt(f);
-	MapHeight = ReadInt(f);
+// The grid of saveMap; the loaders read its size.
+static void loadMapGrid(SaveReader &f) {
+	float x = 0.0f, y = 0.0f;
+
 	for (x = 0.0f; x <= float(MapWidth); x += 1.0f) {
 		for (y = 0.0f; y <= float(MapHeight); y += 1.0f) {
 			MapTemp(bbInt(x), bbInt(y)) = ReadInt(f);
 			MapFound(bbInt(x), bbInt(y)) = ReadByte(f);
 		}
 	}
+}
 
-	if (ReadInt(f) != 113) RuntimeError("Couldn't load the game, save file corrupted (error 2.5)");
+// Each NPC gets its target by ID.
+static void linkNpcTargets() {
+	bbRef<Npc> n, n2;
+
+	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+		if (n->TargetID != 0) {
+			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
+				if (n2 != n) {
+					if (n2->ID == n->TargetID) n->Target = n2;
+				}
+			}
+		}
+	}
+}
+
+// See saveMtf. r is the loader's: it keeps the value the loop leaves.
+static void loadMtf(SaveReader &f, bbRef<Room> &r) {
+	int i = 0;
+	std::string strtemp;
+
+	MTFtimer = ReadFloat(f);
+	for (i = 0; i <= 6; i++) {
+		strtemp = ReadString(f);
+		if (strtemp != "a") {
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				if (r->roomTemplate->Name == strtemp) {
+					MTFrooms[i] = r;
+				}
+			}
+		}
+		MTFroomState[i] = ReadInt(f);
+	}
+}
+
+// What saveRooms writes in front of the rooms: room2gw and the zone settings.
+static void loadRoomsHeader(SaveReader &f, const std::string &version) {
+	room2gw_brokendoor = ReadInt(f);
+	room2gw_x = ReadFloat(f);
+	room2gw_z = ReadFloat(f);
+
+	if (version == CompatibleNumber) {
+		I_Zone->Transition[0] = ReadByte(f);
+		I_Zone->Transition[1] = ReadByte(f);
+		I_Zone->HasCustomForest = ReadByte(f);
+		I_Zone->HasCustomMT = ReadByte(f);
+	}
+}
+
+// The room SCP-1499 returns the player to.
+static void findPrevRoom1499(float r1499_x, float r1499_z) {
+	bbRef<Room> r;
+
+	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		if (bbEq(r->x, r1499_x) && bbEq(r->z, r1499_z)) {
+			NTF_1499PrevRoom = r;
+			break;
+		}
+	}
+}
+
+// The decals replace those of the map.
+static void loadDecals(SaveReader &f) {
+	float x = 0.0f, y = 0.0f, z = 0.0f;
+	int i = 0, temp = 0;
+	int id = 0;
+
+	bbRef<Decal> d;
+	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
+		FreeEntity(d->obj);
+		bbDelete(d);
+	}
 
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
-		int NPCtype = ReadByte(f);
+		id = ReadInt(f);
+		x = ReadFloat(f);
+		y = ReadFloat(f);
+		z = ReadFloat(f);
+		float pitch = ReadFloat(f);
+		float yaw = ReadFloat(f);
+		float roll = ReadFloat(f);
+		d = CreateDecal(id, x, y, z, pitch, yaw, roll);
+		d->blendmode = ReadByte(f);
+		d->fx = ReadInt(f);
+
+		d->Size = ReadFloat(f);
+		d->Alpha = ReadFloat(f);
+		d->AlphaChange = ReadFloat(f);
+		d->Timer = ReadFloat(f);
+		d->lifetime = ReadFloat(f);
+
+		ScaleSprite(d->obj, d->Size, d->Size);
+		EntityBlend(d->obj, d->blendmode);
+		EntityFX(d->obj, d->fx);
+
+		DebugLog("Created Decal @" + bbStr(x) + "," + bbStr(y) + "," + bbStr(z));
+	}
+	UpdateDecals();
+}
+
+// See saveTemplates.
+static void loadTemplates(SaveReader &f) {
+	bbRef<ItemTemplate> itt;
+
+	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
+		itt->found = ReadByte(f);
+	}
+}
+
+// A door of a room gets the closest room within 20, else the one the door before got (closestroom carries).
+static void linkDoorRooms() {
+	float dist = 0.0f, dist2 = 0.0f;
+	bbRef<Room> closestroom, r;
+	bbRef<Door> do_;
+
+	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
+		if (do_->room != nullptr) {
+			dist = 20.0f;
+			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				dist2 = EntityDistance(r->obj, do_->obj);
+				if (dist2 < dist) {
+					dist = dist2;
+					closestroom = r;
+				}
+			}
+			do_->room = closestroom;
+		}
+	}
+}
+
+// See saveMisc.
+static void loadMisc(SaveReader &f, const std::string &version) {
+	CameraFogFar = ReadFloat(f);
+	StoredCameraFogFar = ReadFloat(f);
+	if (bbEq(CameraFogFar, 0.0f)) {
+		CameraFogFar = 6.0f;
+	}
+	I_427->Using = ReadByte(f);
+	I_427->Timer = ReadFloat(f);
+
+	if (version == "1.3.10") {
+		I_Zone->Transition[0] = ReadByte(f);
+		I_Zone->Transition[1] = ReadByte(f);
+		I_Zone->HasCustomForest = ReadByte(f);
+		I_Zone->HasCustomMT = ReadByte(f);
+	}
+
+	Wearing714 = ReadByte(f);
+}
+
+// The collider is put 0.5 above where it was loaded.
+static void teleportPlayer() {
+	if (Collider != 0) {
+		if (PlayerRoom != nullptr) {
+			ShowEntity(PlayerRoom->obj);
+		}
+		ShowEntity(Collider);
+		TeleportEntity(Collider, EntityX(Collider), EntityY(Collider) + 0.5f, EntityZ(Collider), 0.3f, 1);
+		if (PlayerRoom != nullptr) {
+			HideEntity(PlayerRoom->obj);
+		}
+	}
+}
+
+void LoadGame(std::string file) {
+	int tex = 0, found = 0, level = 0, temp2 = 0, red = 0, green = 0, blue = 0, a = 0, nt = 0, j = 0;
+	bbRef<Npc> n2;
+	bbRef<RoomTemplate> rt;
+	float lx = 0.0f, ly = 0.0f, lz = 0.0f, dist = 0.0f, dist2 = 0.0f;
+	bbRef<Event> e;
+	bbRef<ItemTemplate> itt;
+	bbRef<Item> ij;
+	bbRef<Room> closestroom, r2;
+	std::string version = "";
+
+	CatchErrors("Uncaught (LoadGame)");
+	DebugLog("---------------------------------------------------------------------------");
+
+	DropSpeed = 0.0f;
+
+	DebugHUD = 0;
+
+	GameSaved = 1;
+
+	float x = 0.0f, y = 0.0f, z = 0.0f;
+	int i = 0, temp = 0;
+	std::string strtemp;
+	bbRef<Room> r;
+	int id = 0;
+	bbRef<Npc> n;
+	bbRef<Door> do_;
+	SaveReader f{ReadFile(file + "save.txt")};
+
+	strtemp = ReadString(f);
+	strtemp = ReadString(f);
+
+	PlayTime = ReadInt(f);
+
+	x = ReadFloat(f);
+	y = ReadFloat(f);
+	z = ReadFloat(f);
+	PositionEntity(Collider, x, y + 0.05f, z);
+	ResetEntity(Collider);
+
+	loadPlayer(f, version);
+	loadDifficulty(f);
+	loadStatus(f);
+	float r1499_x = ReadFloat(f);
+	float r1499_z = ReadFloat(f);
+
+	loadProgress(f);
+
+	MapWidth = ReadInt(f);
+	MapHeight = ReadInt(f);
+	loadMapGrid(f);
+
+	if (ReadInt(f) != 113) RuntimeError("Couldn't load the game, save file corrupted (error 2.5)");
+
+	const std::array<int, 256> npcKinds = npcKindMap(file, game().mods, game().reg.npcTypes); // mod types' bytes, as now
+	temp = ReadInt(f);
+	for (i = 1; i <= temp; i++) {
+		int NPCtype = npcKinds[ReadByte(f)];
 		x = ReadFloat(f);
 		y = ReadFloat(f);
 		z = ReadFloat(f);
@@ -244,41 +444,12 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
-		if (n->TargetID != 0) {
-			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
-				if (n2 != n) {
-					if (n2->ID == n->TargetID) n->Target = n2;
-				}
-			}
-		}
-	}
-
-	MTFtimer = ReadFloat(f);
-	for (i = 0; i <= 6; i++) {
-		strtemp = ReadString(f);
-		if (strtemp != "a") {
-			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
-				if (r->roomTemplate->Name == strtemp) {
-					MTFrooms[i] = r;
-				}
-			}
-		}
-		MTFroomState[i] = ReadInt(f);
-	}
+	linkNpcTargets();
+	loadMtf(f, r);
 
 	if (ReadInt(f) != 632) RuntimeError("Couldn't load the game, save file corrupted (error 1)");
 
-	room2gw_brokendoor = ReadInt(f);
-	room2gw_x = ReadFloat(f);
-	room2gw_z = ReadFloat(f);
-
-	if (version == CompatibleNumber) {
-		I_Zone->Transition[0] = ReadByte(f);
-		I_Zone->Transition[1] = ReadByte(f);
-		I_Zone->HasCustomForest = ReadByte(f);
-		I_Zone->HasCustomMT = ReadByte(f);
-	}
+	loadRoomsHeader(f, version);
 
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
@@ -398,12 +569,7 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
-		if (bbEq(r->x, r1499_x) && bbEq(r->z, r1499_z)) {
-			NTF_1499PrevRoom = r;
-			break;
-		}
-	}
+	findPrevRoom1499(r1499_x, r1499_z);
 
 	if (ReadInt(f) != 954) RuntimeError("Couldn't load the game, save file may be corrupted (error 2)");
 
@@ -560,38 +726,7 @@ void LoadGame(std::string file) {
 
 	if (ReadInt(f) != 1845) RuntimeError("Couldn't load the game, save file corrupted (error 3)");
 
-	bbRef<Decal> d;
-	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
-		FreeEntity(d->obj);
-		bbDelete(d);
-	}
-
-	temp = ReadInt(f);
-	for (i = 1; i <= temp; i++) {
-		id = ReadInt(f);
-		x = ReadFloat(f);
-		y = ReadFloat(f);
-		z = ReadFloat(f);
-		float pitch = ReadFloat(f);
-		float yaw = ReadFloat(f);
-		float roll = ReadFloat(f);
-		d = CreateDecal(id, x, y, z, pitch, yaw, roll);
-		d->blendmode = ReadByte(f);
-		d->fx = ReadInt(f);
-
-		d->Size = ReadFloat(f);
-		d->Alpha = ReadFloat(f);
-		d->AlphaChange = ReadFloat(f);
-		d->Timer = ReadFloat(f);
-		d->lifetime = ReadFloat(f);
-
-		ScaleSprite(d->obj, d->Size, d->Size);
-		EntityBlend(d->obj, d->blendmode);
-		EntityFX(d->obj, d->fx);
-
-		DebugLog("Created Decal @" + bbStr(x) + "," + bbStr(y) + "," + bbStr(z));
-	}
-	UpdateDecals();
+	loadDecals(f);
 
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
@@ -741,23 +876,8 @@ void LoadGame(std::string file) {
 		// OtherInv End
 	}
 
-	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
-		itt->found = ReadByte(f);
-	}
-
-	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
-		if (do_->room != nullptr) {
-			dist = 20.0f;
-			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
-				dist2 = EntityDistance(r->obj, do_->obj);
-				if (dist2 < dist) {
-					dist = dist2;
-					closestroom = r;
-				}
-			}
-			do_->room = closestroom;
-		}
-	}
+	loadTemplates(f);
+	linkDoorRooms();
 
 	// If ReadInt(f) <> 994 Then RuntimeError("Couldn't load the game, save file corrupted (error 4)")
 
@@ -766,24 +886,9 @@ void LoadGame(std::string file) {
 		DebugLog("Used Console");
 	}
 
-	CameraFogFar = ReadFloat(f);
-	StoredCameraFogFar = ReadFloat(f);
-	if (bbEq(CameraFogFar, 0.0f)) {
-		CameraFogFar = 6.0f;
-	}
-	I_427->Using = ReadByte(f);
-	I_427->Timer = ReadFloat(f);
+	loadMisc(f, version);
 
-	if (version == "1.3.10") {
-		I_Zone->Transition[0] = ReadByte(f);
-		I_Zone->Transition[1] = ReadByte(f);
-		I_Zone->HasCustomForest = ReadByte(f);
-		I_Zone->HasCustomMT = ReadByte(f);
-	}
-
-	Wearing714 = ReadByte(f);
-
-	CloseFile(f);
+	CloseFile(f.file);
 
 	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		r->Adjacent[0] = nullptr;
@@ -843,19 +948,11 @@ void LoadGame(std::string file) {
 		}
 	}
 
-	if (Collider != 0) {
-		if (PlayerRoom != nullptr) {
-			ShowEntity(PlayerRoom->obj);
-		}
-		ShowEntity(Collider);
-		TeleportEntity(Collider, EntityX(Collider), EntityY(Collider) + 0.5f, EntityZ(Collider), 0.3f, 1);
-		if (PlayerRoom != nullptr) {
-			HideEntity(PlayerRoom->obj);
-		}
-	}
+	teleportPlayer();
 
 	UpdateDoorsTimer = 0.0f;
 
+	loadSidecar(file, game().mods, game().reg);
 	dumpWorld("load");
 	CatchErrors("LoadGame");
 }
@@ -895,7 +992,7 @@ void LoadGameQuick(std::string file) {
 	bbRef<Room> r;
 	bbRef<Npc> n;
 	bbRef<Door> do_;
-	int f = ReadFile(file + "save.txt");
+	SaveReader f{ReadFile(file + "save.txt")};
 
 	strtemp = ReadString(f);
 	strtemp = ReadString(f);
@@ -932,110 +1029,19 @@ void LoadGameQuick(std::string file) {
 
 	ShowEntity(Collider);
 
-	x = ReadFloat(f);
-	y = ReadFloat(f);
-	z = ReadFloat(f);
-	PositionEntity(Head, x, y + 0.05f, z);
-	ResetEntity(Head);
-
-	AccessCode = bbInt(ReadString(f));
-
-	x = ReadFloat(f);
-	y = ReadFloat(f);
-	RotateEntity(Collider, x, y, 0.0f, 0);
-
-	strtemp = ReadString(f);
-	version = strtemp;
-
-	BlinkTimer = ReadFloat(f);
-	BlinkEffect = ReadFloat(f);
-	BlinkEffectTimer = ReadFloat(f);
-
-	DeathTimer = float(ReadInt(f));
-	BlurTimer = float(ReadInt(f));
-	HealTimer = ReadFloat(f);
-
-	Crouch = ReadByte(f);
-
-	Stamina = ReadFloat(f);
-	StaminaEffect = ReadFloat(f);
-	StaminaEffectTimer = ReadFloat(f);
-
-	EyeStuck = ReadFloat(f);
-	EyeIrritation = ReadFloat(f);
-
-	Injuries = ReadFloat(f);
-	Bloodloss = ReadFloat(f);
-
-	PrevInjuries = ReadFloat(f);
-	PrevBloodloss = ReadFloat(f);
-
-	DeathMSG = ReadString(f);
-
-	for (i = 0; i <= 5; i++) {
-		SCP1025state[i] = ReadFloat(f);
-	}
-
-	VomitTimer = ReadFloat(f);
-	Vomit = ReadByte(f);
-	CameraShakeTimer = ReadFloat(f);
-	Infect = ReadFloat(f);
-
-	int difficultyIndex = ReadByte(f);
-	SelectedDifficulty = difficulties(difficultyIndex);
-	if (difficultyIndex == CUSTOM) {
-		SelectedDifficulty->aggressiveNPCs = ReadByte(f);
-		SelectedDifficulty->permaDeath = ReadByte(f);
-		SelectedDifficulty->saveType = ReadByte(f);
-		SelectedDifficulty->otherFactors = ReadByte(f);
-	}
-
-	MonitorTimer = ReadFloat(f);
-
-	Sanity = ReadFloat(f);
-
-	WearingGasMask = ReadByte(f);
-	WearingVest = ReadByte(f);
-	WearingHazmat = ReadByte(f);
-
-	WearingNightVision = ReadByte(f);
-	Wearing1499 = ReadByte(f);
-	NTF_1499PrevX = ReadFloat(f);
-	NTF_1499PrevY = ReadFloat(f);
-	NTF_1499PrevZ = ReadFloat(f);
-	NTF_1499X = ReadFloat(f);
-	NTF_1499Y = ReadFloat(f);
-	NTF_1499Z = ReadFloat(f);
+	loadPlayer(f, version);
+	loadDifficulty(f);
+	loadStatus(f);
 	float r1499_x = ReadFloat(f);
 	float r1499_z = ReadFloat(f);
 
-	SuperMan = ReadByte(f);
-	SuperManTimer = ReadFloat(f);
-	LightsOn = ReadByte(f);
-
-	RandomSeed = ReadString(f);
-
-	SecondaryLightOn = ReadFloat(f);
-	PrevSecondaryLightOn = ReadFloat(f);
-	RemoteDoorOn = ReadByte(f);
-	SoundTransmission = ReadByte(f);
-	Contained106 = ReadByte(f);
-
-	for (i = 0; i <= kBaseAchievementCount - 1; i++) {
-		Achievements(i) = ReadByte(f);
-	}
-	RefinedItems = ReadInt(f);
+	loadProgress(f);
 
 	MapWidth = ReadInt(f);
 	MapHeight = ReadInt(f);
 	DebugLog(bbStr(MapWidth));
 	DebugLog(bbStr(MapHeight));
-	for (x = 0.0f; x <= float(MapWidth); x += 1.0f) {
-		for (y = 0.0f; y <= float(MapHeight); y += 1.0f) {
-			MapTemp(bbInt(x), bbInt(y)) = ReadInt(f);
-			MapFound(bbInt(x), bbInt(y)) = ReadByte(f);
-		}
-	}
+	loadMapGrid(f);
 
 	if (ReadInt(f) != 113) RuntimeError("Couldn't load the game, save file corrupted (error 2.5)");
 
@@ -1043,9 +1049,10 @@ void LoadGameQuick(std::string file) {
 		RemoveNPC(n);
 	}
 
+	const std::array<int, 256> npcKinds = npcKindMap(file, game().mods, game().reg.npcTypes); // mod types' bytes, as now
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
-		int NPCtype = ReadByte(f);
+		int NPCtype = npcKinds[ReadByte(f)];
 		x = ReadFloat(f);
 		y = ReadFloat(f);
 		z = ReadFloat(f);
@@ -1140,41 +1147,12 @@ void LoadGameQuick(std::string file) {
 		}
 	}
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
-		if (n->TargetID != 0) {
-			for (n2 = bbFirst<Npc>(); n2 != nullptr; n2 = bbAfter(n2)) {
-				if (n2 != n) {
-					if (n2->ID == n->TargetID) n->Target = n2;
-				}
-			}
-		}
-	}
-
-	MTFtimer = ReadFloat(f);
-	for (i = 0; i <= 6; i++) {
-		strtemp = ReadString(f);
-		if (strtemp != "a") {
-			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
-				if (r->roomTemplate->Name == strtemp) {
-					MTFrooms[i] = r;
-				}
-			}
-		}
-		MTFroomState[i] = ReadInt(f);
-	}
+	linkNpcTargets();
+	loadMtf(f, r);
 
 	if (ReadInt(f) != 632) RuntimeError("Couldn't load the game, save file corrupted (error 1)");
 
-	room2gw_brokendoor = ReadInt(f);
-	room2gw_x = ReadFloat(f);
-	room2gw_z = ReadFloat(f);
-
-	if (version == CompatibleNumber) {
-		I_Zone->Transition[0] = ReadByte(f);
-		I_Zone->Transition[1] = ReadByte(f);
-		I_Zone->HasCustomForest = ReadByte(f);
-		I_Zone->HasCustomMT = ReadByte(f);
-	}
+	loadRoomsHeader(f, version);
 
 	temp = ReadInt(f);
 	for (i = 1; i <= temp; i++) {
@@ -1275,12 +1253,7 @@ void LoadGameQuick(std::string file) {
 		if (temp2 == 1) PlayerRoom = r;
 	}
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
-		if (bbEq(r->x, r1499_x) && bbEq(r->z, r1499_z)) {
-			NTF_1499PrevRoom = r;
-			break;
-		}
-	}
+	findPrevRoom1499(r1499_x, r1499_z);
 
 	// InitWayPoints()
 
@@ -1335,38 +1308,7 @@ void LoadGameQuick(std::string file) {
 
 	if (ReadInt(f) != 1845) RuntimeError("Couldn't load the game, save file corrupted (error 3)");
 
-	bbRef<Decal> d;
-	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
-		FreeEntity(d->obj);
-		bbDelete(d);
-	}
-
-	temp = ReadInt(f);
-	for (i = 1; i <= temp; i++) {
-		id = ReadInt(f);
-		x = ReadFloat(f);
-		y = ReadFloat(f);
-		z = ReadFloat(f);
-		float pitch = ReadFloat(f);
-		float yaw = ReadFloat(f);
-		float roll = ReadFloat(f);
-		d = CreateDecal(id, x, y, z, pitch, yaw, roll);
-		d->blendmode = ReadByte(f);
-		d->fx = ReadInt(f);
-
-		d->Size = ReadFloat(f);
-		d->Alpha = ReadFloat(f);
-		d->AlphaChange = ReadFloat(f);
-		d->Timer = ReadFloat(f);
-		d->lifetime = ReadFloat(f);
-
-		ScaleSprite(d->obj, d->Size, d->Size);
-		EntityBlend(d->obj, d->blendmode);
-		EntityFX(d->obj, d->fx);
-
-		DebugLog("Created Decal @" + bbStr(x) + "," + bbStr(y) + "," + bbStr(z));
-	}
-	UpdateDecals();
+	loadDecals(f);
 
 	bbRef<Event> e;
 	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
@@ -1499,23 +1441,8 @@ void LoadGameQuick(std::string file) {
 		}
 		// OtherInv End
 	}
-	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
-		itt->found = ReadByte(f);
-	}
-
-	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
-		if (do_->room != nullptr) {
-			dist = 20.0f;
-			for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
-				dist2 = EntityDistance(r->obj, do_->obj);
-				if (dist2 < dist) {
-					dist = dist2;
-					closestroom = r;
-				}
-			}
-			do_->room = closestroom;
-		}
-	}
+	loadTemplates(f);
+	linkDoorRooms();
 
 	// If ReadInt(f) <> 994 Then RuntimeError("Couldn't load the game, save file corrupted (error 4)")
 
@@ -1545,34 +1472,10 @@ void LoadGameQuick(std::string file) {
 	EntityTexture(NVOverlay, NVTexture);
 	RestoreSanity = 1;
 
-	CameraFogFar = ReadFloat(f);
-	StoredCameraFogFar = ReadFloat(f);
-	if (bbEq(CameraFogFar, 0.0f)) {
-		CameraFogFar = 6.0f;
-	}
-	I_427->Using = ReadByte(f);
-	I_427->Timer = ReadFloat(f);
+	loadMisc(f, version);
+	CloseFile(f.file);
 
-	if (version == "1.3.10") {
-		I_Zone->Transition[0] = ReadByte(f);
-		I_Zone->Transition[1] = ReadByte(f);
-		I_Zone->HasCustomForest = ReadByte(f);
-		I_Zone->HasCustomMT = ReadByte(f);
-	}
-
-	Wearing714 = ReadByte(f);
-	CloseFile(f);
-
-	if (Collider != 0) {
-		if (PlayerRoom != nullptr) {
-			ShowEntity(PlayerRoom->obj);
-		}
-		ShowEntity(Collider);
-		TeleportEntity(Collider, EntityX(Collider), EntityY(Collider) + 0.5f, EntityZ(Collider), 0.3f, 1);
-		if (PlayerRoom != nullptr) {
-			HideEntity(PlayerRoom->obj);
-		}
-	}
+	teleportPlayer();
 
 	UpdateDoorsTimer = 0.0f;
 
@@ -1634,6 +1537,7 @@ void LoadGameQuick(std::string file) {
 	CameraFogMode(Camera, 1);
 	HideDistance = 15.0f;
 
+	loadSidecar(file, game().mods, game().reg);
 	dumpWorld("quick load");
 	CatchErrors("LoadGameQuick");
 }
