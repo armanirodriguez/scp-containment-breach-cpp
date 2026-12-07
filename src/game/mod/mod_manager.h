@@ -94,3 +94,49 @@ struct ModSaveHooks {
 	std::function<ModValues()> onSave;
 	std::function<void(const ModValues &)> onLoad;
 };
+
+// The sections of an INI text as GetINIString reads them (the rules of the merge above; data_merge.cpp): the first
+// section of each name, in the order of the text, with the first line of each key. Names and keys are in lower
+// case, and a value is the trimmed text after the first =, as GetINIString returns it. Lines before the first
+// section and lines without = are left out.
+struct IniSection {
+	std::string name;
+	std::vector<std::pair<std::string, std::string>> keys; // key and value, in the order of their lines
+};
+[[nodiscard]] std::vector<IniSection> iniSections(std::string_view text);
+
+// The data content of mods (docs/ARCHITECTURE.md 15.5, mod/mod_data.cpp): keys that only mods give, read from the
+// merged data files (15.4) and only while a mod is active. The base game's files have none of them.
+//
+// Room fill entries, keys in a room's section of Data/rooms.ini, <n> being one or more digits:
+//   item<n> = name|tempname|x|y|z                        an item, by the name and tempname of its template
+//   door<n> = x|y|z|angle[|open[|big[|keycard[|code]]]]  a door: open 0 or 1, big 0 to 3, keycard and code as
+//                                                         CreateDoor takes them; 0 and "" where left out
+//   npc<n> = kind|x|y|z                                   an NPC, by the key of its type ("classd", "guard")
+// Fields are trimmed. x, y, z and angle are finite decimal floats, the others decimal ints. x, y and z are room
+// units, the units of the room's mesh that the fill code multiplies by RoomScale. A room's entries run in the order
+// of their lines:
+// - FillRoom creates the items and doors after the room's fill hook and before the shared tail, where the fill code
+//   places them: at the room's position, parented to the room, which turns them with it.
+// - The NPCs come once the rooms of a new map are turned, because they are not parented to their room: at the end
+//   of InitEvents for a generated map, at the end of LoadMap for a custom one. A loaded save brings back the NPCs
+//   it holds, so they do not come again.
+// An entry whose item template or NPC type does not exist is skipped, with a log line in the console.
+struct RoomFillEntry {
+	enum class Kind { Item,
+		Door,
+		Npc };
+	Kind kind = Kind::Item;
+	std::string key; // "item1": for the log
+	std::string name, tempname; // item: the template's name and tempname; npc: the type's key, in lower case
+	float x = 0.0f, y = 0.0f, z = 0.0f, angle = 0.0f;
+	int open = 0, big = 0, keycard = 0;
+	std::string code;
+};
+using RoomFill = std::map<std::string, std::vector<RoomFillEntry>, std::less<>>; // by room template name
+// The entries of an INI text. A malformed one is left out, with a log line.
+[[nodiscard]] RoomFill parseRoomFill(std::string_view ini, std::vector<std::string> &log);
+// Creates the items and doors of r's entries. Without active mods it does nothing.
+void fillRoomFromData(const bbRef<Room> &r, Game &g);
+// Creates the NPCs of the entries of every room. Without active mods it does nothing.
+void spawnRoomNpcs(Game &g);

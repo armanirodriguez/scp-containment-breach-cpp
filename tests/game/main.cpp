@@ -15,6 +15,7 @@ void testNpcTypes(); // npc_types_test.cpp
 void testSaveIo(); // save_io_test.cpp
 void testDataMerge(); // data_merge_test.cpp
 void testSidecar(); // sidecar_test.cpp
+void testModData(); // mod_data_test.cpp
 void testModManager(); // mod_manager_test.cpp
 
 static int failures = 0;
@@ -36,6 +37,7 @@ int main() {
 	testSaveIo();
 	testDataMerge();
 	testSidecar();
+	testModData();
 	testModManager();
 
 	if (failures != 0) {

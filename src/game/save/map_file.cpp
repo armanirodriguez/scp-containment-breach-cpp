@@ -427,6 +427,7 @@ void LoadMap(std::string file) {
 		}
 	}
 
+	spawnRoomNpcs(game()); // the NPCs that mods put in rooms (Data/rooms.ini), now that every room is turned
 	dumpWorld("LoadMap");
 	CatchErrors("LoadMap");
 }

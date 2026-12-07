@@ -59,10 +59,11 @@ bbRef<Event> CreateEvent(std::string eventname, std::string roomname, int id, fl
 }
 
 // Places the events of a new game on a generated map (docs/ARCHITECTURE.md 7.5): the base game's rules, then
-// those of mods.
+// those of mods. Then come the NPCs that mods put in rooms (Data/rooms.ini), now that every room is turned.
 void InitEvents() {
 	content::baseSpawnRules();
 	// the spawn rules of mods (Data/events.ini, docs/ARCHITECTURE.md 15.5) will run here
+	spawnRoomNpcs(game());
 }
 
 void RemoveEvent(bbRef<Event> e) {

@@ -1,6 +1,7 @@
 // Merged data files (docs/ARCHITECTURE.md 15.4; mod_manager.h has the rules).
 #include "game.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -159,6 +160,24 @@ std::string mergeIni(std::string_view base, const std::vector<std::pair<std::str
 	Merge merge(base);
 	for (const auto &[label, text] : mods) apply(merge, label, text, log);
 	return merge.text();
+}
+
+std::vector<IniSection> iniSections(std::string_view text) {
+	std::vector<IniSection> sections;
+	IniSection *section = nullptr; // where the lines go; nullptr before the first section and in a later one of a name
+	for (const auto &l : splitLines(text)) { // auto: out here, Line also names the Blitz command
+		if (isSection(l.text)) {
+			const std::string name = sectionName(l.text);
+			const bool seen = std::ranges::any_of(sections, [&](const IniSection &s) { return s.name == name; });
+			section = seen ? nullptr : &sections.emplace_back(IniSection{name, {}});
+			continue;
+		}
+		const std::string key = keyOf(l.text);
+		if (section == nullptr || key.empty() || std::ranges::any_of(section->keys, [&](const auto &k) { return k.first == key; }))
+			continue;
+		section->keys.emplace_back(key, Trim(l.text.substr(l.text.find('=') + 1)));
+	}
+	return sections;
 }
 
 bool mergeDataFiles(const std::string &root, const ModList &mods,
