@@ -47,7 +47,9 @@ GOLDEN = os.path.join(OUT, 'golden')
 FPS = 60   # gxRuntime::DET_HZ
 # The scenarios that do not run --exe without mods: name -> (their exe, a file beside --exe; the mod folders, relative
 # to the repository, that are copied into the mods/ of the run directory, where the game looks for mods).
-SETUP = {}
+SETUP = {
+    'mods_example': ('scpcb_example.exe', ('tests/data/mods/example',)),   # M40
+}
 
 
 def scenario_names(wanted):

@@ -968,8 +968,36 @@ def save_roundtrip():
     s.save()
 
 
+# ---------------------------------------------------------------- mods_example
+def mods_example():
+    # M40: the example mod, tests/data/mods/example. tools/regress.py runs this scenario with scpcb_example.exe (the
+    # game with the mod's code) and the mod copied into mods/ (SETUP). On seed path1, godmode and notarget on: the
+    # commands mods, help mods, help example_hello and example_hello; room2scps, with the note, the open door and the
+    # janitor of the mod's fill entries, where the mod's event example_lab shows its message and gives the achievement
+    # example_visitor; the janitor spawned by its console name; the Example Note through SCP-914 on 1:1, which the
+    # mod's recipe turns into a Level 1 Key Card (the 914 moves as in items_914). Save & Quit writes save.txt and the
+    # sidecar mods.ini; the save is loaded from the menu's list.
+    s = S('mods_example')
+    s.menu()
+    s.new_game(name='example')
+    s.con('godmode on', 'notarget on', 'mods', 'help mods', 'help example_hello', 'example_hello',
+          'example_hello Dr. Example')
+    s.log('C commands')
+    s.con('teleport room2scps').add('wait 3000').log('R room2scps').shot('room2scps')
+    s.con('spawn janitor').add('wait 1500').log('N janitor spawned')
+    s.con('teleport 914').add('wait 1000')
+    s.look(right=-15)
+    s.con('tele 50.78 0.3 117.5', 'spawnitem Example Note', 'tele 48 0.3 119.2', 'seteventstate 830 keep keep')
+    s.add('wait 1000').log('refined on 1:1')
+    s.con('tele 45.16 0.3 118.6').add('wait 500').look(down=38).add('wait 500').shot('output')
+    s.pause().click(659, 529).add('wait 900').click(659, 299).add('wait 2000').log('S saved and quit')
+    s.click(252, 295, 10).shot('loadlist').click(359, 303, 2)     # LOAD GAME, the save
+    s.loaded('L loaded from the menu').add('wait 2000')
+    s.save()
+
+
 if __name__ == '__main__':
     for make in (menus, intro, play, mapgen, seeds, extras, console, items_use, items_420s, items_combine, items_wear,
                  items_914_rough, items_914_fine, npc_spawn, npc_quickload, events_small, events_mid,
-                 events_pocket_gates, events_quickload, save_roundtrip):
+                 events_pocket_gates, events_quickload, save_roundtrip, mods_example):
         make()
