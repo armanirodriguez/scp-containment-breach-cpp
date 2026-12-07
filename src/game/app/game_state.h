@@ -640,6 +640,7 @@ struct Registries {
 	core::Registry<AchievementDef> achievements; // key "s<index>" for the base achievements
 	core::Registry<ConsoleCommand> console; // key = lower-case command name; the other names through alias()
 	core::Registry<ItemKind> itemKinds; // key = tempname; a branch of several tempnames has an entry for each
+	core::OrderedRules<CombineRule> combine; // dragging one item onto another in the inventory; first match wins
 };
 
 struct Game {

@@ -10,4 +10,6 @@ void content::registerItems(Registries &reg) {
 	registerItemsRadio(reg);
 	registerItemsNavigator(reg);
 	registerItemsScp(reg);
+	registerItemsInventory(reg);
+	registerItemsCombine(reg);
 }

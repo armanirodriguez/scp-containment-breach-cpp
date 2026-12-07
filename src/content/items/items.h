@@ -1,9 +1,10 @@
 #pragma once
 
-// The item kinds of the base game (docs/ARCHITECTURE.md 7.7), keyed by tempname. game.h includes this header in
-// front of app/game_state.h, because Registries holds the item kind registry by value. The use handlers and their
-// registration are in content/items/use_*.cpp, one file per group of items; content/items/register.cpp has
-// content::registerItems.
+// The item kinds of the base game (docs/ARCHITECTURE.md 7.7), keyed by tempname, and the rules for combining two
+// items. game.h includes this header in front of app/game_state.h, because Registries holds the item kind registry
+// and the combining rules by value. The use handlers and their registration are in content/items/use_*.cpp, one
+// file per group of items; the worn checks and the pick, drop and remove handlers in content/items/inventory.cpp;
+// the combining rules in content/items/combine.cpp; content/items/register.cpp has content::registerItems.
 #include <functional>
 
 struct Game;
@@ -43,11 +44,44 @@ enum class UseResult {
 	EndHud
 };
 
+// The locals of PickItem that the pick handlers use, bound by reference, as HudScratch. extract.py writes the
+// members.
+struct PickScratch {};
+
+// What a pick handler tells PickItem. Next: PickItem goes on after its tempname chain and puts the item into the
+// free slot, as after any branch. Leave: PickItem leaves its slot loop without taking the item and still runs its
+// closing CatchErrors, as the "break;" of the "veryfinevest" branch did. EndPick: PickItem returns at once, as the
+// "return;" of the "1123" branch and of the refused hazmat suit and vest did.
+enum class PickResult {
+	Next,
+	Leave,
+	EndPick
+};
+
 // An entry of the item kind registry. DrawGUI calls use every frame while an item of that tempname is selected,
 // where its selected-item chain stood; a tempname without an entry or without use takes the final else of that
-// chain, which stays in DrawGUI. A branch of several tempnames has one entry for each.
+// chain, which stays in DrawGUI. A branch of several tempnames has one entry for each. The other members stand
+// where the other tempname chains stood: DrawGUI draws a frame around an item of the open inventory if isWorn says
+// so; PickItem calls onPick when the item is about to go into a free slot; DropItem calls onDrop at its end;
+// RemoveItem calls onRemove when the removed item is the selected one. A tempname without that member does
+// nothing there, as a tempname that no branch named.
 struct ItemKind {
 	std::function<UseResult(core::Ref<Item> &item, Game &g, HudScratch &s)> use;
+	std::function<bool(const core::Ref<Item> &item, const Game &g)> isWorn;
+	std::function<PickResult(core::Ref<Item> &item, Game &g, PickScratch &s)> onPick;
+	std::function<void(core::Ref<Item> &item, Game &g)> onDrop, onRemove;
+};
+
+// The locals of DrawGUI that the combining rules use, bound by reference, as HudScratch (a struct of its own: the
+// HudScratch object stands in another block of DrawGUI). extract.py writes the members.
+struct CombineScratch {};
+
+// A rule for dragging the held item (SelectedItem) onto the target (the item in the slot it is dropped on) in the
+// inventory. DrawGUI applies the first rule that matches, where its combining chain stood; when none matches, it
+// says "You cannot combine these two items.", as the final else of that chain did.
+struct CombineRule {
+	std::function<bool(const core::Ref<Item> &held, const core::Ref<Item> &target)> matches;
+	std::function<UseResult(core::Ref<Item> &held, core::Ref<Item> &target, Game &g, CombineScratch &s)> apply;
 };
 
 namespace content {
@@ -59,5 +93,7 @@ void registerItemsDocuments(Registries &reg); // content/items/use_documents.cpp
 void registerItemsRadio(Registries &reg); // content/items/use_radio.cpp
 void registerItemsNavigator(Registries &reg); // content/items/use_navigator.cpp
 void registerItemsScp(Registries &reg); // content/items/use_scp.cpp
+void registerItemsInventory(Registries &reg); // content/items/inventory.cpp
+void registerItemsCombine(Registries &reg); // content/items/combine.cpp
 
 } // namespace content

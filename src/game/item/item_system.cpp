@@ -77,6 +77,7 @@ bbRef<Item> CreateItem(std::string name, std::string tempname, float x, float y,
 }
 
 void RemoveItem(bbRef<Item> i) {
+	Game &g = game(); // what the remove handlers receive
 	CatchErrors("Uncaught (RemoveItem)");
 	int n = 0;
 	FreeEntity(i->model);
@@ -267,6 +268,7 @@ void UpdateItems() {
 }
 
 void PickItem(bbRef<Item> item) {
+	Game &g = game(); // what the pick handlers receive
 	bbRef<Event> e;
 	int z = 0;
 	int n = 0;
@@ -414,6 +416,7 @@ void PickItem(bbRef<Item> item) {
 }
 
 void DropItem(bbRef<Item> item, int playdropsound) {
+	Game &g = game(); // what the drop handlers receive
 	int z = 0;
 	if (WearingHazmat > 0) {
 		Msg = "You cannot drop any items while wearing a hazmat suit.";
