@@ -1,0 +1,69 @@
+# The handle kinds of the typed engine facade src/game/eng/api.h, which tools/genapi.py generates from
+# engine/api/builtins.txt and this file (docs/ARCHITECTURE.md 8). A kind is a type of src/game/eng/handles.h.
+#   param NAME KIND        an int parameter of that name holds a handle of that kind, in every command
+#   result COMMAND KIND    the command returns a handle of that kind
+# A command gets a wrapper when it has a handle parameter or a handle result.
+
+param entity Entity
+param parent Entity
+param target Entity
+param src_entity Entity
+param dest_entity Entity
+param source_entity Entity
+param destination_entity Entity
+param mesh Entity
+param source_mesh Entity
+param dest_mesh Entity
+param mesh_a Entity
+param mesh_b Entity
+param sprite Entity
+param camera Camera
+param light Light
+param texture Texture
+param brush Brush
+param surface Surface
+param image Image
+param image1 Image
+param image2 Image
+param font Font
+param sound Sound
+param channel Channel
+param bank Bank
+param src_bank Bank
+param dest_bank Bank
+param stream File
+param file_stream File
+param file File
+
+result CameraPick Entity
+result CopyEntity Entity
+result CopyImage Image
+result CopyMesh Entity
+result CreateBank Bank
+result CreateBrush Brush
+result CreateCamera Camera
+result CreateCone Entity
+result CreateCube Entity
+result CreateCylinder Entity
+result CreateImage Image
+result CreateLight Light
+result CreateMesh Entity
+result CreatePivot Entity
+result CreatePlane Entity
+result CreateSphere Entity
+result CreateSprite Entity
+result CreateSurface Surface
+result CreateTexture Texture
+result EntityPick Entity
+result LinePick Entity
+result LoadAnimImage Image
+result LoadAnimMesh Entity
+result LoadAnimTexture Texture
+result LoadBrush Brush
+result LoadFont Font
+result LoadImage Image
+result LoadMesh Entity
+result LoadSound Sound
+result LoadSprite Entity
+result LoadTexture Texture
+result PlaySound Channel

@@ -6,7 +6,9 @@
 // are only included through this file, in an order that keeps every declaration in front of its first use
 // and every Type complete, or only declared, at the same places as before the split (the tokdiff proof of
 // M07 rests on that):
-// - core/blitz.h (the engine and the warning settings) and core/forward.h (every Type, declared) come first.
+// - core/blitz.h (the engine and the warning settings) and core/forward.h (every Type, declared) come first,
+//   with the typed engine facade between them (eng/handles.h, eng/api.h and eng/scoped.h since M42), so that
+//   members of Game and fields of the Types can have handle types.
 // - core/registry.h and the headers of the definitions that struct Registries holds (ui/achievements.h since
 //   M16) come before app/game_state.h, because Game holds the registries by value. mod/mod_manager.h (since
 //   M36) comes there too, because Game holds a ModList by value. The headers of src/content that define what a
@@ -25,6 +27,9 @@
 #define GAME_H
 
 #include "core/blitz.h"
+#include "eng/handles.h"
+#include "eng/api.h"
+#include "eng/scoped.h"
 #include "core/forward.h"
 #include "core/registry.h"
 #include "ui/achievements.h"

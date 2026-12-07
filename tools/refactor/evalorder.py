@@ -52,6 +52,9 @@ or of an engine function. A unit reads and writes
             only by Flip and Delay, so two MilliSecs() in one statement do not meet.
 A game function has the effects of its body and of everything it calls (closure over the call graph by
 name; overloads and file-local functions of one name are merged).
+The typed engine facade (src/game/eng/api.h, M42) is the engine: each of its wrappers passes its arguments to
+the command of its name and does nothing else. So its functions are not game functions, and a call of a
+command is a call of that command whether it is written Name(...), which may pick the wrapper, or eng::Name(...).
 A mention of an alias is found as mentions() finds it: not a member access (.name, ->name) and not in the
 scope of a parameter or local of that name. Recognised as such a declaration: a parameter; a plain
 block-scope declaration, as tokdiff._declares knows it; "T *n" and "T &n" at the start of a statement; a
@@ -72,7 +75,8 @@ WHAT IT DOES NOT COVER.
     their bodies are part of their statement. The fourth, carried in UnwearMissingItems
     (item/item_system.cpp), is stored and called seven times, and those calls are not units: it only
     reads, and each call is the last operand of an "&&" chain. Hooks and registries (M15 on) call through
-    std::function: check by hand what such a call can do.
+    std::function: check by hand what such a call can do. Nor are constructors and destructors, such as
+    those of eng::ScopedPivot (eng/scoped.h), which create and free a pivot.
   - A lambda body is known by a "{" directly behind the "]" or the ")" of the lambda's head, as in
     tools/lint.py. With "mutable", "noexcept" or a return type in between, the body is cut off from its
     statement. src/ has no such lambda.
@@ -103,6 +107,7 @@ import lint  # noqa: E402
 import tokdiff as td  # noqa: E402
 
 ALIASES = os.path.join('src', 'game', 'app', 'legacy_globals.h')
+FACADE = 'game/eng/api.h'                      # the typed engine facade, as tokdiff names the file below src
 ASSIGN = {'=', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '<<=', '>>='}
 HEADS = {'for', 'if', 'while', 'switch'}
 PURE = set('''ACos ASin ATan ATan2 Cos Sin Tan Sqr Exp Log Log10 Floor Ceil Asc Chr Left Right Mid Len Lower Upper
@@ -363,7 +368,7 @@ def scan(root, names, src=None):
     tree = td.Tree(td.Report(), files, 'src')
     funcs = defaultdict(list)
     for c, _ in td._flat(tree.chunks):
-        if c.kind == 'function':
+        if c.kind == 'function' and c.file != FACADE:
             funcs[c.name.split('::')[-1]].append(c)
     engine = engine_names(root)
     has_field = defaultdict(set)                    # field name -> the Types that have a member of that name
@@ -423,6 +428,9 @@ def scan(root, names, src=None):
                     own[name].add(delete_fx(toks, i))
                 elif nx == '<' and t.text in engine:            # bbNew<T>(), bbFirst<T>()
                     what[id(t)] = ('e', t.text, False)
+                    own[name].add(engine[t.text])
+                elif nx == '(' and p == '::' and toks[i - 2].text == 'eng' and t.text in engine:
+                    what[id(t)] = ('e', t.text, False)          # eng::CreatePivot(): the command
                     own[name].add(engine[t.text])
                 elif nx == '(' and p != '::' and t.text not in NOCALL:
                     if t.text in funcs:
@@ -534,6 +542,7 @@ void h11() { int a = rnd() + rnd(); }
 void h12() { int a = X + [&] { return bump(); }(); }
 void h13() { while ([&] { return X + bump(); }()) {} }
 void h14(int s) { int a = GetSurfaceBrush(s) + GetBrushTexture(s); }
+void h15() { int a = eng::EntityX(X) + mk(); }
 void n1() { int a = bump(); X = bump(); X += bump(); }
 void n2() { int a = pure(X) + pure(Y); }
 void n3() { int a = pure(bump()) + Y; }
@@ -548,7 +557,7 @@ void n9() { A(pure(X)) = bump(); }
 
 def selftest(root):
     """The rules of mentions() and is_write(), then planted statements of each kind in a one-file tree:
-    exactly h1..h14 must be hits."""
+    exactly h1..h15 must be hits."""
     def run(src, name='G'):
         c = next(c for c in td.chunk(td.code(td.lex(src.encode(), 't')[0]), 't') if c.kind == 'function')
         free, hid = mentions(c, name)
@@ -573,7 +582,7 @@ def selftest(root):
         with open(os.path.join(tmp, 't.cpp'), 'w') as f:
             f.write(SELFTEST)
         hits = scan(root, {'X', 'Y', 'A', 'R'}, tmp)[0]
-    assert {h[1] for h in hits} == {'h%d' % k for k in range(1, 15)}, sorted({h[1] for h in hits})
+    assert {h[1] for h in hits} == {'h%d' % k for k in range(1, 16)}, sorted({h[1] for h in hits})
 
 
 def alias_names(root):
