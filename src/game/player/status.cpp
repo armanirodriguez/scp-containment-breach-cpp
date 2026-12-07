@@ -99,18 +99,16 @@ void Use427() {
 }
 
 void UpdateInfect() {
-	bbRef<Event> e;
 	int tex = 0;
 	bbRef<Decal> de;
 	bbRef<Particle> p;
 	float temp = 0.0f;
 	int i = 0;
-	bbRef<Room> r;
 
 	int teleportForInfect = 1;
 
 	if (PlayerRoom->roomTemplate->Name == "room860") {
-		for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+		for (core::Ref<Event> e : core::each<Event>()) {
 			if (e->EventName == "room860") {
 				if (bbEq(e->EventState, 1.0f)) {
 					teleportForInfect = 0;
@@ -164,7 +162,7 @@ void UpdateInfect() {
 				UnableToMove = 1;
 				if (Infect >= 92.7f && temp < 92.7f) {
 					if (teleportForInfect) {
-						for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+						for (core::Ref<Room> r : core::each<Room>()) {
 							if (r->roomTemplate->Name == "008") {
 								PositionEntity(Collider, EntityX(r->Objects[7], 1), EntityY(r->Objects[7], 1), EntityZ(r->Objects[7], 1), 1);
 								ResetEntity(Collider);

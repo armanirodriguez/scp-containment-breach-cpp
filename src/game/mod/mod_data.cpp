@@ -59,7 +59,7 @@ bool numbered(const std::string &key, std::string_view prefix) {
 
 // As CreateItem finds the template.
 bool hasItemTemplate(const std::string &name, const std::string &tempname) {
-	for (bbRef<ItemTemplate> it = bbFirst<ItemTemplate>(); it != nullptr; it = bbAfter(it))
+	for (core::Ref<ItemTemplate> it : core::each<ItemTemplate>())
 		if (Lower(it->name) == Lower(name) && Lower(it->tempname) == Lower(tempname)) return true;
 	return false;
 }
@@ -99,7 +99,7 @@ core::Ref<Item> refineFromData(const ModRecipe914 &r, core::Ref<Item> &item, con
 }
 
 bool hasRoomTemplate(const std::string &name) {
-	for (bbRef<RoomTemplate> rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt))
+	for (core::Ref<RoomTemplate> rt : core::each<RoomTemplate>())
 		if (rt->Name == name) return true;
 	return false;
 }
@@ -192,7 +192,7 @@ void fillRoomFromData(const bbRef<Room> &r, Game &g) {
 void spawnRoomNpcs(Game &g) {
 	if (g.mods.active.empty()) return;
 	const RoomFill &fill = roomFill(g);
-	for (bbRef<Room> r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		const auto entries = fill.find(r->roomTemplate->Name);
 		if (entries == fill.end()) continue;
 		for (const RoomFillEntry &e : entries->second) {

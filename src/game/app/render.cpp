@@ -29,7 +29,6 @@ int ResizeImage2(int image, int width, int height) {
 
 void RenderWorld2() {
 	int i = 0, temp = 0, temp2 = 0, k = 0, l = 0;
-	bbRef<Npc> np;
 	float dist = 0.0f, yawvalue = 0.0f, xvalue = 0.0f, pitchvalue = 0.0f, yvalue = 0.0f;
 	CameraProjMode(ark_blur_cam, 0);
 	CameraProjMode(Camera, 1);
@@ -89,7 +88,7 @@ void RenderWorld2() {
 			NVTimer -= FPSfactor;
 
 			if (NVTimer <= 0.0f) {
-				for (np = bbFirst<Npc>(); np != nullptr; np = bbAfter(np)) {
+				for (core::Ref<Npc> np : core::each<Npc>()) {
 					np->NVX = EntityX(np->Collider, 1);
 					np->NVY = EntityY(np->Collider, 1);
 					np->NVZ = EntityZ(np->Collider, 1);
@@ -119,7 +118,7 @@ void RenderWorld2() {
 
 			Color(255, 255, 255); // *(NVTimer/600.0)
 
-			for (np = bbFirst<Npc>(); np != nullptr; np = bbAfter(np)) {
+			for (core::Ref<Npc> np : core::each<Npc>()) {
 				if (np->NVName != "" && !np->HideFromNVG) { // don't waste your time if the string is empty
 					PositionEntity(temp2, np->NVX, np->NVY, np->NVZ);
 					dist = EntityDistance(temp2, Collider);

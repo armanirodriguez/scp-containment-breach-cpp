@@ -20,9 +20,8 @@ std::string ReadINILine(bbRef<INIFile> file) {
 }
 
 std::string UpdateINIFile(const std::string &filename) {
-	bbRef<INIFile> k;
 	bbRef<INIFile> file = nullptr;
-	for (k = bbFirst<INIFile>(); k != nullptr; k = bbAfter(k)) {
+	for (core::Ref<INIFile> k : core::each<INIFile>()) {
 		if (k->name == Lower(filename)) {
 			file = k;
 		}
@@ -47,11 +46,10 @@ std::string UpdateINIFile(const std::string &filename) {
 }
 
 std::string GetINIString(std::string file, std::string section, std::string parameter, std::string defaultvalue) {
-	bbRef<INIFile> k;
 	std::string TemporaryString = "";
 
 	bbRef<INIFile> lfile = nullptr;
-	for (k = bbFirst<INIFile>(); k != nullptr; k = bbAfter(k)) {
+	for (core::Ref<INIFile> k : core::each<INIFile>()) {
 		if (k->name == Lower(file)) {
 			lfile = k;
 		}

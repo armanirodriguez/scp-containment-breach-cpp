@@ -1,24 +1,8 @@
 #include "game.h"
 
 void resetSession(int playbuttonsfx) {
-	bbRef<Prop> pr;
-	bbRef<Decal> de;
-	bbRef<Npc> n;
-	bbRef<SecurityCam> sc;
-	bbRef<Emitter> em;
-	bbRef<Particle> p;
-	bbRef<RoomTemplate> rt;
 	CatchErrors("Uncaught (NullGame)");
 	int i = 0, x = 0, y = 0, lvl = 0;
-	bbRef<ItemTemplate> itt;
-	bbRef<Screen> s;
-	bbRef<LightTemplate> lt;
-	bbRef<Door> d;
-	bbRef<Material> m_;
-	bbRef<WayPoint> wp;
-	bbRef<TempWayPoint> twp;
-	bbRef<Room> r;
-	bbRef<Item> it;
 
 	KillSounds();
 	if (playbuttonsfx) PlaySound_Strict(ButtonSFX);
@@ -57,7 +41,7 @@ void resetSession(int playbuttonsfx) {
 		}
 	}
 
-	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (core::Ref<ItemTemplate> itt : core::each<ItemTemplate>()) {
 		itt->found = 0;
 	}
 
@@ -120,7 +104,7 @@ void resetSession(int playbuttonsfx) {
 		MTFroomState[i] = 0;
 	}
 
-	for (s = bbFirst<Screen>(); s != nullptr; s = bbAfter(s)) {
+	for (core::Ref<Screen> s : core::each<Screen>()) {
 		if (s->img != 0) {
 			FreeImage(s->img);
 			s->img = 0;
@@ -174,49 +158,49 @@ void resetSession(int playbuttonsfx) {
 
 	ClosestButton = 0;
 
-	for (d = bbFirst<Door>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Door> d : core::each<Door>()) {
 		bbDelete(d);
 	}
 
 	// ClearWorld
 
-	for (lt = bbFirst<LightTemplate>(); lt != nullptr; lt = bbAfter(lt)) {
+	for (core::Ref<LightTemplate> lt : core::each<LightTemplate>()) {
 		bbDelete(lt);
 	}
 
-	for (m_ = bbFirst<Material>(); m_ != nullptr; m_ = bbAfter(m_)) {
+	for (core::Ref<Material> m_ : core::each<Material>()) {
 		bbDelete(m_);
 	}
 
-	for (wp = bbFirst<WayPoint>(); wp != nullptr; wp = bbAfter(wp)) {
+	for (core::Ref<WayPoint> wp : core::each<WayPoint>()) {
 		bbDelete(wp);
 	}
 
-	for (twp = bbFirst<TempWayPoint>(); twp != nullptr; twp = bbAfter(twp)) {
+	for (core::Ref<TempWayPoint> twp : core::each<TempWayPoint>()) {
 		bbDelete(twp);
 	}
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		bbDelete(r);
 	}
 
-	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (core::Ref<ItemTemplate> itt : core::each<ItemTemplate>()) {
 		bbDelete(itt);
 	}
 
-	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<Item> it : core::each<Item>()) {
 		bbDelete(it);
 	}
 
-	for (pr = bbFirst<Prop>(); pr != nullptr; pr = bbAfter(pr)) {
+	for (core::Ref<Prop> pr : core::each<Prop>()) {
 		bbDelete(pr);
 	}
 
-	for (de = bbFirst<Decal>(); de != nullptr; de = bbAfter(de)) {
+	for (core::Ref<Decal> de : core::each<Decal>()) {
 		bbDelete(de);
 	}
 
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		bbDelete(n);
 	}
 	Curr173 = nullptr;
@@ -228,26 +212,25 @@ void resetSession(int playbuttonsfx) {
 	ForestNPC = 0;
 	ForestNPCTex = 0;
 
-	bbRef<Event> e;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		if (e->Sound != 0) FreeSound_Strict(e->Sound);
 		if (e->Sound2 != 0) FreeSound_Strict(e->Sound2);
 		bbDelete(e);
 	}
 
-	for (sc = bbFirst<SecurityCam>(); sc != nullptr; sc = bbAfter(sc)) {
+	for (core::Ref<SecurityCam> sc : core::each<SecurityCam>()) {
 		bbDelete(sc);
 	}
 
-	for (em = bbFirst<Emitter>(); em != nullptr; em = bbAfter(em)) {
+	for (core::Ref<Emitter> em : core::each<Emitter>()) {
 		bbDelete(em);
 	}
 
-	for (p = bbFirst<Particle>(); p != nullptr; p = bbAfter(p)) {
+	for (core::Ref<Particle> p : core::each<Particle>()) {
 		bbDelete(p);
 	}
 
-	for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
+	for (core::Ref<RoomTemplate> rt : core::each<RoomTemplate>()) {
 		rt->obj = 0;
 	}
 
