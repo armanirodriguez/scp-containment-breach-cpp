@@ -514,6 +514,78 @@ def console():
     s.save()
 
 
+# ---------------------------------------------------------------- items_use
+# Rounds of (room to teleport to first or None, items to spawn by tempname or name, slots to use, slots to drop
+# afterwards). An item goes into the first free slot when it is picked up, and the order of the picks is not the
+# order of the list, so a round uses every slot its items can be in. Consumables leave their slot; picking up a
+# vest or hazmat suit selects it at once, and the next Escape drops it again. "ReVision Eyedrops" is the name of
+# a template with tempname "eyedrops" ("eyedrops" is the name of another one). The last round holds what changes
+# the player at random (the strange bottle's pocket dimension or bleeding, the syringe's triple speed).
+ITEM_ROUNDS = [
+    (None, ['scp500', 'ReVision Eyedrops', 'supereyedrops', 'syringe'], range(2, 6), ()),
+    ('room4info', ['finesyringe', 'pill', 'scp500death', 'hazmatsuit'], range(2, 6), ()),
+    ('room2scps2', ['420', 'key1', 'scp513', 'firstaid'], range(2, 6), ()),
+    ('room2elevator', ['scp714', 'nav', 'badge', 'key'], range(2, 9), range(2, 6)),
+    ('room2doors', ['oldpaper', 'coin', 'vest', 'veryfinesyringe', 'veryfinefirstaid'], [2, 3, 4, 5, 9], ()),
+]
+
+
+def items_use():
+    # M29: the branches of DrawGUI's selected-item chain (ui/hud.cpp) that no other scenario reaches, on seed
+    # path1: each item is spawned, picked up and selected from the inventory with a double click. One tempname of
+    # each branch, as far as about 90 s allow; the other tempnames are proven by token identity. "1123" is never
+    # picked up (PickItem returns first), so neither its branch nor its early return is reached; nor is the early
+    # return of "scp1499", which needs a hazmat suit on, and with one on no item can be selected. "420s" is left
+    # out: it kills even in godmode, and the random items of the last round make another round after them
+    # unreliable.
+    s = S('items_use')
+    s.menu()
+    s.new_game(name='items')
+    s.con('debughud on', 'godmode on', 'notarget on')
+
+    def at(slot):
+        return 430 + 105 * (slot % 5), 325 if slot < 5 else 465
+
+    def reset():
+        # Escape twice: the pause menu closes the inventory whatever its state (and drops a vest or hazmat suit
+        # that is being put on); the cursor goes back to the middle while the menu is open, so it turns nothing
+        s.add('key 1 tap', 'frames 3', 'mousemove 640 360', 'frames 3', 'key 1 tap', 'frames 3')
+        s.mx, s.my = 640, 360
+
+    for room, items, use, drop in ITEM_ROUNDS:
+        if room:
+            s.con('teleport ' + room).add('wait 500')
+        s.con(*['spawnitem ' + t for t in items])
+        # the items fall on the player: step back, crouch (the items must be within 1.2 of the camera), look down,
+        # pick up; step forward for those left behind
+        s.hold(31, 800)
+        s.add('key 29 tap', 'wait 300')
+        s.look(down=60)
+        for n in range(len(items) + 2):
+            if n == len(items):
+                s.hold(17, 400, 300)
+            s.add('frames 20', 'mouse 1 click', 'frames 4')
+        s.look(down=-60).log('picked ' + ', '.join(items))
+        # a click within 800 ms of the one before is a double click, which selects the item and closes the
+        # inventory; the right click puts a document or a first aid kit away again
+        for slot in use:
+            x, y = at(slot)
+            reset()
+            s.add('key 15 tap', 'frames 5', f'mousemove {x} {y}', 'frames 3', 'mouse 1 click', 'frames 12',
+                  'mouse 2 click', 'frames 5')
+            s.log(f'used slot {slot}')
+        # dragging an item out of the inventory drops it, unless the click is a double click
+        for slot in drop:
+            x, y = at(slot)
+            reset()
+            s.add('wait 800', 'key 15 tap', 'frames 5', f'mousemove {x} {y}', 'frames 3', 'mouse 1 down', 'frames 3',
+                  'mousemove 640 620', 'frames 3', 'mouse 1 up', 'frames 5')
+        reset()
+        s.add('key 29 tap', 'wait 300')
+    s.add('wait 1500').log('done').shot('end')
+    s.save()
+
+
 if __name__ == '__main__':
-    for make in (menus, intro, play, mapgen, seeds, extras, console):
+    for make in (menus, intro, play, mapgen, seeds, extras, console, items_use):
         make()
