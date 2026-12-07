@@ -346,6 +346,8 @@ The rule is textual on purpose. Compiler warnings about uninitialised reads (C47
 
 Whatever stays in a scratch struct is genuine carry-over. Each such member gets a comment naming who reads it, and any that looks unintended goes to the bug track. Hook types keep a scratch parameter only where base handlers still need one after M32. Mod handlers ignore it.
 
+*Status: tools/refactor/extract.py exists since M15; its module docstring is the manual, and the ctest extract_test runs its tests. It writes the handlers as `static` functions at file level (7.2). It has moved the two chains of UpdateConsole (7.9), with ConsoleScratch in mode "refs": the locals stay declared in UpdateConsole, because their initialisers are not all literals, and the struct holds references to them. The other chains follow in M17-M31; the analysis of M32 is not written yet.*
+
 ### 7.4 NPC types
 
 ```cpp
@@ -457,16 +459,17 @@ struct Refine914 {   // returns the refined item (it2), or Null
 
 ```cpp
 struct ConsoleCommand {
-	std::vector<std::string> help;                                            // lines shown by "help <name>"
-	std::function<void(std::string_view args, Game &g, ConsoleScratch &s)> run;   // base bodies parse the input as before
+	std::function<void(Game &g, ConsoleScratch &s)> run;   // the command; base bodies parse ConsoleInput as before
+	std::function<void(Game &g)> help;                     // the page that "help <name>" prints
 };
 ```
 
 - Keys are the lower-case command names, and aliases point at the same entry.
-- UpdateConsole keeps the window, scrolling, input and history. The unknown-command branch stays its fallback.
+- UpdateConsole keeps the window, scrolling, input and history. It looks the command up and calls run; the unknown-command branch stays its fallback, also for an entry without run.
+- help is a function, not a list of lines. The help pages were a chain of their own inside the help command, and extract.py proves code that moved, not code that became data. The help command looks the name up and calls help, or prints "There is no help available for that command." The pages "1" to "3" (and "" for page 1) are entries with help only. A mod command whose help is a list of lines gets a help function that prints them (M38).
 - Help pages 1-3 stay verbatim. Mod commands are listed by `help mods`.
 
-*Status: M15, plus `help mods` in M38.*
+*Status: done in M15. src/content/console/commands.cpp has 57 run handlers under 67 names and 18 help handlers under 26 names, all moved by extract.py with the jobs in tools/refactor/jobs/M15; registerConsole registers the commands first and puts the help pages on their entries (setHelp). The plan's run parameter `args` is not there: it would capture the local of that name, which five commands use. `help mods` comes in M38.*
 
 ### 7.10 Achievements
 
@@ -739,7 +742,7 @@ Mod files are untrusted input. A parse error, an unknown key or a missing file p
 | 4 Build targets | scpcb_game, scpcb, game_tests, lint, tokdiff_test, extract_test and evalorder_test exist | M05 (done), M15 (done), M40 |
 | 5 Object model helpers | bblang, plus Ref, each, make, destroy and get in core/blitz.h (unused yet); the Types have their singular names | M13 (done), M15 (done), M41 |
 | 6 Game state | struct Game holds the former globals in 13 sub-structs (556 since M16) and the registries; Options::load and Options::save hold the start-up reads and the writes of options.ini; every use goes through an alias reference of its old name; `ModList mods` is a member | M14 (done), M34 (done), M36 (done), M35, M44-M48 |
-| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h exists; Registries in Game holds the achievements registry (M16); the item templates come from Data/items.ini (M28) | M15-M32 |
+| 7 Registries and content | chains in giant functions, with coverage hits at their heads; core/registry.h and extract.py exist; Registries in Game holds the achievements registry (M16) and the console registry, whose commands and help pages are handlers in src/content/console (M15); the item templates come from Data/items.ini (M28) | M15 (done), M17-M32 |
 | 8 Engine facade | int handles | M42-M43 |
 | 9 Frame loop | inside bbMain (app/app.cpp) | M35 |
 | 13 Saving | the translated SaveGame, LoadGame, LoadGameQuick and LoadMap, in save/ | M33, M37 |

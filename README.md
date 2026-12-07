@@ -122,6 +122,8 @@ The console command `mods` lists the active mods and the disabled ones with the 
 | `mod/` | the mod manager: `mod.ini`, `load_order.txt` and requirements |
 | `core/` | math, INI and file-name helpers, and the `_Strict` loaders of images, meshes, textures, brushes and fonts |
 
+The console commands and their help pages are in `src/content/console/commands.cpp`, one function each, registered under their names in `registerCommands` and `registerHelp`. The other content moves to `src/content` step by step (`docs/MIGRATION.md`).
+
 To add a room:
 
 1. Add its section to `Data\rooms.ini`: mesh path, shape, zone and commonness.
@@ -135,6 +137,7 @@ The code uses the Blitz command names: `LoadTexture`, `PositionEntity`, `PlaySou
 | Path | Contents |
 |---|---|
 | `src/game/` | the game |
+| `src/content/` | the game's content, registered the way a mod's would be: so far the console commands (`console/commands.cpp`) |
 | `engine/blitz3d/`, `engine/bbruntime/`, `engine/stdutil/` | Blitz3D runtime: 3D scene, loaders, collision, animation, and the command implementations |
 | `engine/gx/` | platform layer on raylib: OpenGL 3.3 renderer, 2D canvases and fonts, audio mixer, input, window, files |
 | `engine/api/` | the command API the game calls: `bbapi.h` and `glue/` are generated from `builtins.txt` by `tools/genapi.py`; also stand-ins for the FMOD and Win32 calls the game made directly, and the mod overlay (`bbpath.cpp`) |
@@ -167,7 +170,7 @@ Five more cover the game's code and open no window. The last four are Python scr
 - `game_tests`: unit tests of the game, in `tests/game/`, linked with the game's objects.
 - `lint`: `tools/lint.py`. The number of global variables in `src/` must not grow, and no statement may call `Rand` or `Rnd` twice, because C++ does not fix the order of such calls. `tools/lint_baseline.txt` holds what it tolerates. It also fails when clang-format would change a file in `src/` or `tests/game/`; where clang-format is not installed, it says so and skips that check.
 - `tokdiff_test`: the tests of `tools/refactor/tokdiff.py`, which proves that a refactoring commit only reformatted, moved or renamed code.
-- `extract_test`: the tests of `tools/refactor/extract.py`, which moves the branches of a dispatch chain (the long `if`/`switch` chains on event, room, NPC, item and command names) into handler functions and proves that each body is unchanged token for token. Its module docstring is the manual.
+- `extract_test`: the tests of `tools/refactor/extract.py`, which moves the branches of a dispatch chain (the long `if`/`switch` chains on event, room, NPC, item and command names) into handler functions and proves that each body is unchanged token for token. Its module docstring is the manual; the job files of each extraction are in `tools/refactor/jobs/<step>/`.
 - `evalorder_test`: the self-test of `tools/refactor/evalorder.py`, which finds statements whose result depends on the order in which the compiler evaluates their operands. A refactoring step that changes how variables are reached runs it first.
 
 For scripted runs of the game itself:
@@ -200,7 +203,7 @@ How it works:
 - `BB_DETERMINISTIC=1` makes a run repeatable. The clock advances 1/60 s per frame, the date and time are fixed, and sound is mixed on the main thread and not played. Nothing else may depend on the machine or the moment.
 - `BB_TRACE=<file>` writes one line per frame: the frame number and hashes of its pixels, its sound and its 2D text. With `BB_TRACE_TEXT=1` the text itself follows each line. `engine/gx/gxtrace.h` has the format.
 - `BB_DUMPWORLD=1` makes the game append the world to `worlddump.txt` after every map generation and every load: the rooms, the map grid, the events, the items and the NPCs, one per line. A changed random sequence shows there first. `src/game/world/world_dump.cpp` writes it.
-- `BB_COVERAGE=<file>` makes the game count, per kind and key, which branches of its content chains ran (events, events with the player in their room, NPC updates and creations, room fills, the selected item, SCP-914, console commands, quick-loaded events) and write the counts to that file when it ends; `src/game/core/coverage.h` has the details. Each run writes `coverage.txt` in its directory, and `check` does not compare it. `python tools\regress.py coverage` merges the files of the newest run of each scenario and lists per kind the keys that were hit, with counts, and the keys no scenario hit; the full key set is read from the chain's string literals in the source (the NPC kinds from the `NPCtype` constants).
+- `BB_COVERAGE=<file>` makes the game count, per kind and key, which branches of its content chains ran (events, events with the player in their room, NPC updates and creations, room fills, the selected item, SCP-914, console commands, quick-loaded events) and write the counts to that file when it ends; `src/game/core/coverage.h` has the details. Each run writes `coverage.txt` in its directory, and `check` does not compare it. `python tools\regress.py coverage` merges the files of the newest run of each scenario and lists per kind the keys that were hit, with counts, and the keys no scenario hit; the full key set is read from the chain's string literals in the source, or from its registration lines once the chain has moved to `src/content` (the NPC kinds from the `NPCtype` constants).
 - A failed check names the first frame that differs, what differs in it, the script markers around it, and the text of that frame from both runs. It also saves that frame from both builds as PNG.
 - Save files, `options.ini` and `worlddump.txt` must match byte for byte. If a save differs, the first differing fields are shown; for the other two, the first differing lines.
 - The goldens and runs are kept in `build\regress\`, not in git. Pixel hashes depend on the graphics card and driver, so record and check on the same machine.
