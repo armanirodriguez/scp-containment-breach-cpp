@@ -939,10 +939,20 @@ def save_roundtrip():
     #   playing after a load, so the event starts the next line;
     # - the 2 s the game runs between a load and the next save: BlinkTimer, NPC AnimTime, State2 and y, the
     #   EventState of coffin106 and EventState2/3 of room2tesla;
-    # - angles are read back from the entity's matrix: NPC pitch 0 / -0 and yaw 180 / -180, decals (90, -0, 0) /
-    #   (90, 180, -180), the same orientation each time; item yaws differ in the last bits;
+    # - angles are read back from the entity's matrix: NPC pitch 0 / -0 and yaw 180 / -180, the same orientation;
+    #   item yaws differ in the last bits;
+    # - floor decals (pitch 90) lose their turn in the floor plane on every load: at pitch 90 the matrix holds only
+    #   a combination of yaw and roll, and EntityYaw and EntityRoll (matrixYaw, matrixRoll in geom.h) compute them
+    #   from rounding residues, so the pair SaveGame writes does not give back the decal's orientation. Some only
+    #   change to an equivalent pair ((90, -0, 0) / (90, 180, -180)); many turn: in S2, decal1 (90, -180, -90) comes
+    #   back as (90, -0, 0), 90 degrees, decal22 (90, -180, -26.6) as (90, -180, 180), 153 degrees; in S3, decal5
+    #   (90, -90, -90) as (90, -0, -0), 180 degrees;
     # - door obj and obj2 x/z differ in the last bits: LoadGame places them globally, they are children of the
-    #   room, so the position goes through the room's matrix and back.
+    #   room, so the position goes through the room's matrix and back;
+    # - door175, between two rooms at (100, 104): after L1 its frame reads back at z 103.99999 instead of 104, so
+    #   LoadGame, which finds a door by comparing the frame's position with the saved one exactly, does not find it
+    #   and applies none of its saved state: its panels stay at the frame's centre, where CreateDoor puts them,
+    #   instead of 1/32 to each side (S2 has x 100 for both). From L2 on the frame matches again (S2 and S3 agree).
     s = S('save_roundtrip')
     s.menu()
     s.new_game(name='roundtrip')
