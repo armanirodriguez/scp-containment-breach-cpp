@@ -7,7 +7,89 @@
 // moved by hand; extract.py moves the other three with tools/refactor/jobs/M30/pick.json, drop.json and
 // remove.json. Each of those handlers is the body of its branch, token for token.
 
+static bool wornGasmask(const core::Ref<Item> &item, const Game &g) {
+	return WearingGasMask == 1;
+}
+
+static bool wornSupergasmask(const core::Ref<Item> &item, const Game &g) {
+	return WearingGasMask == 2;
+}
+
+static bool wornGasmask3(const core::Ref<Item> &item, const Game &g) {
+	return WearingGasMask == 3;
+}
+
+static bool wornHazmatsuit(const core::Ref<Item> &item, const Game &g) {
+	return WearingHazmat == 1;
+}
+
+static bool wornHazmatsuit2(const core::Ref<Item> &item, const Game &g) {
+	return WearingHazmat == 2;
+}
+
+static bool wornHazmatsuit3(const core::Ref<Item> &item, const Game &g) {
+	return WearingHazmat == 3;
+}
+
+static bool wornVest(const core::Ref<Item> &item, const Game &g) {
+	return WearingVest == 1;
+}
+
+static bool wornFinevest(const core::Ref<Item> &item, const Game &g) {
+	return WearingVest == 2;
+}
+
+static bool wornScp714(const core::Ref<Item> &item, const Game &g) {
+	return Wearing714 == 1;
+	// BoH items
+	// Case "ring"
+	//	If Wearing714=2 Then Rect(x - 3, y - 3, width + 6, height + 6)
+	// Case "scp178"
+	//	If Wearing178=1 Then Rect(x - 3, y - 3, width + 6, height + 6)
+	// Case "glasses"
+	//	If Wearing178=2 Then Rect(x - 3, y - 3, width + 6, height + 6)
+}
+
+static bool wornNvgoggles(const core::Ref<Item> &item, const Game &g) {
+	return WearingNightVision == 1;
+}
+
+static bool wornSupernv(const core::Ref<Item> &item, const Game &g) {
+	return WearingNightVision == 2;
+}
+
+static bool wornScp1499(const core::Ref<Item> &item, const Game &g) {
+	return Wearing1499 == 1;
+}
+
+static bool wornSuper1499(const core::Ref<Item> &item, const Game &g) {
+	return Wearing1499 == 2;
+}
+
+static bool wornFinenvgoggles(const core::Ref<Item> &item, const Game &g) {
+	return WearingNightVision == 3;
+}
+
+static bool wornScp427(const core::Ref<Item> &item, const Game &g) {
+	return I_427->Using == 1;
+}
+
 static void registerWorn(core::Registry<ItemKind> &reg) {
+	content::set(reg, "gasmask", &ItemKind::isWorn, wornGasmask);
+	content::set(reg, "supergasmask", &ItemKind::isWorn, wornSupergasmask);
+	content::set(reg, "gasmask3", &ItemKind::isWorn, wornGasmask3);
+	content::set(reg, "hazmatsuit", &ItemKind::isWorn, wornHazmatsuit);
+	content::set(reg, "hazmatsuit2", &ItemKind::isWorn, wornHazmatsuit2);
+	content::set(reg, "hazmatsuit3", &ItemKind::isWorn, wornHazmatsuit3);
+	content::set(reg, "vest", &ItemKind::isWorn, wornVest);
+	content::set(reg, "finevest", &ItemKind::isWorn, wornFinevest);
+	content::set(reg, "scp714", &ItemKind::isWorn, wornScp714);
+	content::set(reg, "nvgoggles", &ItemKind::isWorn, wornNvgoggles);
+	content::set(reg, "supernv", &ItemKind::isWorn, wornSupernv);
+	content::set(reg, "scp1499", &ItemKind::isWorn, wornScp1499);
+	content::set(reg, "super1499", &ItemKind::isWorn, wornSuper1499);
+	content::set(reg, "finenvgoggles", &ItemKind::isWorn, wornFinenvgoggles);
+	content::set(reg, "scp427", &ItemKind::isWorn, wornScp427);
 }
 
 static void registerPick(core::Registry<ItemKind> &reg) {

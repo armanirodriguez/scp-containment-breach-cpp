@@ -782,44 +782,7 @@ void DrawGUI() {
 
 			if (Inventory(n) != nullptr) {
 				Color(200, 200, 200);
-				if (std::string sel = Inventory(n)->itemtemplate->tempname; sel == "gasmask") {
-					if (WearingGasMask == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "supergasmask") {
-					if (WearingGasMask == 2) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "gasmask3") {
-					if (WearingGasMask == 3) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "hazmatsuit") {
-					if (WearingHazmat == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "hazmatsuit2") {
-					if (WearingHazmat == 2) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "hazmatsuit3") {
-					if (WearingHazmat == 3) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "vest") {
-					if (WearingVest == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "finevest") {
-					if (WearingVest == 2) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "scp714") {
-					if (Wearing714 == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-					// BoH items
-					// Case "ring"
-					//	If Wearing714=2 Then Rect(x - 3, y - 3, width + 6, height + 6)
-					// Case "scp178"
-					//	If Wearing178=1 Then Rect(x - 3, y - 3, width + 6, height + 6)
-					// Case "glasses"
-					//	If Wearing178=2 Then Rect(x - 3, y - 3, width + 6, height + 6)
-				} else if (sel == "nvgoggles") {
-					if (WearingNightVision == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "supernv") {
-					if (WearingNightVision == 2) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "scp1499") {
-					if (Wearing1499 == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "super1499") {
-					if (Wearing1499 == 2) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "finenvgoggles") {
-					if (WearingNightVision == 3) Rect(x - 3, y - 3, width + 6, height + 6);
-				} else if (sel == "scp427") {
-					if (I_427->Using == 1) Rect(x - 3, y - 3, width + 6, height + 6);
-				}
+				if (const ItemKind *kind = g.reg.itemKinds.find(Inventory(n)->itemtemplate->tempname); kind != nullptr && kind->isWorn && kind->isWorn(Inventory(n), g)) Rect(x - 3, y - 3, width + 6, height + 6);
 			}
 
 			if (isMouseOn) {
