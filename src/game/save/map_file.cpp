@@ -2,14 +2,12 @@
 
 void LoadMap(std::string file) {
 	bbRef<Forest> fr;
-	bbRef<Room> r2;
 	CatchErrors("Uncaught (LoadMap)");
 	int f = 0, x = 0, y = 0;
 	std::string name;
 	int angle = 0;
 	float prob = 0.0f;
 	bbRef<Room> r;
-	bbRef<RoomTemplate> rt;
 	bbRef<Event> e;
 	int roomamount = 0, forestpieceamount = 0, mtpieceamount = 0, i = 0;
 
@@ -52,7 +50,7 @@ void LoadMap(std::string file) {
 			DebugLog(bbStr(x) + ", " + bbStr(y) + ": " + name);
 			DebugLog("angle: " + bbStr(angle));
 
-			for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
+			for (core::Ref<RoomTemplate> rt : core::each<RoomTemplate>()) {
 				if (Lower(rt->Name) == name) {
 					r = CreateRoom(0, rt->Shape, float(MapWidth - x) * 8.0f, 0.0f, float(y) * 8.0f, name);
 					DebugLog("createroom");
@@ -90,7 +88,7 @@ void LoadMap(std::string file) {
 		}
 
 		bbRef<Room> ForestRoom;
-		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		for (core::Ref<Room> r : core::each<Room>()) {
 			if (r->roomTemplate->Name == "room860") {
 				ForestRoom = r;
 				break;
@@ -152,7 +150,7 @@ void LoadMap(std::string file) {
 		}
 
 		bbRef<Room> MTRoom;
-		for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+		for (core::Ref<Room> r : core::each<Room>()) {
 			if (r->roomTemplate->Name == "room2tunnel") {
 				MTRoom = r;
 				break;
@@ -226,7 +224,7 @@ void LoadMap(std::string file) {
 			DebugLog(bbStr(x) + ", " + bbStr(y) + ": " + name);
 			DebugLog("angle: " + bbStr(angle));
 
-			for (rt = bbFirst<RoomTemplate>(); rt != nullptr; rt = bbAfter(rt)) {
+			for (core::Ref<RoomTemplate> rt : core::each<RoomTemplate>()) {
 				if (Lower(rt->Name) == name) {
 					r = CreateRoom(0, rt->Shape, float(MapWidth - x) * 8.0f, 0.0f, float(y) * 8.0f, name);
 					DebugLog("createroom");
@@ -287,7 +285,7 @@ void LoadMap(std::string file) {
 					temp = 0;
 				}
 
-				for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+				for (core::Ref<Room> r : core::each<Room>()) {
 					r->angle = bbInt(WrapAngle(float(r->angle)));
 					if (bbInt(r->x / 8.0f) == x && bbInt(r->z / 8.0f) == y) {
 						shouldSpawnDoor = 0;
@@ -388,12 +386,12 @@ void LoadMap(std::string file) {
 	CreateEvent("gatea", "gatea", 0);
 	CreateEvent("dimension1499", "dimension1499", 0);
 
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		r->Adjacent[0] = nullptr;
 		r->Adjacent[1] = nullptr;
 		r->Adjacent[2] = nullptr;
 		r->Adjacent[3] = nullptr;
-		for (r2 = bbFirst<Room>(); r2 != nullptr; r2 = bbAfter(r2)) {
+		for (core::Ref<Room> r2 : core::each<Room>()) {
 			if (r != r2) {
 				if (bbEq(r2->z, r->z)) {
 					if (bbEq(r2->x, r->x + 8.0f)) {

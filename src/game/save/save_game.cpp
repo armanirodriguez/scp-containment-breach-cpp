@@ -151,15 +151,14 @@ static void saveMap(SaveWriter &f) {
 // The NPCs.
 static void saveNpcs(SaveWriter &f) {
 	int temp = 0;
-	bbRef<Npc> n;
 
 	temp = 0;
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		temp++;
 	}
 
 	WriteInt(f, temp);
-	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) {
+	for (core::Ref<Npc> n : core::each<Npc>()) {
 		DebugLog("Saving NPC " + n->NVName + " (ID " + bbStr(n->ID) + ")");
 
 		WriteByte(f, n->NPCtype);
@@ -232,7 +231,6 @@ static void saveMtf(SaveWriter &f) {
 // room2gw, the zone settings and the rooms with their NPC slots, levers, grids and forests.
 static void saveRooms(SaveWriter &f) {
 	int x = 0, y = 0, i = 0, temp = 0;
-	bbRef<Room> r;
 
 	WriteInt(f, room2gw_brokendoor);
 	WriteFloat(f, room2gw_x);
@@ -244,11 +242,11 @@ static void saveRooms(SaveWriter &f) {
 	WriteByte(f, I_Zone->HasCustomMT);
 
 	temp = 0;
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
+	for (core::Ref<Room> r : core::each<Room>()) {
 		WriteInt(f, r->roomTemplate->id);
 		WriteInt(f, r->angle);
 		WriteFloat(f, r->x);
@@ -319,14 +317,13 @@ static void saveRooms(SaveWriter &f) {
 // The doors.
 static void saveDoors(SaveWriter &f) {
 	int temp = 0;
-	bbRef<Door> do_;
 
 	temp = 0;
-	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
+	for (core::Ref<Door> do_ : core::each<Door>()) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (do_ = bbFirst<Door>(); do_ != nullptr; do_ = bbAfter(do_)) {
+	for (core::Ref<Door> do_ : core::each<Door>()) {
 		WriteFloat(f, EntityX(do_->frameobj, 1));
 		WriteFloat(f, EntityY(do_->frameobj, 1));
 		WriteFloat(f, EntityZ(do_->frameobj, 1));
@@ -358,13 +355,12 @@ static void saveDoors(SaveWriter &f) {
 static void saveDecals(SaveWriter &f) {
 	int temp = 0;
 
-	bbRef<Decal> d;
 	temp = 0;
-	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Decal> d : core::each<Decal>()) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (d = bbFirst<Decal>(); d != nullptr; d = bbAfter(d)) {
+	for (core::Ref<Decal> d : core::each<Decal>()) {
 		WriteInt(f, d->ID);
 
 		WriteFloat(f, EntityX(d->obj, 1));
@@ -390,13 +386,12 @@ static void saveDecals(SaveWriter &f) {
 static void saveEvents(SaveWriter &f) {
 	int temp = 0;
 
-	bbRef<Event> e;
 	temp = 0;
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (e = bbFirst<Event>(); e != nullptr; e = bbAfter(e)) {
+	for (core::Ref<Event> e : core::each<Event>()) {
 		WriteString(f, e->EventName);
 		WriteFloat(f, e->EventState);
 		WriteFloat(f, e->EventState2);
@@ -410,14 +405,13 @@ static void saveEvents(SaveWriter &f) {
 // The items, with their inventory slots.
 static void saveItems(SaveWriter &f) {
 	int i = 0, temp = 0;
-	bbRef<Item> it;
 
 	temp = 0;
-	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<Item> it : core::each<Item>()) {
 		temp++;
 	}
 	WriteInt(f, temp);
-	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<Item> it : core::each<Item>()) {
 		WriteString(f, it->itemtemplate->name);
 		WriteString(f, it->itemtemplate->tempname);
 
@@ -472,16 +466,15 @@ static void saveItems(SaveWriter &f) {
 // The second inventories: the slots of the items that have some (the wallet, the clipboard).
 static void saveInventory(SaveWriter &f) {
 	int i = 0, temp = 0;
-	bbRef<Item> it;
 
 	temp = 0;
-	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<Item> it : core::each<Item>()) {
 		if (it->invSlots > 0) temp++;
 	}
 
 	WriteInt(f, temp);
 
-	for (it = bbFirst<Item>(); it != nullptr; it = bbAfter(it)) {
+	for (core::Ref<Item> it : core::each<Item>()) {
 		// OtherInv
 		if (it->invSlots > 0) {
 			WriteInt(f, it->ID);
@@ -499,9 +492,8 @@ static void saveInventory(SaveWriter &f) {
 
 // The found flag of each item template.
 static void saveTemplates(SaveWriter &f) {
-	bbRef<ItemTemplate> itt;
 
-	for (itt = bbFirst<ItemTemplate>(); itt != nullptr; itt = bbAfter(itt)) {
+	for (core::Ref<ItemTemplate> itt : core::each<ItemTemplate>()) {
 		WriteByte(f, itt->found);
 	}
 }
