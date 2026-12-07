@@ -379,12 +379,12 @@ CHAINS = {
     'event_inroom': [('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName')],
     'quickload': [('game/event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName')],
     'room': [('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name')],
-    'item': [('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname'),
-             ('content/items/use_wearables.cpp', 'registerWearables', None),
+    'item': [('content/items/use_wearables.cpp', 'registerWearables', None),
              ('content/items/use_medical.cpp', 'registerMedical', None),
              ('content/items/use_documents.cpp', 'registerDocuments', None),
              ('content/items/use_radio.cpp', 'registerRadio', None),
-             ('content/items/use_navigator.cpp', 'registerNavigator', None)],
+             ('content/items/use_navigator.cpp', 'registerNavigator', None),
+             ('content/items/use_scp.cpp', 'registerScp', None)],
     '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
