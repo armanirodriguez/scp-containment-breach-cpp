@@ -27,7 +27,7 @@ void LoadGame(std::string file) {
 	int id = 0;
 	bbRef<Npc> n;
 	bbRef<Door> do_;
-	int f = ReadFile(file + "save.txt");
+	SaveReader f{ReadFile(file + "save.txt")};
 
 	strtemp = ReadString(f);
 	strtemp = ReadString(f);
@@ -783,7 +783,7 @@ void LoadGame(std::string file) {
 
 	Wearing714 = ReadByte(f);
 
-	CloseFile(f);
+	CloseFile(f.file);
 
 	for (r = bbFirst<Room>(); r != nullptr; r = bbAfter(r)) {
 		r->Adjacent[0] = nullptr;
@@ -895,7 +895,7 @@ void LoadGameQuick(std::string file) {
 	bbRef<Room> r;
 	bbRef<Npc> n;
 	bbRef<Door> do_;
-	int f = ReadFile(file + "save.txt");
+	SaveReader f{ReadFile(file + "save.txt")};
 
 	strtemp = ReadString(f);
 	strtemp = ReadString(f);
@@ -1561,7 +1561,7 @@ void LoadGameQuick(std::string file) {
 	}
 
 	Wearing714 = ReadByte(f);
-	CloseFile(f);
+	CloseFile(f.file);
 
 	if (Collider != 0) {
 		if (PlayerRoom != nullptr) {

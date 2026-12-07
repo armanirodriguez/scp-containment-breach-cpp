@@ -22,7 +22,7 @@ void SaveGame(std::string file) {
 
 	CreateDir(file);
 
-	int f = WriteFile(file + "save.txt");
+	SaveWriter f{WriteFile(file + "save.txt")};
 
 	WriteString(f, CurrentTime());
 	WriteString(f, CurrentDate());
@@ -472,7 +472,7 @@ void SaveGame(std::string file) {
 	WriteFloat(f, I_427->Timer);
 
 	WriteByte(f, Wearing714);
-	CloseFile(f);
+	CloseFile(f.file);
 
 	if (!MenuOpen) {
 		if (SelectedDifficulty->saveType == SAVEONSCREENS) {
