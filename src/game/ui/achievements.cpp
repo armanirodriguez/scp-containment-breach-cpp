@@ -204,12 +204,12 @@ void bbInclude_Achievements() {
 	registerModAchievements(modDefs);
 }
 
-void drawModAchievementPages(int x, int y, int achvXImg, int separation, float scale) {
+void drawModAchievementPages(int page, int x, int y, int achvXImg, int separation, float scale) {
 	const Game &g = game();
 	const int count = int(std::distance(g.reg.achievements.begin(), g.reg.achievements.end())) - kBaseAchievementCount;
 	if (count <= 0) return;
 	const int basePages = (kBaseAchievementCount + 11) / 12, lastPage = basePages + (count + 11) / 12;
-	if (AchievementsMenu >= basePages && AchievementsMenu < lastPage) { // the base pages before the last have their own
+	if (page >= basePages && page < lastPage) { // the base pages before the last have their own
 		if (DrawButton(bbInt(float(x) + 341.0f * MenuScale), bbInt(float(y) + 344.0f * MenuScale), bbInt(50.0f * MenuScale),
 		        bbInt(60.0f * MenuScale), ">"))
 			AchievementsMenu++;

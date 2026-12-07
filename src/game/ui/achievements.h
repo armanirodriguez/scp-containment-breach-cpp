@@ -85,6 +85,8 @@ void UpdateAchievementMsg();
 [[nodiscard]] AchievementDef readAchievementDef(int index);
 void bbInclude_Achievements();
 // The pages of the mod achievements in the achievements menu, after the base pages, twelve to a page: the ">" button
-// from the last base page on, and on a page of them its achievements and the tooltip under the mouse. The arguments
+// from the last base page on, and on a page of them its achievements and the tooltip under the mouse. page is
+// AchievementsMenu before this frame's base buttons ran: the ">" is decided on it, as the base ">" is, so that the
+// click that moves the base ">" from page 3 to 4 cannot press this one in the same place too. The other arguments
 // are the locals of the menu. Without mod achievements it does nothing.
-void drawModAchievementPages(int x, int y, int achvXImg, int separation, float scale);
+void drawModAchievementPages(int page, int x, int y, int achvXImg, int separation, float scale);
