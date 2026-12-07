@@ -22,7 +22,8 @@ the variable of the function, and that variable no longer changes. So a loop is 
 holds, read from the tokens and erring on the side of KEEP:
   - x is declared exactly once in the function, at block scope, as "bbRef<T> x", "core::Ref<T> x" or "Ref<T> x"
     with the T of bbFirst (not a parameter, a reference, a pointer, static or const), and the loop is in its
-    scope; the function has no goto, no label and no preprocessor directive; the loop is not inside a lambda;
+    scope; the function has no goto, no label, no case label inside a block of its switch and no
+    preprocessor directive; the loop is not inside a lambda;
   - BODY uses x only through "->", "==", "!=", .raw() or .live(), copies it ("y = x;", "return x;" from a
     function that does not return a reference), or passes it to a parameter that is a value or a const
     reference; a non-const reference parameter counts only if the function behind it (every definition of
@@ -571,8 +572,8 @@ class Live:
             return cont
         if k == 'return':
             return self.ment(n.span)
-        if k == 'label':
-            return out
+        if k == 'label':                                # the switch takes its own labels; a jump to this one is not followed
+            raise Unsupported('a case label inside a block of its switch at line %d' % self.toks[n.lo].line)
         raise Unsupported('statement kind ' + k)
 
 
@@ -988,6 +989,25 @@ void lambdaAssigns() {
 	for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { if (n->x) stop(); }
 	n = nullptr;
 }
+void nestedLabel(int c) {
+	bbRef<Npc> n;
+	n = bbFirst<Npc>();
+	while (c) {
+		switch (c) {
+		case 1:
+			for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) byValue(n);
+			break;
+		case 3: {
+			c = 0;
+			break;
+		case 2:
+			byValue(n);
+			break;
+		}
+		}
+		c--;
+	}
+}
 '''
 
 EXPECT = {
@@ -996,7 +1016,7 @@ EXPECT = {
     'outerLoop': 'KEEP n: n may be read after', 'breakOut': 'KEEP n: n may be read after', 'twoLoops': 'CONVERT n|CONVERT n',
     'hooked': 'CONVERT e|KEEP n: the body: n is passed to the hook poke', 'inHead': 'CONVERT k',
     'aliased': 'KEEP n: outside the loop n is used as "{ n }"', 'otherHook': 'CONVERT n',
-    'lambdaAssigns': 'KEEP n: n is mentioned in a lambda',
+    'lambdaAssigns': 'KEEP n: n is mentioned in a lambda', 'nestedLabel': 'KEEP n: cannot follow the paths',
 }
 
 
@@ -1028,9 +1048,9 @@ def selftest():
         assert '\tbbRef<Npc> m;\n\tfor (core::Ref<Npc> n' in new, new   # n left the list of declarators
         assert 'for (core::Ref<Npc> k : core::each<Npc>()) byValue(k);' in new, new
         assert 'for (n = bbFirst<Npc>(); n != nullptr; n = bbAfter(n)) { n = nullptr; }' in new, new
-        assert lines[-1] == 'RANGE_FOR: 7 converted, 9 kept, 4 declarations deleted', lines[-1]
+        assert lines[-1] == 'RANGE_FOR: 7 converted, 10 kept, 4 declarations deleted', lines[-1]
         again = run(tmp, [], False, extra=())
-        assert again[-1] == 'RANGE_FOR: 0 converted, 9 kept, 0 declarations deleted (nothing written)', again
+        assert again[-1] == 'RANGE_FOR: 0 converted, 10 kept, 0 declarations deleted (nothing written)', again
     finally:
         shutil.rmtree(tmp)
     print('range_for_test: PASS')
