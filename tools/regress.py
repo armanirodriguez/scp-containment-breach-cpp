@@ -367,19 +367,21 @@ def check(names, exe, jobs):
 
 
 # ---------------------------------------------------------------- coverage
-# The chains that BB_COVERAGE counts (src/game/core/coverage.h): kind -> (file under src/, function, subject).
-# The keys a chain can choose are the string literals compared with "subject ==" in the function, read with the
-# tokenizer of tools/refactor/tokdiff.py. Once extract.py has moved a chain into src/content, subject is None and
-# the function is the one that holds its registration lines: the keys are the first string literal of each line
-# (the key of an add, the new name of an alias). For the NPC kinds they are the NPCtype constants of npc/npc.h.
+# The chains that BB_COVERAGE counts (src/game/core/coverage.h): kind -> [(file under src/, function, subject), ...];
+# a kind's keys are the union over its sources. In a source chain the keys are the string literals compared with
+# "subject ==" in the function, read with the tokenizer of tools/refactor/tokdiff.py. Where extract.py has moved
+# branches into src/content, subject is None and the function is a static registration function that holds the
+# lines of this one chain: the keys are the first string literal of each line (the key of an add or set, the new
+# name of an alias). A chain moved in batches keeps its source entry while branches are left in it and gets one
+# (handler file, registration function, None) per batch. For the NPC kinds they are the NPCtype constants of npc/npc.h.
 CHAINS = {
-    'event': ('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
-    'event_inroom': ('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName'),
-    'quickload': ('game/event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName'),
-    'room': ('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name'),
-    'item': ('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname'),
-    '914': ('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name'),   # hit key: name|setting
-    'console': ('content/console/commands.cpp', 'registerCommands', None),
+    'event': [('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName')],
+    'event_inroom': [('game/event/update_events.cpp', 'UpdateEvents', 'e -> EventName')],
+    'quickload': [('game/event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName')],
+    'room': [('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name')],
+    'item': [('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname')],
+    '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting
+    'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
 NPC_KINDS = ('npc', 'npc_create')   # hit key: the NPCtype number
 
@@ -463,7 +465,7 @@ def coverage(names):
             known, label = set(npcs), lambda k: f'{npcs.get(k, "?")} ({k})'
             branch = dict.fromkeys(got, None)
         else:
-            known, label = chain_keys(*CHAINS[kind]), lambda k: k
+            known, label = set().union(*(chain_keys(*src) for src in CHAINS[kind])), lambda k: k
             branch = {k: k.split('|')[0] if kind == '914' else k for k in got}
         reached = {branch[k] if branch[k] is not None else k for k in got}
         missing = sorted(known - reached)
