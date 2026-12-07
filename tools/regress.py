@@ -395,8 +395,7 @@ CHAINS = {
                      ('content/events/room2servers.cpp', 'registerUpdates', None),
                      ('content/events/room035.cpp', 'registerUpdates', None),
                      ('content/events/room2sl.cpp', 'registerUpdates', None)],
-    'quickload': [('game/event/event_system.cpp', 'QuickLoadEvents', 'e -> EventName'),
-                  ('content/events/quick_load.cpp', 'registerQuickLoads', None)],
+    'quickload': [('content/events/quick_load.cpp', 'registerQuickLoads', None)],
     'room': [('game/world/fill_room.cpp', 'FillRoom', 'r -> roomTemplate -> Name')],
     'item': [('game/ui/hud.cpp', 'DrawGUI', 'SelectedItem -> itemtemplate -> tempname')],
     '914': [('game/item/scp914.cpp', 'Use914', 'item -> itemtemplate -> name')],   # hit key: name|setting

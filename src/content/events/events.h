@@ -86,7 +86,12 @@ struct EventScratch {
 
 // The former locals of QuickLoadEvents that the quick-load code uses, zeroed once per call of QuickLoadEvents as
 // they were.
-struct QuickLoadScratch {};
+struct QuickLoadScratch {
+	bbRef<Npc> n;
+	int i = 0;
+	float x = 0.0f;
+	float z = 0.0f;
+};
 
 // An entry of the events registry; the key is the event name. UpdateEvents calls update for every event of that
 // name, every frame. QuickLoadEvents calls quickLoad for the event that is being quick-loaded (QuickLoad_CurrEvent),
