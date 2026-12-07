@@ -20,69 +20,72 @@ enum class EventFlow {
 };
 
 // The former locals of UpdateEvents that the update code uses, zeroed once per call of UpdateEvents as they were:
-// a value can flow from one event's update into the next one's (CONVENTIONS.md 4.15).
+// a value can flow from one event's update into the next one's (CONVENTIONS.md 4.15). By the rule of
+// docs/ARCHITECTURE.md 7.3 none of them can be a handler local (M32, tools/refactor/extract.py analyse): every
+// handler that uses one writes it first inside an if. Each member names who reads the value it carries in from an
+// earlier event of the loop; "nobody" means that every handler writes it before reading it, on every path.
 struct EventScratch {
-	int tex = 0;
-	int ia = 0;
-	int ib = 0;
-	int ic = 0;
-	int id = 0;
-	int tempInt = 0;
-	int tempInt2 = 0;
-	int ix = 0;
-	int iy = 0;
-	int oldSeed = 0;
-	int dir = 0;
-	int firstX = 0;
-	int lastX = 0;
-	int firstY = 0;
-	int lastY = 0;
-	int sf = 0;
-	int b = 0;
-	int t = 0;
-	int aa = 0;
-	int prevGenLever = 0;
-	int nazi = 0;
-	int sound = 0;
-	int place = 0;
-	bbRef<Door> do_;
-	bbRef<Door> dr;
-	bbRef<WayPoint> w;
-	bbRef<WayPoint> wayp;
-	bbRef<Decal> de;
-	bbRef<Decal> d;
-	float fdir = 0.0f;
-	float tempF = 0.0f;
-	float tempF2 = 0.0f;
-	float tempF3 = 0.0f;
-	float bb = 0.0f;
-	float cc = 0.0f;
-	float ang = 0.0f;
-	float scale = 0.0f;
-	float xspawn = 0.0f;
-	float zspawn = 0.0f;
-	bbVec<int, 8> Meshes;
-	std::string texname;
-	bbRef<ItemTemplate> itt;
-	bbRef<Dummy1499> du;
-	float dist = 0.0f;
-	int i = 0;
-	int temp = 0;
-	int pvt = 0;
-	std::string strtemp;
-	bbRef<Particle> p;
-	bbRef<Npc> n;
-	bbRef<Room> r;
-	bbRef<Event> e2;
-	bbRef<Item> it;
-	bbRef<Item> it2;
-	bbRef<Emitter> em;
-	bbRef<SecurityCam> sc;
-	std::string CurrTrigger = "";
-	float x = 0.0f;
-	float y = 0.0f;
-	float z = 0.0f;
-	float angle = 0.0f;
+	int tex = 0; // carried value read by: nobody
+	int ia = 0; // carried value read by: nobody
+	int ib = 0; // carried value read by: nobody
+	int ic = 0; // carried value read by: nobody
+	int id = 0; // carried value read by: nobody
+	int tempInt = 0; // carried value read by: nobody
+	int tempInt2 = 0; // carried value read by: nobody
+	int ix = 0; // carried value read by: nobody
+	int iy = 0; // carried value read by: nobody
+	int oldSeed = 0; // BUG?: read by updateRoom2tunnel: its branch for a loaded grid ends in SeedRnd(oldSeed) unset
+	int dir = 0; // carried value read by: nobody
+	int firstX = 0; // carried value read by: nobody
+	int lastX = 0; // BUG?: never reset by updateRoom2tunnel (its -1 resets name firstX and lastY twice); its failure test reads it
+	int firstY = 0; // carried value read by: nobody (never reset either, see lastX, but read only once firstX is set)
+	int lastY = 0; // carried value read by: nobody
+	int sf = 0; // carried value read by: nobody
+	int b = 0; // carried value read by: nobody
+	int t = 0; // carried value read by: nobody
+	int aa = 0; // carried value read by: nobody
+	int prevGenLever = 0; // carried value read by: nobody
+	int nazi = 0; // carried value read by: nobody
+	int sound = 0; // carried value read by: nobody
+	int place = 0; // carried value read by: nobody
+	bbRef<Door> do_; // carried value read by: nobody
+	bbRef<Door> dr; // carried value read by: nobody
+	bbRef<WayPoint> w; // carried value read by: nobody
+	bbRef<WayPoint> wayp; // carried value read by: nobody
+	bbRef<Decal> de; // carried value read by: nobody (updateRoom2servers writes it in a loop that always runs)
+	bbRef<Decal> d; // carried value read by: nobody
+	float fdir = 0.0f; // carried value read by: nobody
+	float tempF = 0.0f; // carried value read by: nobody
+	float tempF2 = 0.0f; // carried value read by: nobody
+	float tempF3 = 0.0f; // carried value read by: nobody
+	float bb = 0.0f; // carried value read by: nobody
+	float cc = 0.0f; // carried value read by: nobody
+	float ang = 0.0f; // carried value read by: nobody
+	float scale = 0.0f; // carried value read by: nobody
+	float xspawn = 0.0f; // carried value read by: nobody
+	float zspawn = 0.0f; // carried value read by: nobody
+	bbVec<int, 8> Meshes; // carried value read by: nobody (updateRoom2tunnel writes elements 0-6 before it reads them)
+	std::string texname; // carried value read by: nobody
+	bbRef<ItemTemplate> itt; // carried value read by: nobody
+	bbRef<Dummy1499> du; // carried value read by: nobody
+	float dist = 0.0f; // carried value read by: nobody
+	int i = 0; // carried value read by: nobody; the explosion tail of UpdateEvents uses it too
+	int temp = 0; // carried value read by: nobody
+	int pvt = 0; // carried value read by: nobody
+	std::string strtemp; // carried value read by: nobody (update173 writes it in every case of its switch on Rand(3))
+	bbRef<Particle> p; // carried value read by: nobody; the explosion tail of UpdateEvents uses it too
+	bbRef<Npc> n; // carried value read by: nobody
+	bbRef<Room> r; // carried value read by: nobody
+	bbRef<Event> e2; // carried value read by: nobody
+	bbRef<Item> it; // carried value read by: nobody
+	bbRef<Item> it2; // carried value read by: nobody
+	bbRef<Emitter> em; // carried value read by: nobody
+	bbRef<SecurityCam> sc; // carried value read by: nobody
+	std::string CurrTrigger = ""; // carried value read by: nobody
+	float x = 0.0f; // BUG?: read by update173 on the first frame of the intro (EventState3 == 1), before it computes x
+	float y = 0.0f; // BUG?: read by update173 with x (see x)
+	float z = 0.0f; // BUG?: read by update173 with x (see x)
+	float angle = 0.0f; // carried value read by: nobody
 };
 
 // The former locals of QuickLoadEvents that the quick-load code uses, zeroed once per call of QuickLoadEvents as
