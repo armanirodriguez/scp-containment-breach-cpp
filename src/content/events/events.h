@@ -5,7 +5,8 @@
 // content/events/events_lcz.cpp, events_hcz.cpp and events_ez.cpp, and in a file of their own for the events over
 // about 300 lines (alarm.cpp, 173.cpp, room2tunnel.cpp, pocketdimension.cpp, room2servers.cpp, room035.cpp,
 // room2sl.cpp); the quick-load handlers are in content/events/quick_load.cpp and the new-game presets in
-// new_game.cpp. content/events/register.cpp registers them.
+// new_game.cpp. content/events/register.cpp registers them. content/events/spawn_rules.cpp places the events of a
+// new game.
 #include <functional>
 
 struct Game;
@@ -116,4 +117,6 @@ void registerEventsRoom035(Registries &reg); // content/events/room035.cpp
 void registerEventsRoom2sl(Registries &reg); // content/events/room2sl.cpp
 void registerEventsQuickLoad(Registries &reg); // content/events/quick_load.cpp
 void registerEventsNewGame(Registries &reg); // content/events/new_game.cpp
+
+void baseSpawnRules(); // content/events/spawn_rules.cpp: places the base game's events (InitEvents calls it)
 } // namespace content
