@@ -158,7 +158,51 @@ static void registerDrop(core::Registry<ItemKind> &reg) {
 	content::set(reg, "scp427", &ItemKind::onDrop, dropScp427);
 }
 
+static void removeNvgoggles(core::Ref<Item> &item, Game &g) {
+	WearingNightVision = 0;
+}
+
+static void removeGasmask(core::Ref<Item> &item, Game &g) {
+	WearingGasMask = 0;
+}
+
+static void removeVest(core::Ref<Item> &item, Game &g) {
+	WearingVest = 0;
+}
+
+static void removeHazmatsuit(core::Ref<Item> &item, Game &g) {
+	WearingHazmat = 0;
+}
+
+static void removeScp714(core::Ref<Item> &item, Game &g) {
+	Wearing714 = 0;
+}
+
+static void removeScp1499(core::Ref<Item> &item, Game &g) {
+	Wearing1499 = 0;
+}
+
+static void removeScp427(core::Ref<Item> &item, Game &g) {
+	I_427->Using = 0;
+}
+
 static void registerRemove(core::Registry<ItemKind> &reg) {
+	content::set(reg, "nvgoggles", &ItemKind::onRemove, removeNvgoggles);
+	content::set(reg, "supernv", &ItemKind::onRemove, removeNvgoggles);
+	content::set(reg, "gasmask", &ItemKind::onRemove, removeGasmask);
+	content::set(reg, "supergasmask", &ItemKind::onRemove, removeGasmask);
+	content::set(reg, "gasmask2", &ItemKind::onRemove, removeGasmask);
+	content::set(reg, "gasmask3", &ItemKind::onRemove, removeGasmask);
+	content::set(reg, "vest", &ItemKind::onRemove, removeVest);
+	content::set(reg, "finevest", &ItemKind::onRemove, removeVest);
+	content::set(reg, "veryfinevest", &ItemKind::onRemove, removeVest);
+	content::set(reg, "hazmatsuit", &ItemKind::onRemove, removeHazmatsuit);
+	content::set(reg, "hazmatsuit2", &ItemKind::onRemove, removeHazmatsuit);
+	content::set(reg, "hazmatsuit3", &ItemKind::onRemove, removeHazmatsuit);
+	content::set(reg, "scp714", &ItemKind::onRemove, removeScp714);
+	content::set(reg, "scp1499", &ItemKind::onRemove, removeScp1499);
+	content::set(reg, "super1499", &ItemKind::onRemove, removeScp1499);
+	content::set(reg, "scp427", &ItemKind::onRemove, removeScp427);
 }
 
 void content::registerItemsInventory(Registries &reg) {

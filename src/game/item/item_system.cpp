@@ -93,21 +93,7 @@ void RemoveItem(bbRef<Item> i) {
 		}
 	}
 	if (SelectedItem == i) {
-		if (SelectedItem->itemtemplate->tempname == "nvgoggles" || SelectedItem->itemtemplate->tempname == "supernv") {
-			WearingNightVision = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "gasmask" || SelectedItem->itemtemplate->tempname == "supergasmask" || SelectedItem->itemtemplate->tempname == "gasmask2" || SelectedItem->itemtemplate->tempname == "gasmask3") {
-			WearingGasMask = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "vest" || SelectedItem->itemtemplate->tempname == "finevest" || SelectedItem->itemtemplate->tempname == "veryfinevest") {
-			WearingVest = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "hazmatsuit" || SelectedItem->itemtemplate->tempname == "hazmatsuit2" || SelectedItem->itemtemplate->tempname == "hazmatsuit3") {
-			WearingHazmat = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "scp714") {
-			Wearing714 = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "scp1499" || SelectedItem->itemtemplate->tempname == "super1499") {
-			Wearing1499 = 0;
-		} else if (SelectedItem->itemtemplate->tempname == "scp427") {
-			I_427->Using = 0;
-		}
+		if (const ItemKind *kind = g.reg.itemKinds.find(SelectedItem->itemtemplate->tempname); kind != nullptr && kind->onRemove) kind->onRemove(i, g);
 
 		SelectedItem = nullptr;
 	}

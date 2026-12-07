@@ -1,0 +1,24 @@
+{
+ "source": {
+  "file": "src/game/item/item_system.cpp",
+  "function": "RemoveItem",
+  "key": "SelectedItem->itemtemplate->tempname"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(core::Ref<Item> &item, Game &g)",
+  "params": [
+   "g"
+  ],
+  "prefix": "remove",
+  "file": "src/content/items/inventory.cpp"
+ },
+ "subst": {},
+ "replacement": "if (const ItemKind *kind = g.reg.itemKinds.find(SelectedItem->itemtemplate->tempname); kind != nullptr && kind->onRemove) kind->onRemove(i, g);",
+ "replace_chain": true,
+ "register": {
+  "file": "src/content/items/inventory.cpp",
+  "function": "registerRemove",
+  "line": "content::set(reg, \"KEY\", &ItemKind::onRemove, NAME);"
+ }
+}
