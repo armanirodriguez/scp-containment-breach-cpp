@@ -7,13 +7,7 @@
 
 // Puts a help page on the entry of key, or on a new entry when no command has that name (the pages "1" to "3").
 static void setHelp(core::Registry<ConsoleCommand> &reg, const std::string &key, std::function<void(Game &g)> help) {
-	if (const ConsoleCommand *have = reg.find(key)) {
-		ConsoleCommand c = *have;
-		c.help = std::move(help);
-		if (reg.replace(key, std::move(c)) == nullptr) RuntimeError("Base content: the console registry is frozen");
-	} else {
-		content::add(reg, key, ConsoleCommand{.help = std::move(help)});
-	}
+	content::set(reg, key, &ConsoleCommand::help, std::move(help));
 }
 
 static void helpPage1(Game &g) {

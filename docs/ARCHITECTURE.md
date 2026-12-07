@@ -72,7 +72,7 @@ src/game/                game systems; built as the OBJECT library scpcb_game
   game.h                 umbrella header that includes all of the above (transition only; removed in M50)
 src/content/             the base game's content, registered like a mod
   register_base.h/.cpp   registerBase (one explicit list in a fixed order, one line per domain), the declarations of
-                         the domains' register functions, and add and alias for base registration
+                         the domains' register functions, and add, alias and set for base registration
   <domain>/<domain>.h    the Def types and scratch structs of a domain: console/console.h, npcs/npcs.h ...
   npcs/<kind>.cpp        create, update and speed hooks per NPC kind; mtf_unit.cpp
   events/                <name>.cpp for events over about 300 lines; events_lcz.cpp, events_hcz.cpp and events_ez.cpp
@@ -91,7 +91,7 @@ docs/                    ARCHITECTURE.md, CONVENTIONS.md, MIGRATION.md
 Namespaces:
 - Game modules stay in the global namespace. Adding namespaces would touch every call site for little gain.
 - Infrastructure uses `core`, `eng` and `mod`.
-- Base content uses `content` for what other files call: registerBase, the register function of each domain, and the helpers add and alias. The handlers are `static` functions at file level, because extract.py writes them there (it refuses a namespace block); their names are file-local, so they never clash with another file.
+- Base content uses `content` for what other files call: registerBase, the register function of each domain, and the helpers add, alias and set. The handlers are `static` functions at file level, because extract.py writes them there (it refuses a namespace block); their names are file-local, so they never clash with another file.
 - A source mod uses a namespace named after its id.
 
 File names: no file below src/game has the name of a header that is included by its bare name, which today is game.h. A quoted include looks in the directory of the including file first, so `#include "game.h"` in a .cpp under app/ would find a header app/game.h instead of the umbrella header. That is why struct Game is in app/game_state.h.
@@ -310,7 +310,7 @@ void content::registerScp173(Registries &reg) {
 How a domain is laid out (M15 set this up with the console; M17-M31 follow it):
 - Its files are in src/content/<domain>/, the domains being console, npcs, events, rooms and items. Its Def types and scratch structs are in <domain>/<domain>.h, which game.h includes right behind mod/mod_manager.h, in front of app/game_state.h, because Game holds the registries by value.
 - It has one register function, `content::registerConsole`, `registerNpcs`, `registerEvents`, `registerRooms` or `registerItems`, declared in content/register_base.h and defined in the domain's register.cpp or its main file. registerBase calls each with one line, in that order.
-- Handlers are `static` functions at file level, named by what they are: run and help (console), create, update and speed (NPCs), update, quickLoad, afterLoad and onNewGame (events), fill (rooms), use, pick, drop and remove (items), refine (914). Each extract.py job appends its registration lines to a static function of its handler file, which the domain's register function calls; base registration lines use `content::add` and `content::alias`, which end the program on a failure. The job files are committed in tools/refactor/jobs/<step>/.
+- Handlers are `static` functions at file level, named by what they are: run and help (console), create, update and speed (NPCs), update, quickLoad, afterLoad and onNewGame (events), fill (rooms), use, pick, drop and remove (items), refine (914). Each extract.py job appends its registration lines to a static function of its handler file, which the domain's register function calls; base registration lines use `content::add` and `content::alias`, and `content::set(reg, "KEY", &Def::member, NAME)` where several chains fill one entry (an NPC kind's create, update and speed come from three jobs): set adds the entry at its first call and sets one member of it at each later one. All three end the program on a failure. The job files are committed in tools/refactor/jobs/<step>/.
 - What extract.py cannot write comes first, in a commit of its own: the registry, the Def type, the empty scratch struct, the handler file with its empty registration functions and the register function, and `Game &g = game();` at the top of the dispatcher, which the handlers receive. Then each job is one commit, which `extract.py verify` proves against its parent.
 
 *Status: Registries is a member of Game since M16; it is defined in app/game_state.h, and the headers of the definitions it holds come before that header in game.h. It holds `achievements` and, since M15, `console`. content::registerBase (src/content/register_base.cpp) exists since M15, and bbMain calls it right after startMods. Each other registry arrives with its content step, the freeze with the startup stages. Step 1 exists without the merge since M36: startMods (mod/mod_manager.cpp), the first statement of bbMain, reads the manifests and the load order and calls bbSetModOrder. Hooks are not there yet.*

@@ -7,6 +7,7 @@
 // calls registerBase once, right after startMods and before anything uses a registry.
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 namespace content {
@@ -25,6 +26,20 @@ void add(core::Registry<Def> &reg, const std::string &key, Def def) {
 template <class Def>
 void alias(core::Registry<Def> &reg, const std::string &key, std::string_view target) {
 	if (!reg.alias(key, target)) RuntimeError("Base content: \"" + key + "\" cannot be an alias of \"" + std::string(target) + "\"");
+}
+
+// For an entry that several chains fill, one hook per chain (an NPC kind's create, update and speed): sets the
+// member field of the entry of key (also through an alias) and keeps its other members; adds the entry, with only
+// that member set, when there is none yet.
+template <class Def, class F>
+void set(core::Registry<Def> &reg, const std::string &key, F Def::*field, std::type_identity_t<F> value) {
+	const Def *have = reg.find(key);
+	Def def = have != nullptr ? *have : Def{};
+	def.*field = std::move(value);
+	if (have == nullptr)
+		add(reg, key, std::move(def));
+	else if (reg.replace(key, std::move(def)) == nullptr)
+		RuntimeError("Base content: \"" + key + "\" cannot be replaced");
 }
 
 } // namespace content
