@@ -1,0 +1,45 @@
+{
+ "source": {
+  "file": "src/game/npc/npc_system.cpp",
+  "function": "UpdateNPCs",
+  "key": "n->NPCtype",
+  "first_key": "NPCtypeMTF"
+ },
+ "branches": "all",
+ "handler": {
+  "signature": "static void NAME(core::Ref<Npc> &n, Game &g, NpcScratch &s)",
+  "params": ["n", "g"],
+  "prefix": "update",
+  "names": {
+   "NPCtypeMTF": "updateMtf",
+   "NPCtypeD": "updateClassD",
+   "NPCtype5131": "updateScp5131",
+   "NPCtype372": "updateScp372",
+   "NPCtypeApache": "updateApache",
+   "NPCtypeTentacle": "updateTentacle",
+   "NPCtype860": "updateScp860",
+   "NPCtype939": "updateScp939",
+   "NPCtype066": "updateScp066",
+   "NPCtype966": "updateScp966",
+   "NPCtype1048a": "updateScp1048a",
+   "NPCtype1499": "updateScp1499",
+   "NPCtype008": "updateScp008"
+  },
+  "file": "src/content/npcs/update.cpp"
+ },
+ "scratch": {
+  "struct": "NpcScratch",
+  "param": "s",
+  "mode": "own",
+  "file": "src/content/npcs/npcs.h"
+ },
+ "subst": {},
+ "replacement": "default: {\n\tif (const NpcType *type = findNpcType(g.reg.npcTypes, NpcKind(n->NPCtype)); type != nullptr && type->update) {\n\t\ttype->update(n, g, s);\n\t}\n\tbreak;\n}",
+ "replacement_placed": true,
+ "register": {
+  "file": "src/content/npcs/update.cpp",
+  "function": "registerUpdate",
+  "line": "base[KEY].update = NAME;",
+  "alias": "base[ALIAS].update = NAME;"
+ }
+}

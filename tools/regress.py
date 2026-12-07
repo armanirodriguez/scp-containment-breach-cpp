@@ -386,7 +386,7 @@ CHAINS = {
     'console': [('content/console/commands.cpp', 'registerCommands', None)],
 }
 NPC_KINDS = {   # hit key: the NPCtype number
-    'npc': [('game/npc/npc_system.cpp', 'UpdateNPCs', 'NPCtype*'), ('content/npcs/update.cpp', 'registerUpdate', 'NPCtype*')],
+    'npc': [('content/npcs/update.cpp', 'registerUpdate', 'NPCtype*')],
     'npc_create': [('content/npcs/types.cpp', 'registerCreate', 'NPCtype*')],
 }
 
