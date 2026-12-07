@@ -45,13 +45,13 @@
 
 void DrawGUI() {
 	Game &g = game(); // what the item use handlers receive
-	int width = 0, height = 0, offset = 0, pvt = 0, c = 0, ri = 0;
+	int width = 0, height = 0, offset = 0, pvt = 0;
 	bbRef<Event> ev;
 	bbRef<Npc> npc;
 	bbRef<Chunk> ch;
 	float projY = 0.0f, scale = 0.0f;
-	bbRef<Item> added, a_it;
-	std::string b, b2, IN;
+	bbRef<Item> a_it;
+	std::string IN;
 	CatchErrors("Uncaught (DrawGUI)");
 
 	int temp = 0, x = 0, y = 0, z = 0, i = 0;
@@ -879,7 +879,7 @@ void DrawGUI() {
 						Inventory(MouseSlot) = SelectedItem;
 						SelectedItem = nullptr;
 					} else if (Inventory(MouseSlot) != SelectedItem) {
-						CombineScratch cs{c, ri, added, b, b2, MouseSlot};
+						CombineScratch cs{MouseSlot};
 						if (const CombineRule *rule = g.reg.combine.first(SelectedItem, Inventory(MouseSlot)); rule != nullptr) {
 							if (rule->apply(SelectedItem, Inventory(MouseSlot), g, cs) == UseResult::EndHud) return;
 						} else {
