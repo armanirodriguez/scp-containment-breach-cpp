@@ -122,7 +122,6 @@ void UpdateNPCs() {
 	float &z = s.z;
 	float &prevFrame = s.prevFrame;
 	int &PlayerSeeAble = s.PlayerSeeAble;
-	std::string &RN = s.RN;
 
 	int &target = s.target;
 

@@ -2349,7 +2349,7 @@ static void updateScp372(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 	int &temp = s.temp;
 	float &dist = s.dist;
 	float &angle = s.angle;
-	std::string &RN = s.RN;
+	std::string RN;
 	// ------------------------------------------------------------------------------------------------------------------
 	RN = PlayerRoom->roomTemplate->Name;
 	if (RN != "pocketdimension" && RN != "dimension1499") {
