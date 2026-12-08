@@ -3482,7 +3482,7 @@ static void updateScp966(core::Ref<Npc> &n, Game &g, NpcScratch &s) {
 
 		prevFrame = n->Frame;
 
-		if (n->Sound > 0) {
+		if (int(n->Sound) > 0) { // the handle compared as a number, as in the original
 			temp = 0;
 			// the ambient sound gets louder when the npcs are attacking
 			if (n->State > 0.0f) temp = 1;

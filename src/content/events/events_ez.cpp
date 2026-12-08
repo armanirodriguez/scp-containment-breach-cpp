@@ -271,7 +271,7 @@ static EventFlow updateRoom3servers(bbRef<Event> &e, Game &g, EventScratch &s) {
 			}
 		}
 
-		if (e->room->Objects[3] > 0) {
+		if (int(e->room->Objects[3]) > 0) { // the handle compared as a number, as in the original
 			if (BlinkTimer < -8.0f && BlinkTimer > -12.0f) {
 				PointEntity(e->room->Objects[3], Camera);
 				RotateEntity(e->room->Objects[3], 0.0f, EntityYaw(e->room->Objects[3], 1), 0.0f, 1);
